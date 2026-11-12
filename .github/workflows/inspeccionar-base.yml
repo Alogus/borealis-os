@@ -2,6 +2,10 @@ name: Inspeccionar la base
 # Tarea manual: muestra cómo viene Fedora Kinoite por dentro. No publica nada.
 on:
   workflow_dispatch:
+    inputs:
+      script:
+        description: Script de herramientas/ que se corre dentro de la base
+        default: inspeccionar-base.sh
 permissions:
   contents: read
 jobs:
@@ -10,5 +14,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - name: Mirar la imagen base
+        env:
+          SCRIPT: ${{ inputs.script }}
         run: |
-          podman run --rm -v "$PWD/herramientas:/h:ro,z" quay.io/fedora/fedora-kinoite:45 bash /h/inspeccionar-base.sh
+          podman run --rm -v "$PWD/herramientas:/h:ro,z" quay.io/fedora/fedora-kinoite:45 bash "/h/$SCRIPT"
