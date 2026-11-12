@@ -1,0 +1,4 @@
+# Las firmas de Borealis OS viajan junto a la imagen en ghcr.io
+docker:
+  ghcr.io/alogus/borealis-os:
+    use-sigstore-attachments: true

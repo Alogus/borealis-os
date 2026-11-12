@@ -16,7 +16,7 @@ Cómo pasamos de diseño y fichas a un sistema que se puede instalar y probar. C
    - Observación de diseño: la ventana de un programa de Windows trae su propio estilo; Enfoque y blur no llegan ahí, como ya estaba previsto.
 2. ✅ **Hecho 2026-11-11.** Repositorio `alogus/borealis-os` en GitHub (privado, con README, sin licencia todavía).
 3. ✅ Claude Code instalado en WSL (Ubuntu) del ROG. Modelo para dev: **Fable 5.2**.
-**Lista cuando:** Claude Code trabaja en el repositorio clonado y puede subir cambios a GitHub.
+**Lista cuando:** Claude Code trabaja en el repositorio clonado y puede subir cambios a GitHub. ✅ **Lista 2026-11-12** (carpeta conectada, documentos subidos, llave de firma guardada en GitHub).
 
 ## Etapa 1 · Alfa 0.1 "Hola, Borealis" (primer producto propio)
 La imagen mínima con identidad: nombre Borealis OS, logo en el arranque, fondo aurora, Gloock y Montserrat, colores del sistema de diseño, sin marcas de Fedora (Fedora lo exige en derivados), cero telemetría. Construcción automática y firmada en GitHub.

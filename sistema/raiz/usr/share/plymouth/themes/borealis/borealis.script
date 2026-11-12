@@ -1,0 +1,90 @@
+# Borealis OS · Arranque: el logo de Borealis respira.
+# Opacidad 0,75 <-> 1 y escala 1 <-> 1,04 en 2,6 s (misma medida que "Preparando tu PC",
+# ficha os-bienvenida). Fondo night #171519.
+
+Window.SetBackgroundTopColor(0.090, 0.082, 0.098);
+Window.SetBackgroundBottomColor(0.090, 0.082, 0.098);
+
+centro.x = Window.GetX() + Window.GetWidth() / 2;
+centro.y = Window.GetY() + Window.GetHeight() / 2;
+
+logo.original = Image("logo.png");
+logo.ancho = Window.GetWidth() * 0.14;
+if (logo.ancho > logo.original.GetWidth())
+    logo.ancho = logo.original.GetWidth();
+logo.alto = logo.ancho * logo.original.GetHeight() / logo.original.GetWidth();
+logo.sprite = Sprite();
+logo.sprite.SetZ(10);
+
+cuadro = 0;
+
+# Plymouth llama a esta función 50 veces por segundo: 2,6 s = 130 cuadros.
+fun respirar ()
+{
+    vueltas = global.cuadro / 130;
+    fase = vueltas - Math.Int(vueltas);
+    s = (1 - Math.Cos(fase * 2 * Math.Pi)) / 2;
+    escala = 1 + 0.04 * s;
+    img = global.logo.original.Scale(Math.Int(global.logo.ancho * escala), Math.Int(global.logo.alto * escala));
+    global.logo.sprite.SetImage(img);
+    global.logo.sprite.SetX(global.centro.x - img.GetWidth() / 2);
+    global.logo.sprite.SetY(global.centro.y - img.GetHeight() / 2);
+    global.logo.sprite.SetOpacity(0.75 + 0.25 * s);
+    global.cuadro = global.cuadro + 1;
+}
+Plymouth.SetRefreshFunction(respirar);
+
+# --- Clave del disco (solo si la persona eligió cifrarlo) ---
+dialogo.titulo = Sprite();
+dialogo.titulo.SetZ(20);
+dialogo.puntos = Sprite();
+dialogo.puntos.SetZ(20);
+
+fun pedir_clave (pregunta, cantidad)
+{
+    titulo = Image.Text("Escribe la clave del disco", 1, 1, 1);
+    global.dialogo.titulo.SetImage(titulo);
+    global.dialogo.titulo.SetX(global.centro.x - titulo.GetWidth() / 2);
+    global.dialogo.titulo.SetY(global.centro.y + global.logo.alto);
+    global.dialogo.titulo.SetOpacity(1);
+
+    if (cantidad > 0)
+    {
+        texto = "";
+        i = 0;
+        while (i < cantidad)
+        {
+            texto = texto + "•";
+            i = i + 1;
+        }
+        puntos = Image.Text(texto, 0.718, 0.612, 0.996);
+        global.dialogo.puntos.SetImage(puntos);
+        global.dialogo.puntos.SetX(global.centro.x - puntos.GetWidth() / 2);
+        global.dialogo.puntos.SetY(global.centro.y + global.logo.alto + titulo.GetHeight() * 2);
+        global.dialogo.puntos.SetOpacity(1);
+    }
+    else
+        global.dialogo.puntos.SetOpacity(0);
+}
+
+fun vista_normal ()
+{
+    global.dialogo.titulo.SetOpacity(0);
+    global.dialogo.puntos.SetOpacity(0);
+}
+
+Plymouth.SetDisplayPasswordFunction(pedir_clave);
+Plymouth.SetDisplayNormalFunction(vista_normal);
+
+# --- Mensajes del sistema, abajo y discretos (ink-muted) ---
+mensaje.sprite = Sprite();
+mensaje.sprite.SetZ(20);
+
+fun mostrar_mensaje (texto)
+{
+    img = Image.Text(texto, 1, 1, 1, 0.74);
+    global.mensaje.sprite.SetImage(img);
+    global.mensaje.sprite.SetX(global.centro.x - img.GetWidth() / 2);
+    global.mensaje.sprite.SetY(Window.GetY() + Window.GetHeight() * 0.88);
+}
+Plymouth.SetMessageFunction(mostrar_mensaje);

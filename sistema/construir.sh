@@ -1,0 +1,63 @@
+#!/usr/bin/env bash
+# Borealis OS · pasos de construcción que corren dentro de la imagen.
+# Los archivos de sistema/raiz/ y el arte generado ya están copiados cuando esto corre.
+set -euxo pipefail
+VERSION="${VERSION:?falta VERSION}"
+
+# 1. Sin marcas de Fedora ---------------------------------------------------------
+dnf5 -y swap fedora-logos generic-logos
+dnf5 -y remove plasma-welcome plasma-welcome-fedora
+# Montserrat viene de Fedora; Gloock ya está copiada en /usr/share/fonts/borealis.
+# El tema de arranque usa el plugin "script" de Plymouth.
+dnf5 -y install julietaula-montserrat-fonts plymouth-plugin-script
+dnf5 clean all
+
+# Los fondos y aspectos de Fedora no se pueden desinstalar (se llevarían Plasma
+# por dependencias), así que quitamos solo sus archivos.
+rm -rf /usr/share/wallpapers/Fedora /usr/share/wallpapers/F45 \
+       /usr/share/backgrounds/f45 /usr/share/backgrounds/fedora-workstation \
+       /usr/share/plasma/look-and-feel/org.fedoraproject.fedora.desktop \
+       /usr/share/plasma/look-and-feel/org.fedoraproject.fedoradark.desktop \
+       /usr/share/plasma/look-and-feel/org.fedoraproject.fedoralight.desktop
+
+# Nombre del sistema. ID se queda en "fedora" a propósito: herramientas como
+# toolbox y Discover lo usan para saber qué paquetes sirven. No se ve en pantalla.
+SOPORTE=$(sed -n 's/^SUPPORT_END=//p' /usr/lib/os-release)
+rm -f /usr/lib/os-release
+cat > /usr/lib/os-release <<OSR
+NAME="Borealis OS"
+VERSION="${VERSION} (Alfa)"
+ID=fedora
+VERSION_ID=45
+VERSION_CODENAME=""
+PRETTY_NAME="Borealis OS ${VERSION} Alfa"
+ANSI_COLOR="0;38;2;183;156;254"
+LOGO=borealis-logo
+DEFAULT_HOSTNAME="borealis"
+SUPPORT_END=${SOPORTE}
+VARIANT="Alfa"
+VARIANT_ID=kinoite
+IMAGE_ID=borealis-os
+IMAGE_VERSION=${VERSION}
+OSTREE_VERSION='${VERSION}'
+OSR
+
+# 2. Arranque: el logo que respira --------------------------------------------------
+plymouth-set-default-theme borealis
+KVER=$(ls /usr/lib/modules | head -n1)
+dracut --no-hostonly --kver "$KVER" --reproducible --zstd -f "/usr/lib/modules/$KVER/initramfs.img"
+
+# 3. Cero telemetría ---------------------------------------------------------------
+# Fedora cuenta las instalaciones una vez por semana: apagado.
+systemctl disable rpm-ostree-countme.timer
+systemctl mask rpm-ostree-countme.timer
+# Apps: Flathub (lo usará la Tienda) en vez del repositorio de Fedora.
+systemctl mask flatpak-add-fedora-repos.service
+
+# 4. Fuentes e iconos --------------------------------------------------------------
+fc-cache -f
+gtk-update-icon-cache -f /usr/share/icons/hicolor || true
+
+# 5. Limpieza y revisión final -------------------------------------------------------
+rm -rf /var/cache/* /var/log/* /tmp/* /var/tmp/*
+bootc container lint

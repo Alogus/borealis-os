@@ -1,0 +1,29 @@
+{
+    "default": [{ "type": "insecureAcceptAnything" }],
+    "transports": {
+        "docker": {
+            "ghcr.io/alogus/borealis-os": [
+                {
+                    "type": "sigstoreSigned",
+                    "keyPath": "/etc/pki/containers/borealis-os.pub",
+                    "signedIdentity": { "type": "matchRepository" }
+                }
+            ],
+            "registry.access.redhat.com": [
+                {
+                    "type": "sigstoreSigned",
+                    "keyPath": "/etc/pki/sigstore/SIGSTORE-redhat-release3",
+                    "rekorPublicKeyPath": "/etc/pki/sigstore/REKOR-signing-key"
+                }
+            ],
+            "registry.redhat.io": [
+                {
+                    "type": "sigstoreSigned",
+                    "keyPath": "/etc/pki/sigstore/SIGSTORE-redhat-release3",
+                    "rekorPublicKeyPath": "/etc/pki/sigstore/REKOR-signing-key"
+                }
+            ]
+        },
+        "docker-daemon": { "": [{ "type": "insecureAcceptAnything" }] }
+    }
+}

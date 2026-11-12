@@ -1,0 +1,10 @@
+{
+    "KPackageStructure": "Plasma/LookAndFeel",
+    "KPlugin": {
+        "Authors": [{ "Name": "Borealis" }],
+        "Description": "El aspecto de Borealis OS",
+        "Id": "org.borealis.desktop",
+        "License": "GPLv2+",
+        "Name": "Borealis"
+    }
+}

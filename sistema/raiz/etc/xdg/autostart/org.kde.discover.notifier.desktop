@@ -1,0 +1,7 @@
+# Borealis OS · el aviso de actualizaciones consulta internet solo. Queda apagado
+# hasta que diseño decida cómo funciona "Actualizar solo" (Ajustes › Sistema).
+[Desktop Entry]
+Type=Application
+Name=Discover Notifier
+Exec=/usr/libexec/DiscoverNotifier
+Hidden=true

@@ -1,0 +1,8 @@
+[Plymouth Theme]
+Name=Borealis
+Description=El logo de Borealis que respira mientras el PC prende.
+ModuleName=script
+
+[script]
+ImageDir=/usr/share/plymouth/themes/borealis
+ScriptFile=/usr/share/plymouth/themes/borealis/borealis.script
