@@ -31,3 +31,9 @@ Por probar en la máquina virtual (puntos de la § 13):
 - Separación de la Barra a los bordes: Plasma usa su propio margen al flotar; hay que medir si da 16/14.
 - Ventana maximizada: Plasma "despega" la Barra flotante y la pega al borde. Hay que ver si se puede reservar 90 px como pide la ficha.
 - Sin sombra debajo de la Barra en esta alfa.
+
+**Prueba en la máquina virtual (2026-11-12, primera versión de la 0.2):**
+- ✅ Pastilla, apps fijadas con iconos de trazo, "+", separadores, app abierta sin fijar con su punto, ratón encima, menú y "Fijar".
+- ⚠️ **Tecla del logo + "T"** ya era un atajo de Plasma: abre el editor de mosaicos (acomodar ventanas en zonas). Se lo quitamos a ese editor, que queda sin atajo. **Diseño debe confirmar** si la tecla del logo + "T" se queda para la Barra.
+- ⚠️ El botón del logo se ve más pequeño que en el lienzo y sin su círculo: es el lanzador de Plasma, provisional hasta la 0.4.
+- ⚠️ La Barra queda muy cerca de los lados de la pantalla. Plasma usa su propio margen al flotar; los 16/14 de la ficha no se pueden fijar desde fuera. Se revisa cuando la Barra tenga su propia ventana.

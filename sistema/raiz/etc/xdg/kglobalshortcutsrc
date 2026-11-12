@@ -1,0 +1,4 @@
+# Borealis OS · tecla del logo + "T" pone el foco en la Barra (ficha os-barra § 11).
+# KWin lo usaba para su editor de mosaicos; ahí queda sin atajo.
+[kwin]
+Edit Tiles=none,Meta+T,Toggle Tiles Editor

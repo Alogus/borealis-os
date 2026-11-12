@@ -18,13 +18,23 @@ barra.hiding = "none";
 var logo = barra.addWidget("org.kde.plasma.kickerdash");
 logo.currentConfigGroup = ["General"];
 logo.writeConfig("icon", "borealis-logo");
+// La tecla del logo abre Todas las apps: Plasma la manda al lanzador que tenga atajo propio
+logo.globalShortcut = "Alt+F1";
 
 // 2. Apps fijadas, "+" y apps abiertas. Tecla del logo + "T" pone el foco aquí.
 var apps = barra.addWidget("org.borealis.barra");
 apps.globalShortcut = "Meta+T";
 
-// 3. Provisional: reloj de Plasma hasta que llegue Aura (Alfa 0.3)
-barra.addWidget("org.kde.plasma.digitalclock");
+// 3. Provisional: reloj de Plasma hasta que llegue Aura (Alfa 0.3). En una línea: "10:42 · mié 11"
+var reloj = barra.addWidget("org.kde.plasma.digitalclock");
+reloj.currentConfigGroup = ["Appearance"];
+reloj.writeConfig("dateDisplayFormat", 1);          // fecha al lado de la hora
+reloj.writeConfig("dateFormat", "custom");
+reloj.writeConfig("customDateFormat", "ddd d");
+reloj.writeConfig("autoFontAndSize", false);
+reloj.writeConfig("fontFamily", "Montserrat");
+reloj.writeConfig("fontWeight", 600);
+reloj.writeConfig("fontSize", 12);
 
 // 4. Provisional: bandeja de Plasma en el lugar del Centro rápido (wifi, sonido, batería)
 var bandeja = barra.addWidget("org.kde.plasma.systemtray");
