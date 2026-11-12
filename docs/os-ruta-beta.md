@@ -21,6 +21,10 @@ Cómo pasamos de diseño y fichas a un sistema que se puede instalar y probar. C
 ## Etapa 1 · Alfa 0.1 "Hola, Borealis" (primer producto propio)
 La imagen mínima con identidad: nombre Borealis OS, logo en el arranque, fondo aurora, Gloock y Montserrat, colores del sistema de diseño, sin marcas de Fedora (Fedora lo exige en derivados), cero telemetría. Construcción automática y firmada en GitHub.
 **Prueba de Andrés:** pasar la máquina virtual a la imagen Borealis, ver el arranque con el logo, actualizar y volver atrás.
+✅ **Probada 2026-11-12** en "Borealis OS Test", versión `0.1.20261112.2`:
+- Imagen construida, publicada (privada) y firmada en GitHub. La máquina virtual la descarga con una clave de solo lectura (`/etc/ostree/auth.json`) y ya solo acepta imágenes firmadas (`ostree-image-signed`).
+- Logo que respira en el arranque, escritorio oscuro, fondo Aurora en el inicio de sesión. En el escritorio Aurora aparece en la lista (el usuario `alogus` ya tenía su fondo de antes; una persona nueva lo recibe solo). Se ve suave y con los tres colores.
+- Actualizar: probado (0.1 build 1 → build 2). Volver atrás: probado en la Etapa 0; con imágenes Borealis se prueba en la próxima alfa.
 
 ## Etapa 2 · Alfas 0.2 a 0.6: la ola 1 de diseño, ficha por ficha
 Una ficha = un parche = una alfa, en este orden:
