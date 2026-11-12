@@ -12,6 +12,11 @@ dnf5 -y remove plasma-welcome plasma-welcome-fedora
 dnf5 -y install julietaula-montserrat-fonts plymouth-plugin-script
 dnf5 clean all
 
+# La Barra: el navegador fijado por defecto es el Firefox que trae Fedora
+NAVEGADOR=$(cd /usr/share/applications && ls org.mozilla.firefox.desktop firefox.desktop 2>/dev/null | head -n1)
+test -n "$NAVEGADOR"
+sed -i "s/@NAVEGADOR@/${NAVEGADOR}/" /usr/share/plasma/plasmoids/org.borealis.barra/contents/config/main.xml
+
 # Los fondos y aspectos de Fedora no se pueden desinstalar (se llevarían Plasma
 # por dependencias), así que quitamos solo sus archivos.
 rm -rf /usr/share/wallpapers/Fedora /usr/share/wallpapers/F45 \

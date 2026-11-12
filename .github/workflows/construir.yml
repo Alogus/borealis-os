@@ -23,6 +23,7 @@ permissions:
 
 env:
   IMAGEN: ghcr.io/alogus/borealis-os
+  ALFA: "0.2"
 
 jobs:
   construir:
@@ -37,13 +38,20 @@ jobs:
 
       - name: Elegir número de versión
         id: version
-        run: echo "version=0.1.$(date -u +%Y%m%d).${GITHUB_RUN_NUMBER}" >> "$GITHUB_OUTPUT"
+        run: echo "version=${ALFA}.$(date -u +%Y%m%d).${GITHUB_RUN_NUMBER}" >> "$GITHUB_OUTPUT"
 
       - name: Construir la imagen
         run: |
           sudo podman build --pull=always \
             --build-arg VERSION=${{ steps.version.outputs.version }} \
             -t borealis-os:nueva .
+
+      - name: Revisar el QML de la Barra
+        continue-on-error: true
+        run: |
+          sudo podman run --rm borealis-os:nueva bash -c '
+            dnf5 -y -q install qt6-qtdeclarative-devel > /dev/null 2>&1
+            /usr/lib64/qt6/bin/qmllint -I /usr/lib64/qt6/qml /usr/share/plasma/plasmoids/org.borealis.barra/contents/ui/*.qml'
 
       - name: Publicar en ghcr.io
         if: github.event_name != 'pull_request'
@@ -52,7 +60,7 @@ jobs:
         run: |
           echo "$TOKEN" | sudo podman login ghcr.io -u "${{ github.actor }}" --password-stdin
           sudo podman push --digestfile digest borealis-os:nueva "docker://$IMAGEN:latest"
-          for t in 45 0.1 "${{ steps.version.outputs.version }}"; do
+          for t in 45 "$ALFA" "${{ steps.version.outputs.version }}"; do
             sudo podman push borealis-os:nueva "docker://$IMAGEN:$t"
           done
           echo "DIGEST=$(sudo cat digest)" >> "$GITHUB_ENV"

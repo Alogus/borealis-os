@@ -13,3 +13,21 @@ Aquí dev anota lo que no se pudo hacer como dice una ficha, o lo que se ve dist
 7. **Arranque:** el logo respira con la medida de "Preparando tu PC" (opacidad 0,75 ↔ 1, escala 1 ↔ 1,04, 2,6 s), centrado sobre `night`, a un 14 % del ancho de la pantalla. "Iniciar la versión anterior" todavía no aparece en el arranque; hoy se hace desde el menú de GRUB.
 8. **Apps:** se apagó el repositorio de apps de Fedora y queda Flathub (lo que usará la Tienda).
 9. **Firefox** viene con Fedora; le apagamos la telemetría, los estudios, Pocket y los patrocinados, y la página de inicio de Fedora.
+
+## 2026-11-12 · Alfa 0.2 · La Barra (`entregas/os-barra.md`)
+Hecho como dice la ficha: pastilla con desenfoque y borde fino, separador, apps fijadas, "+" punteado, apps abiertas sin fijar tras un separador, punto de app abierta, estados (ratón encima, foco de teclado con aro degradado, presionado), menús, mover con ratón y con teclado, tecla del logo + "T", nombres para el lector de pantalla.
+
+Provisional en esta alfa (llega con su propia ficha):
+1. **Logo:** abre el panel de apps de Plasma hasta la Alfa 0.4 (Todas las apps). El botón todavía no tiene el círculo `fill-pill` de 46 × 46 ni el aro de "Todas las apps abierta".
+2. **"+":** abre ese mismo panel. Para fijar, se arrastra una app hasta la Barra o se usa su menú. El modo "Tus apps a la mano" llega con Todas las apps.
+3. **Aura en la Barra:** por ahora está el reloj de Plasma (Aura llega en la 0.3).
+4. **Centro rápido:** por ahora es la bandeja de Plasma (wifi, sonido y batería visibles; el resto en su flecha). No tiene ficha propia todavía.
+5. **Comportamiento y borde:** queda "Siempre visible" y "Abajo". Se cambian desde Ajustes en la 0.5 (hoy, desde la edición de paneles de Plasma).
+6. **Apps fijadas por defecto:** Archivos, Navegador (Firefox) y Tienda, con los iconos de trazo del lienzo. **Diseño debe confirmar esta lista.** Cupo: 8 (distribución Equilibrada); al llenarse, "Fijar" dice "Ya no quedan lugares libres".
+7. **"Ocultar"** no está en el menú todavía: falta definir en qué se diferencia de "Dejar de fijar" (¿sigue en la primera fila de Todas las apps?).
+
+Por probar en la máquina virtual (puntos de la § 13):
+- El nombre encima de la app usa el globo de Plasma (su propio estilo y demora), no la pastilla `scrim-light` a 500 ms.
+- Separación de la Barra a los bordes: Plasma usa su propio margen al flotar; hay que medir si da 16/14.
+- Ventana maximizada: Plasma "despega" la Barra flotante y la pega al borde. Hay que ver si se puede reservar 90 px como pide la ficha.
+- Sin sombra debajo de la Barra en esta alfa.

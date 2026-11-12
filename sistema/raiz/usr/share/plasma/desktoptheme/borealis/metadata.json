@@ -1,0 +1,11 @@
+{
+    "KPlugin": {
+        "Authors": [{ "Name": "Borealis" }],
+        "Description": "El estilo de Plasma de Borealis OS. Lo que no está aquí viene de Breeze.",
+        "Id": "borealis",
+        "License": "GPL-2.0-or-later",
+        "Name": "Borealis",
+        "Version": "0.2"
+    },
+    "X-Plasma-API": "5.0"
+}
