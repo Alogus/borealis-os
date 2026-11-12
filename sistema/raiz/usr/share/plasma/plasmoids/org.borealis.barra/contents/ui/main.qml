@@ -133,9 +133,7 @@ PlasmoidItem {
         const atras = horizontal ? Qt.Key_Left : Qt.Key_Up
         const adelante = horizontal ? Qt.Key_Right : Qt.Key_Down
         if (e.key === Qt.Key_Escape) {
-            usandoTeclado = false
-            desde.focus = false
-            Plasmoid.status = PlasmaCore.Types.PassiveStatus
+            soltarTeclado(desde)
             e.accepted = true
             return
         }
@@ -150,12 +148,36 @@ PlasmoidItem {
             destino.forceActiveFocus(Qt.TabFocusReason)
     }
 
-    // Tecla del logo + "T": el foco va a la primera app fijada
+    // Plasma le da el teclado a una barra cuando la barra completa (su "contenedor")
+    // pide recibirlo, igual que con su atajo para ir al panel.
+    function pedirTeclado() {
+        Plasmoid.status = PlasmaCore.Types.AcceptingInputStatus
+        if (Plasmoid.containment)
+            Plasmoid.containment.status = PlasmaCore.Types.AcceptingInputStatus
+    }
+    function soltarTeclado(desde) {
+        usandoTeclado = false
+        if (desde)
+            desde.focus = false
+        Plasmoid.status = PlasmaCore.Types.PassiveStatus
+        if (Plasmoid.containment)
+            Plasmoid.containment.status = PlasmaCore.Types.PassiveStatus
+    }
+
+    // Tecla del logo + "T": la Barra pide el teclado y el foco va a la primera app fijada
     Connections {
         target: Plasmoid
         function onActivated() {
             raiz.usandoTeclado = true
-            Plasmoid.status = PlasmaCore.Types.AcceptingInputStatus
+            raiz.pedirTeclado()
+            enfocarPrimera.restart()
+        }
+    }
+    // Pequeña espera para que la ventana de la Barra reciba el teclado antes de enfocar
+    Timer {
+        id: enfocarPrimera
+        interval: 60
+        onTriggered: {
             const lista = raiz.fichasVisibles()
             if (lista.length > 0)
                 lista[0].forceActiveFocus(Qt.TabFocusReason)

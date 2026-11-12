@@ -36,20 +36,10 @@ reloj.writeConfig("fontFamily", "Montserrat");
 reloj.writeConfig("fontWeight", 600);
 reloj.writeConfig("fontSize", 12);
 
-// 4. Provisional: bandeja de Plasma en el lugar del Centro rápido (wifi, sonido, batería)
-var bandeja = barra.addWidget("org.kde.plasma.systemtray");
-var idBandeja = bandeja.readConfig("SystrayContainmentId");
-if (idBandeja) {
-    var dentro = desktopById(idBandeja);
-    if (dentro) {
-        dentro.currentConfigGroup = ["General"];
-        dentro.writeConfig("extraItems", ["org.kde.plasma.networkmanagement", "org.kde.plasma.volume",
-            "org.kde.plasma.battery", "org.kde.plasma.bluetooth", "org.kde.plasma.brightness",
-            "org.kde.plasma.notifications", "org.kde.plasma.devicenotifier"]);
-        dentro.writeConfig("knownItems", ["org.kde.plasma.networkmanagement", "org.kde.plasma.volume",
-            "org.kde.plasma.battery", "org.kde.plasma.bluetooth", "org.kde.plasma.brightness",
-            "org.kde.plasma.notifications", "org.kde.plasma.devicenotifier"]);
-        dentro.writeConfig("shownItems", ["org.kde.plasma.networkmanagement", "org.kde.plasma.volume",
-            "org.kde.plasma.battery"]);
-    }
-}
+// 4. Provisional, en el lugar del Centro rápido: wifi, sonido y batería de Plasma, más la
+//    campana de avisos (Aura se encargará de los avisos en la 0.3). Van sueltas y no dentro
+//    de la bandeja: los ajustes de la bandeja vienen fijos dentro de Plasma y no se pueden cambiar.
+barra.addWidget("org.kde.plasma.networkmanagement");
+barra.addWidget("org.kde.plasma.volume");
+barra.addWidget("org.kde.plasma.battery");
+barra.addWidget("org.kde.plasma.notifications");

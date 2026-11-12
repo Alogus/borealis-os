@@ -37,3 +37,6 @@ Por probar en la máquina virtual (puntos de la § 13):
 - ⚠️ **Tecla del logo + "T"** ya era un atajo de Plasma: abre el editor de mosaicos (acomodar ventanas en zonas). Se lo quitamos a ese editor, que queda sin atajo. **Diseño debe confirmar** si la tecla del logo + "T" se queda para la Barra.
 - ⚠️ El botón del logo se ve más pequeño que en el lienzo y sin su círculo: es el lanzador de Plasma, provisional hasta la 0.4.
 - ⚠️ La Barra queda muy cerca de los lados de la pantalla. Plasma usa su propio margen al flotar; los 16/14 de la ficha no se pueden fijar desde fuera. Se revisa cuando la Barra tenga su propia ventana.
+- ⚠️ **Teclado en la Barra:** el aro aparecía con tecla del logo + "T", pero las flechas y "Enter" no llegaban a la Barra. Plasma solo le da el teclado si lo pide la barra completa. Corregido en la siguiente versión; pendiente de probar.
+- ⚠️ **Bandeja:** sus ajustes vienen fijos dentro de Plasma. En lugar de la bandeja, la Barra lleva sueltas las piezas de wifi, sonido, batería y la campana de avisos. Lo que se pierde por ahora: **los iconos que algunas apps ponen en la bandeja** (por ejemplo, apps de chat). Se resuelve con el Centro rápido.
+- El reloj provisional muestra la fecha antes de la hora ("jue 12 14:42"); Aura (0.3) lo reemplaza con "10:42 · mié 11".
