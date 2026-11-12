@@ -1,0 +1,14 @@
+name: Inspeccionar la base
+# Tarea manual: muestra cómo viene Fedora Kinoite por dentro. No publica nada.
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  inspeccionar:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - name: Mirar la imagen base
+        run: |
+          podman run --rm -v "$PWD/herramientas:/h:ro,z" quay.io/fedora/fedora-kinoite:45 bash /h/inspeccionar-base.sh
