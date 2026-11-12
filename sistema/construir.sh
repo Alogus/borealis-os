@@ -13,7 +13,10 @@ dnf5 -y install julietaula-montserrat-fonts plymouth-plugin-script
 dnf5 clean all
 
 # La Barra: el navegador fijado por defecto es el Firefox que trae Fedora
-NAVEGADOR=$(cd /usr/share/applications && ls org.mozilla.firefox.desktop firefox.desktop 2>/dev/null | head -n1)
+NAVEGADOR=""
+for d in org.mozilla.firefox.desktop firefox.desktop; do
+    if [ -f "/usr/share/applications/$d" ]; then NAVEGADOR="$d"; break; fi
+done
 test -n "$NAVEGADOR"
 sed -i "s/@NAVEGADOR@/${NAVEGADOR}/" /usr/share/plasma/plasmoids/org.borealis.barra/contents/config/main.xml
 
