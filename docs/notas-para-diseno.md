@@ -74,3 +74,6 @@ Lo que en esta parte queda distinto:
 - La campana de la Barra sigue: Plasma la necesita para recibir los avisos.
 - Prueba (2026-11-12): el aviso sale arriba a la izquierda con la tarjeta Borealis ✅, pero **queda encima de Aura** y, al ser 90 % opaca, se leía Aura debajo y se veían costuras finas en las esquinas. Se cambió el fondo de avisos y paneles de Plasma a **`night` opaco**. Plasma no deja moverlos más abajo para que salgan "desde" Aura.
 - Prueba (2026-11-12, noche): ✅ sin costuras en avisos, paneles y Barra. La píldora de Aura se asomaba sobre el borde de arriba del aviso; ahora **Aura se esconde mientras hay un aviso en pantalla** y vuelve cuando se va (más cerca de "el aviso sale de Aura").
+
+**Prueba de la parte 2 (2026-11-13):** ✅ aviso arriba a la izquierda, limpio, sin costuras y sin Aura asomándose.
+- ⚠️ **Saludo:** se ve, pero Andrés lo encuentra **casi imperceptible: pasa muy rápido**. Dura 2,5 s como dice la ficha, pero sale mientras el escritorio todavía está cargando. **Para diseño:** ¿más tiempo (p. ej. 4–5 s), o que espere a que el escritorio termine de cargar, o las dos?
