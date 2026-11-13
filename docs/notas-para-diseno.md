@@ -73,3 +73,4 @@ Lo que en esta parte queda distinto:
 - El mismo aspecto lo toman los demás paneles de Plasma (wifi, sonido) y el **nombre encima de cada app de la Barra** (ahora es una pastilla `scrim-light`, como pide la ficha de la Barra).
 - La campana de la Barra sigue: Plasma la necesita para recibir los avisos.
 - Prueba (2026-11-12): el aviso sale arriba a la izquierda con la tarjeta Borealis ✅, pero **queda encima de Aura** y, al ser 90 % opaca, se leía Aura debajo y se veían costuras finas en las esquinas. Se cambió el fondo de avisos y paneles de Plasma a **`night` opaco**. Plasma no deja moverlos más abajo para que salgan "desde" Aura.
+- Prueba (2026-11-12, noche): ✅ sin costuras en avisos, paneles y Barra. La píldora de Aura se asomaba sobre el borde de arriba del aviso; ahora **Aura se esconde mientras hay un aviso en pantalla** y vuelve cuando se va (más cerca de "el aviso sale de Aura").

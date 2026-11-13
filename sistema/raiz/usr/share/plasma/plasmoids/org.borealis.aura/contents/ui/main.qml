@@ -124,6 +124,9 @@ PlasmoidItem {
         sortMode: NotificationManager.Notifications.SortByDate
     }
     readonly property var modeloAvisos: avisos
+    // Hay un aviso en pantalla (no vencido): la Aura de arriba se esconde mientras tanto,
+    // porque el aviso sale desde su lugar. En No molestar los avisos no salen.
+    readonly property bool avisoEnPantalla: avisos.activeNotificationsCount > 0 && !noMolestar
 
     function abrirAviso(fila) {
         const idx = avisos.index(fila, 0)
@@ -246,7 +249,7 @@ PlasmoidItem {
         anchors.verticalCenter: raiz.enBarra ? parent.verticalCenter : undefined
         anchors.top: raiz.enBarra ? undefined : parent.top
         visible: !raiz.enBarra || raiz.tapada || raiz.anchoEnBarra > 1
-        opacity: raiz.enBarra ? (raiz.tapada ? 1 : 0) : (ventanaAmpliada.visible ? 0 : 1)
+        opacity: raiz.enBarra ? (raiz.tapada ? 1 : 0) : (ventanaAmpliada.visible || raiz.avisoEnPantalla ? 0 : 1)
         Behavior on opacity { NumberAnimation { duration: 200 } }
         onClic: raiz.alternarAmpliada()
     }
