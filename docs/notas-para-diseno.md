@@ -85,3 +85,9 @@ Pendiente o distinto:
 - **Al cambiar de canción**, Aura todavía no crece 4 s con la carátula.
 - Temporizador, cronómetro y llamada (prioridades 1–3 del espacio de estado): no hay de dónde leerlos todavía (no hay app de reloj de Borealis).
 - EN CURSO muestra hasta 2 tareas a la vez.
+
+## 2026-11-13 · PAUSA del trabajo visual (pedido de diseño)
+Diseño va a dibujar y aprobar en el lienzo todo lo que entra en la beta. Dev no sigue con la parte visual hasta recibir las fichas revisadas (incluida una nueva `os-aura.md` y `os-parche-proporciones.md`).
+- La **parte 3 de Aura** (música y tareas) quedó construida pero **sin probar**; se revisa contra la ficha nueva.
+- Avisos, lo no visual: **recibir los avisos del sistema, la fila de espera, el filtro en pantalla completa y el tiempo configurable necesitan el Servicio Aura** (programa propio en C++). Hoy los recibe Plasma; **no está avanzado**, así que no se empezó. Es lo primero a planear al retomar.
+- Hecho: si una app no trae nombre de verdad (como `notify-send`), la lista de Aura la trata como "sin nombre" y no muestra el nombre técnico. Las ventanitas de Plasma (provisionales) sí lo siguen mostrando y no se puede cambiar.

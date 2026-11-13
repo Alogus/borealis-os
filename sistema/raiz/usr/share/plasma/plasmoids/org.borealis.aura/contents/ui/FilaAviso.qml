@@ -11,10 +11,17 @@ Item {
     required property int index
     property var aura
 
-    readonly property string titulo: model.applicationName || model.summary || ""
+    // Si la app no trae un nombre de verdad (p. ej. notify-send), se guarda como "sin nombre":
+    // nunca se muestra el nombre técnico.
+    readonly property var nombresTecnicos: ["notify-send", "notify-send.sh", "dunstify", "gdbus", "dbus-send"]
+    readonly property string app: {
+        const n = (model.applicationName || "").trim()
+        return nombresTecnicos.indexOf(n.toLowerCase()) === -1 ? n : ""
+    }
+    readonly property string titulo: app || model.summary || ""
     readonly property string texto: {
         const cuerpo = (model.body || "").replace(/<[^>]*>/g, "").replace(/\s+/g, " ").trim()
-        const resumen = model.applicationName ? (model.summary || "") : ""
+        const resumen = app ? (model.summary || "") : ""
         return resumen && cuerpo ? resumen + " · " + cuerpo : (resumen || cuerpo)
     }
 
