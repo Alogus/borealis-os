@@ -1,0 +1,325 @@
+/*
+ * Borealis OS · Aura ampliada (ficha os-aura § 4).
+ * Crece desde la píldora hasta 520 × 604 (520 ms, curva de entrada). Arriba: anclada a la
+ * esquina superior izquierda de Aura. En la Barra: hacia arriba, anclada a su esquina
+ * inferior derecha, 12 px por encima de la Barra. Detrás, el escritorio entra en Enfoque.
+ */
+import QtQuick
+import org.kde.kirigami as Kirigami
+
+Item {
+    id: amp
+
+    property var aura
+    property rect desde: Qt.rect(64, 28, 384, 52)   // la píldora, en coordenadas de la pantalla
+    property bool haciaArriba: false
+    property bool abierta: false
+    signal cerrada()
+
+    readonly property bool sinMovimiento: aura ? aura.sinMovimiento : false
+    readonly property int ancho: 520
+    readonly property int alto: 604
+    readonly property rect hasta: haciaArriba
+        ? Qt.rect(desde.x + desde.width - ancho, desde.y - 9 - 12 - alto, ancho, alto)
+        : Qt.rect(desde.x, desde.y, ancho, alto)
+    // Cómo era la hora en la píldora (para que crezca desde ahí)
+    readonly property int horaTamanoInicial: haciaArriba ? 17 : 22
+    readonly property int horaXInicial: haciaArriba ? 18 : 24
+
+    anchors.fill: parent
+    focus: true
+
+    function abrir() {
+        cerrarDespues.stop()
+        abierta = true
+        amp.forceActiveFocus()
+    }
+    function cerrar() {
+        if (!abierta)
+            return
+        abierta = false
+        cerrarDespues.restart()
+    }
+    // Cerrar: las secciones se van (120 ms); a los 90 ms Aura vuelve a la píldora (320 ms)
+    Timer {
+        id: cerrarDespues
+        interval: amp.sinMovimiento ? 160 : 90 + 320
+        onTriggered: amp.cerrada()
+    }
+
+    Keys.onEscapePressed: cerrar()
+
+    // --- Enfoque: velo rgba(23,21,25,0.6) (el desenfoque lo pone la ventana) ---------
+    Rectangle {
+        anchors.fill: parent
+        color: Qt.rgba(23 / 255, 21 / 255, 25 / 255, 0.6)
+        opacity: amp.abierta ? 1 : 0
+        Behavior on opacity { NumberAnimation { duration: amp.abierta ? 380 : 260 } }
+        MouseArea {
+            anchors.fill: parent
+            onClicked: amp.cerrar()      // clic fuera cierra
+        }
+    }
+
+    // --- El panel que crece desde la píldora -------------------------------------------------
+    Rectangle {
+        id: panel
+
+        x: amp.desde.x
+        y: amp.desde.y
+        width: amp.desde.width
+        height: amp.desde.height
+        radius: 26
+        clip: true
+        color: Qt.rgba(23 / 255, 21 / 255, 25 / 255, amp.abierta ? 0.9 : 0.55)
+        border.width: 1
+        border.color: Qt.rgba(1, 1, 1, 0.14)
+        Behavior on color { ColorAnimation { duration: amp.abierta ? 520 : 320 } }
+
+        states: State {
+            name: "abierta"
+            when: amp.abierta
+            PropertyChanges {
+                panel.x: amp.hasta.x
+                panel.y: amp.hasta.y
+                panel.width: amp.hasta.width
+                panel.height: amp.hasta.height
+                panel.radius: 28
+                hora.x: 24
+                hora.y: 22
+                hora.tamano: 44
+            }
+        }
+        transitions: [
+            Transition {
+                to: "abierta"
+                NumberAnimation {
+                    properties: "x,y,width,height,radius,tamano"
+                    duration: amp.sinMovimiento ? 0 : 520
+                    easing.type: Easing.BezierSpline
+                    easing.bezierCurve: [0.22, 1, 0.36, 1, 1, 1]
+                }
+            },
+            Transition {
+                from: "abierta"
+                SequentialAnimation {
+                    PauseAnimation { duration: amp.sinMovimiento ? 0 : 90 }
+                    NumberAnimation {
+                        properties: "x,y,width,height,radius,tamano"
+                        duration: amp.sinMovimiento ? 0 : 320
+                        easing.type: Easing.BezierSpline
+                        easing.bezierCurve: [0.4, 0, 0.2, 1, 1, 1]
+                    }
+                }
+            }
+        ]
+
+        // Lo que tenía la píldora (fecha) se desvanece en 160 ms
+        Text {
+            x: hora.x + hora.width + 24
+            anchors.verticalCenter: hora.verticalCenter
+            opacity: amp.abierta ? 0 : 1
+            Behavior on opacity { NumberAnimation { duration: 160 } }
+            text: amp.haciaArriba ? amp.aura.fechaCorta : amp.aura.fechaLarga
+            font.family: "Montserrat"
+            font.pixelSize: amp.haciaArriba ? 15 : 16
+            font.weight: Font.Medium
+            color: Qt.rgba(1, 1, 1, 0.74)
+        }
+
+        // La hora sube y crece de 22 a 44
+        Text {
+            id: hora
+            x: amp.horaXInicial
+            y: (amp.desde.height - height) / 2
+            property real tamano: amp.horaTamanoInicial
+            text: amp.aura.hora
+            font.family: "Montserrat"
+            font.pixelSize: Math.round(tamano)
+            font.weight: Font.Bold
+            color: "white"
+        }
+
+        // --- 1. Cabecera: fecha y "Esc" · Cerrar -------------------------------------
+        Seccion {
+            id: cabecera
+            x: 0
+            y: 0
+            width: amp.ancho
+            height: 80
+            mostrar: amp.abierta
+            retraso: 160
+            sinMovimiento: amp.sinMovimiento
+
+            Text {
+                x: hora.x + hora.width + 16
+                y: 36
+                text: amp.aura.fechaLarga
+                font.family: "Montserrat"
+                font.pixelSize: 15
+                font.weight: Font.Medium
+                color: Qt.rgba(1, 1, 1, 0.74)
+            }
+            Pastilla {
+                x: amp.ancho - 22 - width
+                y: 22
+                alto: 34
+                atajo: "Esc"
+                texto: "Cerrar"
+                onClic: amp.cerrar()
+            }
+        }
+
+        // --- 2. Widgets: Tu día (el clima llega cuando elijas tu ciudad) ---------------
+        Seccion {
+            x: 22
+            y: 88
+            width: amp.ancho - 44
+            height: 104
+            mostrar: amp.abierta
+            retraso: 160
+            sinMovimiento: amp.sinMovimiento
+
+            Rectangle {
+                anchors.fill: parent
+                radius: 20
+                color: Qt.rgba(1, 1, 1, 0.07)
+
+                Column {
+                    anchors.left: parent.left
+                    anchors.leftMargin: 22
+                    anchors.verticalCenter: parent.verticalCenter
+                    spacing: 6
+                    Text {
+                        text: "TU DÍA"
+                        font.family: "Montserrat"
+                        font.pixelSize: 12
+                        font.weight: Font.Bold
+                        font.letterSpacing: 12 * 0.08
+                        color: "#b79cfe"
+                    }
+                    Text {
+                        text: "Hoy no tienes nada más en el calendario."
+                        font.family: "Montserrat"
+                        font.pixelSize: 16
+                        font.weight: Font.Bold
+                        color: "white"
+                    }
+                }
+            }
+        }
+
+        // --- 4. AVISOS · <n> y Limpiar ------------------------------------------------
+        Seccion {
+            id: seccionAvisos
+            x: 22
+            y: 216
+            width: amp.ancho - 44
+            height: pie.y - 14 - y
+            mostrar: amp.abierta
+            retraso: 280
+            sinMovimiento: amp.sinMovimiento
+
+            Text {
+                id: tituloAvisos
+                text: "AVISOS · " + amp.aura.modeloAvisos.count
+                font.family: "Montserrat"
+                font.pixelSize: 13
+                font.weight: Font.Bold
+                font.letterSpacing: 13 * 0.08
+                color: "#fe9565"
+            }
+            Text {
+                id: limpiar
+                visible: amp.aura.modeloAvisos.count > 0
+                anchors.right: parent.right
+                anchors.baseline: tituloAvisos.baseline
+                text: "Limpiar"
+                font.family: "Montserrat"
+                font.pixelSize: 13
+                font.weight: Font.DemiBold
+                color: zonaLimpiar.containsMouse || activeFocus ? "white" : Qt.rgba(1, 1, 1, 0.74)
+                activeFocusOnTab: true
+                Accessible.role: Accessible.Button
+                Accessible.name: "Limpiar avisos"
+                Keys.onReturnPressed: amp.aura.limpiarAvisos()
+                MouseArea {
+                    id: zonaLimpiar
+                    anchors.fill: parent
+                    anchors.margins: -8
+                    hoverEnabled: true
+                    onClicked: amp.aura.limpiarAvisos()
+                }
+            }
+
+            ListView {
+                id: lista
+                anchors.top: tituloAvisos.bottom
+                anchors.topMargin: 12
+                anchors.left: parent.left
+                anchors.right: parent.right
+                anchors.bottom: parent.bottom
+                anchors.leftMargin: -10
+                anchors.rightMargin: -10
+                clip: true
+                spacing: 4
+                model: amp.aura.modeloAvisos
+                delegate: FilaAviso { aura: amp.aura }
+                boundsBehavior: Flickable.StopAtBounds
+            }
+            Text {
+                visible: amp.aura.modeloAvisos.count === 0
+                anchors.top: tituloAvisos.bottom
+                anchors.topMargin: 18
+                text: "No tienes avisos nuevos."
+                font.family: "Montserrat"
+                font.pixelSize: 14
+                font.weight: Font.Medium
+                color: Qt.rgba(1, 1, 1, 0.74)
+            }
+        }
+
+        // --- 5. Pie: No molestar ----------------------------------------------------------
+        Seccion {
+            id: pie
+            x: 22
+            y: amp.alto - 18 - 36
+            width: amp.ancho - 44
+            height: 36
+            mostrar: amp.abierta
+            retraso: 340
+            sinMovimiento: amp.sinMovimiento
+
+            Rectangle {
+                y: -14
+                width: parent.width
+                height: 1
+                color: Qt.rgba(1, 1, 1, 0.14)
+            }
+            Row {
+                anchors.verticalCenter: parent.verticalCenter
+                spacing: 10
+                Luna { anchors.verticalCenter: parent.verticalCenter }
+                Text {
+                    anchors.verticalCenter: parent.verticalCenter
+                    text: amp.aura.noMolestar
+                          ? "No molestar hasta las " + Qt.formatTime(amp.aura.noMolestarHasta, "H:mm")
+                          : "No molestar"
+                    font.family: "Montserrat"
+                    font.pixelSize: 14
+                    font.weight: Font.DemiBold
+                    color: "white"
+                }
+            }
+            Row {
+                anchors.right: parent.right
+                anchors.verticalCenter: parent.verticalCenter
+                spacing: 8
+                Pastilla { visible: !amp.aura.noMolestar; texto: "30 min"; onClic: amp.aura.activarNoMolestar(30) }
+                Pastilla { visible: !amp.aura.noMolestar; texto: "1 h"; onClic: amp.aura.activarNoMolestar(60) }
+                Pastilla { visible: !amp.aura.noMolestar; texto: "Hasta mañana"; onClic: amp.aura.activarNoMolestar(0) }
+                Pastilla { visible: amp.aura.noMolestar; texto: "Terminar"; onClic: amp.aura.terminarNoMolestar() }
+            }
+        }
+    }
+}

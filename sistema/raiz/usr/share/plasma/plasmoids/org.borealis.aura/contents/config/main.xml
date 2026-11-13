@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<kcfg xmlns="http://www.kde.org/standards/kcfg/1.0"
+      xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+      xsi:schemaLocation="http://www.kde.org/standards/kcfg/1.0 http://www.kde.org/standards/kcfg/1.0/kcfg.xsd">
+  <kcfgfile name=""/>
+  <group name="General">
+    <!-- Ajustes › Escritorio y Barra › AURA › "Saludo al entrar" -->
+    <entry name="saludo" type="Bool"><default>true</default></entry>
+    <!-- Día del último saludo (aaaa-mm-dd): se saluda solo en el primer inicio de sesión del día -->
+    <entry name="ultimoSaludo" type="String"><default></default></entry>
+  </group>
+</kcfg>

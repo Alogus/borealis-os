@@ -5,6 +5,10 @@ for (var j = 0; j < escritorios.length; j++) {
     escritorios[j].wallpaperPlugin = "org.kde.image";
     escritorios[j].currentConfigGroup = ["Wallpaper", "org.kde.image", "General"];
     escritorios[j].writeConfig("Image", "file:///usr/share/wallpapers/Aurora/");
+    // Aura arriba a la izquierda, en (64, 28). Tecla del logo + N abre Aura ampliada.
+    var aura = escritorios[j].addWidget("org.borealis.aura", 64, 28, 600, 60);
+    if (j === 0)
+        aura.globalShortcut = "Meta+N";
 }
 
 // La Barra: abajo, flotante, 64 de alto, siempre visible
@@ -25,16 +29,8 @@ logo.globalShortcut = "Alt+F1";
 var apps = barra.addWidget("org.borealis.barra");
 apps.globalShortcut = "Meta+T";
 
-// 3. Provisional: reloj de Plasma hasta que llegue Aura (Alfa 0.3). En una línea: "10:42 · mié 11"
-var reloj = barra.addWidget("org.kde.plasma.digitalclock");
-reloj.currentConfigGroup = ["Appearance"];
-reloj.writeConfig("dateDisplayFormat", 1);          // fecha al lado de la hora
-reloj.writeConfig("dateFormat", "custom");
-reloj.writeConfig("customDateFormat", "ddd d");
-reloj.writeConfig("autoFontAndSize", false);
-reloj.writeConfig("fontFamily", "Montserrat");
-reloj.writeConfig("fontWeight", 600);
-reloj.writeConfig("fontSize", 12);
+// 3. Aura en la Barra: aparece con hora y fecha cuando una ventana tapa la Aura de arriba
+barra.addWidget("org.borealis.aura");
 
 // 4. Provisional, en el lugar del Centro rápido: wifi, sonido y batería de Plasma, más la
 //    campana de avisos (Aura se encargará de los avisos en la 0.3). Van sueltas y no dentro

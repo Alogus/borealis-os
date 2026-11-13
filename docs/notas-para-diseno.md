@@ -49,3 +49,17 @@ Por probar en la máquina virtual (puntos de la § 13):
 - ⚠️ En ese modo pegado, el **punto de app abierta queda fuera de la pantalla**. Si se acepta el modo pegado, propongo poner el punto dentro de la ficha, abajo.
 - Una rayita lila aparece arriba del logo (probablemente del panel de apps provisional de Plasma). Se va con Todas las apps (0.4).
 - Sin probar todavía: escala de pantalla 125 % y 150 %, y los bordes Arriba/Izquierda/Derecha (llegan con Ajustes, 0.5).
+
+## 2026-11-12 · Alfa 0.3 · Aura (`entregas/os-aura.md`), parte 1 de 4
+La ficha se construye en cuatro partes para que cada prueba sea corta: (1) Aura arriba, viaje a la Barra, saludo, Aura ampliada, lista de avisos y No molestar · (2) avisos que salen de Aura con contador · (3) música y tareas con aro de progreso · (4) privacidad.
+
+Decisiones de dev que diseño debe confirmar:
+1. **Clima apagado hasta que la persona elija su ciudad.** Consultar el clima es ir a internet (Open-Meteo); por la regla de cero telemetría no se hace sin que la persona lo pida. Mientras tanto Aura muestra "hora · fecha" (lo que la ficha pide con el clima apagado) y en Aura ampliada **no sale la tarjeta de Clima**: Tu día ocupa todo el ancho. La ciudad se elige en la Bienvenida o en Ajustes.
+2. **Tu día:** el calendario local está "por definir" en la ficha. Por ahora siempre dice "Hoy no tienes nada más en el calendario."
+3. **Hora en 24 horas** ("14:42"). Si diseño prefiere seguir el formato del país (p. ej. "2:42 p. m."), se cambia en una línea.
+4. **Saludo:** usa el primer nombre de la cuenta. Tamaño no definido en la ficha; va en 18/600.
+
+Lo que en esta parte queda distinto:
+- Los avisos todavía salen en las ventanitas de Plasma (y sigue la campana en la Barra). Aura ampliada ya los lista. La parte 2 los reemplaza.
+- Sin sombra debajo de la Aura de arriba.
+- "Todas las apps abierta" todavía no baja Aura a la Barra (el panel de apps es de Plasma; llega con la 0.4).

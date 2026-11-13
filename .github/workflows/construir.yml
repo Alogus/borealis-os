@@ -23,7 +23,7 @@ permissions:
 
 env:
   IMAGEN: ghcr.io/alogus/borealis-os
-  ALFA: "0.2"
+  ALFA: "0.3"
 
 jobs:
   construir:
@@ -46,12 +46,12 @@ jobs:
             --build-arg VERSION=${{ steps.version.outputs.version }} \
             -t borealis-os:nueva .
 
-      - name: Revisar el QML de la Barra
+      - name: Revisar el QML (Barra y Aura)
         continue-on-error: true
         run: |
           sudo podman run --rm borealis-os:nueva bash -c '
             dnf5 -y -q install qt6-qtdeclarative-devel > /dev/null 2>&1
-            /usr/lib64/qt6/bin/qmllint -I /usr/lib64/qt6/qml /usr/share/plasma/plasmoids/org.borealis.barra/contents/ui/*.qml'
+            /usr/lib64/qt6/bin/qmllint -I /usr/lib64/qt6/qml /usr/share/plasma/plasmoids/org.borealis.barra/contents/ui/*.qml /usr/share/plasma/plasmoids/org.borealis.aura/contents/ui/*.qml'
 
       - name: Publicar en ghcr.io
         if: github.event_name != 'pull_request'

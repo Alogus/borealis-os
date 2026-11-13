@@ -1,0 +1,14 @@
+{
+    "KPackageStructure": "Plasma/Applet",
+    "KPlugin": {
+        "Authors": [{ "Name": "Borealis" }],
+        "Category": "Date and Time",
+        "Description": "Lo que pasa en tu PC: hora, fecha, avisos y No molestar",
+        "Icon": "borealis-logo",
+        "Id": "org.borealis.aura",
+        "License": "GPL-2.0-or-later",
+        "Name": "Aura",
+        "Version": "0.3"
+    },
+    "X-Plasma-API-Minimum-Version": "6.0"
+}
