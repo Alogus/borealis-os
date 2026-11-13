@@ -63,3 +63,5 @@ Lo que en esta parte queda distinto:
 - Los avisos todavía salen en las ventanitas de Plasma (y sigue la campana en la Barra). Aura ampliada ya los lista. La parte 2 los reemplaza.
 - Sin sombra debajo de la Aura de arriba.
 - "Todas las apps abierta" todavía no baja Aura a la Barra (el panel de apps es de Plasma; llega con la 0.4).
+
+**Prueba de la parte 1 (2026-11-12):** ✅ Aura arriba con hora · fecha · ✅ baja a la Barra al tapar su lugar (Andrés: "la microinteracción es buena") · ✅ Aura ampliada desde el escritorio y desde la Barra · ✅ aviso en la lista, "×" al pasar el ratón · ✅ No molestar con luna, "quedan 30 min" y borde Lily. Pendiente: ver el saludo al primer inicio del día siguiente (el primer saludo quedó detrás de Konsole).
