@@ -28,7 +28,7 @@ La imagen mínima con identidad: nombre Borealis OS, logo en el arranque, fondo 
 
 ## Etapa 2 · Alfas 0.2 a 0.6: la ola 1 de diseño, ficha por ficha
 Una ficha = un parche = una alfa, en este orden:
-1. `entregas/os-barra.md` → 0.2
+1. `entregas/os-barra.md` → 0.2 ✅ **Probada 2026-11-12** (con piezas provisionales y diferencias anotadas en `notas-para-diseno.md`)
 2. `entregas/os-aura.md` → 0.3
 3. `entregas/os-todas-las-apps.md` → 0.4
 4. `entregas/os-ajustes.md` (Ajustes v1) → 0.5

@@ -40,3 +40,12 @@ Por probar en la máquina virtual (puntos de la § 13):
 - ⚠️ **Teclado en la Barra:** el aro aparecía con tecla del logo + "T", pero las flechas y "Enter" no llegaban a la Barra. Plasma solo le da el teclado si lo pide la barra completa. Corregido en la siguiente versión; pendiente de probar.
 - ⚠️ **Bandeja:** sus ajustes vienen fijos dentro de Plasma. En lugar de la bandeja, la Barra lleva sueltas las piezas de wifi, sonido, batería y la campana de avisos. Lo que se pierde por ahora: **los iconos que algunas apps ponen en la bandeja** (por ejemplo, apps de chat). Se resuelve con el Centro rápido.
 - El reloj provisional muestra la fecha antes de la hora ("jue 12 14:42"); Aura (0.3) lo reemplaza con "10:42 · mié 11".
+
+**Prueba final de la 0.2 (2026-11-12):**
+- ✅ Teclado: tecla del logo + "T", flechas y "Enter" funcionan (Plasma tarda un poco en responder dentro de la máquina virtual; se mide de verdad en hardware real, Alfa 0.8).
+- ✅ Tecla del logo abre el panel de apps. Derecha: red, sonido, batería y avisos.
+- ✅ Ventana maximizada: llega hasta el borde de la Barra y no queda tapada.
+- ⚠️ **Con una ventana maximizada la Barra deja de flotar**: Plasma la pega al borde de la pantalla y pierde la forma de pastilla. La ficha pide que siga flotando y reserve 90 px. Para eso la Barra necesita su propia ventana en vez del panel de Plasma. **Decidir si vale la pena** (es trabajo grande) o si se acepta el comportamiento de Plasma.
+- ⚠️ En ese modo pegado, el **punto de app abierta queda fuera de la pantalla**. Si se acepta el modo pegado, propongo poner el punto dentro de la ficha, abajo.
+- Una rayita lila aparece arriba del logo (probablemente del panel de apps provisional de Plasma). Se va con Todas las apps (0.4).
+- Sin probar todavía: escala de pantalla 125 % y 150 %, y los bordes Arriba/Izquierda/Derecha (llegan con Ajustes, 0.5).
