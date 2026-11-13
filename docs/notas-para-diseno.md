@@ -77,3 +77,11 @@ Lo que en esta parte queda distinto:
 
 **Prueba de la parte 2 (2026-11-13):** ✅ aviso arriba a la izquierda, limpio, sin costuras y sin Aura asomándose.
 - ⚠️ **Saludo:** se ve, pero Andrés lo encuentra **casi imperceptible: pasa muy rápido**. Dura 2,5 s como dice la ficha, pero sale mientras el escritorio todavía está cargando. **Para diseño:** ¿más tiempo (p. ej. 4–5 s), o que espere a que el escritorio termine de cargar, o las dos?
+
+### Aura, parte 3: lo que suena y tareas en curso
+Hecho: aro de progreso con el degradado en el borde de Aura (arriba y en la Barra) · espacio de estado arriba con las tres barras Lily y "Canción · Artista" (máx. 200 px) · EN CURSO en Aura ampliada con la tarea ("… · 62 %" y barra dúo) y la música (carátula, Anterior · Pausar · Siguiente).
+Pendiente o distinto:
+- **Al terminar una tarea**, la tarjeta "Krita se instaló · Abrir" todavía no sale; Plasma muestra su propio aviso de tarea terminada. Llega con la Tienda (nuestras apps avisan) o con el Servicio Aura.
+- **Al cambiar de canción**, Aura todavía no crece 4 s con la carátula.
+- Temporizador, cronómetro y llamada (prioridades 1–3 del espacio de estado): no hay de dónde leerlos todavía (no hay app de reloj de Borealis).
+- EN CURSO muestra hasta 2 tareas a la vez.

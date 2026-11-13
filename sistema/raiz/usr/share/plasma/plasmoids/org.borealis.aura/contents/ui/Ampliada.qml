@@ -209,11 +209,56 @@ Item {
             }
         }
 
+        // --- 3. EN CURSO: tareas y lo que suena (si no hay nada, no aparece) ------------
+        Seccion {
+            id: enCurso
+            readonly property bool hay: amp.aura.tareasActivas > 0 || amp.aura.hayMusica
+            readonly property int filas: Math.min(amp.aura.tareasActivas, 2) + (amp.aura.hayMusica ? 1 : 0)
+            x: 22
+            y: 216
+            width: amp.ancho - 44
+            height: hay ? 22 + 12 + filas * 52 + Math.max(0, filas - 1) * 12 : 0
+            visible: hay
+            mostrar: amp.abierta && hay
+            retraso: 220
+            sinMovimiento: amp.sinMovimiento
+
+            Text {
+                id: tituloEnCurso
+                text: "EN CURSO"
+                font.family: "Montserrat"
+                font.pixelSize: 13
+                font.weight: Font.Bold
+                font.letterSpacing: 13 * 0.08
+                color: "#e99794"
+            }
+            Column {
+                anchors.top: tituloEnCurso.bottom
+                anchors.topMargin: 12
+                width: parent.width
+                spacing: 12
+                ListView {
+                    width: parent.width
+                    height: Math.min(amp.aura.tareasActivas, 2) * 52 + (Math.min(amp.aura.tareasActivas, 2) > 1 ? 12 : 0)
+                    visible: amp.aura.tareasActivas > 0
+                    interactive: false
+                    spacing: 12
+                    model: amp.aura.modeloTareas
+                    delegate: FilaTarea { aura: amp.aura }
+                }
+                FilaMusica {
+                    width: parent.width
+                    visible: amp.aura.hayMusica
+                    aura: amp.aura
+                }
+            }
+        }
+
         // --- 4. AVISOS · <n> y Limpiar ------------------------------------------------
         Seccion {
             id: seccionAvisos
             x: 22
-            y: 216
+            y: enCurso.hay ? enCurso.y + enCurso.height + 24 : 216
             width: amp.ancho - 44
             height: pie.y - 14 - y
             mostrar: amp.abierta

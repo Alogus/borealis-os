@@ -1,0 +1,80 @@
+/*
+ * Borealis OS · Aro de progreso de Aura (ficha os-aura § 8).
+ * Mientras hay tareas en curso, el borde (2 px) se llena con el degradado Borealis
+ * en el sentido del reloj, desde arriba al centro. Riel en `line`. Varias tareas: promedio.
+ */
+import QtQuick
+import QtQuick.Shapes
+import QtQuick.Effects
+
+Item {
+    id: aro
+
+    property real progreso: 0       // de 0 a 1
+    property real radio: height / 2
+    readonly property real grosor: 2
+
+    // Rectángulo redondeado por dentro del borde, empezando arriba al centro
+    readonly property real w: width - grosor
+    readonly property real h: height - grosor
+    readonly property real r: Math.min(radio - grosor / 2, h / 2, w / 2)
+    readonly property real o: grosor / 2
+    readonly property real perimetro: 2 * (w - 2 * r) + 2 * (h - 2 * r) + 2 * Math.PI * r
+    readonly property string camino:
+          "M" + (o + w / 2) + " " + o
+        + " H" + (o + w - r)
+        + " A" + r + " " + r + " 0 0 1 " + (o + w) + " " + (o + r)
+        + " V" + (o + h - r)
+        + " A" + r + " " + r + " 0 0 1 " + (o + w - r) + " " + (o + h)
+        + " H" + (o + r)
+        + " A" + r + " " + r + " 0 0 1 " + o + " " + (o + h - r)
+        + " V" + (o + r)
+        + " A" + r + " " + r + " 0 0 1 " + (o + r) + " " + o
+        + " H" + (o + w / 2)
+
+    // Riel
+    Rectangle {
+        anchors.fill: parent
+        radius: aro.radio
+        color: "transparent"
+        border.width: aro.grosor
+        border.color: Qt.rgba(1, 1, 1, 0.14)
+    }
+
+    // Lo recorrido: el trazo hace de máscara para el degradado
+    Shape {
+        id: trazo
+        anchors.fill: parent
+        visible: false
+        layer.enabled: true
+        preferredRendererType: Shape.CurveRenderer
+        ShapePath {
+            strokeColor: "white"
+            strokeWidth: aro.grosor
+            fillColor: "transparent"
+            capStyle: ShapePath.FlatCap
+            strokeStyle: ShapePath.DashLine
+            // el patrón se mide en grosores de trazo
+            dashPattern: [Math.max(0.001, aro.perimetro * Math.min(1, Math.max(0, aro.progreso)) / aro.grosor), 100000]
+            PathSvg { path: aro.camino }
+        }
+    }
+    Rectangle {
+        id: degradado
+        anchors.fill: parent
+        visible: false
+        layer.enabled: true
+        gradient: Gradient {
+            orientation: Gradient.Horizontal
+            GradientStop { position: 0; color: "#b79cfe" }
+            GradientStop { position: 0.55; color: "#e99794" }
+            GradientStop { position: 1; color: "#fe9565" }
+        }
+    }
+    MultiEffect {
+        anchors.fill: parent
+        source: degradado
+        maskEnabled: true
+        maskSource: trazo
+    }
+}

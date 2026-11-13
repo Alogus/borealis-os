@@ -44,6 +44,14 @@ Item {
                     : Qt.rgba(1, 1, 1, 0.14)
     }
 
+    // Aro de progreso: tareas en curso
+    Aro {
+        anchors.fill: parent
+        radio: pildora.vertical ? 23 : height / 2
+        visible: pildora.aura.tareasActivas > 0
+        progreso: pildora.aura.progreso
+    }
+
     component Punto: Rectangle {
         width: 4
         height: 4
@@ -83,6 +91,25 @@ Item {
                 text: pildora.aura.hora
                 font.pixelSize: pildora.enBarra ? 17 : 22
                 font.weight: Font.Bold
+            }
+            // Espacio de estado: lo que suena, en lugar del clima (máx. 200 px). En la Barra no cambia.
+            Punto { visible: estado.visible }
+            Row {
+                id: estado
+                visible: !pildora.enBarra && pildora.aura.hayMusica
+                anchors.verticalCenter: parent.verticalCenter
+                spacing: 8
+                Barras {
+                    anchors.verticalCenter: parent.verticalCenter
+                    moviendo: pildora.aura.suena && !pildora.aura.sinMovimiento
+                }
+                Texto {
+                    width: Math.min(implicitWidth, 200 - 22)
+                    elide: Text.ElideRight
+                    text: pildora.aura.queSuena
+                    font.pixelSize: 16
+                    font.weight: Font.DemiBold
+                }
             }
             Punto {}
             Texto {

@@ -14,6 +14,7 @@ import org.kde.coreaddons as KCoreAddons
 import org.kde.notificationmanager as NotificationManager
 import org.kde.taskmanager as TaskManager
 import org.kde.plasma.private.kicker as Kicker
+import org.kde.plasma.private.mpris as Mpris
 
 PlasmoidItem {
     id: raiz
@@ -144,6 +145,30 @@ PlasmoidItem {
         if (h < 24) return h + " h"
         return h < 48 ? "ayer" : Qt.formatDate(fecha, "d MMM")
     }
+
+    // --- Lo que suena (MPRIS: cualquier reproductor) -----------------------------------------
+    Mpris.Mpris2Model { id: mpris }
+    readonly property var reproductor: mpris.currentPlayer
+    readonly property bool suena: !!reproductor && reproductor.playbackStatus === Mpris.PlaybackStatus.Playing
+    readonly property string cancion: reproductor ? (reproductor.track || "") : ""
+    readonly property string artista: reproductor ? (reproductor.artist || "") : ""
+    // Hay música "en curso" si suena o está en pausa con una canción cargada
+    readonly property bool hayMusica: !!reproductor && cancion !== ""
+        && reproductor.playbackStatus !== Mpris.PlaybackStatus.Stopped
+    readonly property string queSuena: artista ? cancion + " · " + artista : cancion
+
+    // --- Tareas en curso (las que informan su progreso a KDE) --------------------------------
+    NotificationManager.Notifications {
+        id: trabajos
+        showNotifications: false
+        showJobs: true
+        showExpired: false
+        showDismissed: true
+        groupMode: NotificationManager.Notifications.GroupDisabled
+    }
+    readonly property var modeloTareas: trabajos
+    readonly property int tareasActivas: trabajos.activeJobsCount
+    readonly property real progreso: trabajos.jobsPercentage / 100
 
     // --- ¿Una ventana tapa la Aura de arriba? Entonces Aura baja a la Barra -----------------
     TaskManager.VirtualDesktopInfo { id: escritorios }
