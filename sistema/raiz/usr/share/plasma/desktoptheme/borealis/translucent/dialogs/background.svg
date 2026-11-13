@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="110" height="50" viewBox="0 0 110 50">
+  <!-- Paneles y avisos de Plasma: scrim-panel 90 %, borde line, esquinas redondas -->
+  <g id="topleft"><path d="M0 24 A24 24 0 0 1 24 0 V24 Z" fill="#171519" fill-opacity="0.9"/><path d="M0.5 24 A23.5 23.5 0 0 1 24 0.5" fill="none" stroke="#ffffff" stroke-opacity="0.14" stroke-width="1"/></g>
+  <g id="top"><rect x="24" y="0" width="2" height="24" fill="#171519" fill-opacity="0.9"/><rect x="24" y="0" width="2" height="1" fill="#ffffff" fill-opacity="0.14"/></g>
+  <g id="topright"><path d="M26 0 A24 24 0 0 1 50 24 H26 Z" fill="#171519" fill-opacity="0.9"/><path d="M26 0.5 A23.5 23.5 0 0 1 49.5 24" fill="none" stroke="#ffffff" stroke-opacity="0.14" stroke-width="1"/></g>
+  <g id="left"><rect x="0" y="24" width="24" height="2" fill="#171519" fill-opacity="0.9"/><rect x="0" y="24" width="1" height="2" fill="#ffffff" fill-opacity="0.14"/></g>
+  <rect id="center" x="24" y="24" width="2" height="2" fill="#171519" fill-opacity="0.9"/>
+  <g id="right"><rect x="26" y="24" width="24" height="2" fill="#171519" fill-opacity="0.9"/><rect x="49" y="24" width="1" height="2" fill="#ffffff" fill-opacity="0.14"/></g>
+  <g id="bottomleft"><path d="M0 26 H24 V50 A24 24 0 0 1 0 26 Z" fill="#171519" fill-opacity="0.9"/><path d="M0.5 26 A23.5 23.5 0 0 0 24 49.5" fill="none" stroke="#ffffff" stroke-opacity="0.14" stroke-width="1"/></g>
+  <g id="bottom"><rect x="24" y="26" width="2" height="24" fill="#171519" fill-opacity="0.9"/><rect x="24" y="49" width="2" height="1" fill="#ffffff" fill-opacity="0.14"/></g>
+  <g id="bottomright"><path d="M26 26 H50 A24 24 0 0 1 26 50 Z" fill="#171519" fill-opacity="0.9"/><path d="M49.5 26 A23.5 23.5 0 0 1 26 49.5" fill="none" stroke="#ffffff" stroke-opacity="0.14" stroke-width="1"/></g>
+  <rect id="hint-top-margin" x="54" y="0" width="1" height="14" fill="none"/>
+  <rect id="hint-bottom-margin" x="72" y="0" width="1" height="14" fill="none"/>
+  <rect id="hint-left-margin" x="90" y="0" width="14" height="1" fill="none"/>
+  <rect id="hint-right-margin" x="108" y="0" width="14" height="1" fill="none"/>
+</svg>

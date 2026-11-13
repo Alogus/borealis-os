@@ -60,7 +60,28 @@ PlasmoidItem {
         finSaludo.restart()
     }
     Timer { id: finSaludo; interval: 2500; onTriggered: raiz.saludo = "" }
-    Component.onCompleted: saludar()
+    Component.onCompleted: {
+        saludar()
+        ajustarAvisos()
+    }
+
+    // Provisional hasta el Servicio Aura: los avisos de Plasma salen arriba a la izquierda,
+    // desde el lugar de Aura, y duran 6 s (ficha § 5: Normal 6 s).
+    function ajustarAvisos() {
+        if (enBarra)
+            return
+        let cambio = false
+        if (ajustesAvisos.popupPosition !== NotificationManager.Settings.TopLeft) {
+            ajustesAvisos.popupPosition = NotificationManager.Settings.TopLeft
+            cambio = true
+        }
+        if (ajustesAvisos.popupTimeout !== 6000) {
+            ajustesAvisos.popupTimeout = 6000
+            cambio = true
+        }
+        if (cambio)
+            ajustesAvisos.save()
+    }
 
     // --- No molestar ---------------------------------------------------------------------
     NotificationManager.Settings { id: ajustesAvisos }

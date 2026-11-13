@@ -65,3 +65,10 @@ Lo que en esta parte queda distinto:
 - "Todas las apps abierta" todavía no baja Aura a la Barra (el panel de apps es de Plasma; llega con la 0.4).
 
 **Prueba de la parte 1 (2026-11-12):** ✅ Aura arriba con hora · fecha · ✅ baja a la Barra al tapar su lugar (Andrés: "la microinteracción es buena") · ✅ Aura ampliada desde el escritorio y desde la Barra · ✅ aviso en la lista, "×" al pasar el ratón · ✅ No molestar con luna, "quedan 30 min" y borde Lily. Pendiente: ver el saludo al primer inicio del día siguiente (el primer saludo quedó detrás de Konsole).
+
+### Aura, parte 2: avisos temporales (provisional)
+- ⚠️ **Plasma no deja que una pieza como Aura reciba los avisos del sistema.** Esa tarea solo la puede hacer un programa propio en segundo plano (el "Servicio Aura" de la § 17 de la ficha), escrito en C++. **Diseño debe decidir cuándo priorizarlo**: es más trabajo que una alfa normal, pero también abre la privacidad (cámara y micrófono) y el aviso que crece desde Aura.
+- Mientras tanto: los avisos de Plasma **salen arriba a la izquierda** (desde el lugar de Aura), duran **6 s** y llevan el **aspecto de Borealis** (tarjeta oscura 90 %, borde fino, esquinas redondas). Plasma ya trae: barra de tiempo que se detiene con el ratón, historial y No molestar.
+- No se logra todavía: que el aviso **crezca desde la píldora**, el **aro blanco que se vacía** en el borde, el ancho de 440, "Llegaron <n> avisos · Ver", ni el aviso de fin de No molestar.
+- El mismo aspecto lo toman los demás paneles de Plasma (wifi, sonido) y el **nombre encima de cada app de la Barra** (ahora es una pastilla `scrim-light`, como pide la ficha de la Barra).
+- La campana de la Barra sigue: Plasma la necesita para recibir los avisos.
