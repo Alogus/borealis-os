@@ -91,3 +91,16 @@ Diseño va a dibujar y aprobar en el lienzo todo lo que entra en la beta. Dev no
 - La **parte 3 de Aura** (música y tareas) quedó construida pero **sin probar**; se revisa contra la ficha nueva.
 - Avisos, lo no visual: **recibir los avisos del sistema, la fila de espera, el filtro en pantalla completa y el tiempo configurable necesitan el Servicio Aura** (programa propio en C++). Hoy los recibe Plasma; **no está avanzado**, así que no se empezó. Es lo primero a planear al retomar.
 - Hecho: si una app no trae nombre de verdad (como `notify-send`), la lista de Aura la trata como "sin nombre" y no muestra el nombre técnico. Las ventanitas de Plasma (provisionales) sí lo siguen mostrando y no se puede cambiar.
+
+## 2026-11-16 · Barra v2 (`fichas/os-barra.md`), entrega 1 de 3: piezas y estados
+Se retoma tras la pausa. Respuestas de diseño del 2026-11-15 aplicadas: manda la ficha v2 sobre el prototipo del zip (anterior); se acepta que Plasma pegue la Barra al borde con ventana maximizada; punto de app abierta dentro de la ficha; miniaturas de grupo y "Ocultar" quedan para las fichas de Ventanas y Todas las apps; fijadas por defecto Archivos, Firefox, Tienda y Ajustes; tecla del logo + "T" se queda.
+
+Hecho en esta entrega: cada app con **su propio icono** (ya no hay iconos de trazo para Archivos, Firefox ni Tienda) · **mismo aro** con ratón y teclado (3 px, 3 de aire, radio + 6, fondo `#26212B`) · tamaños **Normal y Compacto** · "Fijar en la Barra" / "Quitar de la Barra" · **sin límite fijo**: el "+" desaparece al llenarse y sale "La Barra está llena…" (Melon 15/600, 1,8 s, fundido) · punto de app abierta **dentro** de la ficha y **raya de 16 × 4** para la ventana al frente · **etiqueta emergente Borealis** con el nombre a los 0,5 s.
+
+Distinto o provisional:
+- **Tamaño:** mientras Ajustes no exista se cambia con el comando `borealis-barra normal` / `borealis-barra compacto`.
+- **Etiqueta con el nombre:** por ahora sale también en las apps abiertas (las miniaturas llegan en la entrega 2).
+- **"La Barra está llena…"** sale centrado sobre la zona de las apps, no sobre toda la Barra. Es solo texto, sin fondo, como pide la respuesta de diseño; **sobre una ventana clara puede leerse mal** (por probar).
+- **Aura en la Barra en Compacto:** su píldora mide 46 y la Barra compacta deja 38. Se ajusta con la ficha de Aura v2.
+- **Logo y "+":** siguen abriendo el panel de apps de Plasma hasta la ficha de Todas las apps.
+- **Pastilla en Compacto:** las esquinas del fondo están dibujadas para 64 de alto; hay que ver cómo quedan a 52.

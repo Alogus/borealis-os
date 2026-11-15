@@ -1,27 +1,29 @@
 /*
- * Borealis OS · Una ficha de la Barra (46 × 46): app fijada, app abierta sin fijar o el "+".
- * Medidas y estados: docs/entregas/os-barra.md § 3 y § 4.
+ * Borealis OS · Una ficha de la Barra: app fijada, app abierta sin fijar o el "+".
+ * Medidas y estados: docs/fichas/os-barra.md (v2) § 3 y § 4.
+ * Normal: 46 × 46, radio 14 · Compacto: 38 × 38, radio 12 (zona de toque de 44).
  */
 import QtQuick
 import QtQuick.Shapes
 import org.kde.kirigami as Kirigami
-import org.kde.plasma.core as PlasmaCore
 
-PlasmaCore.ToolTipArea {
+Item {
     id: ficha
 
+    property int lado: 46
+    readonly property real radio: lado >= 46 ? 14 : 12
     property string nombre
     property string nombreLector: nombre
     property var icono
-    property bool iconoDeTrazo: false
     property bool abierta: false
-    property real fondo: 0.09          // fill-tile 9 % (fijada) o 6 % (abierta sin fijar)
-    property real radio: 14
+    property bool alFrente: false      // su ventana está al frente: raya de 16 × 4
+    property real fondo: 0.09          // fijada 9 % · abierta sin fijar 6 %
     property bool punteada: false      // el "+"
-    property bool teclado: false       // el aro solo aparece usando el teclado
     property bool moviendo: false      // "Mover": la ficha lleva el aro mientras viaja
     property bool arrastrable: false
-    readonly property bool conAro: (activeFocus && teclado) || moviendo
+    // Mismo aro con ratón y con teclado
+    readonly property bool resaltada: area.containsMouse || activeFocus || moviendo
+    readonly property bool ratonEncima: area.containsMouse
 
     signal clic()
     signal pedirMenu(real x, real y)
@@ -29,10 +31,8 @@ PlasmaCore.ToolTipArea {
     signal arrastrando(real x, real y)
     signal soltada()
 
-    width: 46
-    height: 46
-    mainText: nombre
-    active: !area.pressed && !moviendo
+    width: lado
+    height: lado
 
     activeFocusOnTab: true
     Accessible.role: Accessible.Button
@@ -54,20 +54,19 @@ PlasmaCore.ToolTipArea {
              + " A" + r + " " + r + " 0 0 1 " + (x + r) + " " + y + " Z"
     }
 
-    // Fondo: normal · ratón encima night-raised · foco de teclado tile-focus
+    // Fondo: normal · ratón encima o foco: #26212B
     Rectangle {
         anchors.fill: parent
         radius: ficha.radio
-        color: ficha.conAro ? "#3c3448"
-             : area.containsMouse ? "#26212b"
+        color: ficha.resaltada ? "#26212b"
              : ficha.punteada ? "transparent"
              : Qt.rgba(1, 1, 1, ficha.fondo)
     }
 
-    // Borde punteado del "+": 1.5 px line-dashed (blanco 34 %)
+    // Borde punteado del "+": 1.5 px, blanco 34 %
     Shape {
         anchors.fill: parent
-        visible: ficha.punteada
+        visible: ficha.punteada && !ficha.resaltada
         preferredRendererType: Shape.CurveRenderer
         ShapePath {
             strokeColor: Qt.rgba(1, 1, 1, 0.34)
@@ -75,7 +74,7 @@ PlasmaCore.ToolTipArea {
             strokeStyle: ShapePath.DashLine
             dashPattern: [3, 2.5]
             fillColor: "transparent"
-            PathSvg { path: ficha.rectRedondo(0.75, 0.75, 44.5, 44.5, 13.25) }
+            PathSvg { path: ficha.rectRedondo(0.75, 0.75, ficha.lado - 1.5, ficha.lado - 1.5, ficha.radio - 0.75) }
         }
     }
 
@@ -87,7 +86,7 @@ PlasmaCore.ToolTipArea {
         height: 20
         preferredRendererType: Shape.CurveRenderer
         ShapePath {
-            strokeColor: ficha.conAro ? "white" : Qt.rgba(1, 1, 1, 0.74)
+            strokeColor: Qt.rgba(1, 1, 1, 0.74)
             strokeWidth: 1.8
             capStyle: ShapePath.RoundCap
             fillColor: "transparent"
@@ -95,52 +94,54 @@ PlasmaCore.ToolTipArea {
         }
     }
 
-    // Icono: de trazo 24 × 24 (apps de Borealis) o el de la app, a color, 28 × 28
+    // Icono de la app, tal como viene, sin recolorear
     Kirigami.Icon {
         visible: !ficha.punteada
         anchors.centerIn: parent
-        width: ficha.iconoDeTrazo ? 24 : 28
+        width: ficha.lado >= 46 ? 28 : 24
         height: width
         source: ficha.icono
-        isMask: ficha.iconoDeTrazo && ficha.conAro
-        color: "white"
     }
 
-    // Aro de foco: degradado Borealis, 3 px, con 4 px de aire y radio de la pieza + 7
+    // Aro: degradado Borealis, 3 px como borde real, 3 px de aire, radio de la pieza + 6
     Shape {
-        visible: ficha.conAro
-        x: -7
-        y: -7
-        width: ficha.width + 14
-        height: ficha.height + 14
+        visible: ficha.resaltada
+        x: -6
+        y: -6
+        width: ficha.lado + 12
+        height: ficha.lado + 12
         preferredRendererType: Shape.CurveRenderer
         ShapePath {
             strokeColor: "transparent"
             fillRule: ShapePath.OddEvenFill
             fillGradient: LinearGradient {
                 x1: 0; y1: 0
-                x2: ficha.width + 14; y2: 0
+                x2: ficha.lado + 12; y2: 0
                 GradientStop { position: 0; color: "#b79cfe" }
                 GradientStop { position: 0.55; color: "#e99794" }
                 GradientStop { position: 1; color: "#fe9565" }
             }
             PathSvg {
-                path: ficha.rectRedondo(0, 0, ficha.width + 14, ficha.height + 14, ficha.radio + 7)
-                    + " " + ficha.rectRedondo(3, 3, ficha.width + 8, ficha.height + 8, ficha.radio + 4)
+                path: ficha.rectRedondo(0, 0, ficha.lado + 12, ficha.lado + 12, ficha.radio + 6)
+                    + " " + ficha.rectRedondo(3, 3, ficha.lado + 6, ficha.lado + 6, ficha.radio + 3)
             }
         }
     }
 
-    // Punto de app abierta: 4 × 4, blanco, 7 px por debajo de la ficha
+    // App abierta: punto de 4 × 4 dentro de la ficha, abajo (para que no se salga de la
+    // pantalla cuando Plasma pega la Barra al borde). Ventana al frente: raya de 16 × 4.
     Rectangle {
         visible: ficha.abierta
-        width: 4
+        width: ficha.alFrente ? 16 : 4
         height: 4
         radius: 2
         color: "white"
         anchors.horizontalCenter: parent.horizontalCenter
-        anchors.top: parent.bottom
-        anchors.topMargin: 3
+        anchors.bottom: parent.bottom
+        anchors.bottomMargin: 3
+        Behavior on width {
+            NumberAnimation { duration: 200; easing.type: Easing.BezierSpline; easing.bezierCurve: [0.22, 1, 0.36, 1, 1, 1] }
+        }
     }
 
     MouseArea {
@@ -149,6 +150,8 @@ PlasmaCore.ToolTipArea {
         property point inicio
 
         anchors.fill: parent
+        // Nada que se toque mide menos de 44
+        anchors.margins: ficha.lado < 44 ? -(44 - ficha.lado) / 2 : 0
         hoverEnabled: true
         acceptedButtons: Qt.LeftButton | Qt.RightButton
 
@@ -158,8 +161,10 @@ PlasmaCore.ToolTipArea {
                 return
             if (!arrastre && Math.abs(m.x - inicio.x) + Math.abs(m.y - inicio.y) > 8)
                 arrastre = true
-            if (arrastre)
-                ficha.arrastrando(m.x, m.y)
+            if (arrastre) {
+                const p = area.mapToItem(ficha, m.x, m.y)
+                ficha.arrastrando(p.x, p.y)
+            }
         }
         onReleased: {
             if (arrastre)
@@ -168,15 +173,18 @@ PlasmaCore.ToolTipArea {
         onClicked: (m) => {
             if (arrastre)
                 return
+            const p = area.mapToItem(ficha, m.x, m.y)
             if (m.button === Qt.RightButton)
-                ficha.pedirMenu(m.x, m.y)
+                ficha.pedirMenu(p.x, p.y)
             else
                 ficha.clic()
         }
         // Táctil: mantener presionado abre el menú
         onPressAndHold: (m) => {
-            if (!arrastre)
-                ficha.pedirMenu(m.x, m.y)
+            if (!arrastre) {
+                const p = area.mapToItem(ficha, m.x, m.y)
+                ficha.pedirMenu(p.x, p.y)
+            }
         }
     }
 

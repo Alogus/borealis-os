@@ -1,0 +1,4 @@
+#!/usr/bin/bash
+# Borealis OS · vuelve a armar el escritorio de Borealis (fondo, Aura y la Barra) para esta persona.
+# Sirve mientras Ajustes no exista, para ver los cambios de una alfa en una cuenta que ya existía.
+exec plasma-apply-lookandfeel -a org.borealis.desktop --resetLayout

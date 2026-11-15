@@ -1,10 +1,13 @@
 /*
- * Borealis OS · La Barra (ficha docs/entregas/os-barra.md)
- * Alfa 0.2: apps fijadas, "+", apps abiertas sin fijar, menús, mover y teclado.
+ * Borealis OS · La Barra (ficha docs/fichas/os-barra.md, v2)
+ * Entrega 1: piezas y estados. Apps fijadas (sin límite fijo), "+", apps abiertas sin fijar,
+ * aro igual con ratón y teclado, tamaños Normal y Compacto, etiqueta con el nombre,
+ * aviso de Barra llena, menús, mover y teclado.
  * Usa por debajo la librería de tareas de Plasma (la misma del gestor de tareas).
  */
 import QtQuick
 import QtQuick.Layouts
+import QtQuick.Effects
 import org.kde.plasma.plasmoid
 import org.kde.plasma.core as PlasmaCore
 import org.kde.plasma.plasma5support as P5Support
@@ -14,11 +17,21 @@ PlasmoidItem {
     id: raiz
 
     readonly property bool horizontal: Plasmoid.formFactor !== PlasmaCore.Types.Vertical
-    // Cupo de apps fijadas = columnas de la distribución de Todas las apps (Equilibrada: 8)
-    readonly property int cupo: 8
-    readonly property bool lleno: tareas.launcherList.length >= cupo
-    // El aro de foco solo aparece mientras la persona usa el teclado
-    property bool usandoTeclado: false
+
+    // --- Tamaño: Normal (Barra de 64, fichas de 46) o Compacto (Barra de 52, fichas de 38).
+    // Sale del grosor que la Barra le deja a la pieza.
+    readonly property real grosor: horizontal ? height : width
+    readonly property bool compacto: grosor > 0 && grosor < 46
+    readonly property int lado: compacto ? 38 : 46
+    readonly property int separacion: 10
+
+    // --- Barra llena: no hay límite fijo; caben las que entren. Llena = no cabe una ficha más.
+    readonly property real largo: horizontal ? width : height
+    // Lo ocupado sin contar el "+": separador + una ficha por app (+ el segundo separador)
+    readonly property real ocupado: 1 + tareas.count * (lado + separacion)
+                                    + (abiertasSinFijar > 0 ? 1 + separacion : 0)
+    readonly property bool lleno: largo > 0 && ocupado + lado + separacion > largo
+
     property int abiertasSinFijar: 0
     // Para las fichas (viven en su propio archivo y no ven los nombres de este)
     readonly property var modelo: tareas
@@ -31,8 +44,8 @@ PlasmoidItem {
 
     Layout.fillWidth: horizontal
     Layout.fillHeight: !horizontal
-    Layout.minimumWidth: horizontal ? fila.implicitWidth : 46
-    Layout.minimumHeight: horizontal ? 46 : fila.implicitHeight
+    Layout.minimumWidth: horizontal ? fila.implicitWidth : lado
+    Layout.minimumHeight: horizontal ? lado : fila.implicitHeight
     Layout.preferredWidth: Layout.minimumWidth
     Layout.preferredHeight: Layout.minimumHeight
 
@@ -82,19 +95,33 @@ PlasmoidItem {
         abiertasSinFijar = n
     }
 
-    // Lo usan Todas las apps de Plasma y el menú de apps ("Fijar") para hablar con la Barra
-    function hasLauncher(url) { return tareas.launcherPosition(url) !== -1 }
-    function addLauncher(url) { if (!lleno) tareas.requestAddLauncher(url) }
-    function removeLauncher(url) { tareas.requestRemoveLauncher(url) }
-
-    // Iconos de trazo de las apps de Borealis (lienzo, frame 1)
-    function iconoPropio(appId) {
-        const id = (appId || "").toLowerCase()
-        if (id.indexOf("dolphin") !== -1) return Qt.resolvedUrl("../icons/archivos.svg")
-        if (id.indexOf("firefox") !== -1) return Qt.resolvedUrl("../icons/navegador.svg")
-        if (id.indexOf("discover") !== -1) return Qt.resolvedUrl("../icons/tienda.svg")
-        return ""
+    // --- Fijar y quitar ------------------------------------------------------------------
+    function decir(texto) {
+        // Lector de pantalla: "<app> fijada en la Barra" / "<app> ya no está en la Barra"
+        if (typeof raiz.Accessible.announce === "function")
+            raiz.Accessible.announce(texto)
     }
+    function fijar(url, nombre) {
+        if (tareas.launcherPosition(url) !== -1)
+            return
+        if (lleno) {
+            mostrarBarraLlena()
+            return
+        }
+        tareas.requestAddLauncher(url)
+        if (nombre)
+            decir(nombre + " fijada en la Barra")
+    }
+    function quitar(url, nombre) {
+        tareas.requestRemoveLauncher(url)
+        if (nombre)
+            decir(nombre + " ya no está en la Barra")
+    }
+
+    // Lo usa el panel de apps de Plasma (su menú "fijar") para hablar con la Barra
+    function hasLauncher(url) { return tareas.launcherPosition(url) !== -1 }
+    function addLauncher(url) { fijar(url, "") }
+    function removeLauncher(url) { quitar(url, "") }
 
     function activar(i, m) {
         const idx = tareas.makeModelIndex(i)
@@ -107,7 +134,7 @@ PlasmoidItem {
         }
     }
 
-    // --- Todas las apps (provisional: el panel de apps de Plasma hasta la Alfa 0.4) -----
+    // --- Todas las apps (provisional: el panel de apps de Plasma hasta su ficha) ---------
     P5Support.DataSource {
         id: ejecutar
         engine: "executable"
@@ -116,6 +143,121 @@ PlasmoidItem {
     }
     function abrirTodasLasApps() {
         ejecutar.connectSource("dbus-send --session --type=method_call --dest=org.kde.plasmashell /PlasmaShell org.kde.PlasmaShell.activateLauncherMenu")
+    }
+
+    // --- Etiqueta emergente Borealis: el nombre, a los 0,5 s (ficha § 5) ---------------------
+    property Item etiquetaDe: null
+    property string etiquetaTexto: ""
+
+    function pedirEtiqueta(pieza, texto) {
+        if (!texto)
+            return
+        etiquetaDe = pieza
+        etiquetaTexto = texto
+        if (etiqueta.visible)
+            return                      // ya hay una a la vista: cambia de app sin esperar
+        esperaEtiqueta.restart()
+    }
+    function ocultarEtiqueta(pieza) {
+        if (pieza && pieza !== etiquetaDe)
+            return
+        esperaEtiqueta.stop()
+        etiqueta.visible = false
+    }
+    Timer {
+        id: esperaEtiqueta
+        interval: 500
+        onTriggered: if (raiz.etiquetaDe) etiqueta.visible = true
+    }
+
+    PlasmaCore.Dialog {
+        id: etiqueta
+        visualParent: raiz.etiquetaDe
+        location: Plasmoid.location
+        type: PlasmaCore.Dialog.Tooltip
+        backgroundHints: PlasmaCore.Dialog.NoBackground
+        flags: Qt.WindowDoesNotAcceptFocus | Qt.WindowTransparentForInput | Qt.FramelessWindowHint
+        hideOnWindowDeactivate: false
+
+        mainItem: Item {
+            // aire para la sombra a los lados y arriba; 8 px por encima de la Barra
+            width: pastilla.width + 48
+            height: pastilla.height + 24 + 8
+
+            Rectangle {
+                id: pastilla
+                x: 24
+                y: 24
+                width: textoEtiqueta.implicitWidth + 30       // relleno 8 × 15
+                height: textoEtiqueta.implicitHeight + 16
+                radius: height / 2
+                color: "#2a2430"
+                border.width: 1
+                border.color: Qt.rgba(183 / 255, 156 / 255, 254 / 255, 0.65)   // énfasis (Lily) al 65 %
+                layer.enabled: true
+                layer.effect: MultiEffect {
+                    shadowEnabled: true
+                    shadowColor: Qt.rgba(0, 0, 0, 0.65)
+                    shadowVerticalOffset: 12
+                    shadowBlur: 1.0
+                    blurMax: 32
+                }
+                Text {
+                    id: textoEtiqueta
+                    anchors.centerIn: parent
+                    text: raiz.etiquetaTexto
+                    font.family: "Montserrat"
+                    font.pixelSize: 13
+                    font.weight: Font.DemiBold
+                    color: "white"
+                }
+            }
+        }
+    }
+
+    // --- "La Barra está llena…": sobre la Barra, centrado, Melon 15/600, 1,8 s, con fundido ---
+    function mostrarBarraLlena() {
+        ocultarEtiqueta()
+        avisoLlena.visible = true
+        textoLlena.opacity = 1
+        finLlena.restart()
+    }
+    Timer {
+        id: finLlena
+        interval: 1800
+        onTriggered: {
+            textoLlena.opacity = 0
+            cerrarLlena.restart()
+        }
+    }
+    Timer { id: cerrarLlena; interval: 220; onTriggered: avisoLlena.visible = false }
+
+    PlasmaCore.Dialog {
+        id: avisoLlena
+        visualParent: raiz
+        location: Plasmoid.location
+        type: PlasmaCore.Dialog.Tooltip
+        backgroundHints: PlasmaCore.Dialog.NoBackground
+        flags: Qt.WindowDoesNotAcceptFocus | Qt.WindowTransparentForInput | Qt.FramelessWindowHint
+        hideOnWindowDeactivate: false
+
+        mainItem: Item {
+            width: textoLlena.implicitWidth + 32
+            height: textoLlena.implicitHeight + 24
+            Text {
+                id: textoLlena
+                anchors.centerIn: parent
+                opacity: 0
+                Behavior on opacity { NumberAnimation { duration: 200 } }
+                text: "La Barra está llena. Quita una app de la Barra para hacerle espacio a otra."
+                font.family: "Montserrat"
+                font.pixelSize: 15
+                font.weight: Font.DemiBold
+                color: "#fe9565"
+                Accessible.role: Accessible.AlertMessage
+                Accessible.name: text
+            }
+        }
     }
 
     // --- Teclado ------------------------------------------------------------------------
@@ -139,7 +281,6 @@ PlasmoidItem {
         }
         if (e.key !== atras && e.key !== adelante)
             return
-        usandoTeclado = true
         e.accepted = true
         const lista = fichasVisibles()
         const pos = lista.indexOf(desde)
@@ -156,7 +297,7 @@ PlasmoidItem {
             Plasmoid.containment.status = PlasmaCore.Types.AcceptingInputStatus
     }
     function soltarTeclado(desde) {
-        usandoTeclado = false
+        ocultarEtiqueta()
         if (desde)
             desde.focus = false
         Plasmoid.status = PlasmaCore.Types.PassiveStatus
@@ -168,7 +309,6 @@ PlasmoidItem {
     Connections {
         target: Plasmoid
         function onActivated() {
-            raiz.usandoTeclado = true
             raiz.pedirTeclado()
             enfocarPrimera.restart()
         }
@@ -184,10 +324,6 @@ PlasmoidItem {
         }
     }
 
-    HoverHandler {
-        onHoveredChanged: if (hovered) raiz.usandoTeclado = false
-    }
-
     // Arrastrar una app desde Todas las apps hasta la Barra la fija
     DropArea {
         anchors.fill: parent
@@ -195,9 +331,8 @@ PlasmoidItem {
             if (!d.hasUrls)
                 return
             for (let i = 0; i < d.urls.length; i++) {
-                const u = d.urls[i].toString()
-                if (u.endsWith(".desktop") && !raiz.lleno)
-                    tareas.requestAddLauncher(d.urls[i])
+                if (d.urls[i].toString().endsWith(".desktop"))
+                    raiz.fijar(d.urls[i], "")
             }
             d.acceptProposedAction()
         }
@@ -209,7 +344,7 @@ PlasmoidItem {
         anchors.verticalCenter: raiz.horizontal ? parent.verticalCenter : undefined
         anchors.horizontalCenter: raiz.horizontal ? undefined : parent.horizontalCenter
         columns: raiz.horizontal ? 1000 : 1
-        spacing: 10
+        spacing: raiz.separacion
         verticalItemAlignment: Grid.AlignVCenter
         horizontalItemAlignment: Grid.AlignHCenter
 
@@ -235,13 +370,25 @@ PlasmoidItem {
             delegate: FichaApp { barra: raiz; seccionFijadas: true }
         }
 
+        // "+": desaparece cuando la Barra se llena
         Ficha {
             id: botonMas
+            visible: !raiz.lleno
+            lado: raiz.lado
             punteada: true
             nombre: "Fijar apps"
-            teclado: raiz.usandoTeclado
-            onClic: raiz.abrirTodasLasApps()
+            onClic: {
+                raiz.ocultarEtiqueta()
+                raiz.abrirTodasLasApps()
+            }
             onTecla: (e) => raiz.navegar(botonMas, e)
+            readonly property bool pideEtiqueta: ratonEncima || activeFocus
+            onPideEtiquetaChanged: {
+                if (pideEtiqueta)
+                    raiz.pedirEtiqueta(botonMas, nombre)
+                else
+                    raiz.ocultarEtiqueta(botonMas)
+            }
         }
 
         // Separador antes de las apps abiertas sin fijar (solo si hay)

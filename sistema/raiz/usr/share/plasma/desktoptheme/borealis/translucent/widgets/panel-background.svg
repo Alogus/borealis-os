@@ -9,8 +9,8 @@
   <g id="left"><rect x="0" y="32" width="32" height="2" fill="#171519" fill-opacity="0.72"/><rect x="0" y="32" width="1" height="2" fill="#ffffff" fill-opacity="0.14"/></g>
   <g id="right"><rect x="34" y="32" width="32" height="2" fill="#171519" fill-opacity="0.72"/><rect x="65" y="32" width="1" height="2" fill="#ffffff" fill-opacity="0.14"/></g>
   <g id="center"><rect x="32" y="32" width="2" height="2" fill="#171519" fill-opacity="0.72"/></g>
-  <rect id="hint-top-margin" x="70" y="0" width="1" height="9" fill="none"/>
-  <rect id="hint-bottom-margin" x="83" y="0" width="1" height="9" fill="none"/>
-  <rect id="hint-left-margin" x="96" y="0" width="10" height="1" fill="none"/>
-  <rect id="hint-right-margin" x="110" y="0" width="12" height="1" fill="none"/>
+  <rect id="hint-top-margin" x="70" y="0" width="1" height="7" fill="none"/>
+  <rect id="hint-bottom-margin" x="81" y="0" width="1" height="7" fill="none"/>
+  <rect id="hint-left-margin" x="92" y="0" width="10" height="1" fill="none"/>
+  <rect id="hint-right-margin" x="106" y="0" width="12" height="1" fill="none"/>
 </svg>

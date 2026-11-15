@@ -57,9 +57,10 @@ def guardar(ruta, texto):
             f.write(texto)
 
 
-# La Barra: pastilla de 64 de alto, fondo 72 %, fichas de 46 (9 arriba y abajo, 10 y 12 a los lados)
+# La Barra: pastilla de 64 (Normal) o 52 (Compacto), fondo 72 %. Relleno de 7 arriba y abajo:
+# deja 50 para las fichas de 46 y 38 para las de 38 (la pieza las centra). 10 y 12 a los lados.
 guardar("widgets/panel-background.svg",
-        marco(32, 0.72, {"top": 9, "bottom": 9, "left": 10, "right": 12},
+        marco(32, 0.72, {"top": 7, "bottom": 7, "left": 10, "right": 12},
               "La Barra: rgba(23,21,25,0.72), borde 1 px blanco 14 %, radio total"))
 # Paneles y avisos de Plasma: night opaco, radio 24
 guardar("dialogs/background.svg",

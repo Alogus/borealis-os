@@ -18,7 +18,12 @@ for d in org.mozilla.firefox.desktop firefox.desktop; do
     if [ -f "/usr/share/applications/$d" ]; then NAVEGADOR="$d"; break; fi
 done
 test -n "$NAVEGADOR"
-sed -i "s/@NAVEGADOR@/${NAVEGADOR}/" /usr/share/plasma/plasmoids/org.borealis.barra/contents/config/main.xml
+AJUSTES=""
+for d in systemsettings.desktop org.kde.systemsettings.desktop kdesystemsettings.desktop; do
+    if [ -f "/usr/share/applications/$d" ]; then AJUSTES="$d"; break; fi
+done
+test -n "$AJUSTES"
+sed -i "s/@NAVEGADOR@/${NAVEGADOR}/; s/@AJUSTES@/${AJUSTES}/" /usr/share/plasma/plasmoids/org.borealis.barra/contents/config/main.xml
 
 # Los fondos y aspectos de Fedora no se pueden desinstalar (se llevarían Plasma
 # por dependencias), así que quitamos solo sus archivos.

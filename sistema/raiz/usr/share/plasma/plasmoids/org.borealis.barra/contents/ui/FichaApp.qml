@@ -1,7 +1,7 @@
 /*
  * Borealis OS · Una app en la Barra: fijada o abierta sin fijar.
- * Clic, menú (Mover · Dejar de fijar · Fijar · Cerrar ventana), mover con ratón o teclado.
- * docs/entregas/os-barra.md § 5.
+ * Clic, menú (Mover · Quitar de la Barra · Fijar en la Barra · Cerrar ventana),
+ * mover con ratón o teclado. docs/fichas/os-barra.md (v2) § 5 y § 6.
  */
 import QtQuick
 import org.kde.plasma.extras as PlasmaExtras
@@ -16,17 +16,33 @@ Ficha {
     readonly property bool fijada: model.IsLauncher === true || model.HasLauncher === true
 
     visible: fijada === seccionFijadas
+    lado: barra.lado
     nombre: model.display || ""
     nombreLector: nombre + (abierta ? ", abierta" : "") + (fijada ? ", fijada" : ", sin fijar")
-    iconoDeTrazo: barra.iconoPropio(model.AppId) !== ""
-    icono: iconoDeTrazo ? barra.iconoPropio(model.AppId) : model.decoration
+    // Las apps muestran siempre su propio icono, tal como viene
+    icono: model.decoration
     abierta: model.IsWindow === true
+    alFrente: abierta && model.IsActive === true
     fondo: fijada ? 0.09 : 0.06
-    teclado: barra.usandoTeclado
     arrastrable: fijada
 
-    onClic: barra.activar(index, model)
-    onPedirMenu: (x, y) => menu.open(x, y)
+    onClic: {
+        barra.ocultarEtiqueta()
+        barra.activar(index, model)
+    }
+    onPedirMenu: (x, y) => {
+        barra.ocultarEtiqueta()
+        menu.open(x, y)
+    }
+
+    // Nombre de la app a los 0,5 s (ratón encima o foco de teclado)
+    readonly property bool pideEtiqueta: (ratonEncima || activeFocus) && !moviendo
+    onPideEtiquetaChanged: {
+        if (pideEtiqueta)
+            barra.pedirEtiqueta(app, nombre)
+        else
+            barra.ocultarEtiqueta(app)
+    }
 
     onTecla: (e) => {
         if (moviendo && e.key === Qt.Key_Escape) {
@@ -50,6 +66,7 @@ Ficha {
 
     // "Mover" con ratón: la app viaja; las demás se corren
     onArrastrando: (x, y) => {
+        barra.ocultarEtiqueta()
         const p = app.mapToItem(barra.contenedor, x, y)
         const otra = barra.contenedor.childAt(p.x, p.y)
         if (otra && otra !== app && otra.seccionFijadas === true && otra.fijada === true)
@@ -69,20 +86,18 @@ Ficha {
             visible: app.fijada
             onClicked: {
                 app.moviendo = true
-                app.barra.usandoTeclado = true
                 app.forceActiveFocus(Qt.TabFocusReason)
             }
         }
         PlasmaExtras.MenuItem {
-            text: "Dejar de fijar"
+            text: "Quitar de la Barra"
             visible: app.fijada
-            onClicked: app.barra.modelo.requestRemoveLauncher(app.model.LauncherUrlWithoutIcon)
+            onClicked: app.barra.quitar(app.model.LauncherUrlWithoutIcon, app.nombre)
         }
         PlasmaExtras.MenuItem {
-            text: app.barra.lleno ? "Ya no quedan lugares libres" : "Fijar"
+            text: "Fijar en la Barra"
             visible: !app.fijada
-            enabled: !app.barra.lleno
-            onClicked: app.barra.modelo.requestAddLauncher(app.model.LauncherUrlWithoutIcon)
+            onClicked: app.barra.fijar(app.model.LauncherUrlWithoutIcon, app.nombre)
         }
         PlasmaExtras.MenuItem {
             text: "Cerrar ventana"

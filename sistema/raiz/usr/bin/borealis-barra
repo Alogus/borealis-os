@@ -1,0 +1,13 @@
+#!/usr/bin/bash
+# Borealis OS · cambia el tamaño de la Barra mientras Ajustes no exista.
+#   borealis-barra normal     Barra de 64, fichas de 46
+#   borealis-barra compacto   Barra de 52, fichas de 38
+case "${1:-}" in
+    normal)   alto=64 ;;
+    compacto) alto=52 ;;
+    *) echo "Uso: borealis-barra normal | compacto"; exit 1 ;;
+esac
+dbus-send --session --dest=org.kde.plasmashell --type=method_call /PlasmaShell \
+    org.kde.PlasmaShell.evaluateScript \
+    string:"var p = panels(); for (var i = 0; i < p.length; i++) { p[i].height = ${alto}; }" \
+    && echo "Barra en tamaño $1"

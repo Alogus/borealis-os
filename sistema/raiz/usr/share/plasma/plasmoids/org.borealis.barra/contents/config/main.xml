@@ -4,9 +4,10 @@
       xsi:schemaLocation="http://www.kde.org/standards/kcfg/1.0 http://www.kde.org/standards/kcfg/1.0/kcfg.xsd">
   <kcfgfile name=""/>
   <group name="General">
-    <!-- Apps fijadas por defecto: Archivos, Navegador y Tienda. @NAVEGADOR@ lo pone construir.sh -->
+    <!-- Apps fijadas por defecto: Archivos, Firefox, Tienda y Ajustes.
+         @NAVEGADOR@ y @AJUSTES@ los pone construir.sh -->
     <entry name="apps" type="StringList">
-      <default>applications:org.kde.dolphin.desktop,applications:@NAVEGADOR@,applications:org.kde.discover.desktop</default>
+      <default>applications:org.kde.dolphin.desktop,applications:@NAVEGADOR@,applications:org.kde.discover.desktop,applications:@AJUSTES@</default>
     </entry>
   </group>
 </kcfg>
