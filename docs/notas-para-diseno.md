@@ -104,3 +104,6 @@ Distinto o provisional:
 - **Aura en la Barra en Compacto:** su píldora mide 46 y la Barra compacta deja 38. Se ajusta con la ficha de Aura v2.
 - **Logo y "+":** siguen abriendo el panel de apps de Plasma hasta la ficha de Todas las apps.
 - **Pastilla en Compacto:** las esquinas del fondo están dibujadas para 64 de alto; hay que ver cómo quedan a 52.
+
+**Prueba de la entrega 1 (2026-11-16):** ✅ iconos propios, aro con ratón y teclado, etiqueta con el nombre, raya/punto, "Fijar en la Barra" / "Quitar de la Barra". ⚠️ `borealis-barra compacto` no cambió el tamaño (en revisión).
+- **Decisión de Andrés (2026-11-16): quitar "Mover" del menú de la app.** En un escritorio, reordenar se hace arrastrando. Se quita en la entrega 2. **Para diseño:** actualizar la ficha (§ 6 y § 10) y decidir si hace falta otra forma de reordenar **con el teclado**, porque "Mover" era la única (accesibilidad).
