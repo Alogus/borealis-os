@@ -1,0 +1,298 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Borealis OS · Prototipo del Centro rápido</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gloock&family=Montserrat:wght@500;600;700&display=swap">
+<style>
+  :root{--grad:linear-gradient(90deg,#B79CFE,#E99794 55%,#FE9565);--in:cubic-bezier(0.22,1,0.36,1);--out:cubic-bezier(0.4,0,0.2,1);
+    --glaciar:#7DB8FF;--peach:#E99794;--lily:#B79CFE;--melon:#FE9565;--verde:#7FE3B0;--brasa:#FF6F6F}
+  *{box-sizing:border-box}
+  html,body{margin:0;background:#0f0d12;color:#fff;font-family:"Montserrat",system-ui,sans-serif}
+  body{display:flex;flex-direction:column;align-items:center;gap:14px;padding:20px}
+  h1{margin:0;font-family:"Gloock",Georgia,serif;font-weight:400;font-size:28px}
+  .sub{margin:-6px 0 0;font-size:14px;color:rgba(255,255,255,.72);text-align:center;max-width:900px;line-height:1.5}
+  .tries{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;max-width:1100px}
+  .tries span{font-size:12px;font-weight:600;padding:6px 12px;border-radius:999px;background:rgba(255,255,255,.07);color:rgba(255,255,255,.82)}
+  .wrap{width:min(1280px,100%);aspect-ratio:16/9;position:relative}
+  #stage{position:absolute;left:0;top:0;width:1280px;height:720px;transform-origin:0 0;overflow:hidden;border-radius:18px;
+    background:radial-gradient(circle at 18% 12%,rgba(183,156,254,.45),rgba(183,156,254,0) 46%),radial-gradient(circle at 88% 22%,rgba(233,151,148,.5),rgba(233,151,148,0) 42%),radial-gradient(circle at 70% 95%,rgba(254,149,101,.3),rgba(254,149,101,0) 42%),#1b1720}
+  #stage.warm::after{content:"";position:absolute;inset:0;background:rgba(255,150,60,.10);pointer-events:none;z-index:2000;mix-blend-mode:multiply}
+  #dim{position:absolute;inset:0;background:#000;pointer-events:none;z-index:1999;opacity:0;transition:opacity .2s}
+  #log{min-height:22px;font-size:13px;color:rgba(255,255,255,.75);text-align:center}
+  .dot4{width:4px;height:4px;border-radius:2px;background:rgba(255,255,255,.4)}
+  #aura{position:absolute;left:64px;top:28px;height:52px;padding:0 24px;border-radius:26px;background:rgba(23,21,25,.55);border:1px solid rgba(255,255,255,.14);display:flex;align-items:center;gap:12px;white-space:nowrap}
+  #bar{position:absolute;left:16px;right:16px;bottom:14px;height:64px;border-radius:32px;background:rgba(23,21,25,.72);border:1px solid rgba(255,255,255,.14);
+    box-shadow:0 20px 50px rgba(0,0,0,.45);display:flex;align-items:center;gap:10px;padding:0 12px 0 10px;z-index:10}
+  .pc{width:46px;height:46px;border-radius:14px;background:rgba(255,255,255,.09);display:flex;align-items:center;justify-content:center;flex-shrink:0}
+  .pc.logo{border-radius:23px;background:rgba(255,255,255,.08)}
+  .pc.plus{background:none;border:1.5px dashed rgba(255,255,255,.34)}
+  .ap{width:28px;height:28px;border-radius:8px;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:15px;color:#171519}
+  .sep{width:1px;height:30px;background:rgba(255,255,255,.14)}
+  #qs{margin-left:auto;height:46px;border-radius:23px;padding:0 18px;border:none;background:rgba(255,255,255,.08);display:flex;align-items:center;gap:14px;cursor:pointer;color:#fff;font:inherit}
+  #qs:hover{background:#26212b}
+  #qs.act{background:#26212b;box-shadow:0 0 0 2px #1b1720,0 0 0 4px #B79CFE}
+  #qs{position:relative} #qs:focus{outline:none}
+  #qs:focus-visible::before,#qs:hover::before{content:"";position:absolute;inset:-6px;border-radius:29px;border:3px solid transparent;background:linear-gradient(#1c1920,#1c1920) padding-box,linear-gradient(90deg,#B79CFE,#E99794 55%,#FE9565) border-box;z-index:-1;pointer-events:none}
+  /* Panel */
+  #cr{position:absolute;right:16px;bottom:90px;width:400px;border-radius:28px;background:rgba(23,21,25,.92);backdrop-filter:blur(14px);border:1px solid rgba(255,255,255,.14);
+    box-shadow:0 28px 70px rgba(0,0,0,.55);padding:18px;z-index:20;transform-origin:85% 100%;opacity:0;transform:scale(.6) translateY(20px);pointer-events:none;
+    transition:opacity 200ms ease,transform 260ms var(--out)}
+  #cr.on{opacity:1;transform:none;pointer-events:auto;transition:opacity 180ms ease,transform 320ms var(--in)}
+  .hd{display:flex;align-items:center;gap:10px;padding:2px 4px 14px}
+  .hd .bt{font-size:15px;font-weight:700}
+  .hd .bs{font-size:13px;font-weight:500;color:rgba(255,255,255,.7)}
+  .ib{width:40px;height:40px;border-radius:20px;border:none;background:rgba(255,255,255,.08);display:flex;align-items:center;justify-content:center;cursor:pointer;color:#fff}
+  .ib:hover,.ib:focus-visible{background:#26212b}
+  .grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+  .cell{position:relative;min-width:0}
+  .cell .tg{width:100%}
+  .tg{position:relative;height:64px;border-radius:20px;border:1px solid rgba(255,255,255,.14);background:none;color:#fff;display:flex;align-items:center;gap:12px;padding:0 14px;cursor:pointer;text-align:left;font:inherit;transition:background .18s ease,border-color .18s ease}
+  .tg:hover{background:rgba(255,255,255,.05)}
+  .tg .ic{color:rgba(255,255,255,.45);display:flex}
+  .tg .t{font-size:14px;font-weight:600;color:rgba(255,255,255,.62)}
+  .tg .s{font-size:12px;font-weight:500;color:rgba(255,255,255,.45);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .tg .t{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .tg .tx{display:flex;flex-direction:column;gap:2px;min-width:0}
+  .tg.on{border-color:transparent;background:var(--soft)}
+  .tg.on .ic{color:var(--c)} .tg.on .t{color:#fff;font-weight:700} .tg.on .s{color:rgba(255,255,255,.78)}
+  .more{position:absolute;right:0;top:0;bottom:0;width:36px;border:none;border-left:1px solid rgba(255,255,255,.12);background:none;display:flex;align-items:center;justify-content:center;border-radius:0 20px 20px 0;cursor:pointer}
+  .more:hover{background:rgba(255,255,255,.08)}
+  [data-f]{position:relative}
+  .more[data-f]{position:absolute}
+  [data-f]:focus{outline:none}
+  [data-f]:focus-visible::before,[data-f]:hover::before{content:"";position:absolute;inset:-6px;border-radius:var(--fr,26px);border:3px solid transparent;background:linear-gradient(#1c1920,#1c1920) padding-box,linear-gradient(90deg,#B79CFE,#E99794 55%,#FE9565) border-box;z-index:-1;pointer-events:none}
+  .rng[data-f]:hover::before{display:none}
+  .ib[data-f]{--fr:50%} .rng[data-f]{--fr:21px} .chip[data-f]{--fr:21px} .net[data-f]{--fr:22px} .back[data-f]{--fr:23px} .lnk[data-f]{--fr:20px} .more[data-f]{--fr:14px} .b[data-f]{--fr:25px}
+  .rng:focus-visible .th{box-shadow:0 0 0 4px rgba(183,156,254,.5)}
+  .tg.has-more{padding-right:44px}
+  .sl{display:flex;align-items:center;gap:12px;height:52px;padding:0 4px}
+  .sl .ib{flex-shrink:0}
+  .rng{flex:1;position:relative;height:30px;display:flex;align-items:center;cursor:pointer}
+  .rng .tr{position:absolute;left:0;right:0;height:8px;border-radius:4px;background:rgba(255,255,255,.18)}
+  .rng .fl{position:absolute;left:0;height:8px;border-radius:4px;background:var(--grad)}
+  .rng .th{position:absolute;width:22px;height:22px;margin-left:-11px;border-radius:11px;background:#fff;box-shadow:0 2px 8px rgba(0,0,0,.4)}
+  .rng .vl{position:absolute;right:0;top:-14px;font-size:11px;font-weight:600;color:rgba(255,255,255,.6)}
+  .chip{height:30px;border-radius:15px;border:none;background:rgba(255,255,255,.08);color:#fff;font:600 12px "Montserrat",system-ui,sans-serif;padding:0 12px;display:flex;align-items:center;gap:6px;cursor:pointer;white-space:nowrap}
+  .chip:hover{background:#26212b}
+  .line{height:1px;background:rgba(255,255,255,.14);margin:12px 4px}
+  .pw{display:flex;justify-content:space-between;align-items:center;padding:0 4px}
+  .pw .ib{width:44px;height:44px;border-radius:22px;position:relative}
+  .pw .lbl{position:absolute;bottom:52px;left:50%;transform:translateX(-50%);padding:5px 10px;border-radius:999px;background:rgba(23,21,25,.9);font-size:12px;font-weight:600;white-space:nowrap;opacity:0;transition:opacity .15s;pointer-events:none}
+  .pw .ib:hover .lbl{opacity:1}
+  .confirm{display:none;align-items:center;gap:10px;padding:0 4px;height:44px}
+  .confirm .q{flex:1;font-size:14px;font-weight:600}
+  .b{height:38px;padding:0 16px;border-radius:19px;border:none;font:600 13px "Montserrat",system-ui,sans-serif;color:#fff;background:rgba(255,255,255,.08);cursor:pointer}
+  .b.p{background:var(--grad);color:#171519;font-weight:700}
+  /* sublista wifi */
+  #wifi{position:absolute;inset:0;border-radius:28px;background:#1b1720;padding:18px;opacity:0;transform:scale(.94);pointer-events:none;transition:opacity 200ms ease,transform 280ms var(--in);transform-origin:25% 30%}
+  #wifi.on{opacity:1;transform:none;pointer-events:auto}
+  .back{height:34px;border-radius:17px;border:none;background:rgba(255,255,255,.08);color:#fff;font:600 13px "Montserrat",system-ui,sans-serif;padding:0 14px 0 8px;display:flex;align-items:center;gap:4px;cursor:pointer}
+  .net{height:48px;border-radius:16px;display:flex;align-items:center;gap:12px;padding:0 12px;cursor:pointer}
+  .net:hover{background:#26212b}
+  .net .n{flex:1;font-size:14px;font-weight:600}
+  .net.cur{background:rgba(183,156,254,.16)} .net.cur .n{color:#fff} .net .ok{font-size:12px;font-weight:600;color:var(--lily)}
+  .lnk{display:block;margin-top:8px;padding:12px;border-radius:14px;font-size:13px;font-weight:600;color:rgba(255,255,255,.8);cursor:pointer}
+  .lnk:hover{background:#26212b}
+  .grp{font-size:12px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;padding:10px 12px 6px}
+  .net .bat{font-size:12px;font-weight:600;color:rgba(255,255,255,.7)}
+  .net .act{height:28px;border-radius:14px;border:none;background:rgba(255,255,255,.08);color:#fff;font:600 12px Montserrat,system-ui,sans-serif;padding:0 12px;cursor:pointer}
+  .spin{width:18px;height:18px;border-radius:9px;border:2px solid rgba(255,255,255,.2);border-top-color:#B79CFE;animation:sp 0.9s linear infinite}
+  @keyframes sp{to{transform:rotate(360deg)}}
+  .controls{display:flex;gap:10px;flex-wrap:wrap;justify-content:center}
+  .ctl{height:36px;padding:0 16px;border-radius:999px;border:none;font:600 13px "Montserrat",system-ui,sans-serif;color:#fff;background:rgba(255,255,255,.08);cursor:pointer}
+  #lock{position:absolute;inset:0;z-index:3000;background:radial-gradient(circle at 30% 20%,rgba(183,156,254,.4),transparent 50%),radial-gradient(circle at 80% 80%,rgba(254,149,101,.3),transparent 50%),#171519;display:none;flex-direction:column;align-items:center;justify-content:center;gap:10px;cursor:pointer}
+  #lock.on{display:flex}
+  #lock b{font-size:96px;font-weight:700;letter-spacing:-.02em} #lock span{font-size:18px;color:rgba(255,255,255,.75)}
+</style>
+</head>
+<body>
+<h1>Prototipo · Centro rápido</h1>
+<p class="sub">"Lo que controlas" (los avisos viven en Aura). Crece desde su esquina de la Barra. Blanco por defecto; el color solo aparece en lo que está encendido.</p>
+<div class="tries">
+  <span>Clic en wifi · sonido · batería (Barra)</span><span>Enciende y apaga los botones</span><span>Flechas de Wi‑Fi y Bluetooth: redes y dispositivos</span>
+  <span>Arrastra sonido y brillo</span><span>Clic en el altavoz: silencio</span><span>Fila de abajo: apagar, reiniciar, suspender, bloquear, cerrar sesión</span><span>Teclado: "Tab" hasta la Barra, "Enter" en wifi/sonido/batería, flechas para moverte</span><span>"Esc" o clic fuera para cerrar</span>
+</div>
+<div class="wrap" id="wrap"><div id="stage">
+  <div id="dim"></div>
+  <div id="aura"><span style="font-size:22px;font-weight:700">8:30</span><span class="dot4"></span><span style="font-size:16px;font-weight:600">24° Soleado</span><span class="dot4"></span><span style="font-size:16px;font-weight:500;color:rgba(255,255,255,.74)">viernes 13 de noviembre</span></div>
+  <div id="bar">
+    <div class="pc logo"><svg width="28" height="28" viewBox="0 0 24 24"><defs><linearGradient id="lg" x1="0" x2="1"><stop offset="0" stop-color="#B79CFE"/><stop offset=".55" stop-color="#E99794"/><stop offset="1" stop-color="#FE9565"/></linearGradient></defs><path d="M3 15c2-1.6 4-1.6 6 0s4 1.6 6 0 4-1.6 6 0M3 19c2-1.6 4-1.6 6 0s4 1.6 6 0 4-1.6 6 0" fill="none" stroke="url(#lg)" stroke-width="1.8" stroke-linecap="round"/><path d="M12 3l1.2 2.6 2.6 1.2-2.6 1.2L12 10.6l-1.2-2.6-2.6-1.2 2.6-1.2z" fill="#FE9565"/></svg></div>
+    <span class="sep"></span>
+    <div class="pc"><span class="ap" style="background:#E99794">A</span></div><div class="pc"><span class="ap" style="background:#7DB8FF">F</span></div><div class="pc"><span class="ap" style="background:#B79CFE">S</span></div>
+    <div class="pc plus"></div>
+    <button id="qs" aria-label="Centro rápido"><span id="qW"></span><span id="qS"></span><span id="qB"></span></button>
+  </div>
+
+  <div id="cr" role="dialog" aria-label="Centro rápido">
+    <div class="hd"><span id="hdB"></span><span style="display:flex;flex-direction:column;gap:2px;flex:1"><span class="bt" id="bt">75 %</span><span class="bs" id="bs">Quedan 3 h 20 min</span></span>
+      <button class="ib" id="toAjustes" aria-label="Ajustes" title="Ajustes" data-f data-fid="gear"></button></div>
+    <div class="grid" id="grid"></div>
+    <div class="line"></div>
+    <div class="sl"><button class="ib" id="mute" aria-label="Silenciar" data-f data-fid="mute"></button><div class="rng" data-k="vol" data-f data-fid="vol" tabindex="0" role="slider" aria-label="Sonido"><span class="tr"></span><span class="fl"></span><span class="th"></span></div><button class="chip" id="out" data-f data-fid="out">Audífonos</button></div>
+    <div class="sl"><span class="ib" style="background:none" id="bri"></span><div class="rng" data-k="bri" data-f data-fid="bri" tabindex="0" role="slider" aria-label="Brillo"><span class="tr"></span><span class="fl"></span><span class="th"></span></div><span style="width:12px"></span></div>
+    <div class="line"></div>
+    <div class="pw" id="pw"></div>
+    <div class="confirm" id="cf"><span class="q" id="cfq"></span><button class="b" id="cfNo" data-f>Cancelar</button><button class="b p" id="cfYes" data-f></button></div>
+    <div id="wifi">
+      <div style="position:relative;display:flex;align-items:center;height:40px;margin-bottom:12px"><button class="back" id="wBack" data-f></button><span id="subT" style="position:absolute;left:50%;transform:translateX(-50%);font-family:Gloock,serif;font-size:24px">Wi‑Fi</span></div>
+      <div id="nets"></div>
+      <span class="lnk" id="moreWifi" tabindex="0" data-f>Más ajustes de Wi‑Fi</span>
+    </div>
+  </div>
+  <div id="lock"><b>8:30</b><span>viernes 13 de noviembre · clic para volver</span></div>
+</div></div>
+<div id="log">Abre el Centro rápido desde la esquina derecha de la Barra.</div>
+<div class="controls"><button class="ctl" id="bat20">Simular batería al 20 %</button><button class="ctl" id="charge">Simular cargando</button><button class="ctl" id="reset">Volver a empezar</button></div>
+
+<script>
+(function(){
+const stage=document.getElementById('stage'),wrap=document.getElementById('wrap');
+function fit(){stage.style.transform='scale('+(wrap.clientWidth/1280)+')';} addEventListener('resize',fit); fit();
+const $=id=>document.getElementById(id), log=t=>$('log').textContent=t;
+const S=(d,c='currentColor',sz=20,extra='')=>`<svg width="${sz}" height="${sz}" viewBox="0 0 24 24" fill="none" stroke="${c}" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">${d}${extra}</svg>`;
+const p=d=>`<path d="${d}"/>`, pf=d=>`<path d="${d}" fill="currentColor" stroke="none"/>`, po=d=>`<path d="${d}" stroke-opacity="0.3"/>`;
+const W=['M3.5 10.2a12 12 0 0 1 17 0','M6.4 13.6a7.6 7.6 0 0 1 11.2 0','M9.4 16.9a3.6 3.6 0 0 1 5.2 0','M11.99 19.9h.02'];
+const SL='M4.5 4.5l15 15';
+const IC={
+ wifi:on=>on?W.map(p).join(''):W.map(p).join('')+p(SL),
+ bt:on=>p('M7 7.5l10 9-5 4.5V3l5 4.5-10 9')+(on?'':p(SL)),
+ avion:()=>p('M12 3c.8 0 1.4.8 1.4 1.8V9l6.6 3.8v1.8l-6.6-2v4l2 1.6v1.6L12 19l-3.4.8v-1.6l2-1.6v-4l-6.6 2v-1.8L10.6 9V4.8C10.6 3.8 11.2 3 12 3z'),
+ calida:()=>p('M4 17.5h16M7.5 17.5a4.5 4.5 0 0 1 9 0M12 8v2M6.3 10.6l1.4 1.4M17.7 10.6l-1.4 1.4M7 21h10'),
+ ahorro:()=>p('M6 7h10a3 3 0 0 1 3 3v4a3 3 0 0 1-3 3H6a3 3 0 0 1-3-3v-4a3 3 0 0 1 3-3zM21.5 10.5v3')+p('M8 14.6c.3-3 2.4-4.8 6.4-4.8-.2 3.6-2.4 5.3-5.6 5.3M8.6 14.3l3.2-2.4'),
+ mic:on=>p('M12 3a3 3 0 0 1 3 3v5a3 3 0 0 1-6 0V6a3 3 0 0 1 3-3zM5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21M9 21h6')+(on?'':p(SL)),
+ vol:v=>p('M4 9.5h3.5L12 5.5v13l-4.5-4H4z')+(v===0?p('M15.5 9.5l5 5M20.5 9.5l-5 5'):[['M15.4 9.8a3.2 3.2 0 0 1 0 4.4',1],['M17.9 7.6a6.4 6.4 0 0 1 0 8.8',34],['M20.3 5.4a9.6 9.6 0 0 1 0 13.2',67]].map(([d,t])=>v>=t?p(d):po(d)).join('')),
+ bri:()=>p('M12 6.5a5.5 5.5 0 1 1 0 11 5.5 5.5 0 0 1 0-11zM12 2.5v1M12 20.5v1M2.5 12h1M20.5 12h1M5.3 5.3l.7.7M18 18l.7.7M18.7 5.3l-.7.7M6 18l-.7.7')+pf('M12 6.5a5.5 5.5 0 0 0 0 11z'),
+ bat:(lvl,ch)=>p('M6 7h10a3 3 0 0 1 3 3v4a3 3 0 0 1-3 3H6a3 3 0 0 1-3-3v-4a3 3 0 0 1 3-3zM21.5 10.5v3')+pf(`M5.6 9.6h${(10.8*lvl/100).toFixed(1)}v4.8h-${(10.8*lvl/100).toFixed(1)}z`)+(ch?p('M15 9.2l-1.8 2.8h2.6l-1.8 2.8'):''),
+ gear:()=>p('M4 7h9M17 7h3M4 17h3M11 17h9M17 7a2 2 0 1 1-4 0 2 2 0 0 1 4 0zM11 17a2 2 0 1 1-4 0 2 2 0 0 1 4 0z'),
+ apagar:()=>p('M12 3v8M7.1 6.4a7 7 0 1 0 9.8 0'), reiniciar:()=>p('M20 12a8 8 0 1 1-2.3-5.7M20 4v4h-4'),
+ suspender:()=>p('M3 10.5c2.5 3 5.5 4.5 9 4.5s6.5-1.5 9-4.5M6 14.6l-1.5 2M12 15.5V18M18 14.6l1.5 2'),
+ bloquear:()=>p('M7.5 11V8a4.5 4.5 0 0 1 9 0v3M6 11h12a1 1 0 0 1 1 1v7a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1v-7a1 1 0 0 1 1-1zM12 14.5v2'),
+ sesion:()=>p('M14 4H7a1 1 0 0 0-1 1v14a1 1 0 0 0 1 1h7M11 12h9M17 9l3 3-3 3'),
+ chev:()=>p('M9 6l6 6-6 6'), back:()=>p('M15 6l-6 6 6 6'), lock:()=>p('M7.5 11V8a4.5 4.5 0 0 1 9 0v3M6 11h12a1 1 0 0 1 1 1v7a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1v-7a1 1 0 0 1 1-1z')
+};
+let st;
+function init(){ st={wifi:true,bt:true,avion:false,calida:false,ahorro:false,mic:true,btCon:['Audífonos de Andrés'],btPrev:['Teclado K380','Parlante de la sala'],vol:60,mutedFrom:null,bri:70,bat:75,charging:false,net:'Casa Tovar',out:'Audífonos'}; render(); }
+const TG=[
+ {k:'wifi',t:'Wi‑Fi',c:'#fff',soft:'rgba(255,255,255,.14)',sub:()=>st.wifi?st.net:'Apagado',more:true},
+ {k:'bt',t:'Bluetooth',c:'var(--glaciar)',soft:'rgba(125,184,255,.16)',sub:()=>st.bt?(st.btCon.length?st.btCon[0]:'Encendido'):'Apagado',more:true},
+ {k:'avion',t:'Modo avión',c:'var(--glaciar)',soft:'rgba(125,184,255,.16)',sub:()=>st.avion?'Sin conexiones':'Apagado'},
+ {k:'calida',t:'Luz cálida',c:'var(--peach)',soft:'rgba(233,151,148,.18)',sub:()=>st.calida?'Encendida':'Apagada'},
+ {k:'ahorro',t:'Ahorro',c:'var(--glaciar)',soft:'rgba(125,184,255,.16)',sub:()=>st.ahorro?'Batería rinde más':'Apagado'},
+ {k:'mic',t:'Micrófono',c:'#fff',soft:'rgba(255,255,255,.14)',sub:()=>st.mic?'Disponible':'Silenciado'}
+];
+function render(){
+ const fk=document.activeElement&&document.activeElement.dataset?document.activeElement.dataset.fid:null;
+ $('grid').innerHTML=TG.map(g=>{const on=st[g.k];return `<div class="cell"><button class="tg ${on?'on':''} ${g.more?'has-more':''}" data-k="${g.k}" data-f data-fid="t-${g.k}" style="--c:${g.c};--soft:${g.soft}" aria-pressed="${on}"><span class="ic">${S(IC[g.k](on),'currentColor',22)}</span><span class="tx"><span class="t">${g.t}</span><span class="s">${g.sub()}</span></span></button>${g.more?`<button class="more" data-more="${g.k}" data-f data-fid="m-${g.k}" aria-label="Ver ${g.t}">${S(IC.chev(),'rgba(255,255,255,.7)',16)}</button>`:''}</div>`;}).join('');
+ const batC=st.charging?'var(--verde)':st.bat<=10?'var(--brasa)':st.bat<=20?'var(--melon)':st.ahorro?'var(--glaciar)':'#fff';
+ $('qW').innerHTML=S(IC.wifi(st.wifi&&!st.avion),st.wifi&&!st.avion?'#fff':'rgba(255,255,255,.45)');
+ $('qS').innerHTML=S(IC.vol(st.vol)); $('qB').innerHTML=S(IC.bat(st.bat,st.charging),batC);
+ $('hdB').innerHTML=S(IC.bat(st.bat,st.charging),batC,26);
+ $('bt').textContent=st.bat+' %'+(st.charging?' · Cargando':''); $('bt').style.color=st.charging?'var(--verde)':st.bat<=10?'var(--brasa)':st.bat<=20?'var(--melon)':'#fff';
+ $('bs').textContent=st.charging?'Llena en 1 h 05 min':st.bat<=20?'Quedan 35 min · activa Ahorro de energía':'Quedan 3 h 20 min';
+ $('toAjustes').innerHTML=S(IC.gear()); $('mute').innerHTML=S(IC.vol(st.vol)); $('bri').innerHTML=S(IC.bri());
+ $('out').innerHTML=st.out+' '+S('<path d="M7 10l5 5 5-5"/>','currentColor',14);
+ setR('vol',st.vol); setR('bri',st.bri);
+ $('pw').innerHTML=[['apagar','Apagar'],['reiniciar','Reiniciar'],['suspender','Suspender'],['bloquear','Bloquear'],['sesion','Cerrar sesión']].map(([k,l])=>`<button class="ib" data-pw="${k}" aria-label="${l}" data-f data-fid="pw-${k}">${S(IC[k]())}<span class="lbl">${l}</span></button>`).join('');
+ if(fk){ const el=document.querySelector(`[data-fid="${fk}"]`); el&&el.focus({preventScroll:true}); }
+ stage.classList.toggle('warm',st.calida); $('dim').style.opacity=((100-st.bri)/100*0.55).toFixed(2);
+}
+function setR(k,v){const r=document.querySelector(`.rng[data-k="${k}"]`); r.querySelector('.fl').style.width=v+'%'; r.querySelector('.th').style.left=v+'%';}
+/* abrir / cerrar */
+let open=false;
+function toggle(on){ open=on; $('cr').classList.toggle('on',on); $('qs').classList.toggle('act',on); if(!on){ $('wifi').classList.remove('on'); showConfirm(null);} }
+$('qs').onclick=()=>{ toggle(!open); log(open?'El Centro rápido crece desde su esquina de la Barra (320 ms). Solo controles: los avisos viven en Aura.':'Cerrado.'); };
+function focusables(){ const root=$('wifi').classList.contains('on')?$('wifi'):$('cr'); return [...root.querySelectorAll('[data-f]')].filter(el=>{ if(!root.contains(el))return false; if(root===$('cr')&&$('wifi').contains(el))return false; const r=el.getBoundingClientRect(); return r.width>0&&r.height>0&&getComputedStyle(el).visibility!=='hidden'; }); }
+function spatial(dir){ const list=focusables(); const cur=document.activeElement; if(!list.includes(cur)){ list[0]&&list[0].focus(); return; }
+ const c=cur.getBoundingClientRect(), cx=c.left+c.width/2, cy=c.top+c.height/2; let best=null,bd=1e9;
+ list.forEach(el=>{ if(el===cur)return; const r=el.getBoundingClientRect(), x=r.left+r.width/2, y=r.top+r.height/2, dx=x-cx, dy=y-cy;
+  const ok={ArrowLeft:dx<-4&&Math.abs(dy)<c.height/2+4,ArrowRight:dx>4&&Math.abs(dy)<c.height/2+4,ArrowUp:dy<-4,ArrowDown:dy>4}[dir]; if(!ok)return;
+  const d=(dir==='ArrowUp'||dir==='ArrowDown')?Math.abs(dy)*1+Math.abs(dx)*2:Math.abs(dx)+Math.abs(dy)*3; if(d<bd){bd=d;best=el;} });
+ if(best) best.focus({preventScroll:true}); }
+document.addEventListener('keydown',e=>{
+ if(open&&['ArrowLeft','ArrowRight','ArrowUp','ArrowDown'].includes(e.key)){ const a=document.activeElement;
+   if(a&&a.classList.contains('rng')&&(e.key==='ArrowLeft'||e.key==='ArrowRight')){ e.preventDefault(); const k=a.dataset.k; st[k]=Math.max(0,Math.min(100,st[k]+(e.key==='ArrowRight'?5:-5))); render(); log(k==='vol'?`Sonido al ${st.vol} %. "Izquierda"/"Derecha" lo cambian de a 5.`:`Brillo al ${st.bri} %.`); return; }
+   e.preventDefault(); spatial(e.key); return; }
+ if(open&&(e.key==='Enter'||e.key===' ')){ const a=document.activeElement; if(a&&a.matches('[data-f]')&&!a.matches('button')){ e.preventDefault(); a.click(); } }
+});
+$('qs').addEventListener('keydown',e=>{ if(e.key==='Enter'||e.key===' '){ setTimeout(()=>{ if(open){ const f=document.querySelector('.tg'); f&&f.focus(); log('Abriste con teclado: el foco empieza en el primer botón. Usa las flechas, "Enter" para encender o apagar, "Esc" para cerrar.'); } },60); } });
+document.addEventListener('keydown',e=>{ if(e.key==='Escape'&&open){ if($('wifi').classList.contains('on')){$('wBack').click();log('"Esc" vuelve al panel, con el foco en la flecha de donde saliste.');} else toggle(false);} });
+stage.addEventListener('mousedown',e=>{ if(open&&!e.target.closest('#cr,#qs')) toggle(false); });
+/* botones */
+$('grid').addEventListener('click',e=>{ const m=e.target.closest('[data-more]'); if(m){ m.dataset.more==='bt'?openBt():openWifi(); return; } const b=e.target.closest('.tg'); if(!b)return; const k=b.dataset.k;
+ st[k]=!st[k];
+ if(k==='avion'){ if(st.avion){st._w=st.wifi;st._b=st.bt;st.wifi=false;st.bt=false;} else {st.wifi=st._w??true;st.bt=st._b??true;} }
+ if((k==='wifi'||k==='bt')&&st[k]&&st.avion) st.avion=false;
+ render();
+ const msg={wifi:st.wifi?'Wi‑Fi encendido: icono pleno y fondo de su color.':'Wi‑Fi apagado: icono al 45 % con raya, sin fondo y con borde fino. Nunca blanco pleno.',
+  bt:st.bt?'Bluetooth encendido (Glaciar).':'Bluetooth apagado.',avion:st.avion?'Modo avión: apaga Wi‑Fi y Bluetooth juntos. Al quitarlo, vuelven como estaban.':'Modo avión apagado: Wi‑Fi y Bluetooth vuelven como estaban.',
+  calida:st.calida?'Luz cálida (Peach): la pantalla se entibia. Su horario se elige en Ajustes › Pantalla y sonido.':'Luz cálida apagada.',
+  ahorro:st.ahorro?'Ahorro de energía (Glaciar): la batería de la Barra también se pinta Glaciar.':'Ahorro de energía apagado.',
+  mic:st.mic?'Micrófono disponible.':'Micrófono silenciado para todas las apps. Ninguna app puede usarlo hasta que lo enciendas.'}[k];
+ log(msg);
+});
+/* deslizadores */
+document.querySelectorAll('.rng').forEach(r=>{ const k=r.dataset.k;
+ const set=ev=>{ const b=r.getBoundingClientRect(); let v=Math.round(Math.max(0,Math.min(1,(ev.clientX-b.left)/b.width))*100); st[k]=v; render(); };
+ r.addEventListener('pointerdown',e=>{ r.setPointerCapture(e.pointerId); set(e); const mv=ev=>set(ev); r.addEventListener('pointermove',mv); r.addEventListener('pointerup',()=>{r.removeEventListener('pointermove',mv); log(k==='vol'?`Sonido al ${st.vol} %. El icono muestra el nivel con sus ondas.`:`Brillo al ${st.bri} %.`);},{once:true}); });
+});
+$('mute').onclick=()=>{ if(st.vol>0){st.mutedFrom=st.vol;st.vol=0;log('Silencio. Clic otra vez para volver al volumen anterior.');} else {st.vol=st.mutedFrom||50;log('Sonido de vuelta.');} render(); };
+$('out').onclick=()=>{ st.out=st.out==='Audífonos'?'Parlantes del PC':'Audífonos'; render(); log(`Salida de sonido: ${st.out}. Con más de dos salidas, aquí se abre una lista.`); };
+$('toAjustes').onclick=()=>log('El engrane abre Ajustes (pantalla completa) y cierra el Centro rápido.');
+/* wifi */
+const NETS=[['Casa Tovar',4,true],['Vecinos_5G',3,true],['Café Aurora',2,false],['Oficina-Invitados',3,true]];
+function openWifi(){ $('wBack').innerHTML=S(IC.back(),'#fff',18)+'Volver';
+ $('nets').innerHTML=st.wifi? NETS.map(([n,l,sec])=>`<div class="net ${n===st.net?'cur':''}" data-n="${n}" tabindex="0" data-f>${S(W.map((d,i)=>i<(4-l)?po(d):p(d)).join(''),'#fff',20)}<span class="n">${n}</span>${n===st.net?'<span class="ok">Conectada</span>':sec?S(IC.lock(),'rgba(255,255,255,.55)',15):'<span style="font-size:12px;font-weight:600;color:var(--melon)">Abierta</span>'}</div>`).join('') : '<div style="padding:12px;color:rgba(255,255,255,.7);font-size:14px">El Wi‑Fi está apagado. Enciéndelo para ver las redes cerca de ti.</div>';
+ $('subT').textContent='Wi‑Fi'; $('moreWifi').textContent='Más ajustes de Wi‑Fi'; $('moreWifi').dataset.to='Conexiones'; $('wifi').classList.add('on'); setTimeout(()=>{const f=$('nets').querySelector('[data-f]')||$('wBack'); f.focus({preventScroll:true});},60); log('La lista de redes crece dentro del Centro rápido, desde el botón de Wi‑Fi. Elegir una red protegida abre "Conectarse" en Ajustes.'); }
+$('wBack').onclick=()=>{ const t=$('subT').textContent==='Bluetooth'?'m-bt':'m-wifi'; $('wifi').classList.remove('on'); const el=document.querySelector(`[data-fid="${t}"]`); el&&el.focus({preventScroll:true}); };
+$('nets').onclick=e=>{ if($('subT').textContent==='Bluetooth'){btClick(e);return;} const n=e.target.closest('.net'); if(!n)return; const name=n.dataset.n, net=NETS.find(x=>x[0]===name);
+ if(name===st.net){log('Ya estás conectado a esa red.');return;}
+ if(net[2]){ log(`"${name}" pide contraseña: se abre Ajustes › Conexiones › Conectarse (el panel que ya diseñamos).`); return; }
+ st.net=name; render(); openWifi(); log(`Te conectaste a "${name}". Es una red abierta: cualquiera cerca puede ver lo que envías.`); };
+$('moreWifi').onclick=()=>log($('subT').textContent==='Bluetooth'?'Abre Ajustes › Conexiones en la sección Bluetooth y cierra el Centro rápido.':'Abre Ajustes › Conexiones en la sección Wi‑Fi y cierra el Centro rápido.');
+/* bluetooth */
+const BTI=c=>S('<path d="M7 7.5l10 9-5 4.5V3l5 4.5-10 9"/>',c,20);
+let btMode='list', found=[];
+function openBt(){ btMode='list'; $('wBack').innerHTML=S(IC.back(),'#fff',18)+'Volver'; $('subT').textContent='Bluetooth'; $('moreWifi').textContent='Más ajustes de Bluetooth'; renderBt(); $('wifi').classList.add('on'); setTimeout(()=>{const f=$('nets').querySelector('[data-f]')||$('wBack'); f.focus({preventScroll:true});},60);
+ log('Bluetooth: arriba lo conectado, abajo lo que ya emparejaste antes. Desde aquí puedes conectar, desconectar o agregar uno nuevo.'); }
+function renderBt(){
+ if(!st.bt){ $('nets').innerHTML='<div style="padding:12px;color:rgba(255,255,255,.7);font-size:14px">El Bluetooth está apagado. Enciéndelo para ver tus dispositivos.</div>'; return; }
+ if(btMode==='search'){
+  $('nets').innerHTML=`<div class="grp" style="color:var(--glaciar);display:flex;align-items:center;gap:10px"><span class="spin"></span>Buscando cerca de ti…</div>`+
+   (found.length?found.map(n=>`<div class="net" data-pair="${n}" tabindex="0" data-f>${BTI('#fff')}<span class="n">${n}</span><button class="act">Emparejar</button></div>`).join(''):'<div style="padding:8px 12px;color:rgba(255,255,255,.6);font-size:13px">Pon tu dispositivo en modo de emparejar.</div>')+
+   `<div class="net" data-cancel="1" style="justify-content:center" tabindex="0" data-f><span class="n" style="flex:none;color:rgba(255,255,255,.75)">Cancelar</span></div>`; return; }
+ if(btMode==='pairing'){ $('nets').innerHTML=`<div style="display:flex;flex-direction:column;align-items:center;gap:14px;padding:40px 12px;text-align:center"><span class="spin" style="width:34px;height:34px;border-radius:17px;border-width:3px"></span><b style="font-size:16px">Emparejando con ${st._pairing}…</b><span style="font-size:13px;color:rgba(255,255,255,.7)">Si tu dispositivo muestra un código, revisa que sea <b style="color:#fff">482 913</b>.</span></div>`; return; }
+ $('nets').innerHTML=
+  `<div class="grp" style="color:var(--glaciar)">Conectados</div>`+(st.btCon.length?st.btCon.map(n=>`<div class="net cur" style="background:rgba(125,184,255,.14)" tabindex="0" data-f data-offrow="${n}">${BTI('var(--glaciar)')}<span class="n">${n}</span><span class="bat">${n.startsWith('Aud')?'80 %':''}</span><button class="act" data-off="${n}">Desconectar</button></div>`).join(''):'<div style="padding:4px 12px 8px;color:rgba(255,255,255,.55);font-size:13px">Nada conectado.</div>')+
+  `<div class="grp" style="color:rgba(255,255,255,.6)">Emparejados antes</div>`+st.btPrev.map(n=>`<div class="net" data-on="${n}" tabindex="0" data-f>${BTI('rgba(255,255,255,.6)')}<span class="n" style="color:rgba(255,255,255,.85)">${n}</span><span class="bat">Conectar</span></div>`).join('')+
+  `<div class="net" data-add="1" tabindex="0" data-f>${S('<path d="M12 5v14M5 12h14"/>','rgba(255,255,255,.75)',20)}<span class="n">Agregar un dispositivo</span></div>`;
+}
+function btClick(e){
+ const off=e.target.closest('[data-off]'), on=e.target.closest('[data-on]'), add=e.target.closest('[data-add]'), pair=e.target.closest('[data-pair]'), cancel=e.target.closest('[data-cancel]');
+ const offr=e.target.closest('[data-offrow]');
+ if(off||offr){ const n=off?off.dataset.off:offr.dataset.offrow; st.btCon=st.btCon.filter(x=>x!==n); st.btPrev.unshift(n); render(); renderBt(); log(`Desconectaste ${n}. Pasa a "Emparejados antes": un clic lo vuelve a conectar.`); }
+ else if(on){ const n=on.dataset.on; st.btPrev=st.btPrev.filter(x=>x!==n); st.btCon.push(n); render(); renderBt(); log(`Conectaste ${n}. Ya está arriba, en Conectados.`); }
+ else if(add){ btMode='search'; found=[]; renderBt(); log('Agregar: Borealis busca dispositivos cerca. Pon el tuyo en modo de emparejar.'); setTimeout(()=>{ if(btMode==='search'){found=['Mouse MX Anywhere'];renderBt();} },1200); setTimeout(()=>{ if(btMode==='search'){found=['Mouse MX Anywhere','Reloj de Ana'];renderBt();} },2400); }
+ else if(cancel){ btMode='list'; renderBt(); log('Cancelaste la búsqueda.'); }
+ else if(pair){ const n=pair.dataset.pair; st._pairing=n; btMode='pairing'; renderBt(); log('Emparejando: si el dispositivo muestra un código, Borealis lo muestra también para comparar.');
+   setTimeout(()=>{ st.btCon.push(n); btMode='list'; render(); renderBt(); log(`${n} quedó emparejado y conectado.`); },1800); }
+}
+/* apagado */
+let pending=null;
+function showConfirm(k){ pending=k; $('pw').style.display=k?'none':'flex'; $('cf').style.display=k?'flex':'none';
+ if(k){ const t={apagar:['¿Apagar el PC?','Apagar'],reiniciar:['¿Reiniciar el PC?','Reiniciar'],sesion:['¿Cerrar sesión?','Cerrar sesión']}[k]; $('cfq').textContent=t[0]; $('cfYes').textContent=t[1]; $('cfNo').focus(); } }
+$('pw').onclick=e=>{ const b=e.target.closest('[data-pw]'); if(!b)return; const k=b.dataset.pw;
+ if(k==='bloquear'||k==='suspender'){ toggle(false); $('lock').classList.add('on'); log(k==='bloquear'?'Bloquear: va directo a la pantalla de bloqueo (sin preguntar, no se pierde nada).':'Suspender: la pantalla se apaga; al volver, pide desbloquear. Directo, sin preguntar.'); return; }
+ showConfirm(k); log('Apagar, reiniciar y cerrar sesión piden confirmar en la misma fila (para evitar un clic por error). El foco empieza en "Cancelar".'); };
+$('cfNo').onclick=()=>{ showConfirm(null); log('Cancelado.'); };
+$('cfYes').onclick=()=>{ const k=pending; showConfirm(null); toggle(false); log(k==='apagar'?'Se apagaría el PC. Si hay apps con cambios sin guardar, primero se avisa cuáles.':k==='reiniciar'?'Se reiniciaría el PC (mismo aviso de cambios sin guardar).':'Se cerraría la sesión y volvería al inicio de sesión.'); };
+$('lock').onclick=()=>{ $('lock').classList.remove('on'); log('De vuelta al escritorio.'); };
+$('bat20').onclick=()=>{ st.bat=20; st.charging=false; render(); log('Batería al 20 %: la batería se pinta Melon, en la Barra y en el Centro rápido. Al 10 % pasa a Brasa y Aura da un aviso urgente.'); };
+$('charge').onclick=()=>{ st.charging=!st.charging; render(); log(st.charging?'Cargando: Aurora verde, con el rayo dentro de la batería.':'Sin cargador.'); };
+$('reset').onclick=()=>{ toggle(false); $('lock').classList.remove('on'); init(); log('Volviste al estado inicial.'); };
+init();
+})();
+</script>
+</body>
+</html>

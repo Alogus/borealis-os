@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Borealis OS · Prototipo de la Tienda</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gloock&family=Montserrat:wght@500;600;700&display=swap">
+<style>
+:root{--grad:linear-gradient(90deg,#B79CFE,#E99794 55%,#FE9565);--in:cubic-bezier(0.22,1,0.36,1);--acc:#B79CFE;--L:#B79CFE;--P:#E99794;--M:#FE9565}
+*{box-sizing:border-box}
+html,body{margin:0;background:#0f0d12;color:#fff;font-family:"Montserrat",system-ui,sans-serif}
+body{display:flex;flex-direction:column;align-items:center;gap:10px;padding:18px}
+h1.t{margin:0;font-family:"Gloock",Georgia,serif;font-weight:400;font-size:28px}
+.sub{margin:-2px 0 0;font-size:14px;color:rgba(255,255,255,.72);text-align:center;max-width:1040px;line-height:1.5}
+.wrap{width:min(1280px,100%);aspect-ratio:16/9;position:relative}
+#stage{position:absolute;left:0;top:0;width:1280px;height:720px;transform-origin:0 0;overflow:hidden;border-radius:18px;background:url(img/aurora.jpg) center/cover;user-select:none}
+#log{min-height:22px;font-size:13px;color:rgba(255,255,255,.8);text-align:center;max-width:1100px}
+.ring{position:relative}.ring:focus{outline:none}
+.ring:hover::before,.ring:focus-visible::before{content:"";position:absolute;inset:-5px;border-radius:var(--rr,20px);border:3px solid transparent;background:linear-gradient(#1c1920,#1c1920) padding-box,var(--grad) border-box;z-index:-1}
+#aura{position:absolute;left:16px;top:12px;height:44px;border-radius:22px;background:rgba(23,21,25,.88);display:flex;align-items:center;gap:10px;padding:0 18px;font-weight:600;font-size:14px;min-width:230px;white-space:nowrap}
+#aura .pr{position:absolute;inset:0;border-radius:22px;padding:3px;background:conic-gradient(from -90deg,#B79CFE,#E99794,#FE9565 var(--p,0%),transparent 0);-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude;pointer-events:none}
+#bar{position:absolute;left:16px;right:16px;bottom:12px;height:56px;border-radius:28px;background:rgba(23,21,25,.88);display:flex;align-items:center;gap:10px;padding:0 16px}
+.ic{width:34px;height:34px;border-radius:10px;flex-shrink:0;display:flex;align-items:center;justify-content:center}
+#win{position:absolute;left:80px;top:66px;width:1120px;height:574px;border-radius:16px;background:#1b181f;border:1px solid rgba(255,255,255,.16);box-shadow:0 30px 80px rgba(0,0,0,.6);display:flex;flex-direction:column;overflow:hidden;isolation:isolate}
+#hd{height:56px;display:flex;align-items:center;gap:12px;padding:0 10px 0 18px;flex-shrink:0}
+#hd .ttl{font:400 22px Gloock,serif;margin-right:8px}
+.tab{height:36px;border-radius:18px;border:none;background:none;color:rgba(255,255,255,.75);font:600 14px Montserrat,system-ui,sans-serif;padding:0 14px;cursor:pointer;display:flex;align-items:center;gap:6px;--rr:24px}
+.tab.on{background:#26212b;color:var(--acc);font-weight:700}.tab:hover{background:#26212b}
+.tab b{min-width:20px;height:20px;border-radius:10px;background:var(--M);color:#171519;font-size:12px;display:inline-flex;align-items:center;justify-content:center;padding:0 5px}
+#q{width:230px;height:36px;border-radius:18px;background:rgba(255,255,255,.1);border:none;color:#fff;font:600 14px Montserrat,system-ui,sans-serif;padding:0 14px 0 36px;outline:none}#q::placeholder{color:rgba(255,255,255,.5)}
+.wc{display:flex;align-items:center;height:32px;border-radius:16px;background:rgba(255,255,255,.09);padding:0 3px}.wc span{width:34px;height:26px;border-radius:13px;display:flex;align-items:center;justify-content:center}
+#view{flex:1;overflow-y:auto;scrollbar-width:none;padding:6px 22px 24px}
+#view.in{animation:vin 300ms var(--in)}@keyframes vin{from{opacity:0;transform:translateY(10px)}}
+h3{margin:22px 0 10px;font-size:15px;font-weight:700}
+.hero{height:170px;border-radius:22px;background:linear-gradient(120deg,#4a3a8a,#a5565e 60%,#f29a6c);padding:26px 30px;display:flex;align-items:center;gap:24px;cursor:pointer;position:relative;overflow:hidden;--rr:27px}
+.hero .big{font:400 34px/1.1 Gloock,serif}
+.row{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}
+.ac{height:76px;border-radius:18px;background:rgba(255,255,255,.06);display:flex;align-items:center;gap:12px;padding:0 12px;cursor:pointer;--rr:23px;min-width:0}
+.ac:hover{background:#26212b}
+.ai{border-radius:26%;display:flex;align-items:center;justify-content:center;font:700 20px Montserrat;color:#171519;flex-shrink:0}
+.ac .n{min-width:0;flex:1}.ac .n b{display:block;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.ac .n small{display:block;font-size:12px;color:rgba(255,255,255,.6);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:2px}
+.btn{height:36px;padding:0 16px;border-radius:18px;border:none;background:rgba(255,255,255,.1);color:#fff;font:600 13px Montserrat,system-ui,sans-serif;cursor:pointer;--rr:24px;white-space:nowrap;flex-shrink:0;position:relative;overflow:hidden}
+.btn.p{background:var(--grad);color:#171519;font-weight:700}.btn.w{background:rgba(254,149,101,.18);color:var(--M)}
+.btn.big{height:48px;border-radius:24px;font-size:16px;padding:0 28px;--rr:30px;min-width:170px}
+.btn .fill{position:absolute;left:0;top:0;bottom:0;background:rgba(255,255,255,.28);width:0;transition:width .16s linear}
+.cats{display:flex;gap:10px;flex-wrap:wrap}
+.cat{height:44px;border-radius:22px;border:none;background:rgba(255,255,255,.07);color:#fff;font:600 14px Montserrat,system-ui,sans-serif;padding:0 18px;cursor:pointer;display:flex;align-items:center;gap:8px;--rr:28px}.cat:hover,.cat.on{background:#26212b}.cat.on{color:var(--acc)}
+.tag{height:24px;border-radius:12px;padding:0 10px;font-size:12px;font-weight:700;display:inline-flex;align-items:center;gap:5px;background:rgba(255,255,255,.1)}
+.shots{display:flex;gap:12px;margin-top:6px}.shots i{flex:1;height:150px;border-radius:14px}
+.perm{display:flex;align-items:flex-start;gap:12px;padding:10px 0;border-bottom:1px solid rgba(255,255,255,.08)}.perm:last-child{border:none}
+.perm b{font-size:14px}.perm small{display:block;font-size:13px;color:rgba(255,255,255,.65);margin-top:2px}
+.box{border-radius:18px;background:rgba(255,255,255,.05);padding:6px 18px}
+.li{height:64px;border-radius:18px;display:flex;align-items:center;gap:14px;padding:0 12px;margin:4px 0;--rr:23px}.li:hover{background:#26212b}
+#confirm{height:0;overflow:hidden;transition:height .25s var(--in);display:flex;align-items:center;gap:10px;padding:0 22px;font-size:14px;font-weight:600;background:rgba(254,149,101,.1);flex-shrink:0}#confirm.show{height:52px}
+.back{height:36px;border-radius:18px;border:none;background:rgba(255,255,255,.08);color:#fff;font:600 13px Montserrat,system-ui,sans-serif;padding:0 14px 0 8px;display:flex;align-items:center;gap:4px;cursor:pointer;--rr:24px}
+@media (prefers-reduced-motion:reduce){*{animation-duration:.01s!important;transition:none!important}}
+</style>
+</head>
+<body>
+<h1 class="t">Prototipo · Tienda</h1>
+<p class="sub">La Tienda propia de Borealis (se construye después de la primera alfa). Entra a una app, mira sus permisos en palabras simples e instálala: el avance va en el botón y en Aura. Prueba también buscar, Categorías e Instaladas.</p>
+<div class="wrap" id="wrap"><div id="stage">
+ <div id="aura"><span id="auT"></span><span class="pr" id="auP" style="display:none"></span></div>
+ <div id="win"><div id="hd"><span class="ttl">Tienda</span><span id="tabs" style="display:flex;gap:4px"></span><span style="flex:1"></span><div style="position:relative"><span style="position:absolute;left:11px;top:9px" id="qi"></span><input id="q" placeholder="Busca una app"></div><div class="wc" id="wc"></div></div><div id="confirm"></div><div id="view"></div></div>
+ <div id="bar"></div>
+</div></div>
+<div id="log">Descubrir: lo que la Tienda te propone para empezar.</div>
+<script>
+(function(){
+const stage=document.getElementById('stage'),wrap=document.getElementById('wrap');
+function fit(){stage.style.transform='scale('+(wrap.clientWidth/1280)+')';} addEventListener('resize',fit); fit();
+const $=id=>document.getElementById(id), log=t=>$('log').textContent=t;
+const S=(d,c='#fff',sz=20,w=1.8)=>`<svg width="${sz}" height="${sz}" viewBox="0 0 24 24" fill="none" stroke="${c}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round">${d}</svg>`;
+const L='#B79CFE',P='#E99794',M='#FE9565',G='#7DB8FF',V='#7FE3B0';
+const CK='<path d="M5 12.500l4.500 4.500L19 7.500"/>';
+const PI={net:['Usa internet','Para funcionar o actualizarse sola.','<path d="M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM3.500 12h17M12 3c2.500 2.700 2.500 15.300 0 18M12 3c-2.500 2.700-2.500 15.300 0 18"/>',0],files:['Puede ver todos tus archivos','Tiene acceso a tu carpeta personal completa.','<path d="M3.500 7.500a2 2 0 0 1 2-2h3.600l2 2.300h7.400a2 2 0 0 1 2 2v7.700a2 2 0 0 1-2 2h-13a2 2 0 0 1-2-2z"/>',1],pick:['Solo los archivos que tú elijas','Cada vez que abras o guardes algo, tú decides cuál.','<path d="M7 3.500h7l4 4V19a1.500 1.500 0 0 1-1.500 1.500h-9.500A1.500 1.500 0 0 1 5.500 19V5A1.500 1.500 0 0 1 7 3.500zM14 3.500v4h4"/>',0],cam:['Puede usar la cámara','Aura te avisa cada vez que la use.','<path d="M5 6.500h9a2.500 2.500 0 0 1 2.500 2.500v6a2.500 2.500 0 0 1-2.500 2.500H5A2.500 2.500 0 0 1 2.500 15V9A2.500 2.500 0 0 1 5 6.500zM16.500 10.500l5-2.800v8.600l-5-2.800"/>',1],mic:['Puede usar el micrófono','Aura te avisa cada vez que lo use.','<path d="M12 3a3 3 0 0 1 3 3v5a3 3 0 0 1-6 0V6a3 3 0 0 1 3-3zM5.500 11a6.500 6.500 0 0 0 13 0M12 17.500V21"/>',1],dev:['Puede usar dispositivos conectados','Como mandos, impresoras o memorias USB.','<path d="M9 9.500V4h6v5.500M7.500 9.500h9v6a4 4 0 0 1-4 4h-1a4 4 0 0 1-4-4z"/>',1]};
+const A={
+ firefox:{n:'Firefox',dev:'Mozilla',cat:'Internet',col:'#FF9A4D',size:'96 MB',lic:'Código abierto',ver:true,perms:['net','pick','cam','mic'],d:'Navegador web rápido y que cuida tu privacidad.',inst:true},
+ libre:{n:'LibreOffice',dev:'The Document Foundation',cat:'Oficina',col:'#7FE3B0',size:'412 MB',lic:'Código abierto',ver:true,perms:['pick'],d:'Documentos, hojas de cálculo y presentaciones. Abre y guarda archivos de Word, Excel y PowerPoint.'},
+ vlc:{n:'VLC',dev:'VideoLAN',cat:'Música y video',col:'#FFB347',size:'88 MB',lic:'Código abierto',ver:true,light:true,perms:['net','files','dev'],d:'Reproduce casi cualquier video o canción, sin instalar nada más.',inst:true,upd:true},
+ gimp:{n:'GIMP',dev:'GIMP Team',cat:'Crear',col:'#C9B6FF',size:'240 MB',lic:'Código abierto',ver:true,perms:['files'],d:'Edita fotos y crea imágenes, con capas y filtros.'},
+ krita:{n:'Krita',dev:'KDE',cat:'Crear',col:'#F2A6C8',size:'310 MB',lic:'Código abierto',ver:true,perms:['pick'],d:'Para dibujar y pintar: pinceles, capas y animación cuadro a cuadro.'},
+ spotify:{n:'Spotify',dev:'Spotify · empaquetada por la comunidad',cat:'Música y video',col:'#7FE3B0',size:'180 MB',lic:'Propietaria',ver:false,perms:['net','files'],d:'Música y podcasts en línea. Necesita una cuenta de Spotify.'},
+ telegram:{n:'Telegram',dev:'Telegram FZ-LLC',cat:'Internet',col:'#7DB8FF',size:'150 MB',lic:'Código abierto',ver:true,perms:['net','pick','cam','mic'],d:'Mensajes, llamadas y grupos.',inst:true,upd:true},
+ steam:{n:'Steam',dev:'Valve',cat:'Juegos',col:'#8FA8C8',size:'12 MB',lic:'Propietaria',ver:true,perms:['net','files','dev','mic'],d:'Tu biblioteca de juegos. Muchos juegos de Windows funcionan aquí.'},
+ obs:{n:'OBS Studio',dev:'OBS Project',cat:'Crear',col:'#B0B0C8',size:'260 MB',lic:'Código abierto',ver:true,perms:['net','files','cam','mic','dev'],d:'Graba tu pantalla o transmite en vivo.'},
+ calc:{n:'Calculadora',dev:'KDE',cat:'Oficina',col:'#E99794',size:'6 MB',lic:'Código abierto',ver:true,light:true,perms:[],d:'Cuentas rápidas y conversiones.',inst:true},
+ notas:{n:'Notas',dev:'Borealis',cat:'Oficina',col:'#B79CFE',size:'4 MB',lic:'Código abierto',ver:true,light:true,perms:['pick'],d:'Notas simples, guardadas solo en tu PC.',inst:true},
+ inkscape:{n:'Inkscape',dev:'Inkscape Project',cat:'Crear',col:'#9FD0FF',size:'290 MB',lic:'Código abierto',ver:true,perms:['pick'],d:'Dibuja logos e ilustraciones en vectores.'}};
+const CATS=[['Internet',G],['Oficina',V],['Crear',P],['Música y video',M],['Juegos',L]];
+const st={view:'home',app:null,cat:'Internet',q:'',busy:{}};
+const ai=(id,sz)=>`<span class="ai" style="width:${sz}px;height:${sz}px;background:${A[id].col};font-size:${Math.round(sz*.42)}px" title="Aquí va el icono propio de la app">${A[id].n[0]}</span>`;
+const risky=id=>A[id].perms.some(p=>PI[p][3]);
+function btn(id,big){ const a=A[id]; if(st.busy[id]!==undefined) return `<button class="btn ${big?'big':''}" data-noop><span class="fill" style="width:${st.busy[id]}%"></span><span style="position:relative">${st.busy[id]} %</span></button>`;
+ return a.upd?`<button class="btn p ring ${big?'big':''}" data-up="${id}">Actualizar</button>`:a.inst?`<button class="btn ring ${big?'big':''}" data-open="${id}">Abrir</button>`:`<button class="btn p ring ${big?'big':''}" data-in="${id}">Instalar${big?' · '+a.size:''}</button>`; }
+const cardA=id=>`<div class="ac ring" data-app="${id}">${ai(id,48)}<span class="n"><b>${A[id].n}</b><small>${A[id].d}</small></span>${btn(id)}</div>`;
+const tags=id=>{ const a=A[id]; return `${a.ver?`<span class="tag" style="color:${V}" title="Quien la publica es quien la hace">${S(CK,V,13,2.800)}Verificada</span>`:`<span class="tag" style="color:${M}" title="La empaqueta la comunidad, no su fabricante">Sin verificar</span>`}<span class="tag">${a.lic}</span>${a.light?`<span class="tag" style="color:${G}" title="Va bien en PCs con poca memoria">Liviana</span>`:''}`; };
+const V_={
+ home:()=>`<div class="hero ring" data-app="libre"><div style="flex:1"><div style="font-size:12px;font-weight:700;letter-spacing:.1em;opacity:.85">PARA EMPEZAR</div><div class="big" style="margin-top:6px">Todo para tus documentos</div><div style="font-size:15px;opacity:.9;margin-top:8px">LibreOffice abre y guarda archivos de Word, Excel y PowerPoint.</div></div>${ai('libre',96)}</div>
+  <h3 style="color:${L}">Lo esencial</h3><div class="row">${['firefox','vlc','telegram','libre'].map(cardA).join('')}</div>
+  <h3 style="color:${P}">Para crear</h3><div class="row">${['gimp','krita','inkscape','obs'].map(cardA).join('')}</div>
+  <h3 style="color:${M}">Categorías</h3><div class="cats">${CATS.map(([c,col])=>`<button class="cat ring" data-cat="${c}"><i style="width:8px;height:8px;border-radius:4px;background:${col}"></i>${c}</button>`).join('')}</div>
+  <div style="margin-top:22px;font-size:13px;color:rgba(255,255,255,.55);line-height:1.5">La Tienda no te pide cuenta ni sabe quién eres. Las apps vienen de Flathub, el catálogo abierto de apps para Linux.</div>`,
+ cats:()=>`<div class="cats" style="margin-top:10px">${CATS.map(([c,col])=>`<button class="cat ring ${st.cat===c?'on':''}" data-cat="${c}"><i style="width:8px;height:8px;border-radius:4px;background:${col}"></i>${c}</button>`).join('')}</div><h3>${st.cat}</h3><div class="row" style="grid-template-columns:repeat(2,1fr)">${Object.keys(A).filter(i=>A[i].cat===st.cat).map(cardA).join('')}</div>`,
+ search:()=>{ const r=Object.keys(A).filter(i=>(A[i].n+' '+A[i].d+' '+A[i].cat).toLowerCase().includes(st.q.toLowerCase())); return `<h3>${r.length} resultado${r.length===1?'':'s'} de «${st.q}»</h3>${r.length?`<div class="row" style="grid-template-columns:repeat(2,1fr)">${r.map(cardA).join('')}</div>`:`<div style="text-align:center;padding:50px 0;color:rgba(255,255,255,.65)"><b style="color:#fff;font-size:16px">No encontramos «${st.q}»</b><br><br>Prueba con otra palabra. Si es un programa de Windows, Puente puede ayudarte a abrirlo.</div>`}`; },
+ inst:()=>{ const ins=Object.keys(A).filter(i=>A[i].inst), up=ins.filter(i=>A[i].upd); return `${up.length?`<div style="display:flex;align-items:center;margin-top:8px"><h3 style="margin:10px 0;color:${M};flex:1">Con actualización (${up.length})</h3><button class="btn p ring" id="upall">Actualizar todo</button></div>${up.map(li).join('')}`:`<div class="box" style="margin-top:12px;padding:16px 18px;display:flex;align-items:center;gap:10px">${S(CK,V,20,2.600)}<b>Tus apps están al día.</b></div>`}<h3 style="color:${L}">En este PC (${ins.length})</h3>${ins.filter(i=>!A[i].upd).map(li).join('')}<div style="margin-top:16px;font-size:13px;color:rgba(255,255,255,.55)">Las actualizaciones de Borealis OS están en Ajustes › Sistema.</div>`; },
+ app:()=>{ const id=st.app, a=A[id]; return `<div style="display:flex;align-items:center;gap:20px;margin-top:6px"><button class="back ring" id="bk">${S('<path d="M15 6l-6 6 6 6"/>','#fff',18,2)}Volver</button></div>
+  <div style="display:flex;align-items:center;gap:22px;margin-top:16px">${ai(id,104)}<div style="flex:1;min-width:0"><div style="font:400 38px/1.1 Gloock,serif">${a.n}</div><div style="font-size:14px;color:rgba(255,255,255,.7);margin:4px 0 10px">${a.dev} · ${a.cat}</div><div style="display:flex;gap:8px;flex-wrap:wrap">${tags(id)}</div></div><div style="display:flex;flex-direction:column;align-items:flex-end;gap:8px">${btn(id,true)}${a.inst&&st.busy[id]===undefined?`<button class="btn w ring" data-un="${id}">Desinstalar</button>`:''}</div></div>
+  <div style="font-size:16px;line-height:1.55;margin-top:18px;color:rgba(255,255,255,.88)">${a.d}</div>
+  <div class="shots">${[0,1,2].map(i=>`<i style="background:linear-gradient(${120+i*40}deg,color-mix(in srgb,${a.col} ${55-i*12}%,#1b181f),#26212b)"></i>`).join('')}</div>
+  <div style="display:flex;gap:18px;margin-top:6px"><div style="flex:1.4"><h3 style="color:${risky(id)?M:V}">${a.perms.length?(risky(id)?'Esta app pide acceso amplio':'Esta app pide poco'):'Esta app no pide permisos especiales'}</h3><div class="box">${a.perms.length?a.perms.map(p=>`<div class="perm">${S(PI[p][2],PI[p][3]?M:'#fff',22)}<div><b style="color:${PI[p][3]?M:'#fff'}">${PI[p][0]}</b><small>${PI[p][1]}</small></div></div>`).join(''):`<div class="perm">${S(CK,V,22,2.400)}<div><b>Funciona encerrada en su propio espacio</b><small>No ve tus archivos, ni la cámara, ni internet.</small></div></div>`}</div><div style="font-size:13px;color:rgba(255,255,255,.55);margin-top:8px">Puedes cambiar estos permisos después en Ajustes › Apps.</div></div>
+   <div style="flex:1"><h3 style="color:${L}">Detalles</h3><div class="box" style="padding:12px 18px;font-size:14px;line-height:2">Tamaño <b style="float:right">${a.size}</b><br>Licencia <b style="float:right">${a.lic}</b><br>Publica <b style="float:right">${a.ver?'Su fabricante':'La comunidad'}</b><br>Viene de <b style="float:right">Flathub</b></div></div></div>`; }
+};
+const li=id=>`<div class="li ring" data-app="${id}">${ai(id,44)}<span style="flex:1;min-width:0"><b style="font-size:15px">${A[id].n}</b><br><small style="font-size:13px;color:rgba(255,255,255,.6)">${A[id].upd?'Hay una versión nueva · ':''}${A[id].size}</small></span>${btn(id)}</div>`;
+function aura(t,p){ $('auT').innerHTML=t||'<b style="font-size:17px">10:23</b>&nbsp; <span style="opacity:.8">Sáb 14 Nov</span>'; const e=$('auP'); if(p===undefined) e.style.display='none'; else { e.style.display='block'; e.style.setProperty('--p',p+'%'); } }
+function go(v,o={}){ Object.assign(st,{view:v},o); hideConfirm(); render(true); }
+function render(anim){ const up=Object.values(A).filter(a=>a.inst&&a.upd).length;
+ $('tabs').innerHTML=[['home','Descubrir'],['cats','Categorías'],['inst','Instaladas']].map(([k,l])=>`<button class="tab ring ${st.view===k?'on':''}" data-t="${k}">${l}${k==='inst'&&up?`<b>${up}</b>`:''}</button>`).join(''); $('tabs').querySelectorAll('[data-t]').forEach(b=>b.onclick=()=>{ st.q=''; $('q').value=''; go(b.dataset.t); log({home:'Descubrir.',cats:'Categorías: el catálogo por tema.',inst:'Instaladas: lo que tienes y lo que se puede actualizar.'}[b.dataset.t]); });
+ const v=$('view'), top=v.scrollTop; v.innerHTML=V_[st.view](); if(anim){ v.scrollTop=0; v.classList.remove('in'); void v.offsetWidth; v.classList.add('in'); } else v.scrollTop=top;
+ v.querySelectorAll('[data-app]').forEach(e=>e.onclick=ev=>{ if(ev.target.closest('.btn')) return; st.prev=st.view==='app'?st.prev:st.view; go('app',{app:e.dataset.app}); log(`${A[e.dataset.app].n}: los permisos van en palabras simples; en Melon, los que dan acceso amplio.`); });
+ v.querySelectorAll('[data-cat]').forEach(e=>e.onclick=()=>go('cats',{cat:e.dataset.cat}));
+ v.querySelectorAll('[data-in]').forEach(e=>e.onclick=()=>run(e.dataset.in,'Instalando'));
+ v.querySelectorAll('[data-up]').forEach(e=>e.onclick=()=>run(e.dataset.up,'Actualizando'));
+ v.querySelectorAll('[data-open]').forEach(e=>e.onclick=()=>log(`${A[e.dataset.open].n} se abre. También quedó en Todas las apps.`));
+ v.querySelectorAll('[data-un]').forEach(e=>e.onclick=()=>{ const id=e.dataset.un; showConfirm(`¿Desinstalar ${A[id].n}? Tus archivos no se borran.`,'Desinstalar',()=>{ A[id].inst=false; A[id].upd=false; render(); log(`${A[id].n} desinstalada. Tus archivos siguen en su lugar.`); }); });
+ $('bk')&&($('bk').onclick=()=>go(st.prev||'home')); $('upall')&&($('upall').onclick=()=>{ Object.keys(A).filter(i=>A[i].inst&&A[i].upd).forEach((i,k)=>setTimeout(()=>run(i,'Actualizando'),k*400)); }); }
+function run(id,verb){ if(st.busy[id]!==undefined) return; const a=A[id]; st.busy[id]=0; render(); log(`${verb} ${a.n}: el avance va en el botón y en Aura. Puedes seguir usando la Tienda u otra app.`);
+ const t=setInterval(()=>{ st.busy[id]+=5; aura(`${verb} ${a.n} · ${st.busy[id]} %`,st.busy[id]); const b=document.querySelector('[data-noop] .fill'); render(); if(st.busy[id]>=100){ clearInterval(t); delete st.busy[id]; a.inst=true; a.upd=false; render(); aura(`${a.n} ${verb==='Instalando'?'está lista':'se actualizó'}`); setTimeout(()=>{ if(!Object.keys(st.busy).length) aura(); },2200); } },150); }
+function showConfirm(t,yes,fn){ const c=$('confirm'); c.innerHTML=`<span style="flex:1;color:#FE9565">${t}</span><button class="btn ring" id="cn">Cancelar</button><button class="btn w ring" id="cy">${yes}</button>`; c.classList.add('show'); $('cn').focus(); $('cn').onclick=hideConfirm; $('cy').onclick=()=>{ hideConfirm(); fn(); }; }
+function hideConfirm(){ $('confirm').classList.remove('show'); }
+$('q').oninput=e=>{ st.q=e.target.value.trim(); if(st.q){ st.view='search'; render(); } else go('home'); };
+$('qi').innerHTML=S('<path d="M11 4a7 7 0 1 1 0 14 7 7 0 0 1 0-14zM16.500 16.500L20 20"/>','rgba(255,255,255,.6)',17,2);
+$('wc').innerHTML=['<path d="M6.500 12h11"/>','<path d="M7.500 6h9a1.500 1.500 0 0 1 1.500 1.500v9a1.500 1.500 0 0 1-1.500 1.500h-9A1.500 1.500 0 0 1 6 16.500v-9A1.500 1.500 0 0 1 7.500 6z"/>','<path d="M7 7l10 10M17 7L7 17"/>'].map(d=>`<span>${S(d,'#fff',15,2.100)}</span>`).join('');
+$('bar').innerHTML=`<i class="ic" style="border-radius:50%;background:var(--grad)"></i><span style="position:relative"><i class="ic" style="background:#E99794">${S('<path d="M4.500 9.500l1.200-5h12.600l1.200 5M5.500 10v9.500h13V10M4.500 9.500a2.500 2.500 0 0 0 5 0 2.500 2.500 0 0 0 5 0 2.500 2.500 0 0 0 5 0M12 13l.700 1.800 1.800.700-1.800.700L12 18l-.700-1.800-1.800-.700 1.800-.700z"/>','#171519',20,1.800)}</i><i style="position:absolute;left:9px;bottom:-7px;width:16px;height:6px;border-radius:3px;background:#fff"></i></span>${[L,M,G].map(c=>`<i class="ic" style="background:${c}"></i>`).join('')}<span style="flex:1"></span><span style="height:36px;border-radius:18px;background:rgba(255,255,255,.1);display:flex;align-items:center;padding:0 14px;font-size:13px;font-weight:600">Centro rápido</span>`;
+aura(); render(true);
+})();
+</script>
+</body>
+</html>

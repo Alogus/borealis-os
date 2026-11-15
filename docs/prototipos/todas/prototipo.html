@@ -1,0 +1,307 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Borealis OS · Prototipo de Todas las apps</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gloock&family=Montserrat:wght@500;600;700&display=swap">
+<style>
+:root{--grad:linear-gradient(90deg,#B79CFE,#E99794 55%,#FE9565);--in:cubic-bezier(0.22,1,0.36,1);--out:cubic-bezier(0.4,0,0.2,1);--lily:#B79CFE;--peach:#E99794;--melon:#FE9565}
+*{box-sizing:border-box}
+html,body{margin:0;background:#0f0d12;color:#fff;font-family:"Montserrat",system-ui,sans-serif}
+body{display:flex;flex-direction:column;align-items:center;gap:10px;padding:18px}
+h1.t{margin:0;font-family:"Gloock",Georgia,serif;font-weight:400;font-size:28px}
+.sub{margin:-2px 0 0;font-size:14px;color:rgba(255,255,255,.72);text-align:center;max-width:1000px;line-height:1.5}
+.tries{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;max-width:1150px}
+.tries span{font-size:12px;font-weight:600;padding:6px 12px;border-radius:999px;background:rgba(255,255,255,.07);color:rgba(255,255,255,.82)}
+.wrap{width:min(1280px,100%);aspect-ratio:16/9;position:relative}
+#stage{position:absolute;left:0;top:0;width:1280px;height:720px;transform-origin:0 0;overflow:hidden;border-radius:18px;background:#1b1720}
+#desk{position:absolute;inset:0;background:radial-gradient(circle at 18% 12%,rgba(183,156,254,.45),rgba(183,156,254,0) 46%),radial-gradient(circle at 88% 22%,rgba(233,151,148,.5),rgba(233,151,148,0) 42%),radial-gradient(circle at 70% 95%,rgba(254,149,101,.3),rgba(254,149,101,0) 42%),#1b1720;transition:filter 380ms var(--in),transform 380ms var(--in)}
+.open #desk{filter:blur(14px);transform:scale(1.04)}
+#aura{position:absolute;left:64px;top:28px;height:52px;padding:0 22px;border-radius:26px;background:rgba(23,21,25,.62);border:1px solid rgba(255,255,255,.14);display:flex;align-items:center;gap:12px;white-space:nowrap;transition:opacity .2s,transform .2s;z-index:2}
+.open #aura{opacity:0;transform:translateY(-12px) scale(.96)}
+.d4{width:4px;height:4px;border-radius:2px;background:rgba(255,255,255,.4)}
+#log{min-height:22px;font-size:13px;color:rgba(255,255,255,.8);text-align:center;max-width:1100px}
+/* Barra */
+#bar{position:absolute;left:16px;right:16px;bottom:14px;height:64px;border-radius:32px;background:rgba(23,21,25,.78);border:1px solid rgba(255,255,255,.14);display:flex;align-items:center;gap:10px;padding:0 12px 0 10px;z-index:30}
+.bt{position:relative;width:46px;height:46px;border-radius:var(--br,14px);background:rgba(255,255,255,.09);display:flex;align-items:center;justify-content:center;flex-shrink:0;border:none;cursor:pointer;transition:opacity .2s}
+.bt.logo{border-radius:23px}
+.open .bt.logo{background:#26212b}
+.open .bt.logo::before{content:"";position:absolute;inset:-5px;border-radius:50%;border:2px solid transparent;background:linear-gradient(#1c1920,#1c1920) padding-box,var(--grad) border-box;z-index:-1}
+.bt.plus{background:none;border:1.5px dashed rgba(255,255,255,.34)}
+.bt.new{animation:pop .3s var(--in)}@keyframes pop{from{opacity:0;transform:scale(.7)}}
+.sep{width:1px;height:30px;background:rgba(255,255,255,.14)}
+#bgrp{display:flex;gap:10px;align-items:center}
+#baura{margin-left:auto;height:46px;border-radius:23px;padding:0 16px;border:1px solid rgba(255,255,255,.14);background:rgba(255,255,255,.06);display:none;align-items:center;gap:10px;white-space:nowrap}
+.open #baura{display:flex}
+#qs{height:46px;border-radius:23px;padding:0 16px;background:rgba(255,255,255,.08);display:flex;align-items:center;gap:12px;margin-left:auto}
+.open #qs{margin-left:0}
+/* iconos */
+.ic{border-radius:28%;display:flex;align-items:center;justify-content:center;font-weight:700;color:#171519;flex-shrink:0}
+.circ .ic,.circ .tile{border-radius:50% !important}
+/* Todas las apps */
+#all{position:absolute;inset:0;z-index:20;background:rgba(23,21,25,.66);opacity:0;pointer-events:none;transition:opacity 380ms var(--in)}
+.open #all{opacity:1;pointer-events:auto}
+#allin{position:absolute;inset:0;transform:translateY(12px);opacity:0;transition:transform 247ms var(--in) 133ms,opacity 247ms ease 133ms}
+.open #allin{transform:none;opacity:1}
+.hd{position:absolute;left:64px;right:64px;top:28px;height:52px;display:flex;align-items:center;gap:22px}
+.hd h2{margin:0;font-family:"Gloock",Georgia,serif;font-weight:400;font-size:34px;white-space:nowrap}
+#sf{flex:0 1 560px;height:52px;border-radius:26px;background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.14);display:flex;align-items:center;gap:12px;padding:0 20px;position:relative}
+#sf:focus-within{border-color:transparent;background:linear-gradient(#2e2934,#2e2934) padding-box,var(--grad) border-box;border:2px solid transparent;padding:0 19px}
+#q{flex:1;background:none;border:none;outline:none;color:#fff;font:500 16px "Montserrat",system-ui,sans-serif}
+#q::placeholder{color:rgba(255,255,255,.45)}
+.hl{font-size:15px;font-weight:600;color:rgba(255,255,255,.74);cursor:pointer;white-space:nowrap;border:none;background:none;padding:6px 8px;border-radius:10px}
+.hl:hover{color:#fff}
+.pill{height:38px;border-radius:19px;padding:0 14px;background:rgba(255,255,255,.08);display:none;align-items:center;gap:6px;font-size:14px;color:rgba(255,255,255,.74);white-space:nowrap}
+.kbd .pill{display:flex}
+.btnp{height:42px;padding:0 22px;border-radius:21px;border:none;background:var(--grad);color:#171519;font:700 15px "Montserrat",system-ui,sans-serif;cursor:pointer}
+.grow{flex:1}
+.secl{font-size:13px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;display:flex;align-items:center;gap:12px;height:24px}
+.cnt{height:24px;border-radius:12px;padding:0 10px;background:rgba(183,156,254,.16);font-size:12px;font-weight:600;color:#fff;letter-spacing:0;text-transform:none;display:inline-flex;align-items:center}
+.cnt.full{background:rgba(254,149,101,.16);color:var(--melon)}
+#body{position:absolute;left:64px;right:64px;top:104px;bottom:96px}
+#pinned{display:grid;margin-top:10px}
+#line{height:1px;background:rgba(255,255,255,.14);margin:2px 0 14px}
+#az{position:absolute;left:0;right:0;bottom:0;overflow-y:auto;scrollbar-width:thin;scrollbar-color:rgba(255,255,255,.22) transparent}
+.grid{display:grid}
+.cell{display:flex;flex-direction:column;align-items:center;gap:8px;padding-top:6px;height:var(--ch);position:relative}
+.tile{position:relative;width:var(--ts);height:var(--ts);border-radius:calc(var(--ts)*.28);background:rgba(255,255,255,.08);display:flex;align-items:center;justify-content:center;border:none;cursor:pointer;transition:transform 100ms ease,background .12s,opacity .2s}
+.tile:active{transform:scale(.96)}
+.tile:focus{outline:none}
+.tile:hover,.tile:focus-visible{background:#3c3448;box-shadow:0 10px 24px rgba(0,0,0,.35)}
+.tile:hover::before,.tile:focus-visible::before{content:"";position:absolute;inset:-7px;border-radius:calc(var(--ts)*.28 + 7px);border:3px solid transparent;background:linear-gradient(#1c1920,#1c1920) padding-box,var(--grad) border-box;z-index:-1}
+.circ .tile:hover::before,.circ .tile:focus-visible::before{border-radius:50%}
+.nm{font-size:14px;font-weight:600;color:rgba(255,255,255,.74);max-width:calc(var(--cw) - 12px);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cell:hover .nm,.cell:focus-within .nm{color:#fff;font-weight:700}
+.slot{width:var(--ts);height:var(--ts);border-radius:calc(var(--ts)*.28);border:1.5px dashed rgba(255,255,255,.18)}
+.tile.plusT{background:none;border:1.5px dashed rgba(255,255,255,.34)}
+.tile.dim{opacity:.55}
+.chk{position:absolute;right:-6px;top:-6px;width:24px;height:24px;border-radius:12px;background:var(--lily);display:flex;align-items:center;justify-content:center;box-shadow:0 0 0 3px #231f28}
+.tv .tile{background:none;border:1.5px dashed rgba(255,255,255,.22)}.tv .nm{color:rgba(255,255,255,.4)}
+.tagO{position:absolute;top:-8px;left:50%;transform:translateX(-50%);font-size:10px;font-weight:700;padding:2px 7px;border-radius:8px;background:rgba(255,255,255,.14);color:rgba(255,255,255,.8)}
+/* búsqueda */
+#res{position:absolute;left:0;right:0;top:0;bottom:0;overflow-y:auto;display:none}
+.searching #res{display:block}.searching #pinwrap,.searching #az{display:none}
+.rs{margin-bottom:18px}
+.row{height:52px;border-radius:26px;display:flex;align-items:center;gap:14px;padding:0 24px;cursor:pointer;position:relative;max-width:720px;margin:4px 0}
+.row:hover,.row.kf{background:#26212b}
+.row.kf::before,.row:hover::before{content:"";position:absolute;inset:-6px;border-radius:32px;border:3px solid transparent;background:linear-gradient(#1c1920,#1c1920) padding-box,var(--grad) border-box;z-index:-1}
+.rs{padding-left:8px}
+.rs .secl{margin-bottom:6px}
+.row .p{font-size:15px;font-weight:600}.row .s{font-size:13px;font-weight:500;color:rgba(255,255,255,.65)}
+.empty{text-align:center;margin-top:90px;font-size:16px;color:rgba(255,255,255,.74)}
+.b2{height:40px;padding:0 18px;border-radius:20px;border:none;background:rgba(255,255,255,.1);color:#fff;font:600 14px Montserrat,system-ui,sans-serif;cursor:pointer;margin-top:16px}
+/* menú */
+#menu{position:absolute;min-width:230px;padding:8px;border-radius:18px;background:rgba(23,21,25,.95);border:1px solid rgba(255,255,255,.14);box-shadow:0 20px 50px rgba(0,0,0,.5);z-index:60;display:none}
+#menu.on{display:block}
+#menu button{width:100%;height:40px;border:none;border-radius:12px;background:none;color:#fff;display:flex;align-items:center;gap:12px;padding:0 12px;font:600 14px Montserrat,system-ui,sans-serif;cursor:pointer;text-align:left}
+#menu button:hover{background:#26212b}
+#menu .mh{padding:8px 10px 10px;font-size:14px;font-weight:700;display:flex;align-items:center;gap:10px}
+#warn{position:absolute;left:50%;bottom:92px;transform:translateX(-50%);font-size:15px;font-weight:600;color:var(--melon);opacity:0;transition:opacity .2s;z-index:40;white-space:nowrap;background:rgba(23,21,25,.85);padding:8px 16px;border-radius:999px;pointer-events:none}
+#warn.on{opacity:1}
+.fly{position:absolute;z-index:70;pointer-events:none;transition:left 420ms var(--in),top 420ms var(--in),transform 420ms var(--in)}
+/* editor */
+#ed{position:absolute;inset:0;z-index:80;background:rgba(23,21,25,.8);backdrop-filter:blur(14px);display:none;flex-direction:column;align-items:center;padding:30px 64px;gap:18px}
+#ed.on{display:flex}
+#ed h2{margin:0;font:400 30px Gloock,serif}
+.prevs{display:flex;gap:24px}
+.pv{width:420px;height:200px;border-radius:20px;background:#1b1720;border:1px solid rgba(255,255,255,.14);overflow:hidden;position:relative}
+.pv .cap{position:absolute;left:14px;top:10px;font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:rgba(255,255,255,.6)}
+.opts{display:flex;gap:36px}
+.og{display:flex;flex-direction:column;gap:10px;align-items:center}
+.og .l{font-size:13px;font-weight:700;letter-spacing:.08em;text-transform:uppercase}
+.oc{display:flex;gap:12px}
+.opt{position:relative;width:132px;padding:12px;border-radius:18px;background:rgba(255,255,255,.07);border:none;color:#fff;cursor:pointer;display:flex;flex-direction:column;gap:6px;align-items:center;font:600 14px Montserrat,system-ui,sans-serif}
+.opt small{font-size:11px;color:rgba(255,255,255,.6);font-weight:500}
+.opt:hover::before,.opt.f::before{content:"";position:absolute;inset:-7px;border-radius:25px;border:3px solid transparent;background:linear-gradient(#1c1920,#1c1920) padding-box,var(--grad) border-box;z-index:-1}
+.opt.on{background:#3c3448}
+.opt .ok{position:absolute;right:-8px;top:-8px;width:26px;height:26px;border-radius:13px;background:var(--grad);display:none;align-items:center;justify-content:center}
+.opt.on .ok{display:flex}
+.controls{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
+.ctl{height:34px;padding:0 14px;border-radius:999px;border:none;font:600 13px Montserrat,system-ui,sans-serif;color:#fff;background:rgba(255,255,255,.08);cursor:pointer}
+</style>
+</head>
+<body>
+<h1 class="t">Prototipo · Todas las apps</h1>
+<p class="sub">Abre con el logo de la Barra o empieza a escribir. Todo lo que pide la ficha: todas las apps de la A a la Z, búsqueda local, menús, modo fijar, apps ocultas y el editor de iconos y distribución.</p>
+<div class="tries"><span>Escribe "pos", "foto", "12*8", "5 km" o "xyz"</span><span>Flechas + "Enter" · "Esc" borra y luego cierra</span><span>Clic derecho en una app</span><span>"+" de la Barra → elegir apps para fijar</span><span>Arrastra una app a la Barra</span><span>"Apps ocultas"</span><span>Botón de abajo: editor de iconos</span></div>
+<div class="wrap" id="wrap"><div id="stage">
+ <div id="desk"></div>
+ <div id="aura"><span style="font-size:21px;font-weight:700">8:30</span><span class="d4"></span><span style="font-size:15px;font-weight:600">24° Soleado</span><span class="d4"></span><span style="font-size:15px;color:rgba(255,255,255,.74)">Vie 13 Nov</span></div>
+ <div id="all"><div id="allin">
+  <div class="hd" id="hd"></div>
+  <div id="body">
+   <div id="pinwrap"><div class="secl" style="color:var(--lily)" id="pinlbl"></div><div id="pinned" class="grid"></div><div id="line"></div></div>
+   <div id="az"><div class="secl" style="color:var(--peach);margin-bottom:6px" id="azlbl">Todas · de la A a la Z</div><div id="azg" class="grid"></div></div>
+   <div id="res"></div>
+  </div>
+ </div></div>
+ <div id="bar">
+  <button class="bt logo" id="logo" aria-label="Todas las apps"><svg width="28" height="28" viewBox="0 0 24 24"><defs><linearGradient id="lg" x1="0" x2="1"><stop offset="0" stop-color="#B79CFE"/><stop offset=".55" stop-color="#E99794"/><stop offset="1" stop-color="#FE9565"/></linearGradient></defs><path d="M3 15c2-1.6 4-1.6 6 0s4 1.6 6 0 4-1.6 6 0M3 19c2-1.6 4-1.6 6 0s4 1.6 6 0 4-1.6 6 0" fill="none" stroke="url(#lg)" stroke-width="1.8" stroke-linecap="round"/><path d="M12 3l1.2 2.6 2.6 1.2-2.6 1.2L12 10.6l-1.2-2.6-2.6-1.2 2.6-1.2z" fill="#FE9565"/></svg></button>
+  <span class="sep"></span><div id="bgrp"></div>
+  <div id="baura"><span style="font-size:17px;font-weight:700">8:30</span><span class="d4"></span><span style="font-size:14px;color:rgba(255,255,255,.74)">Vie 13 Nov</span></div>
+  <div id="qs"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.7" stroke-linecap="round"><path d="M3.5 10.2a12 12 0 0 1 17 0M6.4 13.6a7.6 7.6 0 0 1 11.2 0M9.4 16.9a3.6 3.6 0 0 1 5.2 0M11.99 19.9h.02"/></svg><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4zM15.4 9.8a3.2 3.2 0 0 1 0 4.4M17.9 7.6a6.4 6.4 0 0 1 0 8.8"/></svg><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M6 7h10a3 3 0 0 1 3 3v4a3 3 0 0 1-3 3H6a3 3 0 0 1-3-3v-4a3 3 0 0 1 3-3zM21.5 10.5v3"/><path d="M5.6 9.6h8.1v4.8H5.6z" fill="#fff" stroke="none"/></svg></div>
+ </div>
+ <div id="menu"></div><div id="warn"></div>
+ <div id="ed"></div>
+</div></div>
+<div id="log">Clic en el logo de la Barra, o haz clic en el escritorio y empieza a escribir.</div>
+<div class="controls"><button class="ctl" id="openEd">Simular: Ajustes › Escritorio y Barra › "Iconos y distribución de las apps"</button><button class="ctl" id="reset">Volver a empezar</button></div>
+<script>
+(function(){
+const stage=document.getElementById('stage'),wrap=document.getElementById('wrap');
+function fit(){stage.style.transform='scale('+(wrap.clientWidth/1280)+')';} addEventListener('resize',fit); fit();
+const $=id=>document.getElementById(id), log=t=>$('log').textContent=t, K=()=>stage.getBoundingClientRect().width/1280;
+const S=(d,c='currentColor',sz=20,w=1.7)=>`<svg width="${sz}" height="${sz}" viewBox="0 0 24 24" fill="none" stroke="${c}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round">${d}</svg>`;
+const G={folder:'<path d="M3.5 7a2 2 0 0 1 2-2h3.8l2 2h7.2a2 2 0 0 1 2 2v8.5a2 2 0 0 1-2 2h-13a2 2 0 0 1-2-2z"/>',shop:'<path d="M10.6 3.4a2 2 0 0 1 2.8 0l7.2 7.2a2 2 0 0 1 0 2.8l-7.2 7.2a2 2 0 0 1-2.8 0l-7.2-7.2a2 2 0 0 1 0-2.8z"/><path d="M12 8l1.28 2.72 2.72 1.28-2.72 1.28-1.28 2.72-1.28-2.72-2.72-1.28 2.72-1.28z" fill="#fff" stroke="none"/>',
+ gear:'<path d="M4 6h8.6M17.4 6h2.6M4 12h1.6M10.4 12h9.6M4 18h6.6M15.4 18h4.6"/><circle cx="15" cy="6" r="2.4" fill="#fff" stroke="none"/><circle cx="8" cy="12" r="2.4" fill="#fff" stroke="none"/><circle cx="13" cy="18" r="2.4" fill="#fff" stroke="none"/>',
+ bridge:'<path d="M2.5 11h19M3 11C6 4 18 4 21 11M6.5 11v4.5M17.5 11v4.5M4 19c1.3-1 2.7-1 4 0s2.7 1 4 0 2.7-1 4 0 2.7 1 4 0"/>',star:'<path d="M12 3.6l1.47 3.13 3.13 1.47-3.13 1.47-1.47 3.13-1.47-3.13-3.13-1.47 3.13-1.47z" fill="#fff" stroke="none"/><path d="M3.5 16c2.8-2 5.7-2 8.5 0s5.7 2 8.5 0M6 19.6c2-1.3 4-1.3 6 0s4 1.3 6 0"/>',
+ gpu:'<path d="M3 7h16.5A1.5 1.5 0 0 1 21 8.5v8a1.5 1.5 0 0 1-1.5 1.5H3M3 5v15M10 15.7a3.2 3.2 0 1 0 0-6.4 3.2 3.2 0 0 0 0 6.4z"/>',tv:'<path d="M5 5h14a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2zM8.5 21h7"/>'};
+// apps: [id, nombre, color, letra o glifo, nuestra]
+const APPS=[['ajustes','Ajustes','#B79CFE','gear',1],['archivos','Archivos','#E99794','folder',1],['bienvenida','Bienvenida','#B79CFE','star',1],['calc','Calculadora','#9fd3c7','K'],['gpu','Centro de gráficos','#7DB8FF','gpu',1],['correo','Correo','#7DB8FF','C'],
+ ['discord','Discord','#8c9eff','D'],['firefox','Firefox','#ff9a5a','F'],['gimp','GIMP','#c9b28f','G'],['inkscape','Inkscape','#e0e0e0','I'],['kdenlive','Kdenlive','#a8c6ff','K'],['writer','LibreOffice Writer','#7fb3ff','W'],
+ ['musica','Música','#7FE3B0','M'],['notas','Notas','#ffd36e','N'],['obs','OBS Studio','#c7c7d1','O'],['obsidian','Obsidian','#b79cfe','O'],['puente','Puente','#FE9565','bridge',1],['spotify','Spotify','#7ee08a','S'],
+ ['steam','Steam','#9fb4d0','S'],['telegram','Telegram','#7dc7ff','T'],['terminal','Terminal','#cfcfd4','T'],['tienda','Tienda','#E99794','shop',1],['vlc','VLC','#ffb26b','V'],['visor','Visor de imágenes','#ffc4a8','V']].map(a=>({id:a[0],n:a[1],c:a[2],g:a[3],ours:!!a[4]}));
+const BY=Object.fromEntries(APPS.map(a=>[a.id,a]));
+let pinned,hidden,dist,shape,mode,kbd=false;
+const DIST={amplia:{cols:6,ts:72},equilibrada:{cols:8,ts:64},compacta:{cols:10,ts:56}};
+function init(){ pinned=['archivos','firefox','tienda','terminal','ajustes']; hidden=['steam']; dist='equilibrada'; shape='cuadrada'; mode='all'; }
+init();
+function icon(a,ts){ const s=Math.round(ts*.58); return a.ours?`<span class="ic" style="width:${s}px;height:${s}px;background:${a.c}">${S(G[a.g],'#fff',Math.round(s*.66),2)}</span>`:`<span class="ic" style="width:${s}px;height:${s}px;background:${a.c};font-size:${Math.round(s*.5)}px">${a.g}</span>`; }
+function cols(){ return DIST[dist].cols; }
+function barFull(){ const q=$('qs').getBoundingClientRect(), g=$('bgrp').getBoundingClientRect(), k=K(); const extra=isOpen()?$('baura').offsetWidth*k+10*k:0; return (q.left-extra-g.right)/k < 56+56+24; }
+function setVars(){ const d=DIST[dist], cw=1152/d.cols; $('body').style.setProperty('--ts',d.ts+'px'); $('body').style.setProperty('--cw',cw+'px'); $('body').style.setProperty('--ch',(d.ts+38)+'px');
+ ['pinned','azg'].forEach(id=>$(id).style.gridTemplateColumns=`repeat(${d.cols},${cw}px)`); stage.classList.toggle('circ',shape==='circular'); }
+const vis=()=>APPS.filter(a=>!hidden.includes(a.id)).sort((x,y)=>x.n.localeCompare(y.n,'es',{sensitivity:'base'}));
+function tileHTML(a,where){ const pin=pinned.includes(a.id), dim=mode==='pin'&&where==='az'&&pin;
+ return `<div class="cell"><button class="tile ${dim?'dim':''}" data-id="${a.id}" data-w="${where}" aria-label="${a.n}">${icon(a,DIST[dist].ts)}${dim?`<span class="chk">${S('<path d="M5 12.5l4.5 4.5L19 7.5"/>','#171519',14,3)}</span>`:''}</button><span class="nm">${a.n}</span></div>`; }
+function render(){
+ setVars(); const cup=cols(), n=Math.min(pinned.length,cup);
+ $('pinlbl').innerHTML=`${mode==='pin'?'Tus apps a la mano':'Apps fijadas'}<span class="cnt ${n>=cup?'full':''}">${n} de ${cup} lugares</span>`;
+ let ph=pinned.slice(0,cup).map(id=>tileHTML(BY[id],'pin')).join('');
+ if(n<cup){ ph+=`<div class="cell"><button class="tile plusT" id="plusT" aria-label="Fijar apps">${S('<path d="M12 5v14M5 12h14"/>','rgba(255,255,255,.74)',22)}</button><span class="nm" style="color:rgba(255,255,255,.45)">Fijar apps</span></div>`; for(let i=n+1;i<cup;i++) ph+='<div class="cell"><span class="slot"></span></div>'; }
+ $('pinned').innerHTML=ph;
+ if(mode==='hidden'){ $('azlbl').textContent='Apps ocultas'; $('azg').innerHTML=hidden.length?hidden.map(id=>`<div class="cell"><button class="tile dim" data-id="${id}" data-w="hid">${icon(BY[id],DIST[dist].ts)}</button><span class="nm">${BY[id].n}</span></div>`).join(''):'<div style="grid-column:1/-1;color:rgba(255,255,255,.6);font-size:15px;padding:20px 0">No tienes apps ocultas.</div>'; }
+ else { $('azlbl').textContent='Todas · de la A a la Z'; $('azg').innerHTML=vis().map(a=>tileHTML(a,'az')).join('')+`<div class="cell tv"><span class="tile">${S(G.tv,'rgba(255,255,255,.4)',26)}</span><span class="nm">Modo TV · pronto</span></div>`; }
+ $('pinwrap').style.display='none'; $('az').style.top='0px';
+ header(); renderBar(); bind(); }
+function header(){
+ const search=`<label id="sf">${S('<path d="M10.5 17a6.5 6.5 0 1 0 0-13 6.5 6.5 0 0 0 0 13zM15.3 15.3L20 20"/>','#B79CFE',20)}<input id="q" placeholder="${mode==='pin'?'Busca apps':'Busca apps, archivos y ajustes'}" autocomplete="off" value="${qv.replace(/"/g,'&quot;')}"></label>`;
+ if(mode==='pin') $('hd').innerHTML=`<h2>Tus apps a la mano</h2>${search}<span style="font-size:15px;color:rgba(255,255,255,.74);max-width:320px;line-height:1.3">Haz clic en una app para fijarla en la Barra. Las que tienen check ya están fijadas.</span><span class="grow"></span><button class="btnp" id="done">Listo</button>`;
+ else if(mode==='hidden') $('hd').innerHTML=`<h2>Apps ocultas</h2><span style="font-size:15px;color:rgba(255,255,255,.74)">Clic derecho en una para volver a mostrarla.</span><span class="grow"></span><button class="hl" id="back">‹ Todas las apps</button><span class="pill"><b style="color:#fff">"Esc"</b> · Volver</span>`;
+ else $('hd').innerHTML=`<h2>Todas las apps</h2>${search}<span class="grow"></span><button class="hl" id="hidL">Apps ocultas</button><span class="pill"><b style="color:#fff">"Esc"</b> · Cerrar</span>`;
+ const q=$('q'); if(q){ q.oninput=()=>{qv=q.value;search_();}; q.onkeydown=qKeys; }
+ $('done')&&($('done').onclick=()=>{mode='all';render();log('Listo: todo quedó guardado al instante.');});
+ $('back')&&($('back').onclick=()=>{mode='all';render();});
+ $('hidL')&&($('hidL').onclick=()=>{mode='hidden';render();log('Apps ocultas: igual que el launcher. Clic derecho › Mostrar para devolverla a la A a la Z.');});
+}
+function renderBar(){ $('bgrp').innerHTML=pinned.map(id=>`<span class="bt" data-b="${id}" style="--br:${shape==='circular'?'50%':'14px'}">${icon(BY[id],46).replace(/width:\d+px;height:\d+px/,'width:28px;height:28px')}</span>`).join('')+`<span class="bt plus" id="plusB" style="--br:${shape==='circular'?'50%':'14px'}">${S('<path d="M12 5v14M5 12h14"/>','rgba(255,255,255,.74)',20)}</span>`;
+ $('plusB').style.display=''; requestAnimationFrame(()=>{ if(barFull()) $('plusB').style.display='none'; });
+ $('plusB').onclick=()=>{ if(!isOpen()) openAll(); mode='pin'; render(); log('"+" de la Barra: abre Todas las apps para elegir qué fijar. Fijar se maneja solo desde la Barra.'); }; }
+/* abrir y cerrar */
+let qv='';
+const isOpen=()=>stage.classList.contains('open');
+function openAll(){ stage.classList.add('open'); mode='all'; render(); setTimeout(()=>{ const f=$('azg').querySelector('.tile'); if(f&&kbd) f.focus({preventScroll:true}); },400); }
+function closeAll(){ stage.classList.remove('open'); qv=''; stage.classList.remove('searching'); hideMenu(); }
+$('logo').onclick=()=>{ if(isOpen()){ closeAll(); log('Cerraste Todas las apps.'); } else { openAll(); log('Todas las apps: el escritorio entra en Enfoque, Aura baja a la Barra y el logo queda marcado.'); } };
+$('all').addEventListener('mousedown',e=>{ if(e.target.id==='all'||e.target.id==='allin'||e.target.id==='body'||e.target.id==='az'){ if(mode==='all'&&!qv){ closeAll(); log('Clic en un espacio vacío: se cierra.'); } } });
+document.addEventListener('keydown',e=>{
+ if(e.key==='Tab'||e.key.startsWith('Arrow')){ kbd=true; stage.classList.add('kbd'); }
+ if($('ed').classList.contains('on')){ if(e.key==='Escape') closeEd(); return; }
+ if(e.key==='Escape'){ if($('menu').classList.contains('on')){hideMenu();return;} if(!isOpen()) return; if(qv){ qv=''; $('q').value=''; search_(); log('Primer "Esc": borra la búsqueda.'); return; } if(mode!=='all'){ mode='all'; render(); return; } closeAll(); log('Segundo "Esc": se cierra.'); return; }
+ const typing=e.key.length===1&&!e.ctrlKey&&!e.metaKey&&!e.altKey;
+ if(typing&&document.activeElement!==$('q')){ if(!isOpen()){ openAll(); } setTimeout(()=>{ const q=$('q'); q.focus(); q.value+=e.key; qv=q.value; search_(); },isOpen()?0:20); e.preventDefault(); return; }
+ if(isOpen()&&!qv&&e.key.startsWith('Arrow')&&document.activeElement.classList.contains('tile')){ e.preventDefault(); gridNav(e.key); }
+});
+function gridNav(k){ const all=[...document.querySelectorAll('#pinned .tile,#azg .tile:not([disabled])')].filter(t=>t.offsetParent); const cur=document.activeElement, r=cur.getBoundingClientRect(); let best=null,bd=1e9;
+ all.forEach(t=>{ if(t===cur) return; const q=t.getBoundingClientRect(), dx=q.left-r.left, dy=q.top-r.top; const ok={ArrowLeft:dx<-4&&Math.abs(dy)<10,ArrowRight:dx>4&&Math.abs(dy)<10,ArrowUp:dy<-4,ArrowDown:dy>4}[k]; if(!ok) return; const d=Math.abs(dx)+Math.abs(dy)*2; if(d<bd){bd=d;best=t;} });
+ if(best){ best.focus(); best.scrollIntoView({block:'nearest'}); } }
+/* clics */
+function bind(){
+ document.querySelectorAll('#allin .tile[data-id]').forEach(t=>{
+  t.onclick=()=>clickApp(t.dataset.id,t.dataset.w,t);
+  t.oncontextmenu=e=>{ e.preventDefault(); menu(t.dataset.id,t.dataset.w,t); };
+  t.onpointerdown=e=>startDrag(e,t);
+ });
+ $('plusT')&&($('plusT').onclick=()=>{ mode='pin'; render(); log('Modo fijar "Tus apps a la mano": las ya fijadas se ven al 55 % con check.'); });
+}
+function clickApp(id,w,t){ if(dragged){dragged=false;return;}
+ if(mode==='pin'){ if(pinned.includes(id)){ if(pinned.length<=1){ warn('Deja al menos una app a la mano.'); return; } pinned=pinned.filter(x=>x!==id); render(); log(`${BY[id].n} dejó de estar fijada.`); return; }
+   if(barFull()){ warn('La Barra está llena. Quita una app de la Barra para hacerle espacio a otra.'); return; } fly(t,id); return; }
+ if(w==='hid') return;
+ closeAll(); log(`Abriste ${BY[id].n}: Todas las apps se cierra sola.`); }
+function fly(t,id){ pinned.push(id); render();
+ log(`${BY[id].n} aparece en la Barra y queda fijada (igual que al fijar desde Todas las apps). El "+" se corre un lugar; cuando la Barra se llene, desaparece.`); }
+function warn(t){ const w=$('warn'); w.textContent=t; w.classList.add('on'); clearTimeout(w._t); w._t=setTimeout(()=>w.classList.remove('on'),1800); log(t); }
+/* menú */
+function menu(id,w,t){ const a=BY[id], r=t.getBoundingClientRect(), s=stage.getBoundingClientRect(), k=K(); const pin=pinned.includes(id); let items;
+ if(w==='hid') items=[['mostrar','Mostrar']]; else if(w==='pin') items=[['mover','Mover'],['unpin','Dejar de fijar'],['hide','Ocultar']]; else items=[[pin?'unpin':'pin',pin?'Quitar de la Barra':'Fijar en la Barra'],['hide','Ocultar'],['perm','Ver permisos'],['uninst','Desinstalar']];
+ const IC={pin:'<path d="M10 3h4a2 2 0 0 1 2 2v4a2 2 0 0 1-2 2h-4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2zM12 13.5v4.2M9.8 15.6l2.2 2.2 2.2-2.2M5 21h14"/>',unpin:'<path d="M10 3h4a2 2 0 0 1 2 2v4a2 2 0 0 1-2 2h-4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2zM12 18v-4.4M9.8 15.8l2.2-2.2 2.2 2.2M5 21h14"/>',hide:'<path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12zM15 12a3 3 0 1 1-6 0 3 3 0 0 1 6 0zM4 4l16 16"/>',mostrar:'<path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12zM15 12a3 3 0 1 1-6 0 3 3 0 0 1 6 0z"/>',perm:'<path d="M12 3l7 2.8v5.4c0 4.4-2.9 8.1-7 9.8-4.1-1.7-7-5.4-7-9.8V5.8zM9 12.2l2.1 2.1 4-4"/>',uninst:'<path d="M7 4h10a3 3 0 0 1 3 3v10a3 3 0 0 1-3 3H7a3 3 0 0 1-3-3V7a3 3 0 0 1 3-3zM8.5 12h7"/>',mover:'<path d="M12 3.5v17M3.5 12h17M9.5 6l2.5-2.5L14.5 6M9.5 18l2.5 2.5 2.5-2.5M6 9.5L3.5 12 6 14.5M18 9.5l2.5 2.5-2.5 2.5"/>'};
+ const m=$('menu'); m.innerHTML=`<div class="mh">${icon(a,48)}${a.n}</div>`+items.map(([k2,l])=>`<button data-a="${k2}">${S(IC[k2],'#fff',18)}${l}</button>`).join('');
+ m.style.left=Math.min(1280-250,(r.right-s.left)/k+6)+'px'; m.style.top=Math.min(720-260,(r.top-s.top)/k)+'px'; m.classList.add('on');
+ m.onclick=e=>{ const b=e.target.closest('[data-a]'); if(!b) return; hideMenu(); const act=b.dataset.a;
+  if(act==='pin'){ if(barFull()){warn('La Barra está llena. Quita una app de la Barra para hacerle espacio a otra.');return;} pinned.push(id); render(); log(`Fijaste ${a.n} en la Barra.`); }
+  if(act==='unpin'){ if(pinned.length<=1){warn('Deja al menos una app a la mano.');return;} pinned=pinned.filter(x=>x!==id); render(); log(`${a.n} dejó de estar fijada.`); }
+  if(act==='hide'){ hidden.push(id); pinned=pinned.filter(x=>x!==id); render(); log(`Ocultaste ${a.n}: sale de la A a la Z y queda en "Apps ocultas". En la búsqueda sigue apareciendo con la etiqueta "oculta".`); }
+  if(act==='mostrar'){ hidden=hidden.filter(x=>x!==id); render(); log(`${a.n} vuelve a la A a la Z.`); }
+  if(act==='perm') log(`Ver permisos: abre Ajustes › Apps › ${a.n}.`);
+  if(act==='uninst') log(a.ours?`${a.n} es parte de Borealis: no se puede desinstalar.`:`Desinstalar: abre la ficha de ${a.n} en la Tienda, donde se confirma.`);
+  if(act==='mover') log('Mover: igual que en la Barra (levantar y "Izquierda"/"Derecha", o arrastrar).'); };
+ log(w==='pin'?'Menú de una app fijada: Mover · Dejar de fijar · Ocultar.':'Menú de una app: Fijar · Ocultar · Ver permisos · Desinstalar.'); }
+function hideMenu(){ $('menu').classList.remove('on'); }
+document.addEventListener('mousedown',e=>{ if(!e.target.closest('#menu')) hideMenu(); });
+/* arrastrar a la fila de arriba */
+let dragged=false;
+function startDrag(e,t){ if(e.button!==0||t.dataset.w!=='az'||mode!=='all') return; const id=t.dataset.id, x0=e.clientX, y0=e.clientY; let c=null;
+ const mv=ev=>{ const k=K(); if(!c&&Math.hypot(ev.clientX-x0,ev.clientY-y0)>8){ dragged=true; c=t.cloneNode(true); c.className='tile fly'; c.style.transition='none'; c.style.width=t.offsetWidth+'px'; c.style.height=t.offsetHeight+'px'; c.style.boxShadow='0 16px 30px rgba(0,0,0,.5)'; stage.appendChild(c); log('Arrástrala a la Barra para fijarla en ese lugar.'); }
+  if(c){ const s=stage.getBoundingClientRect(); c.style.left=((ev.clientX-s.left)/k-30)+'px'; c.style.top=((ev.clientY-s.top)/k-30)+'px'; } };
+ const up=ev=>{ removeEventListener('pointermove',mv); removeEventListener('pointerup',up); if(!c) return; c.remove(); const pr=$('pinwrap').getBoundingClientRect(), br=$('bar').getBoundingClientRect();
+  const inPin=false, inBar=ev.clientY>=br.top;
+  if(inPin||inBar){ if(pinned.includes(id)){ log('Ya estaba fijada.'); } else if(barFull()) warn('La Barra está llena. Quita una app de la Barra para hacerle espacio a otra.'); else { const cells=[...$('bgrp').querySelectorAll('.bt')]; let i=cells.findIndex(cl=>ev.clientX<cl.getBoundingClientRect().left+cl.offsetWidth*K()/2); if(i<0) i=pinned.length; pinned.splice(i,0,id); render(); log(`Fijaste ${BY[id].n} en ese lugar de la Barra; las demás se corren.`); } }
+  setTimeout(()=>dragged=false,50); };
+ addEventListener('pointermove',mv); addEventListener('pointerup',up); }
+/* búsqueda */
+const SET=[['Escritorio y Barra','Posición de las apps'],['Escritorio y Barra','Tamaño de la Barra'],['Escritorio y Barra','Iconos y distribución de las apps'],['Pantalla y sonido','Brillo'],['Pantalla y sonido','Luz cálida'],['Conexiones','Wi‑Fi'],['Conexiones','Bluetooth'],['Apariencia','Fondo del escritorio'],['Sistema','Volver a la versión anterior'],['Privacidad y seguridad','Buscar en tus archivos'],['Accesibilidad','Tiempo de los avisos'],['Mi perfil','Contraseña']];
+const FILES=[['Notas de la Barra.md','Documentos › Borealis','doc'],['Borealis-OS-0.7.iso','Descargas','disc'],['Foto del equipo.jpg','Imágenes › 2026','img'],['Fotos de la VM.png','Imágenes › Capturas','img'],['Presupuesto 2026.ods','Documentos','doc'],['Logo Borealis.svg','Imágenes › Marca','img']];
+const norm=t=>t.normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase();
+function quick(q){ const t=q.replace(/,/g,'.').replace(/×|x/g,'*').trim();
+ const km=t.match(/^(\d+(?:\.\d+)?)\s*km$/i); if(km) return `${km[1]} km = ${(km[1]*0.621371).toFixed(1).replace('.',',')} mi`;
+ const c=t.match(/^(\d+(?:\.\d+)?)\s*°?c$/i); if(c) return `${c[1]} °C = ${(c[1]*9/5+32).toFixed(0)} °F`;
+ if(/^[\d\s+\-*/().]+$/.test(t)&&/[+\-*/]/.test(t)){ try{ const v=Function('return ('+t+')')(); if(isFinite(v)) return `${q} = ${String(+v.toFixed(4)).replace('.',',')}`; }catch(e){} } return null; }
+let kIdx=0;
+function search_(){ const q=qv.trim(); stage.classList.toggle('searching',!!q); if(!q){ render(); return; }
+ const n=norm(q), onlyApps=mode==='pin'; const apps=APPS.filter(a=>norm(a.n).includes(n)&&!(onlyApps&&hidden.includes(a.id))).slice(0,onlyApps?99:8), sets=onlyApps?[]:SET.filter(s=>norm(s.join(' ')).includes(n)), files=onlyApps?[]:FILES.filter(f=>norm(f[0]).includes(n)).slice(0,5), qa=onlyApps?null:quick(q);
+ const FI={doc:'<path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8zM14 3v5h5M9 13h6M9 16.5h4"/>',img:'<path d="M6 4h12a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2zM4 16l4.5-4.5 4 4 2.5-2.5 5 5"/>',disc:'<path d="M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM12 13.7a1.7 1.7 0 1 0 0-3.4 1.7 1.7 0 0 0 0 3.4z"/>'};
+ let h='';
+ if(apps.length) h+=`<div class="rs"><div class="secl" style="color:var(--lily)">Apps</div><div class="grid" style="grid-template-columns:repeat(${cols()},${1152/cols()}px);--ts:${DIST[dist].ts}px">${apps.map(a=>`<div class="cell" style="position:relative">${hidden.includes(a.id)?'<span class="tagO">oculta</span>':''}<button class="tile r ${onlyApps&&pinned.includes(a.id)?'dim':''}" data-id="${a.id}" data-w="res">${icon(a,DIST[dist].ts)}${onlyApps&&pinned.includes(a.id)?`<span class="chk">${S('<path d="M5 12.5l4.5 4.5L19 7.5"/>','#171519',14,3)}</span>`:''}</button><span class="nm">${a.n}</span></div>`).join('')}</div></div>`;
+ if(sets.length) h+=`<div class="rs"><div class="secl" style="color:var(--peach)">Ajustes</div>${sets.map(s=>`<div class="row r" data-r="Abre Ajustes en ${s[0]} › ${s[1]}, con la fila enfocada.">${S('<path d="M4 7h9M17 7h3M4 17h3M11 17h9M17 7a2 2 0 1 1-4 0 2 2 0 0 1 4 0zM11 17a2 2 0 1 1-4 0 2 2 0 0 1 4 0z"/>','#E99794',20)}<span class="p">${s[0]} › ${s[1]}</span></div>`).join('')}</div>`;
+ if(files.length) h+=`<div class="rs"><div class="secl" style="color:var(--melon)">Archivos</div>${files.map(f=>`<div class="row r" data-r="Abre ${f[0]}. Clic derecho: Abrir la carpeta.">${S(FI[f[2]],'#FE9565',20)}<span class="p">${f[0]}</span><span class="s">${f[1]}</span></div>`).join('')}<div class="row r" data-r="Abre Archivos con todos los resultados." style="height:40px"><span class="s">Ver todos en Archivos ›</span></div></div>`;
+ if(qa) h+=`<div class="rs"><div class="secl" style="color:#fff">Respuesta rápida</div><div class="row r" data-r="Copiado: ${qa}">${S('<path d="M10 9h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2h-8a2 2 0 0 1-2-2v-8a2 2 0 0 1 2-2zM5 15H4.8A1.8 1.8 0 0 1 3 13.2V5a2 2 0 0 1 2-2h8.2A1.8 1.8 0 0 1 15 4.8V5"/>','#fff',20)}<span class="p" style="font-size:20px">${qa}</span><span class="s">Clic para copiar</span></div></div>`;
+ if(!h) h=onlyApps?`<div class="empty">No hay apps con «${q.replace(/</g,'&lt;')}».</div>`:`<div class="empty">No encontramos «${q.replace(/</g,'&lt;')}». Prueba con otra palabra.<br><button class="b2" id="web">Buscar en el navegador</button></div>`;
+ $('res').innerHTML=h; kIdx=0; markK();
+ $('res').querySelectorAll('.r').forEach((el,i)=>el.onclick=()=>{ if(el.dataset.id&&onlyApps){ const id=el.dataset.id; if(pinned.includes(id)){ pinned=pinned.filter(x=>x!==id); renderBar(); search_(); log(`${BY[id].n} se quitó de la Barra.`); } else if(barFull()) warn('La Barra está llena. Quita una app de la Barra para hacerle espacio a otra.'); else { qv='';stage.classList.remove('searching'); fly(el,id); } return; } if(el.dataset.id){ closeAll(); log(`Abriste ${BY[el.dataset.id].n}.`); } else { log(el.dataset.r); if(!el.dataset.r.startsWith('Copiado')) closeAll(); } });
+ $('web')&&($('web').onclick=()=>log('Abre el navegador con el buscador que elegiste. Antes de esto, nada de lo que escribes sale del PC.'));
+ log(onlyApps?'En "Tus apps a la mano" la búsqueda solo encuentra apps. Clic para fijarla en la Barra.':`Resultados mientras escribes, todo buscado en el PC (nada sale a internet). "Enter" abre el primero.`); }
+function markK(){ const r=[...$('res').querySelectorAll('.r')]; r.forEach((el,i)=>el.classList.toggle('kf',i===kIdx&&el.classList.contains('row'))); r.forEach((el,i)=>{ if(el.classList.contains('tile')) el.style.background=i===kIdx?'#3c3448':''; }); }
+function qKeys(e){ if(!qv) return; const r=[...$('res').querySelectorAll('.r')]; if(e.key==='ArrowDown'||e.key==='ArrowRight'&&r[kIdx]&&r[kIdx].classList.contains('tile')){ e.preventDefault(); kIdx=Math.min(r.length-1,kIdx+1); markK(); }
+ if(e.key==='ArrowUp'||e.key==='ArrowLeft'&&r[kIdx]&&r[kIdx].classList.contains('tile')){ e.preventDefault(); kIdx=Math.max(0,kIdx-1); markK(); }
+ if(e.key==='Enter'){ e.preventDefault(); r[kIdx]&&r[kIdx].click(); } }
+/* editor de iconos y distribución */
+function miniBar(){ return `<div style="position:absolute;left:16px;right:16px;bottom:16px;height:40px;border-radius:20px;background:rgba(255,255,255,.08);display:flex;align-items:center;gap:6px;padding:0 8px">${pinned.slice(0,DIST[dist].cols).map(id=>`<span style="width:28px;height:28px;border-radius:${shape==='circular'?'50%':'8px'};background:rgba(255,255,255,.1);display:flex;align-items:center;justify-content:center">${icon(BY[id],28).replace(/border-radius:28%/,'')}</span>`).join('')}</div>`; }
+function miniGrid(){ const d=DIST[dist], cw=388/d.cols, ts=Math.round(d.ts*.42); let h=''; for(let i=0;i<d.cols*3;i++) h+=`<span style="width:${ts}px;height:${ts}px;border-radius:${shape==='circular'?'50%':Math.round(ts*.28)+'px'};background:${i<pinned.length?'rgba(183,156,254,.35)':'rgba(255,255,255,.1)'};justify-self:center"></span>`; return `<div style="position:absolute;left:16px;right:16px;top:40px;display:grid;grid-template-columns:repeat(${d.cols},${cw}px);row-gap:16px">${h}</div>`; }
+let saved=null;
+function renderEd(){ $('ed').innerHTML=`<h2>Iconos y distribución de las apps</h2><div class="prevs"><div class="pv"><span class="cap">La Barra</span>${miniBar()}</div><div class="pv"><span class="cap">Todas las apps</span>${miniGrid()}</div></div>
+ <div class="opts"><div class="og"><span class="l" style="color:var(--lily)">Distribución</span><div class="oc">${[['amplia','Amplia','6 por fila'],['equilibrada','Equilibrada','8 por fila'],['compacta','Compacta','10 por fila']].map(([k,l,s])=>`<button class="opt ${saved.dist===k?'on':''}" data-d="${k}"><span class="ok">${S('<path d="M5 12.5l4.5 4.5L19 7.5"/>','#171519',14,3)}</span>${l}<small>${s}</small></button>`).join('')}</div></div>
+ <div class="og"><span class="l" style="color:var(--peach)">Forma</span><div class="oc">${[['cuadrada','Cuadrada'],['circular','Circular']].map(([k,l])=>`<button class="opt ${saved.shape===k?'on':''}" data-s="${k}"><span class="ok">${S('<path d="M5 12.5l4.5 4.5L19 7.5"/>','#171519',14,3)}</span><span style="width:30px;height:30px;border-radius:${k==='circular'?'50%':'9px'};background:rgba(255,255,255,.2)"></span>${l}</button>`).join('')}</div></div></div>
+ <div style="font-size:14px;color:rgba(255,255,255,.7)">Pasa el ratón para ver cómo queda arriba · clic para aplicar · <b style="color:#fff">"Esc"</b> para volver</div>`;
+ $('ed').querySelectorAll('[data-d]').forEach(b=>{ b.onmouseenter=()=>{dist=b.dataset.d;prevOnly();}; b.onmouseleave=()=>{dist=saved.dist;prevOnly();}; b.onclick=()=>{saved.dist=dist=b.dataset.d;renderEd();log('Aplicado y guardado al instante (insignia de check).');}; });
+ $('ed').querySelectorAll('[data-s]').forEach(b=>{ b.onmouseenter=()=>{shape=b.dataset.s;prevOnly();}; b.onmouseleave=()=>{shape=saved.shape;prevOnly();}; b.onclick=()=>{saved.shape=shape=b.dataset.s;renderEd();log('Forma aplicada: también cambia la Barra.');}; }); }
+function prevOnly(){ const p=$('ed').querySelectorAll('.pv'); p[0].innerHTML='<span class="cap">La Barra</span>'+miniBar(); p[1].innerHTML='<span class="cap">Todas las apps</span>'+miniGrid(); }
+$('openEd').onclick=()=>{ saved={dist,shape}; renderEd(); $('ed').classList.add('on'); log('Editor (desde Ajustes › Escritorio y Barra): enfocar = ver. Pasa el ratón por una opción y las miniaturas cambian; clic la aplica.'); };
+function closeEd(){ $('ed').classList.remove('on'); dist=saved.dist; shape=saved.shape; render(); log('Volviste. Todas las apps y la Barra usan lo que elegiste.'); }
+$('reset').onclick=()=>{ closeAll(); init(); render(); log('Volviste al estado inicial.'); };
+render();
+})();
+</script>
+</body>
+</html>

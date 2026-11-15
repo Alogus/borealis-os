@@ -1,0 +1,286 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Borealis OS · Prototipo de la Barra</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gloock&family=Montserrat:wght@500;600;700&display=swap">
+<style>
+  :root{--grad:linear-gradient(90deg,#B79CFE,#E99794 55%,#FE9565);--in:cubic-bezier(0.22,1,0.36,1);--out:cubic-bezier(0.4,0,0.2,1)}
+  *{box-sizing:border-box}
+  html,body{margin:0;background:#0f0d12;color:#fff;font-family:"Montserrat",system-ui,sans-serif}
+  body{display:flex;flex-direction:column;align-items:center;gap:14px;padding:20px}
+  h1{margin:0;font-family:"Gloock",Georgia,serif;font-weight:400;font-size:28px}
+  .sub{margin:-6px 0 0;font-size:14px;color:rgba(255,255,255,.72);text-align:center;max-width:900px;line-height:1.5}
+  .tries{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;max-width:1100px}
+  .tries span{font-size:12px;font-weight:600;padding:6px 12px;border-radius:999px;background:rgba(255,255,255,.07);color:rgba(255,255,255,.82)}
+  .wrap{width:min(1280px,100%);aspect-ratio:16/9;position:relative}
+  #stage{position:absolute;left:0;top:0;width:1280px;height:720px;transform-origin:0 0;overflow:hidden;border-radius:18px;
+    background:radial-gradient(circle at 18% 12%,rgba(183,156,254,.45),rgba(183,156,254,0) 46%),radial-gradient(circle at 88% 22%,rgba(233,151,148,.5),rgba(233,151,148,0) 42%),radial-gradient(circle at 70% 95%,rgba(254,149,101,.3),rgba(254,149,101,0) 42%),#1b1720}
+  #log{min-height:22px;font-size:13px;color:rgba(255,255,255,.75);text-align:center}
+  /* Aura */
+  #aura{position:absolute;left:64px;top:28px;height:52px;padding:0 24px;border-radius:26px;background:rgba(23,21,25,.55);border:1px solid rgba(255,255,255,.14);
+    display:flex;align-items:center;gap:12px;white-space:nowrap;transition:opacity .2s ease,transform .2s ease;z-index:999}
+  #aura.down{opacity:0;transform:translateY(-12px) scale(.96)}
+  .dot4{width:4px;height:4px;border-radius:2px;background:rgba(255,255,255,.4)}
+  /* Ventanas */
+  .win{position:absolute;border-radius:14px;background:#f4f2f7;color:#1b1720;box-shadow:0 24px 60px rgba(0,0,0,.5);overflow:hidden;
+    transition:transform 320ms var(--in),opacity 260ms ease,left 320ms var(--in),top 320ms var(--in),width 320ms var(--in),height 320ms var(--in)}
+  .win .tb{height:38px;display:flex;align-items:center;gap:10px;padding:0 14px;font-size:13px;font-weight:600}
+  .win .bd{padding:22px 26px;display:flex;flex-direction:column;gap:10px}
+  .win .bd i{display:block;height:10px;border-radius:5px;background:#dcd7e3}
+  .win.min{opacity:0;pointer-events:none}
+  /* Todas las apps (simple) */
+  #all{position:absolute;inset:0;background:rgba(23,21,25,.62);backdrop-filter:blur(14px);opacity:0;pointer-events:none;transition:opacity 380ms var(--in);z-index:1000;
+    display:flex;flex-direction:column;align-items:center;padding-top:70px;gap:24px}
+  #all.on{opacity:1;pointer-events:auto}
+  #all .search{width:640px;height:52px;border-radius:26px;background:rgba(255,255,255,.12);display:flex;align-items:center;padding:0 22px;color:rgba(255,255,255,.6);font-size:16px}
+  #all .grid{display:grid;grid-template-columns:repeat(8,64px);gap:22px 34px;margin-top:10px}
+  #all .grid span{width:64px;height:64px;border-radius:16px;background:rgba(255,255,255,.09)}
+  /* Barra */
+  #bar{position:absolute;left:16px;right:16px;bottom:14px;height:64px;border-radius:32px;background:rgba(23,21,25,.72);border:1px solid rgba(255,255,255,.14);
+    box-shadow:0 20px 50px rgba(0,0,0,.45);display:flex;align-items:center;gap:10px;padding:0 12px 0 10px;z-index:1001}
+  .pc{position:relative;width:46px;height:46px;border-radius:14px;border:none;padding:0;background:rgba(255,255,255,.09);display:flex;align-items:center;justify-content:center;
+    cursor:pointer;flex-shrink:0;transition:transform 100ms ease,background 120ms ease,opacity 200ms ease,margin 200ms var(--in),width 200ms var(--in)}
+  .pc:hover{background:#26212b}
+  .pc:active{transform:scale(.96)}
+  .pc.unp{background:rgba(255,255,255,.06)}
+  .pc.unp:hover{background:#26212b}
+  .pc.logo{border-radius:23px;background:rgba(255,255,255,.08)}
+  .pc.logo.act{background:#26212b;box-shadow:0 0 0 2px #1b1720,0 0 0 4px #B79CFE}
+  .pc.plus{background:none;border:1.5px dashed rgba(255,255,255,.34)}
+  .pc:focus{outline:none}
+  .pc:focus-visible{background:#3c3448}
+  .pc:focus-visible::before,.pc:hover::before{content:"";position:absolute;inset:-6px;border-radius:21px;border:3px solid transparent;background:linear-gradient(#1c1920,#1c1920) padding-box,linear-gradient(90deg,#B79CFE,#E99794 55%,#FE9565) border-box;z-index:-1;pointer-events:none}
+  .pc.logo:focus-visible::before,.pc.logo:hover::before{border-radius:50%}
+  .pc.lift::before{display:none}
+  .pc .od{position:absolute;bottom:-7px;left:50%;width:4px;height:4px;margin-left:-2px;border-radius:2px;background:#fff;transform:scale(0);transition:transform 200ms var(--in)}
+  .pc.open .od{transform:scale(1)}
+  .pc.open.multi .od{box-shadow:-6px 0 0 #fff;margin-left:1px}
+  .pc.lift{transform:translateY(-8px) scale(1.08);box-shadow:0 14px 26px rgba(0,0,0,.5);z-index:3;background:#3c3448}
+  .pc.gone{opacity:0;width:0;margin:0 -5px}
+  .ap{width:28px;height:28px;border-radius:8px;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:15px;color:#171519;pointer-events:none}
+  .sep{width:1px;height:30px;background:rgba(255,255,255,.14);flex-shrink:0;transition:opacity .2s}
+  #grp{display:flex;align-items:center;gap:10px}
+  #uq{display:flex;align-items:center;gap:10px}
+  #flex{flex:1}
+  #baura{height:46px;border-radius:23px;padding:0 18px;border:1px solid rgba(255,255,255,.14);background:rgba(255,255,255,.06);display:none;align-items:center;gap:10px;white-space:nowrap}
+  .aura-down #baura{display:flex}
+  #qs{height:46px;border-radius:23px;padding:0 18px;border:none;background:rgba(255,255,255,.08);display:flex;align-items:center;gap:14px;cursor:pointer;color:#fff}
+  #qs:hover{background:#26212b}
+  /* Nombre al pasar */
+  #tip{position:absolute;padding:6px 12px;border-radius:999px;background:rgba(23,21,25,.62);backdrop-filter:blur(10px);font-size:13px;font-weight:600;white-space:nowrap;
+    opacity:0;transform:translate(-50%,4px);transition:opacity 150ms ease,transform 150ms ease;pointer-events:none;z-index:1002}
+  #tip.on{opacity:1;transform:translate(-50%,0)}
+  /* Menú */
+  #menu{position:absolute;min-width:220px;padding:8px;border-radius:18px;background:rgba(23,21,25,.92);backdrop-filter:blur(14px);border:1px solid rgba(255,255,255,.14);
+    box-shadow:0 20px 50px rgba(0,0,0,.5);z-index:1002;opacity:0;transform:translate(-50%,8px) scale(.96);transform-origin:50% 100%;pointer-events:none;transition:opacity 160ms ease,transform 200ms var(--in)}
+  #menu.on{opacity:1;transform:translate(-50%,0) scale(1);pointer-events:auto}
+  #menu .mh{display:flex;align-items:center;gap:10px;padding:8px 10px 10px;font-size:14px;font-weight:700}
+  #menu button{width:100%;height:40px;border:none;border-radius:12px;background:none;color:#fff;display:flex;align-items:center;gap:12px;padding:0 12px;font:600 14px "Montserrat",system-ui,sans-serif;cursor:pointer;text-align:left}
+  #menu button:hover{background:#26212b}
+  #menu hr{border:none;height:1px;background:rgba(255,255,255,.14);margin:6px 8px}
+  /* Lista de ventanas */
+  #wl{position:absolute;padding:10px;border-radius:22px;background:rgba(23,21,25,.92);backdrop-filter:blur(14px);border:1px solid rgba(255,255,255,.14);box-shadow:0 20px 50px rgba(0,0,0,.5);
+    display:flex;gap:10px;z-index:1002;opacity:0;transform:translate(-50%,8px) scale(.96);transform-origin:50% 100%;pointer-events:none;transition:opacity 160ms ease,transform 220ms var(--in)}
+  #wl.on{opacity:1;transform:translate(-50%,0) scale(1);pointer-events:auto}
+  .wt{width:200px;border-radius:14px;padding:8px;background:none;border:none;color:#fff;cursor:pointer;text-align:left;font:600 13px "Montserrat",system-ui,sans-serif;position:relative}
+  .wt:hover{background:#26212b}
+  .wt .th{height:112px;border-radius:10px;background:#f4f2f7;margin-bottom:8px;overflow:hidden}
+  .wt .th b{display:block;height:20px;background:#d9d3e3}
+  .wt .th i{display:block;height:6px;border-radius:3px;background:#dcd7e3;margin:10px 12px 0}
+  .wt.front .th{box-shadow:0 0 0 2px #B79CFE}
+  .wt .x{position:absolute;right:12px;top:12px;width:24px;height:24px;border-radius:12px;background:rgba(23,21,25,.75);display:flex;align-items:center;justify-content:center;opacity:0}
+  .wt:hover .x{opacity:1}
+  /* Pista de mover */
+  #hint{position:absolute;left:50%;bottom:92px;transform:translateX(-50%);padding:8px 16px;border-radius:999px;background:rgba(23,21,25,.8);font-size:13px;font-weight:600;
+    opacity:0;transition:opacity .2s;z-index:1002;pointer-events:none;white-space:nowrap}
+  #hint.on{opacity:1}
+  #hint b{color:#fff}
+  /* controles */
+  .controls{display:flex;gap:10px;flex-wrap:wrap;justify-content:center}
+  .ctl{height:36px;padding:0 16px;border-radius:999px;border:none;font:600 13px "Montserrat",system-ui,sans-serif;color:#fff;background:rgba(255,255,255,.08);cursor:pointer}
+  .ctl:hover{background:rgba(255,255,255,.14)}
+</style>
+</head>
+<body>
+<h1>Prototipo · La Barra</h1>
+<p class="sub">Todo lo que la ficha de la Barra le pide a dev, para verlo y aprobarlo antes de construir. Usa el ratón y también el teclado ("Tab" para recorrer la Barra).</p>
+<div class="tries">
+  <span>Pasa el ratón por una app cerrada: su nombre</span><span>…por una abierta: la miniatura de sus ventanas</span><span>Clic en Archivos: se abre (punto)</span><span>Clic en una app al frente: se minimiza</span>
+  <span>Clic en Navegador: tiene 2 ventanas</span><span>Clic derecho en cualquier app</span><span>Mover: arrastra o usa "Izquierda"/"Derecha" + "Enter"</span>
+  <span>Música está abierta sin fijar: clic derecho › Fijar</span><span>Clic en el logo: Todas las apps</span>
+</div>
+<div class="wrap" id="wrap"><div id="stage">
+  <div id="aura"><span style="font-size:22px;font-weight:700">8:30</span><span class="dot4"></span>
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#E99794" stroke-width="1.7" stroke-linecap="round"><path d="M12 8a4 4 0 1 1 0 8 4 4 0 0 1 0-8zM12 2.5v1.8M12 19.7v1.8M2.5 12h1.8M19.7 12h1.8M5.3 5.3l1.3 1.3M17.4 17.4l1.3 1.3M5.3 18.7l1.3-1.3M17.4 6.6l1.3-1.3"/></svg>
+    <span style="font-size:16px;font-weight:600">24° Soleado</span><span class="dot4"></span><span style="font-size:16px;font-weight:500;color:rgba(255,255,255,.74)">viernes 13 de noviembre</span></div>
+  <div id="wins"></div>
+  <div id="all"><div class="search">Escribe para buscar apps, archivos y ajustes</div><div class="grid"></div></div>
+  <div id="bar">
+    <button class="pc logo" id="logo" aria-label="Todas las apps" data-name="Todas las apps"><svg width="28" height="28" viewBox="0 0 24 24"><defs><linearGradient id="lg" x1="0" x2="1"><stop offset="0" stop-color="#B79CFE"/><stop offset=".55" stop-color="#E99794"/><stop offset="1" stop-color="#FE9565"/></linearGradient></defs><path d="M3 15c2-1.6 4-1.6 6 0s4 1.6 6 0 4-1.6 6 0M3 19c2-1.6 4-1.6 6 0s4 1.6 6 0 4-1.6 6 0" fill="none" stroke="url(#lg)" stroke-width="1.8" stroke-linecap="round"/><path d="M12 3l1.2 2.6 2.6 1.2-2.6 1.2L12 10.6l-1.2-2.6-2.6-1.2 2.6-1.2z" fill="#FE9565"/></svg></button>
+    <span class="sep"></span>
+    <div id="grp"></div>
+    <button class="pc plus" id="plus" aria-label="Fijar apps" data-name="Fijar apps"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="rgba(255,255,255,.74)" stroke-width="1.8" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></button>
+    <span class="sep" id="sep2"></span>
+    <div id="uq"></div>
+    <span id="flex"></span>
+    <div id="baura"><span style="font-size:17px;font-weight:700">8:30</span><span class="dot4"></span><span style="font-size:15px;font-weight:500;color:rgba(255,255,255,.74)">vie 13</span></div>
+    <button id="qs" aria-label="Centro rápido" data-name="Centro rápido">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.7" stroke-linecap="round"><path d="M3.5 10.2a12 12 0 0 1 17 0M6.4 13.6a7.6 7.6 0 0 1 11.2 0M9.4 16.9a3.6 3.6 0 0 1 5.2 0M11.99 19.9h.02"/></svg>
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4zM15.4 9.8a3.2 3.2 0 0 1 0 4.4M17.9 7.6a6.4 6.4 0 0 1 0 8.8"/></svg>
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M6 7h10a3 3 0 0 1 3 3v4a3 3 0 0 1-3 3H6a3 3 0 0 1-3-3v-4a3 3 0 0 1 3-3zM21.5 10.5v3"/><path d="M5.6 9.6h8.1v4.8H5.6z" fill="#fff" stroke="none"/></svg>
+    </button>
+  </div>
+  <div id="tip"></div>
+  <div id="menu" role="menu"></div>
+  <div id="wl"></div>
+  <div id="hint"><b>"Izquierda"</b> / <b>"Derecha"</b> para mover · <b>"Enter"</b> para soltar · o arrastra con el ratón</div>
+</div></div>
+<div id="log">Prueba la Barra. Aquí te explico qué pasa en cada acción.</div>
+<div class="controls"><button class="ctl" id="reset">Volver a empezar</button></div>
+
+<script>
+(function(){
+const stage=document.getElementById('stage'),wrap=document.getElementById('wrap');
+function fit(){stage.style.transform='scale('+(wrap.clientWidth/1280)+')';} addEventListener('resize',fit); fit();
+const K=()=>stage.getBoundingClientRect().width/1280;
+function sr(el){const r=el.getBoundingClientRect(),s=stage.getBoundingClientRect(),k=K();return {x:(r.left-s.left)/k,y:(r.top-s.top)/k,w:r.width/k,h:r.height/k};}
+const log=t=>document.getElementById('log').textContent=t;
+const P={
+ folder:'<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linejoin="round"><path d="M3.5 7a2 2 0 0 1 2-2h3.8l2 2h7.2a2 2 0 0 1 2 2v8.5a2 2 0 0 1-2 2h-13a2 2 0 0 1-2-2z"/></svg>',
+ shop:'<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linejoin="round"><path d="M10.6 3.4a2 2 0 0 1 2.8 0l7.2 7.2a2 2 0 0 1 0 2.8l-7.2 7.2a2 2 0 0 1-2.8 0l-7.2-7.2a2 2 0 0 1 0-2.8z"/><path d="M12 8l1.28 2.72 2.72 1.28-2.72 1.28-1.28 2.72-1.28-2.72-2.72-1.28 2.72-1.28z" fill="#fff" stroke="none"/></svg>',
+ gear:'<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round"><path d="M4 6h8.6M17.4 6h2.6M4 12h1.6M10.4 12h9.6M4 18h6.6M15.4 18h4.6"/><circle cx="15" cy="6" r="2.4" fill="#fff" stroke="none"/><circle cx="8" cy="12" r="2.4" fill="#fff" stroke="none"/><circle cx="13" cy="18" r="2.4" fill="#fff" stroke="none"/></svg>'
+};
+const I=(d,c='#fff')=>`<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="${c}" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="${d}"/></svg>`;
+const ICON={mover:'M12 3.5v17M3.5 12h17M9.5 6l2.5-2.5L14.5 6M9.5 18l2.5 2.5 2.5-2.5M6 9.5L3.5 12 6 14.5M18 9.5l2.5 2.5-2.5 2.5',
+ dejar:'M10 3h4a2 2 0 0 1 2 2v4a2 2 0 0 1-2 2h-4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2zM12 18v-4.4M9.8 15.8l2.2-2.2 2.2 2.2M5 21h14',
+ fijar:'M10 3h4a2 2 0 0 1 2 2v4a2 2 0 0 1-2 2h-4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2zM12 13.5v4.2M9.8 15.6l2.2 2.2 2.2-2.2M5 21h14',
+ ocultar:'M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12zM15 12a3 3 0 1 1-6 0 3 3 0 0 1 6 0zM4 4l16 16',
+ cerrar:'M6.5 6.5l11 11M17.5 6.5l-11 11', nueva:'M12 5v14M5 12h14'};
+let apps, pinned, unpinned, front, winSeq;
+function init(){
+ apps={
+  archivos:{name:'Archivos',ours:true,mark:`<span class="ap" style="background:#E99794">${P.folder}</span>`,color:'#E99794',wins:[]},
+  nav:{name:'Navegador',mark:'<span class="ap" style="background:#7DB8FF">F</span>',color:'#7DB8FF',wins:['Borealis · diseño','Correo']},
+  tienda:{name:'Tienda',ours:true,mark:`<span class="ap" style="background:#E99794">${P.shop}</span>`,color:'#E99794',wins:[]},
+  term:{name:'Terminal',mark:'<span class="ap" style="background:#cfcfd4">T</span>',color:'#9a96a2',wins:['alogus@borealis']},
+  ajustes:{name:'Ajustes',ours:true,mark:`<span class="ap" style="background:#B79CFE">${P.gear}</span>`,color:'#B79CFE',wins:[]},
+  musica:{name:'Música',mark:'<span class="ap" style="background:#7FE3B0">M</span>',color:'#5fbf8f',wins:['Música']}
+ };
+ pinned=['archivos','nav','tienda','term','ajustes']; unpinned=['musica']; front=null; winSeq=0;
+ document.getElementById('wins').innerHTML='';
+ Object.keys(apps).forEach(k=>apps[k].els=[]);
+ Object.keys(apps).forEach(k=>{apps[k].wins.slice().forEach((t,i)=>{const w=addWin(k,t,true);w.classList.add('min');});});
+ front=null; render(); closeAll(); allOpen(false);
+}
+const POS=[[180,120],[320,150],[460,110],[260,200],[520,170],[380,90]];
+function addWin(k,title,minimized){
+ const a=apps[k]; const p=POS[winSeq++%POS.length]; const w=document.createElement('div');
+ w.className='win'+(minimized?'':''); w.style.left=p[0]+'px'; w.style.top=p[1]+'px'; w.style.width='560px'; w.style.height='340px';
+ w.innerHTML=`<div class="tb" style="background:${a.color}22">${a.mark.replace('class="ap"','class="ap" style="width:20px;height:20px;border-radius:6px;font-size:11px"').replace('style="width:20px;height:20px;border-radius:6px;font-size:11px" style="','style="width:20px;height:20px;border-radius:6px;font-size:11px;')}<span>${a.name} — ${title}</span></div><div class="bd"><b style="font-family:Gloock,serif;font-weight:400;font-size:22px">${title}</b><i style="width:80%"></i><i style="width:64%"></i><i style="width:72%"></i></div>`;
+ w.dataset.app=k; w.dataset.title=title; w.addEventListener('mousedown',()=>raise(w));
+ document.getElementById('wins').appendChild(w); a.els.push(w); raise(w); return w;
+}
+let z=10; function raise(w){ w.style.zIndex=++z; w.classList.remove('min'); front=w; render(); }
+function isOpen(k){return apps[k].els.length>0;}
+function tileFor(k){return document.querySelector(`.pc[data-k="${k}"]`);}
+function render(){
+ const g=document.getElementById('grp'),u=document.getElementById('uq');
+ const mk=(k,unp)=>{let b=tileFor(k); if(!b){b=document.createElement('button');b.className='pc';b.dataset.k=k;b.innerHTML=apps[k].mark+'<span class="od"></span>';bind(b);}
+   b.classList.toggle('unp',unp); b.dataset.name=apps[k].name; b.setAttribute('aria-label',apps[k].name);
+   b.classList.toggle('open',isOpen(k)); b.classList.toggle('multi',apps[k].els.length>1); return b;};
+ pinned.forEach(k=>g.appendChild(mk(k,false))); unpinned.forEach(k=>u.appendChild(mk(k,true)));
+ document.getElementById('sep2').style.opacity=unpinned.length?1:0;
+}
+/* nombre al pasar */
+const tip=document.getElementById('tip'); let tipT;
+let hoverList=false, wlT;
+function bindTip(b){ b.addEventListener('mouseenter',()=>{clearTimeout(tipT);clearTimeout(wlT); if(hoverList&&wl.dataset.k!==b.dataset.k){wl.classList.remove('on');hoverList=false;}tipT=setTimeout(()=>{if(menuOn||moving)return;
+   const k=b.dataset.k; if(k&&isOpen(k)&&!(wl.classList.contains('on')&&!hoverList)){ openList(k,true); return; }
+   const r=sr(b);tip.textContent=b.dataset.name;tip.style.left=(r.x+r.w/2)+'px';tip.style.top=(r.y-44)+'px';tip.classList.add('on');},500);});
+ b.addEventListener('mouseleave',()=>{clearTimeout(tipT);tip.classList.remove('on'); if(hoverList) wlT=setTimeout(()=>{wl.classList.remove('on');hoverList=false;},300);}); b.addEventListener('mousedown',()=>{clearTimeout(tipT);tip.classList.remove('on');}); }
+['logo','plus','qs'].forEach(id=>bindTip(document.getElementById(id)));
+function bind(b){ bindTip(b);
+ b.addEventListener('click',e=>{ if(moving||dragged){dragged=false;return;} clickApp(b.dataset.k); });
+ b.addEventListener('contextmenu',e=>{e.preventDefault(); openMenu(b.dataset.k);});
+ b.addEventListener('pointerdown',e=>startDrag(e,b));
+ b.addEventListener('keydown',e=>{ if(e.key==='ContextMenu'||(e.shiftKey&&e.key==='F10')){e.preventDefault();openMenu(b.dataset.k);} });
+}
+/* clic */
+function clickApp(k){
+ closeAll(); const a=apps[k];
+ if(!isOpen(k)){ const w=addWin(k,a.name==='Archivos'?'Inicio':a.name==='Tienda'?'Destacadas':'Inicio',false); w.style.transform='scale(.9)';w.style.opacity='0'; requestAnimationFrame(()=>{w.style.transform='';w.style.opacity='';}); log(`Abriste ${a.name}: aparece el punto debajo de su ficha.`); render(); return; }
+ if(a.els.length>1){ openList(k); return; }
+ const w=a.els[0];
+ if(front===w && !w.classList.contains('min')){ minimize(w,k); log(`${a.name} ya estaba al frente: un clic la minimiza (viaja hacia su ficha).`); }
+ else { restore(w,k); log(`${a.name} vuelve al frente.`); }
+}
+function minimize(w,k){ const t=sr(tileFor(k)),r=sr(w); w.dataset.l=w.style.left; w.dataset.t=w.style.top;
+ w.style.transformOrigin='0 0'; w.style.transform=`translate(${t.x+t.w/2-r.x-r.w*.05}px,${t.y-r.y}px) scale(.1)`; w.classList.add('min'); front=null; }
+function restore(w,k){ w.style.transform=''; raise(w); }
+/* lista de ventanas */
+const wl=document.getElementById('wl');
+function openList(k,hover){ hoverList=!!hover; wl.dataset.k=k; const a=apps[k],t=sr(tileFor(k));
+ wl.innerHTML=a.els.map((w,i)=>`<button class="wt ${front===w&&!w.classList.contains('min')?'front':''}" data-i="${i}"><div class="th"><b style="background:${a.color}55"></b><i style="width:70%"></i><i style="width:50%"></i><i style="width:62%"></i></div>${w.dataset.title}<span class="x" data-x="${i}">${I(ICON.cerrar).replace('width="18" height="18"','width="12" height="12"')}</span></button>`).join('');
+ wl.style.top='0px'; wl.classList.add('on'); const ww=sr(wl).w; wl.style.left=Math.min(1264-ww/2,Math.max(16+ww/2,t.x+t.w/2))+'px'; wl.style.top=(sr(document.getElementById('bar')).y-12-sr(wl).h)+'px';
+ wl.onmouseenter=()=>clearTimeout(wlT); wl.onmouseleave=()=>{ if(hoverList){ wl.classList.remove('on'); hoverList=false; } };
+ wl.onclick=e=>{ const x=e.target.closest('[data-x]'); if(x){ const w=a.els[+x.dataset.x]; w.remove(); a.els.splice(+x.dataset.x,1); render(); closeAll(); log('Cerraste esa ventana desde la lista.'); return; }
+   const b=e.target.closest('.wt'); if(!b)return; restore(a.els[+b.dataset.i],k); closeAll(); log('Elegiste una ventana: va al frente.'); };
+ log(hover?`${a.name} está abierta: al pasar el ratón ves ${a.els.length>1?'sus '+a.els.length+' ventanas':'su ventana'} en miniatura (enfocar = ver). Clic en una para traerla. En Lite solo se ve el nombre.`:`${a.name} tiene ${a.els.length} ventanas: el clic muestra la lista para elegir una.`);
+}
+/* menú */
+const menu=document.getElementById('menu'); let menuOn=false;
+function openMenu(k){ closeAll(); const a=apps[k],t=sr(tileFor(k)),unp=unpinned.includes(k),open=isOpen(k);
+ let items=[]; if(unp) items=[['fijar','Fijar']]; else items=[['mover','Mover'],['dejar','Dejar de fijar'],['ocultar','Ocultar']];
+ let h=`<div class="mh">${a.mark}${a.name}</div>`+items.map(([i,l])=>`<button data-a="${i}">${I(ICON[i])}${l}</button>`).join('');
+ if(open) h+=`<hr><button data-a="cerrar">${I(ICON.cerrar)}${a.els.length>1?'Cerrar '+a.els.length+' ventanas':'Cerrar ventana'}</button>`;
+ menu.innerHTML=h; menu.style.left=Math.max(16+120,t.x+t.w/2)+'px'; menu.classList.add('on'); menuOn=true; menu.style.top=(sr(document.getElementById('bar')).y-12-sr(menu).h)+'px';
+ menu.onclick=e=>{const b=e.target.closest('[data-a]'); if(!b)return; closeAll(); act(b.dataset.a,k);};
+ const f=menu.querySelector('button'); f&&f.focus({preventScroll:true});
+ log(unp?'App abierta sin fijar: el menú ofrece Fijar y Cerrar ventana.':open?'App fijada y abierta: Mover · Dejar de fijar · Ocultar, y Cerrar ventana.':'App fijada y cerrada: Mover · Dejar de fijar · Ocultar.');
+}
+function act(a,k){ const n=apps[k].name, b=tileFor(k);
+ if(a==='cerrar'){ apps[k].els.forEach(w=>{w.style.opacity='0';w.style.transform='scale(.96)';setTimeout(()=>w.remove(),260);}); apps[k].els=[];
+   if(unpinned.includes(k)){ b.classList.add('gone'); setTimeout(()=>{b.remove();unpinned=unpinned.filter(x=>x!==k);render();},220); log(`Cerraste ${n}: como no estaba fijada, se va de la Barra.`);} else { render(); log(`Cerraste ${n}: se queda en la Barra porque está fijada, sin punto.`);} return; }
+ if(a==='fijar'){ travel(b,()=>{unpinned=unpinned.filter(x=>x!==k); pinned.push(k);}); log(`Fijaste ${n}: viaja a las apps fijadas, antes del "+".`); return; }
+ if(a==='dejar'){ if(isOpen(k)){ travel(b,()=>{pinned=pinned.filter(x=>x!==k); unpinned.unshift(k);}); log(`Dejaste de fijar ${n}: como está abierta, pasa al grupo de abiertas sin fijar.`);} else { b.classList.add('gone'); setTimeout(()=>{b.remove();pinned=pinned.filter(x=>x!==k);render();},220); log(`Dejaste de fijar ${n}: sale de la Barra. Sigue en Todas las apps.`);} return; }
+ if(a==='ocultar'){ b.classList.add('gone'); setTimeout(()=>{b.remove();pinned=pinned.filter(x=>x!==k);render();},220); log(`Ocultaste ${n}: sale de la Barra y queda al final de Todas las apps, en "Apps ocultas".`); return; }
+ if(a==='mover'){ startMove(k); }
+}
+/* viajar: anima la ficha de su lugar viejo al nuevo */
+function travel(b,change){ const r0=b.getBoundingClientRect(); change(); render(); const r1=b.getBoundingClientRect(); const k=K();
+ b.style.transition='none'; b.style.transform=`translate(${(r0.left-r1.left)/k}px,${(r0.top-r1.top)/k}px)`; void b.offsetWidth;
+ b.style.transition='transform 420ms cubic-bezier(0.22,1,0.36,1)'; b.style.transform=''; setTimeout(()=>{b.style.transition='';},440); }
+/* mover con teclado */
+let moving=null; const hint=document.getElementById('hint');
+function startMove(k){ moving=k; tileFor(k).classList.add('lift'); hint.classList.add('on'); tileFor(k).focus({preventScroll:true}); log('Modo mover: la ficha se levanta. Usa "Izquierda"/"Derecha" y "Enter" para soltar, o arrastra.'); }
+function endMove(){ if(!moving)return; tileFor(moving).classList.remove('lift'); hint.classList.remove('on'); log('Soltaste la app en su nuevo lugar.'); moving=null; }
+function shift(dir){ const i=pinned.indexOf(moving),j=i+dir; if(j<0||j>=pinned.length)return; const others=pinned.map(tileFor);
+ const rects=others.map(e=>e.getBoundingClientRect()); [pinned[i],pinned[j]]=[pinned[j],pinned[i]]; render();
+ others.forEach((e,n)=>{const r=e.getBoundingClientRect();const dx=(rects[n].left-r.left)/K(); if(!dx)return; e.style.transition='none'; e.style.transform=`translateX(${dx}px)${e.classList.contains('lift')?' translateY(-8px) scale(1.08)':''}`; void e.offsetWidth; e.style.transition='transform 200ms cubic-bezier(0.22,1,0.36,1)'; e.style.transform=''; setTimeout(()=>e.style.transition='',220);});
+ tileFor(moving).focus({preventScroll:true}); }
+document.addEventListener('keydown',e=>{ if(e.key==='Escape'){ if(moving) endMove(); closeAll(); if(allOn) allOpen(false); }
+ if(!moving)return; if(e.key==='ArrowLeft'){e.preventDefault();shift(-1);} if(e.key==='ArrowRight'){e.preventDefault();shift(1);} if(e.key==='Enter'){e.preventDefault();endMove();} });
+/* arrastrar con ratón */
+let drag=null, dragged=false;
+function startDrag(e,b){ if(e.button!==0)return; const k=b.dataset.k; if(!pinned.includes(k))return; drag={k,x0:e.clientX,started:false};
+ const mv=ev=>{ const dx=(ev.clientX-drag.x0)/K(); if(!drag.started&&Math.abs(dx)>6){drag.started=true;dragged=true;moving=k;b.classList.add('lift');hint.classList.add('on');closeAll();}
+   if(drag.started){ const step=56; if(dx>step*0.6){shift(1);drag.x0=ev.clientX;} else if(dx<-step*0.6){shift(-1);drag.x0=ev.clientX;} } };
+ const up=()=>{ removeEventListener('pointermove',mv); removeEventListener('pointerup',up); if(drag&&drag.started){ endMove(); setTimeout(()=>dragged=false,50);} drag=null; };
+ addEventListener('pointermove',mv); addEventListener('pointerup',up); }
+/* Todas las apps */
+let allOn=false; const all=document.getElementById('all'); all.querySelector('.grid').innerHTML='<span></span>'.repeat(24);
+function allOpen(on){ allOn=on; all.classList.toggle('on',on); document.getElementById('logo').classList.toggle('act',on);
+ document.getElementById('aura').classList.toggle('down',on); stage.classList.toggle('aura-down',on); }
+document.getElementById('logo').onclick=()=>{ closeAll(); allOpen(!allOn); log(allOn?'Todas las apps: el logo queda marcado (de ahí salió) y Aura baja a la Barra con hora y fecha. Clic otra vez o "Esc" para cerrar.':'Cerraste Todas las apps.'); };
+document.getElementById('plus').onclick=()=>{ closeAll(); allOpen(true); log('"+" abre Todas las apps en modo fijar ("Tus apps a la mano"). Ese modo se dibuja en la parte de Todas las apps.'); };
+document.getElementById('qs').onclick=()=>{ closeAll(); log('El Centro rápido se diseña en la parte 2.'); };
+function closeAll(){ menu.classList.remove('on'); wl.classList.remove('on'); menuOn=false; hoverList=false; }
+stage.addEventListener('mousedown',e=>{ if(!e.target.closest('#menu,#wl,.pc,#qs')) closeAll(); });
+document.getElementById('reset').onclick=()=>{ document.getElementById('grp').innerHTML=''; document.getElementById('uq').innerHTML=''; init(); log('Volviste al estado inicial.'); };
+init();
+})();
+</script>
+</body>
+</html>

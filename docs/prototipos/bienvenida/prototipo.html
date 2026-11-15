@@ -1,0 +1,304 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Borealis OS · Prototipo de la Bienvenida</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gloock&family=Montserrat:wght@500;600;700&display=swap">
+<style>
+:root{--grad:linear-gradient(90deg,#B79CFE,#E99794 55%,#FE9565);--duo:linear-gradient(90deg,#B79CFE,#E99794);--in:cubic-bezier(0.22,1,0.36,1);--out:cubic-bezier(0.4,0,0.2,1);--lily:#B79CFE;--peach:#E99794;--melon:#FE9565}
+*{box-sizing:border-box}
+html,body{margin:0;background:#0f0d12;color:#fff;font-family:"Montserrat",system-ui,sans-serif}
+body{display:flex;flex-direction:column;align-items:center;gap:10px;padding:18px}
+h1.t{margin:0;font-family:"Gloock",Georgia,serif;font-weight:400;font-size:28px}
+.sub{margin:-2px 0 0;font-size:14px;color:rgba(255,255,255,.72);text-align:center;max-width:1000px;line-height:1.5}
+#jump{display:flex;gap:6px;flex-wrap:wrap;justify-content:center;max-width:1280px}
+#jump button{height:30px;padding:0 12px;border-radius:15px;border:none;background:rgba(255,255,255,.08);color:rgba(255,255,255,.8);font:600 12px Montserrat,system-ui,sans-serif;cursor:pointer}
+#jump button.on{background:#3c3448;color:#fff}
+.wrap{width:min(1280px,100%);aspect-ratio:16/9;position:relative}
+#stage{position:absolute;left:0;top:0;width:1280px;height:720px;transform-origin:0 0;overflow:hidden;border-radius:18px;background:#1b1720 center/cover no-repeat}
+#log{min-height:22px;font-size:13px;color:rgba(255,255,255,.8);text-align:center;max-width:1100px}
+.ring{position:relative}.ring:focus{outline:none}
+.ring:hover::before,.ring:focus-visible::before,.ring.on::before{content:"";position:absolute;inset:-6px;border-radius:var(--rr,22px);border:3px solid transparent;background:linear-gradient(#1c1920,#1c1920) padding-box,var(--grad) border-box;z-index:-1}
+/* ventana */
+#win{position:absolute;left:160px;top:56px;width:960px;height:608px;border-radius:28px;background:rgba(23,21,25,.78);backdrop-filter:blur(24px);border:1px solid rgba(255,255,255,.14);box-shadow:0 28px 70px rgba(0,0,0,.55);padding:30px 48px 28px;display:flex;flex-direction:column;z-index:1}
+#top{height:14px;display:flex;justify-content:center;align-items:center;gap:8px;flex-shrink:0}
+.dot{width:8px;height:8px;border-radius:4px;background:rgba(255,255,255,.25);transition:all .2s}.dot.on{width:26px;background:var(--grad)}.dot.done{background:rgba(255,255,255,.7)}
+.sg{width:120px;height:6px;border-radius:3px;background:rgba(255,255,255,.2);overflow:hidden}.sg i{display:block;height:100%;width:0;background:var(--grad)}.sg i{background-size:504px 100%}.sg.done i{width:100%}.sg.on i{animation:fill .45s var(--in) forwards}@keyframes fill{to{width:100%}}
+#body{flex:1;display:flex;flex-direction:column;align-items:center;min-height:0;position:relative}
+#body.in{animation:bin 380ms var(--in)}@keyframes bin{from{opacity:0;transform:translateY(12px)}}
+h2{margin:18px 0 0;font:400 40px/1.05 Gloock,serif;text-align:center}
+.st{margin:10px 0 0;font-size:19px;font-weight:500;color:rgba(255,255,255,.78);text-align:center;max-width:640px;line-height:1.4}
+.ct{flex:1;width:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:0}
+#foot{display:flex;align-items:center;justify-content:space-between;flex-shrink:0;height:52px;position:relative}
+#under{height:26px;display:flex;align-items:center;justify-content:center;font-size:13px;color:rgba(255,255,255,.55);flex-shrink:0;margin-top:6px}
+.btn{height:52px;padding:0 30px;border-radius:26px;border:none;background:rgba(255,255,255,.1);color:#fff;font:600 17px Montserrat,system-ui,sans-serif;cursor:pointer;--rr:32px}
+.btn.p{background:var(--grad);color:#171519;font-weight:700}
+.btn.s{height:40px;font-size:15px;padding:0 20px;--rr:26px}
+.lnk{background:none;border:none;color:rgba(255,255,255,.8);font:600 14px Montserrat,system-ui,sans-serif;cursor:pointer;height:32px;padding:0 14px;border-radius:16px;--rr:22px}
+.lnk:hover{background:#26212b;color:#fff}
+.key{position:absolute;left:50%;transform:translateX(-50%);height:34px;border-radius:17px;background:rgba(255,255,255,.08);padding:0 14px;display:none;align-items:center;gap:6px;font-size:13px;color:rgba(255,255,255,.74)}.key b{color:#fff}
+body.kbd .key{display:flex}
+.ill{position:relative;width:84px;height:84px;display:flex;align-items:center;justify-content:center;margin-top:4px;flex-shrink:0}.ill span{position:absolute;inset:-18px;border-radius:50%;background:radial-gradient(circle,rgba(233,151,148,.32),transparent 68%);animation:br 2.600s ease-in-out infinite}.ill svg{position:relative}
+.ill .w1{animation:wv 2.400s infinite}.ill .w2{animation:wv 2.400s .3s infinite}.ill .w3{animation:wv 2.400s .6s infinite}@keyframes wv{0%,100%{opacity:.35}40%{opacity:1}}
+.ddb{width:100%;height:48px;border-radius:24px;border:none;background:rgba(255,255,255,.12);color:#fff;font:600 16px Montserrat,system-ui,sans-serif;display:flex;align-items:center;justify-content:space-between;padding:0 16px 0 20px;cursor:pointer;--rr:30px}
+.menu{position:absolute;z-index:30;max-height:230px;overflow-y:auto;scrollbar-width:none;border-radius:22px;background:#2a2430;border:1px solid rgba(255,255,255,.14);box-shadow:0 18px 40px rgba(0,0,0,.55);padding:8px}
+.menu button{width:100%;height:40px;border-radius:20px;border:none;background:none;color:#fff;font:600 15px Montserrat,system-ui,sans-serif;display:flex;align-items:center;gap:10px;padding:0 14px;cursor:pointer;text-align:left}.menu button:hover{background:#3c3448}.menu button small{margin-left:auto;color:rgba(255,255,255,.55);font-size:12px}.menu button .ck{width:16px;display:inline-flex;opacity:0}.menu button.on .ck{opacity:1}
+.seal{height:34px;border-radius:17px;padding:0 14px;background:rgba(255,255,255,.08);display:flex;align-items:center;gap:8px;font-size:14px;font-weight:600}.seal i{width:8px;height:8px;border-radius:4px}
+.opt{width:168px;height:116px;border-radius:20px;background:rgba(255,255,255,.07);border:none;color:#fff;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;font:600 16px Montserrat,system-ui,sans-serif;--rr:26px}
+.opt b{font:400 34px Gloock,serif}.opt.on{background:#3c3448}
+.ok{position:absolute;right:8px;top:8px;width:26px;height:26px;border-radius:50%;background:var(--grad);display:flex;align-items:center;justify-content:center;opacity:0;transform:scale(.6);transition:opacity .18s,transform .22s var(--in)}
+.on>.ok,.on .mini>.ok{opacity:1;transform:none}
+.net{width:560px;min-height:52px;border-radius:16px;background:rgba(255,255,255,.07);display:flex;flex-direction:column;justify-content:center;padding:0 18px;margin:4px 0;cursor:pointer;--rr:22px}
+.net .l{display:flex;align-items:center;gap:12px;height:52px;font-size:16px;font-weight:600}.net .l span{flex:1}.net small{font-size:13px;color:var(--lily);font-weight:600}
+.net .x{display:flex;gap:10px;align-items:center;padding:0 0 12px}
+.inp{height:48px;border-radius:24px;background:rgba(255,255,255,.12);border:none;color:#fff;font:600 16px Montserrat,system-ui,sans-serif;padding:0 20px;outline:none;width:100%}
+.inp::placeholder{color:rgba(255,255,255,.45)}
+.fld{position:relative;--rr:30px}.fld:focus-within::before{content:"";position:absolute;inset:-6px;border-radius:30px;border:3px solid transparent;background:linear-gradient(#1c1920,#1c1920) padding-box,var(--grad) border-box;z-index:-1}
+.eye{position:absolute;right:8px;top:8px;width:32px;height:32px;border-radius:16px;border:none;background:none;cursor:pointer;display:flex;align-items:center;justify-content:center}
+.err{color:var(--melon);font-size:14px;font-weight:600;min-height:20px;margin-top:8px;text-align:center}
+.seg{display:flex;gap:4px;padding:4px;border-radius:22px;background:rgba(255,255,255,.08)}
+.seg button{height:36px;padding:0 16px 0 12px;border-radius:18px;border:none;background:none;color:rgba(255,255,255,.78);font:600 15px Montserrat,system-ui,sans-serif;cursor:pointer;display:flex;align-items:center;gap:5px}
+.seg button .ck{width:14px;display:inline-flex;opacity:0}.seg button.on{background:#3c3448;color:#fff}.seg button.on .ck{opacity:1}
+.pc{width:260px;border-radius:20px;background:rgba(255,255,255,.07);padding:22px 20px;display:flex;flex-direction:column;gap:10px}.pc b{font-size:17px}.pc span{font-size:14px;color:rgba(255,255,255,.72);line-height:1.45}
+.sw{width:52px;height:30px;border-radius:15px;background:rgba(255,255,255,.28);position:relative;flex-shrink:0;transition:background .2s}.sw i{position:absolute;top:3px;left:3px;width:24px;height:24px;border-radius:12px;background:#fff;transition:left .2s var(--in)}.sw.on{background:var(--duo)}.sw.on i{left:25px}
+.arow{width:520px;height:48px;border-radius:24px;display:flex;align-items:center;justify-content:space-between;padding:0 20px;font-size:16px;font-weight:600;cursor:pointer;--rr:30px;margin:3px 0}.arow:hover{background:#26212b}
+#a11y{position:absolute;inset:0;border-radius:28px;background:#1c1920;z-index:5;padding:30px 48px;display:none;flex-direction:column;align-items:center;transform-origin:8% 92%}
+#a11y.show{display:flex;animation:grow 320ms var(--in)}@keyframes grow{from{opacity:0;transform:scale(.3)}}
+.av{border-radius:50%;padding:3px;background:linear-gradient(135deg,#B79CFE,#E99794);display:inline-flex;flex-shrink:0}.av span{display:flex;width:100%;height:100%;border-radius:50%;align-items:center;justify-content:center;font:400 52px Gloock,serif}
+.car{position:relative;width:400px;height:170px}
+.car .c{position:absolute;border-radius:14px;background:center/cover;transition:all .32s var(--in);cursor:pointer}
+.car .mid{left:60px;top:0;width:280px;height:158px;z-index:2;box-shadow:0 12px 30px rgba(0,0,0,.5)}
+.car .mid{border:3px solid transparent}
+.car .sd{top:36px;width:150px;height:85px;opacity:.7}
+.arr{position:absolute;top:63px;width:32px;height:32px;border-radius:16px;border:none;background:rgba(23,21,25,.75);cursor:pointer;z-index:3;display:flex;align-items:center;justify-content:center}
+.wx{width:420px;height:124px;border-radius:22px;background:linear-gradient(120deg,#6f5bb5,#c9807f 60%,#f29a6c);padding:18px 22px;display:flex;align-items:center;justify-content:space-between;position:relative;overflow:hidden}
+.wx .sun{position:absolute;right:28px;top:22px;width:54px;height:54px;border-radius:50%;background:#ffe9b0;box-shadow:0 0 30px 10px rgba(255,220,150,.55)}
+/* pantallas completas */
+#full{position:absolute;inset:0;display:none;flex-direction:column;align-items:center;justify-content:center;z-index:1}
+#full.dim::before{content:"";position:absolute;inset:0;background:rgba(23,21,25,.55);backdrop-filter:blur(18px);z-index:-1}
+.breath{animation:br 2.6s ease-in-out infinite}@keyframes br{0%,100%{opacity:.75;transform:scale(1)}50%{opacity:1;transform:scale(1.04)}}
+.pbar{width:520px;height:8px;border-radius:4px;background:rgba(255,255,255,.2);overflow:hidden;margin-top:30px}.pbar i{display:block;height:100%;width:0;background:var(--grad);transition:width 1s linear}
+.phr{height:26px;margin-top:16px;font-size:17px;font-weight:600;animation:bin 380ms var(--in)}
+/* conoce */
+.anim{width:640px;height:240px;border-radius:20px;background:center/cover;position:relative;overflow:hidden;margin-top:18px}
+.aura{position:absolute;left:16px;top:14px;height:34px;border-radius:17px;background:rgba(23,21,25,.88);display:flex;align-items:center;gap:8px;padding:0 14px;font-size:13px;font-weight:600;white-space:nowrap;overflow:hidden}
+.mbar{position:absolute;left:10px;right:10px;bottom:9px;height:40px;border-radius:20px;background:rgba(23,21,25,.88);display:flex;align-items:center;gap:8px;padding:0 8px 0 10px}
+.qp{height:28px;border-radius:14px;background:rgba(255,255,255,.1);display:flex;align-items:center;gap:8px;padding:0 10px}
+.ic{width:26px;height:26px;border-radius:8px;flex-shrink:0}
+@keyframes a1{0%,12%{width:150px}22%,58%{width:330px}68%,100%{width:150px}}
+@keyframes a1t{0%,14%{opacity:0}24%,56%{opacity:1}64%,100%{opacity:0}}
+@keyframes a1h{0%,14%{opacity:1}20%,60%{opacity:0;width:0;margin:0}70%,100%{opacity:1}}
+@keyframes b1{0%,12%{opacity:0;transform:scale(.4);width:0;margin-left:-8px}17%,93%{opacity:1;transform:none;width:26px;margin-left:0}98%,100%{opacity:0;transform:none;width:26px;margin-left:0}}@keyframes h1{0%,4%{box-shadow:none;transform:none}6%,10%{box-shadow:0 0 0 3px #fff;transform:none}12%{box-shadow:0 0 0 3px #fff;transform:scale(.88)}15%,100%{box-shadow:none;transform:none}}@keyframes b2{0%,38%{opacity:0;transform:scale(.4);width:0;margin-left:-8px}43%,93%{opacity:1;transform:none;width:26px;margin-left:0}98%,100%{opacity:0;transform:none;width:26px;margin-left:0}}@keyframes h2{0%,30%{box-shadow:none;transform:none}32%,36%{box-shadow:0 0 0 3px #fff;transform:none}38%{box-shadow:0 0 0 3px #fff;transform:scale(.88)}41%,100%{box-shadow:none;transform:none}}@keyframes b3{0%,64%{opacity:0;transform:scale(.4);width:0;margin-left:-8px}69%,93%{opacity:1;transform:none;width:26px;margin-left:0}98%,100%{opacity:0;transform:none;width:26px;margin-left:0}}@keyframes h3{0%,56%{box-shadow:none;transform:none}58%,62%{box-shadow:0 0 0 3px #fff;transform:none}64%{box-shadow:0 0 0 3px #fff;transform:scale(.88)}67%,100%{box-shadow:none;transform:none}}
+@keyframes a2{0%,35%{opacity:0;transform:scale(.4);width:0;margin-left:-8px}50%,90%{opacity:1;transform:scale(1);width:26px;margin-left:0}100%{opacity:0;width:26px}}
+@keyframes a2c{0%,20%{opacity:0;transform:scale(.6)}30%,100%{opacity:1;transform:none}}
+@keyframes c3p{0%,14%{opacity:1}15%,96%{opacity:0}100%{opacity:1}}@keyframes c3t{0%,15%{width:0}16%{width:6px}26%{width:15px}36%,96%{width:25px}97%,100%{width:0}}@keyframes c3g{0%,36%{opacity:1}42%,94%{opacity:0}100%{opacity:1}}@keyframes c3r{0%,42%{opacity:0;transform:translateY(8px)}50%,92%{opacity:1;transform:none}96%,100%{opacity:0}}
+@keyframes a3{0%,10%{width:0}20%{width:11px}32%{width:21px}44%,100%{width:33px}}
+@keyframes a3r{0%,48%{opacity:0;transform:translateY(8px)}58%,100%{opacity:1;transform:none}}
+@keyframes la{0%,34%{opacity:1}38%,100%{opacity:0}}@keyframes lb{0%,36%{opacity:0}40%,56%{opacity:1}60%,100%{opacity:0}}@keyframes lc{0%,58%{opacity:0}63%,96%{opacity:1}100%{opacity:0}}
+@keyframes lp{0%,24%{transform:none;box-shadow:none}28%{transform:scale(1.06);box-shadow:0 0 0 6px rgba(255,255,255,.25)}32%{transform:scale(.95)}34%,100%{transform:none}}
+@keyframes lw{0%,38%{width:0}56%,100%{width:100%}}
+.ly{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;padding-top:18px;text-align:center;opacity:0}.ly b{font-size:17px;margin-top:8px}.ly small{font-size:13px;color:rgba(255,255,255,.72);margin-top:4px;line-height:1.4}
+.bd{width:38px;height:38px;border-radius:19px;display:flex;align-items:center;justify-content:center}.vb{margin-top:12px;height:36px;border-radius:18px;background:var(--grad);color:#171519;font-weight:700;font-size:13px;padding:0 16px;display:flex;align-items:center}
+@keyframes a4{0%,15%{transform:none}25%,55%{transform:var(--m)}70%,100%{transform:none}}
+@keyframes a4b{0%,30%{opacity:0;transform:translate(-50%,8px)}38%,56%{opacity:1;transform:translate(-50%,0)}62%{transform:translate(-50%,0) scale(.94)}68%,100%{opacity:0}}
+/* apoya y listo */
+.heart{display:inline-flex;animation:beat 1.4s ease-in-out infinite}@keyframes beat{0%,100%{transform:scale(1)}15%{transform:scale(1.18)}30%{transform:scale(1)}45%{transform:scale(1.12)}}
+.qrw{position:relative;width:160px;height:160px}.qrw .rg{position:absolute;inset:-6px;border-radius:24px;overflow:hidden}.qrw .rg::before{content:"";position:absolute;inset:-60%;background:conic-gradient(#B79CFE,#E99794,#FE9565,#B79CFE);animation:spin 4s linear infinite}@keyframes spin{to{transform:rotate(360deg)}}
+.qrw .pl{position:absolute;inset:0;border-radius:18px;background:#fff;padding:13px}.qrw img{width:100%;height:100%;display:block}
+.hrt{position:absolute;bottom:10px;font-size:15px;color:var(--peach);opacity:0;animation:up 3.2s ease-out infinite}@keyframes up{0%{opacity:0;transform:translateY(0) scale(.6)}20%{opacity:.9}100%{opacity:0;transform:translateY(-150px) scale(1.1)}}
+.cf{position:absolute;top:-20px;width:9px;height:14px;border-radius:2px;animation:fall linear infinite}@keyframes fall{to{transform:translateY(780px) rotate(720deg)}}
+.scr{position:absolute;border-radius:14px;background:center/cover;box-shadow:0 18px 40px rgba(0,0,0,.5);overflow:hidden}
+#desk{position:absolute;inset:0;display:none;z-index:1}
+#dAura{position:absolute;left:16px;top:16px;height:52px;border-radius:26px;background:rgba(23,21,25,.88);display:flex;align-items:center;gap:10px;padding:0 20px;font-weight:600;font-size:16px;width:470px;white-space:nowrap}
+#dBar{position:absolute;left:16px;right:16px;bottom:14px;height:64px;border-radius:32px;background:rgba(23,21,25,.88);display:flex;align-items:center;gap:12px;padding:0 18px}
+@media (prefers-reduced-motion:reduce){*{animation-duration:.01s!important;transition:none!important}}
+</style>
+</head>
+<body>
+<h1 class="t">Prototipo · Bienvenida</h1>
+<p class="sub">Lo primero que ve una persona al prender Borealis OS. Recórrelo con los botones o con "Enter" (seguir) y "Esc" (atrás). Las pastillas de abajo saltan a cualquier pantalla.</p>
+<div id="jump"></div>
+<div class="wrap" id="wrap"><div id="stage">
+ <div id="win"><div id="top"></div><div id="body"></div><div id="foot"></div><div id="under"></div><div id="a11y"></div></div>
+ <div id="full"></div>
+ <div id="desk"><div id="dAura"></div><div id="dBar"></div></div>
+</div></div>
+<div id="log">Paso 1 de 8.</div>
+<script>
+(function(){
+const stage=document.getElementById('stage'),wrap=document.getElementById('wrap');
+function fit(){stage.style.transform='scale('+(wrap.clientWidth/1280)+')';} addEventListener('resize',fit); fit();
+const $=id=>document.getElementById(id), log=t=>$('log').textContent=t;
+const S=(d,c='currentColor',sz=20,w=1.7)=>`<svg width="${sz}" height="${sz}" viewBox="0 0 24 24" fill="none" stroke="${c}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round">${d}</svg>`;
+const CK=(c='#B79CFE',sz=14,w=2.6)=>S('<path d="M5 12.5l4.5 4.5L19 7.5"/>',c,sz,w);
+const L='#B79CFE',P='#E99794',M='#FE9565';
+const WIFI='<path d="M3.5 10.2a12 12 0 0 1 17 0M6.4 13.6a7.6 7.6 0 0 1 11.2 0M9.4 16.9a3.6 3.6 0 0 1 5.2 0M11.99 19.9h.02"/>', LOCK='<path d="M7 11h10a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2zM8.5 11V8a3.5 3.5 0 0 1 7 0v3"/>', EYE='<path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12zM12 9.5a2.5 2.5 0 1 1 0 5 2.5 2.5 0 0 1 0-5z"/>', HEART='<path d="M12 21s-7.5-4.6-9.6-9.2C.9 8.3 2.8 4.5 6.5 4.5c2.1 0 3.9 1.2 5.5 3.2 1.6-2 3.4-3.2 5.5-3.2 3.7 0 5.6 3.8 4.1 7.3C19.5 16.4 12 21 12 21z" fill="currentColor" stroke="none"/>';
+const WALLS=[['aurora','Aurora Lily'],['lumen','Lumen Peach'],['velum','Velum Night'],['pictura','Pictura Peach'],['luna','Luna Melon']];
+const AVI=["astronauta-1","astronauta-2","astronauta-3","cohete","satelite","ovni","luna","venus","tierra","marte","jupiter","saturno","urano","alien-h","alien-m","galaxia","estrella-blanca","estrella-lily","estrella-peach"];
+const AVC=['#5b4a8a','#8a4a5b','#a5603f','#3d6f9e','#3f7a5c','#7a6a3f','#3c3448','#171519'];
+const avBg=i=>i<AVI.length?`url(img/av/${AVI[i]}.png) center/cover`:`url(img/logo-w.svg) center 46%/64% no-repeat, ${AVC[i-AVI.length]}`;
+const CITIES=[['Bogotá','Colombia',-5,'es','Español (Latinoamérica)'],['Medellín','Colombia',-5,'es','Español (Latinoamérica)'],['Ciudad de México','México',-6,'es','Español (Latinoamérica)'],['Buenos Aires','Argentina',-3,'es','Español (Latinoamérica)'],['Madrid','España',1,'es','Español (España)'],['São Paulo','Brasil',-3,'pt','Português (Brasil)'],['Lisboa','Portugal',0,'pt','Português (Portugal)'],['New York','Estados Unidos',-5,'en','English (US)'],['London','Reino Unido',0,'en','English (UK)'],['Paris','Francia',1,'fr','Français (AZERTY)'],['Berlin','Alemania',1,'de','Deutsch (QWERTZ)'],['Tokyo','Japón',9,'ja','日本語']];
+const LANGS=[['es','Español'],['en','English'],['pt','Português'],['fr','Français'],['de','Deutsch'],['it','Italiano'],['ca','Català'],['nl','Nederlands'],['pl','Polski'],['tr','Türkçe'],['ru','Русский'],['ar','العربية'],['hi','हिन्दी'],['zh','中文'],['ja','日本語'],['ko','한국어']];
+const KBS=['Español (Latinoamérica)','Español (España)','English (US)','English (UK)','Português (Brasil)','Português (Portugal)','Français (AZERTY)','Deutsch (QWERTZ)','Italiano','日本語'];
+const st={cityI:0,lang:'es',kb:'Español (Latinoamérica)',net:null,netOpen:null,name:'',av:0,avOpen:false,mode:'pw',pw:'',pw2:'',pin:'',show:false,wall:0,city:'Bogotá',size:'normal',
+ a:{big:false,contrast:false,reader:false,reduce:false,osk:false}};
+const ALL=['s1','s2','s4','s3','s5','s6','s7','s9','prep','c1','c2','c3','c4','apoya','listo','desk'];
+const order=()=>ALL;
+const NAMES={s1:'1 Bienvenida',s2:'2 Tu lugar',s4:'3 Nombre',s3:'4 Conexión',s5:'5 Protege',s6:'6 Privacidad',s7:'7 Fondo',s9:'8 Tamaño',prep:'Preparando',c1:'Conoce 1',c2:'Conoce 2',c3:'Conoce 3',c4:'Conoce 4',apoya:'Apoya',listo:'Todo listo',desk:'Escritorio'};
+let cur='s1', timers=[];
+const later=(f,ms)=>timers.push(setTimeout(f,ms));
+const wurl=i=>`url(img/${WALLS[i][0]}.jpg)`;
+function bg(i){ stage.style.backgroundImage=wurl(i===undefined?st.wall:i); }
+const nm=()=>st.name.trim()||'Andrés';
+const T={es:{t:'¿Dónde estás?',s:'Con tu ciudad ponemos el idioma, el teclado y la hora. Puedes cambiarlos aquí mismo.',c:'Ciudad',l:'Idioma',k:'Teclado',n:'Borealis solo guarda el nombre de tu ciudad, no tu ubicación.',next:'Siguiente',back:'Atrás'},
+ pt:{t:'Onde você está?',s:'Com a sua cidade definimos o idioma, o teclado e a hora. Você pode mudá-los aqui mesmo.',c:'Cidade',l:'Idioma',k:'Teclado',n:'O Borealis só guarda o nome da sua cidade, não a sua localização.',next:'Avançar',back:'Voltar'},
+ en:{t:'Where are you?',s:'With your city we set the language, the keyboard and the time. You can change them right here.',c:'City',l:'Language',k:'Keyboard',n:'Borealis only keeps the name of your city, not your location.',next:'Next',back:'Back'}};
+function placeCard(){ const c=CITIES[st.cityI], d=new Date(Date.now()+c[2]*3600e3), h=d.getUTCHours(), m=String(d.getUTCMinutes()).padStart(2,'0');
+ const day=h>=6&&h<17, dusk=(h>=17&&h<19)||h===5; const sky=day?'linear-gradient(120deg,#6f5bb5,#c9807f 60%,#f29a6c)':dusk?'linear-gradient(160deg,#3b2f6b,#a5565e 65%,#f29a6c)':'linear-gradient(160deg,#15121f,#2c2552 70%,#4a3a6e)';
+ const tm=st.lang==='es'?`${h%12||12}:${m} ${h<12?'a. m.':'p. m.'}`:st.lang==='en'?`${h%12||12}:${m} ${h<12?'AM':'PM'}`:`${String(h).padStart(2,'0')}:${m}`;
+ const orb=day||dusk?`<span style="position:absolute;right:30px;top:${dusk?70:26}px;width:58px;height:58px;border-radius:50%;background:#ffe9b0;box-shadow:0 0 34px 12px rgba(255,220,150,.55)"></span>`:`<span style="position:absolute;right:34px;top:26px;width:46px;height:46px;border-radius:50%;background:#f3eeff;box-shadow:0 0 26px 6px rgba(200,190,255,.4)"></span>${[[60,30],[120,60],[200,24],[250,80],[90,110],[300,40]].map(([x,y])=>`<i style="position:absolute;left:${x}px;top:${y}px;width:3px;height:3px;border-radius:2px;background:#fff;opacity:.7"></i>`).join('')}`;
+ return `<div style="width:380px;height:214px;border-radius:24px;background:${sky};position:relative;overflow:hidden;padding:22px 24px;display:flex;flex-direction:column;justify-content:flex-end;box-shadow:0 14px 34px rgba(0,0,0,.4)">${orb}<svg viewBox="0 0 380 70" style="position:absolute;left:0;bottom:0;width:380px;height:70px;opacity:.28"><path d="M0 70V44l40-22 34 18 46-34 50 30 38-16 52 26 44-30 76 34v20z" fill="#171519"/></svg>
+  <div style="position:relative;font:400 46px/1 Gloock,serif">${tm}</div><div style="position:relative;font-size:18px;font-weight:700;margin-top:8px">${c[0]}</div><div style="position:relative;font-size:14px;opacity:.85">${c[1]}</div></div>`; }
+/* cada pantalla */
+function strength(){ const p=st.pw; if(!p) return [0,'','']; if(p.length<8) return [25,M,'Muy corta']; const v=(/[a-z]/.test(p)+/[A-Z]/.test(p)+/\d/.test(p)+/[^\w]/.test(p)); return v>=3&&p.length>=10?[100,L,'Fuerte']:[60,P,'Puede ser más fuerte']; }
+const ill=k=>`<div class="ill"><span></span><svg width="76" height="76" viewBox="0 0 48 48" fill="none" stroke="url(#ig${k})" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><defs><linearGradient id="ig${k}" x1="6" y1="6" x2="42" y2="42" gradientUnits="userSpaceOnUse"><stop stop-color="#B79CFE"/><stop offset=".55" stop-color="#E99794"/><stop offset="1" stop-color="#FE9565"/></linearGradient></defs>${k==='wifi'?'<path class="w3" d="M6 19a26 26 0 0 1 36 0"/><path class="w2" d="M12 26a17 17 0 0 1 24 0"/><path class="w1" d="M18 33a8.500 8.500 0 0 1 12 0"/><circle cx="24" cy="39" r="1.600" fill="#FE9565" stroke="none"/>':'<path d="M24 5l15 6v11c0 9.500-6.200 17.500-15 21-8.800-3.500-15-11.500-15-21V11z"/><path class="w1" d="M18.500 23v-3a5.500 5.500 0 0 1 11 0v3"/><rect x="16.500" y="23" width="15" height="10.500" rx="2.500"/><path d="M24 27.500v2.500"/>'}</svg></div>`;
+const SC={
+ s1:()=>({n:1,html:`<div class="ct"><img src="img/logo.svg" style="width:170px" alt=""><div style="font-size:19px;font-weight:500;color:rgba(255,255,255,.78);margin-top:18px">Te damos la bienvenida a</div><div style="font:400 92px/1.05 Gloock,serif">Borealis</div><p class="st" style="margin-top:12px">Un sistema ligero y bonito para darle una nueva luz a tu PC.</p></div>`,
+   back:['Accesibilidad',openA11y],next:['Empezar'],under:'Para encender el lector de pantalla en cualquier momento: tecla del logo + "Alt" + "S".'}),
+ s2:()=>{ const t=T[st.lang]||T.es, ln=LANGS.find(l=>l[0]===st.lang)[1]; const CD=S('<path d="M6 9l6 6 6-6"/>','rgba(255,255,255,.8)',16,2.200);
+  const row=(l,v,id)=>`<div style="font-size:13px;font-weight:700;letter-spacing:.06em;color:rgba(255,255,255,.55);margin:12px 0 6px 4px">${l.toUpperCase()}</div><button class="ddb ring" id="${id}"><span>${v}</span>${CD}</button>`;
+  return {n:2,html:`<h2>${t.t}</h2><p class="st">${t.s}</p><div class="ct"><div style="display:flex;gap:34px;align-items:center">${placeCard()}<div style="width:380px"><div style="font-size:13px;font-weight:700;letter-spacing:.06em;color:${P};margin:0 0 6px 4px">${t.c.toUpperCase()}</div><div class="fld"><input class="inp" id="cityq" value="${CITIES[st.cityI][0]}" autocomplete="off"></div>${row(t.l,ln,'ddl')}${row(t.k,st.kb,'ddk')}</div></div><div style="margin-top:16px;font-size:13px;color:rgba(255,255,255,.55)">${t.n}</div></div>`,next:[t.next],backL:t.back}; },
+ s3:()=>({n:4,html:`${ill('wifi')}<h2 style="margin-top:6px">Conéctate a internet</h2><p class="st" style="margin-top:6px">Para traer el clima y las actualizaciones. También puedes seguir sin conexión.</p><div class="ct">${[['Casa Tovar',1],['Vecinos_5G',1],['Café Aurora',0]].map(([n,lk])=>{ const on=st.net===n, op=st.netOpen===n; return `<div class="net ring" tabindex="0" data-net="${n}" data-lk="${lk}"><div class="l">${S(WIFI,L,20)}<span>${n}</span>${on?`<small>✓ Conectada</small>`:(lk?S(LOCK,'rgba(255,255,255,.6)',18):'<small style="color:#FE9565">Abierta</small>')}</div>${op?`<div class="x"><div class="fld" style="flex:1"><input class="inp" id="npw" type="password" placeholder="Contraseña de la red"><button class="eye" id="neye">${S(EYE,'#fff',18)}</button></div><button class="btn p s ring" id="ncon">Conectar</button></div><div class="err" id="nerr" style="text-align:left;margin:-4px 0 8px;min-height:0"></div>`:''}</div>`; }).join('')}</div>`,
+   under:st.net?'':'<button class="lnk ring" id="skipnet">Seguir sin conexión</button>'}),
+ s4:()=>({n:3,html:`<h2>¿Cómo te llamamos?</h2><p class="st">Puedes cambiarlo después en Ajustes › Mi perfil.</p><div class="ct"><div style="position:relative"><button class="av ring" id="avb" style="width:128px;height:128px;border:none;cursor:pointer;--rr:70px"><span style="background:${avBg(st.av)}"></span></button><span style="position:absolute;right:-4px;bottom:0;width:40px;height:40px;border-radius:20px;background:#3c3448;border:3px solid #1c1920;display:flex;align-items:center;justify-content:center;pointer-events:none">${S('<path d="M4 20l1-4L16.5 4.5l3 3L8 19zM14.5 6.5l3 3"/>','#fff',18)}</span></div>
+   <div id="avl" style="display:${st.avOpen?'block':'none'};position:absolute;left:50%;top:92px;transform:translateX(-50%);width:548px;padding:16px;border-radius:24px;background:#2a2430;border:1px solid rgba(255,255,255,.14);box-shadow:0 18px 40px rgba(0,0,0,.55);z-index:4"><div style="display:grid;grid-template-columns:repeat(9,48px);gap:9px">${Array.from({length:AVI.length+AVC.length},(_,i)=>`<button class="ring" data-av="${i}" style="width:48px;height:48px;border-radius:24px;border:none;background:${avBg(i)};cursor:pointer;--rr:30px;${st.av===i?'box-shadow:0 0 0 2px #fff':''}"></button>`).join('')}</div><div style="margin-top:12px;font-size:13px;color:rgba(255,255,255,.65);text-align:center">Después puedes poner tu propia foto en Ajustes › Mi perfil.</div></div>
+   <div style="margin-top:18px;font-size:13px;font-weight:700;letter-spacing:.08em;color:rgba(255,255,255,.55)">TU NOMBRE</div><div class="fld" style="width:440px;margin-top:8px"><input class="inp" id="nmi" style="height:64px;border-radius:32px;font-size:22px;text-align:center" placeholder="Escribe tu nombre" value="${st.name}" maxlength="24"></div>
+   <div style="margin-top:12px;font-size:15px;color:rgba(255,255,255,.65)">Así te saluda Aura: <b style="color:#fff" id="nmp">«Buenos días, ${nm()}»</b></div><div class="err" id="e4"></div></div>`}),
+ s5:()=>{ const [w,c,t]=strength(); return {n:5,html:`${ill('lock')}<h2 style="margin-top:6px">Protege tu PC</h2><p class="st" style="margin-top:6px">Esta clave solo vive en tu PC. Borealis no la envía a ningún lado.</p><div class="ct"><div class="seg">${[['pw','Contraseña'],['pin','PIN']].map(([k,l])=>`<button data-mode="${k}" class="${st.mode===k?'on':''}"><span class="ck">${CK()}</span>${l}</button>`).join('')}</div>
+   ${st.mode==='pw'?`<div style="width:440px;margin-top:18px;display:flex;flex-direction:column;gap:12px"><div class="fld"><input class="inp" id="pw1" type="${st.show?'text':'password'}" placeholder="Contraseña" value="${st.pw}"><button class="eye" id="peye">${S(EYE,'#fff',18)}</button></div><div class="fld"><input class="inp" id="pw2" type="${st.show?'text':'password'}" placeholder="Repítela" value="${st.pw2}"></div>
+    <div style="display:flex;align-items:center;gap:12px;height:18px"><span style="flex:1;height:4px;border-radius:2px;background:rgba(255,255,255,.18);overflow:hidden"><i id="sbar" style="display:block;height:100%;width:${w}%;background:${c};transition:width .2s"></i></span><span id="stxt" style="font-size:13px;font-weight:600;color:${c||'transparent'};min-width:150px;text-align:right">${t||'·'}</span></div></div>`
+   :`<div style="margin-top:22px;font-size:14px;color:rgba(255,255,255,.65)">De 4 a 8 números</div><div class="fld" style="width:320px;margin-top:10px"><input class="inp" id="pini" inputmode="numeric" maxlength="8" style="height:64px;border-radius:32px;font-size:28px;text-align:center;letter-spacing:.4em" placeholder="••••" value="${st.pin}"></div>`}
+   <div class="err" id="e5"></div></div>`,under:'Tu disco ya está cifrado. Esta clave es para entrar a tu sesión.'}; },
+ s6:()=>({n:6,html:`<h2>Tu privacidad, primero</h2><p class="st">No hay casillas que desmarcar: Borealis no tiene nada que espiar.</p><div class="ct"><div style="display:flex;gap:16px">${[['Sin rastreadores','Borealis no mide lo que haces ni lo envía a nadie.',L,'<path d="M12 3l7 2.8v5.4c0 4.4-2.9 8.1-7 9.8-4.1-1.7-7-5.4-7-9.8V5.8z"/>'],['Sin cuentas obligatorias','Tu PC es tuyo. No necesitas registrarte en nada.',P,'<path d="M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM4.5 20.5c.8-3.8 3.8-6 7.5-6s6.700 2.200 7.500 6"/>'],['Te avisamos','Aura te muestra cuándo una app usa tu cámara, tu micrófono o tu ubicación.',M,'<path d="M5 6.5h9a2.5 2.5 0 0 1 2.5 2.500v6a2.500 2.500 0 0 1-2.500 2.500H5A2.500 2.500 0 0 1 2.500 15V9A2.500 2.500 0 0 1 5 6.500zM16.500 10.500l5-2.800v8.600l-5-2.800"/>']].map(([t,d,c,i])=>`<div class="pc">${S(i,c,30)}<b>${t}</b><span>${d}</span></div>`).join('')}</div></div>`,next:['Entendido']}),
+ s7:()=>({n:7,html:`<h2>Elige tu fondo</h2><p class="st">Puedes cambiarlo cuando quieras en Ajustes › Apariencia.</p><div class="ct"><div style="zoom:1.35"><div class="car" id="car"></div></div><div id="wn" style="font-size:18px;font-weight:700;margin-top:6px"></div></div>`,under:'<button class="lnk ring" id="defs">Usar el predeterminado</button>'}),
+ s9:()=>({n:8,html:`<h2>¿Qué tamaño te queda mejor?</h2><p class="st">Así se ven la hora, arriba, y la barra de tus apps, abajo. Puedes cambiarlo después en Ajustes.</p><div class="ct"><div style="display:flex;gap:28px">${[['normal','Normal','Cómodo en pantallas grandes'],['compacto','Compacto','Deja más espacio en pantallas pequeñas']].map(([k,l,d])=>{ const c=k==='compacto'; return `<button class="opt ring ${st.size===k?'on':''}" data-size="${k}" style="width:330px;height:auto;padding:14px;gap:10px"><span class="ok" style="right:20px;top:20px;z-index:2">${CK('#171519',14,3)}</span><span style="width:302px;height:170px;border-radius:12px;position:relative;overflow:hidden;background:${wurl(st.wall)} center/cover;display:block"><span style="position:absolute;left:${c?6:8}px;top:${c?6:8}px;height:${c?16:22}px;width:${c?92:126}px;border-radius:11px;background:rgba(23,21,25,.9);display:flex;align-items:center;padding:0 8px;font-size:${c?8:11}px;font-weight:700">7:07 · Sáb 14 Nov</span><span style="position:absolute;left:${c?6:8}px;right:${c?6:8}px;bottom:${c?6:7}px;height:${c?20:28}px;border-radius:14px;background:rgba(23,21,25,.9);display:flex;align-items:center;gap:${c?5:7}px;padding:0 ${c?6:8}px">${[0,L,P,M,'#7DB8FF'].map((x,i)=>`<i style="width:${c?11:16}px;height:${c?11:16}px;border-radius:${i?4:8}px;background:${x||'var(--grad)'}"></i>`).join('')}</span></span><span style="font-size:17px;font-weight:700">${l}</span><span style="font-size:13px;font-weight:500;color:rgba(255,255,255,.65);margin-top:-4px">${d}</span></button>`; }).join('')}</div></div>`}),
+ apoya:()=>({html:`<h2 style="display:flex;align-items:center;gap:10px;margin-top:6px"><span class="heart" style="color:${P}">${S(HEART,P,28)}</span>Apoya a Borealis</h2><p class="st" style="font-size:16px">Borealis es gratis y vive de donaciones voluntarias. Escanea el código o abre el enlace.</p><div class="ct"><div class="qrw"><span class="rg"></span><span class="pl"><img src="img/qr.svg" alt="Código QR"></span>${[-30,-14,172,188,-22,180].map((x,i)=>`<span class="hrt" style="left:${x}px;animation-delay:${i*.55}s">♥</span>`).join('')}</div>
+   <div style="margin-top:14px;font-size:12px;font-weight:700;letter-spacing:.14em;color:rgba(255,255,255,.6)">GITHUB SPONSORS</div><button class="lnk ring" id="spl" style="color:${L};font-size:16px">github.com/sponsors/Alogus</button>
+   <div style="display:flex;gap:12px;margin-top:10px">${[['Es voluntario','Tú decides si apoyar y cuánto.'],['No desbloquea nada','Borealis es igual para todos.'],['Ayuda a que siga','Tiempo y mejoras para Borealis.']].map(([t,d],i)=>`<div style="width:200px;border-radius:18px;background:rgba(255,255,255,.06);padding:12px 14px;text-align:center"><div style="color:${[L,P,M][i]};font-weight:700;font-size:15px">${t}</div><div style="font-size:13px;color:rgba(255,255,255,.72);margin-top:4px">${d}</div></div>`).join('')}</div></div>`})
+};
+const CON=[['Aura te cuenta lo que pasa','La hora, tus avisos y lo que suena viven aquí. Haz clic para verla completa.',
+  ()=>`<div class="aura" style="animation:a1 6s var(--in) infinite"><span style="animation:a1h 6s infinite;white-space:nowrap">7:07 · Sáb 14 Nov</span><span style="animation:a1t 6s infinite;display:flex;gap:8px;align-items:center"><i class="ic" style="width:18px;height:18px;border-radius:9px;background:${P}"></i>Laura · ¿Almorzamos hoy?</span></div>${mbar()}`],
+ ['Tus apps, a la mano','Con el "+" de la Barra fijas tus favoritas. Clic derecho sobre una para moverla o quitarla.',
+  ()=>`<div style="position:absolute;left:170px;top:22px;width:300px;height:120px;border-radius:16px;background:rgba(23,21,25,.8);display:grid;grid-template-columns:repeat(5,1fr);gap:12px;padding:16px">${[L,P,M,'#7DB8FF','#7FE3B0',M,'#7FE3B0','#7DB8FF',P,L].map((c,i)=>`<i class="ic" style="background:${c};width:34px;height:34px;${{3:'animation:h1 9s infinite',6:'animation:h2 9s infinite',8:'animation:h3 9s infinite'}[i]||''}"></i>`).join('')}</div>${mbar(`<i class="ic" style="background:#7DB8FF;animation:b1 9s infinite"></i><i class="ic" style="background:#7FE3B0;animation:b2 9s infinite"></i><i class="ic" style="background:${P};animation:b3 9s infinite"></i>`)}`],
+ ['Escribe y encuentra','Pulsa la tecla del logo y escribe: apps, ajustes y archivos aparecen al instante.',
+  ()=>`<div style="position:absolute;inset:0;background:rgba(23,21,25,.72);backdrop-filter:blur(6px)"></div><div style="position:absolute;left:170px;top:14px;width:300px;height:36px;border-radius:18px;background:rgba(255,255,255,.14);display:flex;align-items:center;gap:8px;padding:0 14px;font-size:14px;font-weight:600">${S('<path d="M11 4a7 7 0 1 1 0 14 7 7 0 0 1 0-14zM16.500 16.500L20 20"/>','rgba(255,255,255,.7)',15,2)}<span style="position:relative;height:18px;flex:1"><span style="position:absolute;left:0;color:rgba(255,255,255,.5);font-weight:500;animation:c3p 7s infinite;white-space:nowrap">Busca apps, ajustes y archivos</span><span style="position:absolute;left:0;display:flex;align-items:center"><span style="display:inline-block;overflow:hidden;white-space:nowrap;animation:c3t 7s steps(1) infinite">fon</span><i style="width:2px;height:16px;background:${L};margin-left:1px"></i></span></span></div>
+   <div style="position:absolute;left:92px;top:66px;width:456px;display:grid;grid-template-columns:repeat(8,1fr);gap:14px 0;justify-items:center;animation:c3g 7s infinite">${[L,P,M,'#7DB8FF','#7FE3B0',M,L,P,'#7DB8FF',P,'#7FE3B0',L,M,'#7DB8FF',P,L].map(c=>`<span style="display:flex;flex-direction:column;align-items:center;gap:5px"><i class="ic" style="background:${c};width:32px;height:32px;border-radius:10px"></i><i style="width:26px;height:4px;border-radius:2px;background:rgba(255,255,255,.3)"></i></span>`).join('')}</div>
+   ${[['Fondo del escritorio','Ajuste',L],['Fondos de viaje','Carpeta',P],['Fonoteca','App',M]].map(([t,k,c],i)=>`<div style="position:absolute;left:170px;top:${62+i*42}px;width:300px;height:36px;border-radius:18px;background:rgba(255,255,255,.1);display:flex;align-items:center;gap:10px;padding:0 14px;font-size:13px;font-weight:600;opacity:0;animation:c3r 7s infinite;animation-delay:${i*.1}s"><i class="ic" style="width:18px;height:18px;border-radius:6px;background:${c}"></i><span style="flex:1">${t}</span><small style="color:rgba(255,255,255,.55)">${k}</small></div>`).join('')}${mbar()}`],
+ ['Siempre puedes volver','Si algo deja de funcionar tras actualizar, vuelve a como estaba en Ajustes › Sistema.',
+  ()=>`<div style="position:absolute;inset:0;background:rgba(23,21,25,.45)"></div><div style="position:absolute;left:120px;top:28px;width:400px;height:184px;border-radius:20px;background:rgba(23,21,25,.92);border:1px solid rgba(255,255,255,.14)">
+   <div class="ly" style="animation:la 9s infinite"><span class="bd" style="background:${M}">${S('<path d="M12 7v6M11.990 17h.020"/>','#171519',22,2.600)}</span><b>Actualizaste a la 0.7</b><small>y algo dejó de funcionar</small><span class="vb" style="animation:lp 9s infinite">Volver a la versión anterior</span></div>
+   <div class="ly" style="animation:lb 9s infinite"><b style="margin-top:34px">Reiniciando en la 0.6…</b><span style="width:240px;height:6px;border-radius:3px;background:rgba(255,255,255,.2);overflow:hidden;margin-top:14px"><i style="display:block;height:100%;background:var(--grad);animation:lw 9s linear infinite"></i></span></div>
+   <div class="ly" style="animation:lc 9s infinite"><span class="bd" style="background:var(--grad)">${CK('#171519',22,3)}</span><b>Volviste a la 0.6</b><small>Todo funciona como antes.<br>Tus archivos, apps y ajustes siguen igual.</small></div></div>`]];
+function mbar(extra=''){ return `<div class="mbar"><i class="ic" style="background:var(--grad);border-radius:13px"></i>${[L,P,M].map(c=>`<i class="ic" style="background:${c}"></i>`).join('')}${extra}<i class="ic" style="background:rgba(255,255,255,.14);display:flex;align-items:center;justify-content:center;font-style:normal;font-weight:700">+</i><span style="flex:1"></span><span class="qp">${S(WIFI,'#fff',14,2)}${S('<path d="M4 9.500h3.500L12 5.500v13l-4.500-4H4zM15.500 9a4 4 0 0 1 0 6"/>','#fff',14,2)}${S('<path d="M5 8h12a2 2 0 0 1 2 2v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4a2 2 0 0 1 2-2zM21.500 11v2"/>','#fff',14,2)}</span></div>`; }
+[1,2,3,4].forEach(n=>SC['c'+n]=()=>({seg:n,html:`<div style="margin-top:14px;font-size:13px;font-weight:700;letter-spacing:.08em;color:${L}">CONOCE BOREALIS · ${n} DE 4</div><h2 style="font-size:38px;margin-top:8px">${CON[n-1][0]}</h2><p class="st" style="font-size:17px;margin-top:8px">${CON[n-1][1]}</p><div class="anim" style="background-image:${wurl(st.wall)}">${CON[n-1][2]()}</div>`,next:[n===4?'Continuar':'Siguiente'],under:'<button class="lnk ring" id="skipc">Saltar recorrido</button>'}));
+/* navegación */
+function idx(){ return order().indexOf(cur); }
+function go(id){ closeMenu(); stopConf(); timers.forEach(clearTimeout); timers=[]; cur=id; st.avOpen=false; render(true); }
+function next(){ if(!validate()) return; const O=order(); go(O[Math.min(O.length-1,idx()+1)]); }
+function back(){ if(cur==='s1'||cur==='prep'||cur==='listo'||cur==='desk') return; if(cur==='c1') return go('s9'); go(order()[idx()-1]); }
+function validate(){
+ if(cur==='s3'&&!st.net){ log('Elige una red o usa "Seguir sin conexión".'); return false; }
+ if(cur==='s4'&&!st.name.trim()){ $('e4').textContent='Escribe tu nombre para seguir.'; return false; }
+ if(cur==='s5'){ const e=$('e5'); if(st.mode==='pw'){ if(st.pw.length<8){ e.textContent='Usa al menos 8 caracteres.'; return false; } if(st.pw!==st.pw2){ e.textContent='Las dos no coinciden. Escríbela otra vez.'; return false; } } else if(!/^\d{4,8}$/.test(st.pin)){ e.textContent='El PIN lleva de 4 a 8 números.'; return false; } }
+ return true; }
+function render(anim){ bg();
+ $('jump').innerHTML=ALL.map(k=>`<button data-j="${k}" class="${k===cur?'on':''}">${NAMES[k]}</button>`).join(''); $('jump').querySelectorAll('button').forEach(b=>b.onclick=()=>go(b.dataset.j));
+ const win=$('win'), full=$('full'), desk=$('desk'); win.style.display=full.style.display=desk.style.display='none'; full.className=''; $('a11y').classList.remove('show'); $('foot').innerHTML='';
+ if(cur==='prep') return prep(); if(cur==='listo') return listo(); if(cur==='desk') return showDesk();
+ const s=SC[cur](); win.style.display='flex';
+ $('top').innerHTML=s.n?Array.from({length:8},(_,i)=>`<i class="dot ${i+1===s.n?'on':i+1<s.n?'done':''}"></i>`).join(''):s.seg?Array.from({length:4},(_,i)=>`<span class="sg ${i+1===s.seg?'on':i+1<s.seg?'done':''}"><i style="background-position:-${i*128}px 0"></i></span>`).join(''):'';
+ const b=$('body'); b.innerHTML=s.html; if(anim){ b.classList.remove('in'); void b.offsetWidth; b.classList.add('in'); }
+ const bk=s.back||(cur==='s1'?null:[s.backL||'Atrás',back]); const nx=s.next||['Siguiente'];
+ $('foot').innerHTML=(bk?`<button class="btn ring" id="bBack">${bk[0]}</button>`:'<span></span>')+`<span class="key"><b>"Enter"</b> · ${nx[0]}</span><button class="btn p ring" id="bNext">${nx[0]}</button>`;
+ if(bk) $('bBack').onclick=bk[1]; $('bNext').onclick=next; $('under').innerHTML=s.under||'';
+ log(s.n?`Paso ${s.n} de 8.`:s.seg?'Conoce Borealis OS: tú avanzas cuando quieras. El degradado recorre las 4 barras como un solo conjunto.':'Apoya a Borealis: igual que en el launcher; aquí el enlace se abre con clic.');
+ bind(); }
+function bind(){ const q=s=>document.querySelectorAll(s);
+ if($('cityq')){ const pick=i=>{ const c=CITIES[i]; st.cityI=i; st.city=c[0]; st.lang=c[3]; st.kb=c[4]; closeMenu(); render(); log(`${c[0]}: propusimos ${LANGS.find(l=>l[0]===c[3])[1]}, teclado ${c[4]} y su hora. La búsqueda de ciudades funciona sin internet.`+(T[c[3]]?'':' (En el prototipo, solo español, portugués e inglés cambian los textos.)')); };
+  const sug=()=>{ const v=$('cityq').value.trim().toLowerCase(); const L2=CITIES.map((c,i)=>[c,i]).filter(([c])=>!v||c[0].toLowerCase().includes(v)||c[1].toLowerCase().includes(v)); openMenu($('cityq'),L2.map(([c,i])=>[i,c[0],c[1]]),null,pick,true); };
+  $('cityq').onfocus=()=>{ $('cityq').select(); sug(); }; $('cityq').oninput=sug;
+  $('ddl').onclick=()=>openMenu($('ddl'),LANGS.map(l=>[l[0],l[1]]),st.lang,v=>{ st.lang=v; closeMenu(); render(); log('Toda la Bienvenida cambia de idioma al instante. La lista trae todos los idiomas del sistema.'); });
+  $('ddk').onclick=()=>openMenu($('ddk'),KBS.map(k=>[k,k]),st.kb,v=>{ st.kb=v; closeMenu(); render(); log('Teclado cambiado. En el OS la lista tiene buscador.'); }); }
+ q('[data-net]').forEach(r=>r.onclick=e=>{ if(e.target.closest('.x')) return; const n=r.dataset.net; if(st.net===n) return; if(r.dataset.lk==='1'){ st.netOpen=st.netOpen===n?null:n; render(); const i=$('npw'); i&&i.focus(); log('La fila crece y pide la contraseña de la red. Prueba una de menos de 8 letras para ver el error.'); } else { st.net=n; st.netOpen=null; render(); log('Red abierta: se conecta de una. En Ajustes se advierte que cualquiera cerca puede ver lo que envías.'); } });
+ if($('ncon')){ const doC=()=>{ const v=$('npw').value; if(v.length<8){ $('nerr').textContent='No pudimos conectar. Revisa la contraseña e inténtalo de nuevo.'; return; } $('ncon').textContent='Conectando…'; later(()=>{ st.net=st.netOpen; st.netOpen=null; render(); log('Conectada. "Siguiente" ya te deja seguir.'); },900); }; $('ncon').onclick=doC; $('npw').onkeydown=e=>{ if(e.key==='Enter'){ e.stopPropagation(); doC(); } }; $('neye').onclick=()=>{ const i=$('npw'); i.type=i.type==='password'?'text':'password'; }; }
+ $('skipnet')&&($('skipnet').onclick=()=>{ st.net=null; log('Sigues sin conexión: el clima y la Tienda esperan a que haya internet.'); go('s5'); });
+ if($('nmi')){ $('nmi').oninput=e=>{ st.name=e.target.value; $('nmp').textContent=`«Buenos días, ${nm()}»`; $('e4').textContent=''; }; $('avb').onclick=()=>{ st.avOpen=!st.avOpen; $('avl').style.display=st.avOpen?'block':'none'; log('Los 19 avatares del launcher + 8 de color con el logo de Borealis en blanco.'); };
+  q('[data-av]').forEach(b=>b.onclick=()=>{ st.av=+b.dataset.av; st.avOpen=false; const f=document.activeElement; render(); }); }
+ q('[data-mode]').forEach(b=>b.onclick=()=>{ st.mode=b.dataset.mode; render(); });
+ if($('pw1')){ const up=()=>{ st.pw=$('pw1').value; st.pw2=$('pw2').value; const [w,c,t]=strength(); $('sbar').style.width=w+'%'; $('sbar').style.background=c; $('stxt').textContent=t||'·'; $('stxt').style.color=c||'transparent'; $('e5').textContent=''; }; $('pw1').oninput=$('pw2').oninput=up; $('peye').onclick=()=>{ st.show=!st.show; $('pw1').type=$('pw2').type=st.show?'text':'password'; }; }
+ $('pini')&&($('pini').oninput=e=>{ e.target.value=e.target.value.replace(/\D/g,''); st.pin=e.target.value; $('e5').textContent=''; });
+ if($('car')) car(); q('[data-size]').forEach(b=>b.onclick=()=>{ st.size=b.dataset.size; q('[data-size]').forEach(x=>x.classList.toggle('on',x===b)); log(st.size==='compacto'?'Compacto. En pantallas pequeñas, la Bienvenida lo trae elegido.':'Normal: el tamaño predeterminado.'); });
+ $('city')&&($('city').oninput=e=>{ st.city=e.target.value; $('wxc').textContent=st.city||'Tu ciudad'; });
+ $('defs')&&($('defs').onclick=()=>{ if(cur==='s7'){ st.wall=0; } else st.city=''; const O=order(); go(O[idx()+1]); });
+ $('skipc')&&($('skipc').onclick=()=>go('apoya')); $('spl')&&($('spl').onclick=()=>log('Abre el navegador en la página de apoyo.')); }
+let menu=null; function closeMenu(){ if(menu){ menu.remove(); menu=null; } }
+function openMenu(anchor,opts,curV,cb,keep){ closeMenu(); const w=$('win'), k=w.getBoundingClientRect().width/960, a=anchor.getBoundingClientRect(), r=w.getBoundingClientRect(); menu=document.createElement('div'); menu.className='menu';
+ menu.innerHTML=opts.length?opts.map(([v,l,sm])=>`<button data-v="${v}" class="${v===curV?'on':''}">${curV===null?'':`<span class="ck">${CK(L,16,2.600)}</span>`}${l}${sm?`<small>${sm}</small>`:''}</button>`).join(''):'<div style="padding:10px 14px;font-size:14px;color:rgba(255,255,255,.6)">No encontramos esa ciudad.</div>';
+ menu.style.left=(a.left-r.left)/k+'px'; menu.style.width=a.width/k+'px'; menu.style.top=(a.bottom-r.top)/k+8+'px'; w.appendChild(menu); const over=(a.bottom-r.top)/k+8+menu.offsetHeight-596; if(over>0) menu.style.maxHeight=Math.max(120,menu.offsetHeight-over)+'px';
+ menu.querySelectorAll('button').forEach(b=>b.onmousedown=e=>{ e.preventDefault(); const v=b.dataset.v; cb(isNaN(v)||curV!==null?v:+v); }); }
+document.addEventListener('pointerdown',e=>{ if(menu&&!menu.contains(e.target)&&!e.target.closest('.ddb,#cityq')) closeMenu(); });
+function car(){ const n=WALLS.length, w=st.wall, p=(w+n-1)%n, x=(w+1)%n;
+ $('car').innerHTML=`<div class="c sd" data-w="${p}" style="left:0;background-image:${wurl(p)}"></div><div class="c mid" style="background:${wurl(w)} center/cover padding-box,var(--grad) border-box"></div><div class="c sd" data-w="${x}" style="left:250px;background-image:${wurl(x)}"></div><button class="arr" data-w="${p}" style="left:44px">${S('<path d="M15 6l-6 6 6 6"/>','#fff',18,2)}</button><button class="arr" data-w="${x}" style="left:324px">${S('<path d="M9 6l6 6-6 6"/>','#fff',18,2)}</button>`;
+ $('wn').textContent=WALLS[w][1]; $('car').querySelectorAll('[data-w]').forEach(e=>e.onclick=()=>{ st.wall=+e.dataset.w; bg(); car(); log('Enfocar = ver: el fondo detrás de la ventana cambia al instante.'); }); }
+function openA11y(){ const a=$('a11y'); const rows=[['big','Texto grande'],['contrast','Alto contraste'],['reader','Lector de pantalla'],['reduce','Reducir movimiento'],['osk','Teclado en pantalla']];
+ a.innerHTML=`<h2 style="margin-top:10px">Accesibilidad</h2><p class="st">Se aplican al instante y se guardan para ti.</p><div class="ct">${rows.map(([k,l])=>`<div class="arow ring" tabindex="0" data-a="${k}">${l}<span class="sw ${st.a[k]?'on':''}"><i></i></span></div>`).join('')}</div><button class="btn p ring" id="aok">Listo</button>`;
+ a.classList.add('show'); a.querySelectorAll('[data-a]').forEach(r=>r.onclick=()=>{ const k=r.dataset.a; st.a[k]=!st.a[k]; r.querySelector('.sw').classList.toggle('on',st.a[k]); if(k==='big') $('win').style.zoom=st.a.big?1.0:1; log(`${r.textContent.trim()}: ${st.a[k]?'encendido':'apagado'}. Se aplica al instante.`); });
+ $('aok').onclick=()=>{ a.classList.remove('show'); log('Volviste a la Bienvenida.'); }; log('El subpanel crece desde el botón "Accesibilidad".'); }
+function prep(){ const f=$('full'); f.style.display='flex'; f.className='dim';
+ const ph=['Acomodando tus apps…',st.net&&st.city?`Trayendo el clima de ${st.city}…`:'Dejando todo a tu gusto…','Poniendo tu nombre en la puerta…','Encendiendo la aurora…'];
+ f.innerHTML=`<img class="breath" src="img/logo.svg" style="width:150px" alt=""><div style="font:400 52px Gloock,serif;margin-top:10px">Preparando tu PC</div><div style="font-size:20px;color:rgba(255,255,255,.78);margin-top:10px">Estamos aplicando lo que elegiste.</div><div class="pbar"><i id="pb"></i></div><div id="phr" class="phr">${ph[0]}</div>`;
+ log('Preparando tu PC: la carga es real (mínimo 4,2 s). Si tarda más, la barra espera en 90 %.');
+ ph.forEach((t,i)=>later(()=>{ $('pb').style.width=(i+1)*25+'%'; const e=$('phr'); e.textContent=t; e.classList.remove('phr'); void e.offsetWidth; e.classList.add('phr'); },i*1050+50));
+ later(()=>{ f.innerHTML=`<span style="width:64px;height:64px;border-radius:32px;background:var(--grad);display:flex;align-items:center;justify-content:center;animation:grow 320ms var(--in)">${CK('#171519',34,3)}</span><div style="font:400 52px Gloock,serif;margin-top:18px">Tu PC está listo.</div><div style="font-size:20px;color:rgba(255,255,255,.78);margin-top:10px">Ahora, lo mejor.</div>`; },4300);
+ later(()=>go('c1'),6000); }
+/* Confeti y serpentinas: copia de Confetti.java del launcher (cañones a 0,5 s; lluvia + cañones a 2,7 s) */
+let confRaf=0; function stopConf(){ cancelAnimationFrame(confRaf); confRaf=0; }
+function startConf(){ stopConf(); const cv=$('cv'), c=cv.getContext('2d'), w=1280, h=720, k=w/1920, COL=[L,P,M,'#FFFFFF',L,P,M,'#FFE9A8'], R=(a,b)=>a+Math.random()*(b-a), TRAIL=22; let P_=[], ST=[];
+ const piece=()=>({color:COL[Math.floor(Math.random()*8)],size:R(14,26)*k,rot:R(0,360),vr:R(-420,420),phase:R(0,6.28),flap:R(7,14)});
+ const cannons=(n,m)=>{ for(let i=0;i<n;i++){ const left=!(i&1), p=piece(), ang=R(48,84)*Math.PI/180, sp=R(1300,2700)*k; p.x=(left?.015:.985)*w; p.y=h*.99; p.vx=Math.cos(ang)*sp*(left?1:-1); p.vy=-Math.sin(ang)*sp; P_.push(p); }
+  for(let i=0;i<m;i++){ const left=!(i&1), ang=R(55,82)*Math.PI/180, sp=R(1500,2500)*k; ST.push({color:COL[Math.floor(Math.random()*4)],hx:(left?.02:.98)*w,hy:h*.98,hvx:Math.cos(ang)*sp*(left?1:-1),hvy:-Math.sin(ang)*sp,pts:[],age:0,life:R(.9,1.5),since:1,droop:0,ph:R(0,6.28)}); } };
+ const shower=n=>{ for(let i=0;i<n;i++){ const p=piece(); p.x=R(0,w); p.y=R(-.5*h,-20*k); p.vx=R(-160,160)*k; p.vy=R(60,420)*k; P_.push(p); } };
+ let t0=performance.now(), last=t0, s1=false, s2=false;
+ const frame=now=>{ const dt=Math.min(.05,(now-last)/1000), T=(now-t0)/1000; last=now; if(!s1&&T>.5){ s1=true; cannons(90,10); } if(!s2&&T>2.7){ s2=true; shower(110); cannons(80,8); }
+  const g=1250*k, drag=Math.max(0,1-2.1*dt); c.clearRect(0,0,w,h);
+  P_=P_.filter(p=>{ p.vy+=g*dt; p.vx*=drag; p.vy*=drag; p.x+=p.vx*dt; p.y+=p.vy*dt; p.rot+=p.vr*dt; p.phase+=p.flap*dt; if(p.y>h+60*k||p.x<-80*k||p.x>w+80*k) return false;
+   const flip=Math.cos(p.phase), bw=p.size, bh=p.size*.5*Math.max(.12,Math.abs(flip)); c.save(); c.translate(p.x,p.y); c.rotate(p.rot*Math.PI/180); c.globalAlpha=flip<0?200/255:1; c.fillStyle=p.color; c.fillRect(-bw/2,-bh/2,bw,bh); c.restore(); return true; });
+  c.lineCap='round'; c.lineJoin='round'; c.lineWidth=9*k;
+  ST=ST.filter(s=>{ s.age+=dt; if(s.age<s.life){ s.hvy+=g*.55*dt; s.hvx+=Math.cos(s.age*15+s.ph)*1500*k*dt; const d=Math.max(0,1-1.6*dt); s.hvx*=d; s.hvy*=d; s.hx+=s.hvx*dt; s.hy+=s.hvy*dt; s.since+=dt; if(s.since>=.02){ s.since=0; s.pts.unshift([s.hx,s.hy]); if(s.pts.length>TRAIL) s.pts.pop(); } }
+   else { s.droop+=(260+700*(s.age-s.life))*k*dt; if(s.age-s.life>1.1) return false; }
+   if(s.pts.length>1){ c.globalAlpha=s.age<s.life?1:Math.max(0,1-(s.age-s.life)/1.1); c.strokeStyle=s.color; c.beginPath(); s.pts.forEach(([x,y],j)=>{ const yy=y+s.droop*(j/TRAIL); j?c.lineTo(x,yy):c.moveTo(x,yy); }); c.stroke(); } return true; });
+  c.globalAlpha=1; if(T<3||P_.length||ST.length) confRaf=requestAnimationFrame(frame); };
+ confRaf=requestAnimationFrame(frame); }
+function listo(){ const f=$('full'); f.style.display='flex'; f.className='dim'; const cols=[L,P,M,'#fff','#7DB8FF'];
+ f.innerHTML=`<canvas id="cv" width="1280" height="720" style="position:absolute;inset:0;pointer-events:none;z-index:3"></canvas><div style="position:relative;width:640px;height:230px"><div class="scr" style="left:20px;top:40px;width:230px;height:130px;transform:rotate(-8deg);background-image:${wurl((st.wall+1)%5)}"></div><div class="scr" style="left:390px;top:40px;width:230px;height:130px;transform:rotate(8deg);background-image:${wurl((st.wall+2)%5)}"></div>
+   <div class="scr" style="left:160px;top:10px;width:320px;height:180px;background-image:${wurl(st.wall)};animation:grow 500ms var(--in)"><div class="aura" style="left:8px;top:8px;height:22px;font-size:9px;padding:0 9px">Buenos días, ${nm()}</div><div style="position:absolute;left:0;bottom:0;width:640px;height:60px;zoom:.5">${mbar()}</div></div></div>
+  <div style="font:400 52px Gloock,serif;margin-top:6px">Todo listo</div><div style="font-size:20px;color:rgba(255,255,255,.82);margin-top:10px">Ya puedes empezar a usar tu PC. Disfruta Borealis.</div><button class="btn p ring" id="bNext" style="margin-top:26px">Empezar</button>`;
+ startConf(); $('bNext').onclick=()=>go('desk'); log('Todo listo: la celebración del launcher, con tu escritorio en miniatura. En Lite, sin confeti.'); }
+function showDesk(){ $('desk').style.display='block'; const a=$('dAura'), c=st.size==='compacto';
+ a.style.height=c?'40px':'52px'; a.style.borderRadius='26px'; a.style.fontSize=c?'13px':'16px'; $('dBar').style.height=c?'52px':'64px'; $('dBar').style.left=$('dBar').style.right=c?'12px':'16px'; $('dBar').style.bottom=c?'12px':'14px';
+ a.innerHTML=`<span style="font:400 ${c?16:22}px Gloock,serif">Buenos días, ${nm()}</span>`; a.animate([{opacity:0,transform:'scale(.9)'},{opacity:1,transform:'none'}],{duration:420,easing:'cubic-bezier(0.22,1,0.36,1)'});
+ $('dBar').innerHTML=`<i class="ic" style="width:${c?30:38}px;height:${c?30:38}px;border-radius:50%;background:var(--grad)"></i>`+[L,P,M,'#7DB8FF','#7FE3B0'].map(k=>`<i class="ic" style="width:${c?30:38}px;height:${c?30:38}px;border-radius:11px;background:${k}"></i>`).join('')+`<span style="flex:1"></span><button class="lnk ring" id="again">Repetir la bienvenida</button><span class="qp" style="height:${c?34:42}px;border-radius:21px;gap:12px;padding:0 16px">${S(WIFI,'#fff',18,2)}${S('<path d="M4 9.500h3.500L12 5.500v13l-4.500-4H4zM15.500 9a4 4 0 0 1 0 6"/>','#fff',18,2)}${S('<path d="M5 8h12a2 2 0 0 1 2 2v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4a2 2 0 0 1 2-2zM21.500 11v2"/>','#fff',18,2)}</span>`;
+ $('again').onclick=()=>go('s1'); later(()=>{ a.innerHTML=`<b style="font-size:${c?16:22}px">7:07</b><span style="opacity:.8">Sáb 14 Nov</span><span style="flex:1"></span><span style="opacity:.8">${st.net&&st.city?'24° Soleado':''}</span>`; },3200);
+ log('El escritorio aparece con Enfoque al revés y Aura saluda; a los 3 s vuelve a la hora.'); }
+/* teclado */
+document.addEventListener('keydown',e=>{ if(['Tab','Enter','Escape'].includes(e.key)) document.body.classList.add('kbd');
+ if($('a11y').classList.contains('show')){ if(e.key==='Escape'||(e.key==='Enter'&&!document.activeElement.dataset.a)) $('aok').click(); else if(e.key==='Enter') document.activeElement.click(); return; }
+ if(e.key==='Enter'){ const a=document.activeElement; if(a&&a.tagName==='BUTTON'&&a.id!=='bNext') return; if(a&&a.dataset&&a.dataset.net){ a.click(); return; } e.preventDefault(); const b=$('bNext'); b&&b.click(); }
+ if(e.key==='Escape') back(); });
+document.addEventListener('pointerdown',()=>document.body.classList.remove('kbd'),true);
+render(true);
+})();
+</script>
+</body>
+</html>

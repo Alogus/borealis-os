@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Borealis OS · Prototipo de Entrar y salir</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gloock&family=Montserrat:wght@500;600;700&display=swap">
+<style>
+:root{--grad:linear-gradient(90deg,#B79CFE,#E99794 55%,#FE9565);--in:cubic-bezier(0.22,1,0.36,1);--out:cubic-bezier(0.4,0,0.2,1);--lily:#B79CFE;--peach:#E99794;--melon:#FE9565}
+*{box-sizing:border-box}
+html,body{margin:0;background:#0f0d12;color:#fff;font-family:"Montserrat",system-ui,sans-serif}
+body{display:flex;flex-direction:column;align-items:center;gap:10px;padding:18px}
+h1.t{margin:0;font-family:"Gloock",Georgia,serif;font-weight:400;font-size:28px}
+.sub{margin:-2px 0 0;font-size:14px;color:rgba(255,255,255,.72);text-align:center;max-width:1000px;line-height:1.5}
+#jump{display:flex;gap:6px;flex-wrap:wrap;justify-content:center}
+#jump button{height:30px;padding:0 12px;border-radius:15px;border:none;background:rgba(255,255,255,.08);color:rgba(255,255,255,.8);font:600 12px Montserrat,system-ui,sans-serif;cursor:pointer}
+#jump button.on{background:#3c3448;color:#fff}
+.wrap{width:min(1280px,100%);aspect-ratio:16/9;position:relative}
+#stage{position:absolute;left:0;top:0;width:1280px;height:720px;transform-origin:0 0;overflow:hidden;border-radius:18px;background:#0b0a0d}
+#bg{position:absolute;inset:-30px;background:url(img/aurora.jpg) center/cover;transition:filter .5s var(--in),opacity .5s,transform .5s var(--in)}
+#bg.blur{filter:blur(22px) brightness(.62);transform:scale(1.04)}
+#bg.off{opacity:0}
+#sc{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center}
+#log{min-height:22px;font-size:13px;color:rgba(255,255,255,.8);text-align:center;max-width:1100px}
+.ring{position:relative}.ring:focus{outline:none}
+.ring:hover::before,.ring:focus-visible::before,.ring.on::before{content:"";position:absolute;inset:-6px;border-radius:var(--rr,22px);border:3px solid transparent;background:linear-gradient(#1c1920,#1c1920) padding-box,var(--grad) border-box;z-index:-1}
+.breath{animation:br 2.6s ease-in-out infinite}@keyframes br{0%,100%{opacity:.75;transform:scale(1)}50%{opacity:1;transform:scale(1.04)}}
+.in{animation:bin 420ms var(--in)}@keyframes bin{from{opacity:0;transform:translateY(14px)}}
+.btn{height:48px;padding:0 26px;border-radius:24px;border:none;background:rgba(255,255,255,.12);color:#fff;font:600 16px Montserrat,system-ui,sans-serif;cursor:pointer;--rr:30px}
+.btn.p{background:var(--grad);color:#171519;font-weight:700}
+.pill{height:44px;border-radius:22px;border:none;background:rgba(23,21,25,.7);backdrop-filter:blur(14px);color:#fff;font:600 14px Montserrat,system-ui,sans-serif;display:flex;align-items:center;gap:8px;padding:0 16px;cursor:pointer;--rr:28px}
+.fld{position:relative;width:340px}.fld:focus-within::before{content:"";position:absolute;inset:-6px;border-radius:32px;border:3px solid transparent;background:linear-gradient(#1c1920,#1c1920) padding-box,var(--grad) border-box;z-index:-1}
+.inp{width:100%;height:52px;border-radius:26px;background:rgba(23,21,25,.78);backdrop-filter:blur(14px);border:1px solid rgba(255,255,255,.14);color:#fff;font:600 17px Montserrat,system-ui,sans-serif;padding:0 56px 0 22px;outline:none}
+.inp::placeholder{color:rgba(255,255,255,.5)}
+.go{position:absolute;right:6px;top:6px;width:40px;height:40px;border-radius:20px;border:none;background:var(--grad);cursor:pointer;display:flex;align-items:center;justify-content:center}
+.shake{animation:sh 360ms}@keyframes sh{20%{transform:translateX(-10px)}40%{transform:translateX(9px)}60%{transform:translateX(-6px)}80%{transform:translateX(4px)}}
+.msg{height:22px;margin-top:10px;font-size:14px;font-weight:600;color:var(--melon)}
+.av{border-radius:50%;padding:3px;background:linear-gradient(135deg,#B79CFE,#E99794);display:inline-flex}.av span{display:block;width:100%;height:100%;border-radius:50%;background:center/cover}
+.who{display:flex;flex-direction:column;align-items:center;gap:6px;border:none;background:none;color:rgba(255,255,255,.85);font:600 13px Montserrat,system-ui,sans-serif;cursor:pointer;padding:6px 10px;border-radius:18px;--rr:24px}
+.corner{position:absolute;bottom:20px;display:flex;gap:8px}
+#aura{position:absolute;left:16px;top:16px;height:52px;border-radius:26px;background:rgba(23,21,25,.88);display:flex;align-items:center;gap:10px;padding:0 20px;font-weight:600;font-size:16px;width:470px}
+#bar{position:absolute;left:16px;right:16px;bottom:14px;height:64px;border-radius:32px;background:rgba(23,21,25,.88);display:flex;align-items:center;gap:12px;padding:0 12px 0 18px}
+.ic{width:38px;height:38px;border-radius:11px;flex-shrink:0}
+.dlg{width:520px;border-radius:28px;background:rgba(23,21,25,.92);border:1px solid rgba(255,255,255,.14);box-shadow:0 28px 70px rgba(0,0,0,.55);padding:28px 30px;animation:bin 320ms var(--in)}
+.grub{width:640px;font:600 17px Montserrat,system-ui,sans-serif}
+.grub div{height:48px;border-radius:12px;display:flex;align-items:center;padding:0 18px;color:rgba(255,255,255,.75);cursor:pointer}.grub div.on{background:rgba(183,156,254,.22);color:#fff}
+@media (prefers-reduced-motion:reduce){*{animation-duration:.01s!important;transition:none!important}}
+</style>
+</head>
+<body>
+<h1 class="t">Prototipo · Entrar y salir</h1>
+<p class="sub">De prender el PC al escritorio, bloquear y apagar. Síguelo de corrido o salta con las pastillas. La contraseña de prueba es cualquier texto de 4 letras o más; escribe "mal" para ver el error.</p>
+<div id="jump"></div>
+<div class="wrap" id="wrap"><div id="stage"><div id="bg" class="off"></div><div id="sc"></div></div></div>
+<div id="log"></div>
+<script>
+(function(){
+const stage=document.getElementById('stage'),wrap=document.getElementById('wrap');
+function fit(){stage.style.transform='scale('+(wrap.clientWidth/1280)+')';} addEventListener('resize',fit); fit();
+const $=id=>document.getElementById(id), log=t=>$('log').textContent=t, sc=$('sc'), bg=$('bg');
+const S=(d,c='#fff',sz=20,w=1.8)=>`<svg width="${sz}" height="${sz}" viewBox="0 0 24 24" fill="none" stroke="${c}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round">${d}</svg>`;
+const L='#B79CFE',P='#E99794',M='#FE9565';
+const I={arrow:'<path d="M5 12h14M13 6l6 6-6 6"/>',power:'<path d="M12 3.500v8M6.800 6.800a8 8 0 1 0 10.400 0"/>',restart:'<path d="M4.500 12a7.500 7.500 0 1 0 2.300-5.400M4.500 4.500v4.200h4.200"/>',sleep:'<path d="M20 14.500A8.500 8.500 0 1 1 9.500 4a7 7 0 0 0 10.500 10.500z"/>',lock:'<path d="M7 11h10a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2zM8.500 11V8a3.500 3.500 0 0 1 7 0v3"/>',acc:'<path d="M12 21.500a9.500 9.500 0 1 0 0-19 9.500 9.500 0 0 0 0 19zM6.600 10c1.800.400 3.600.600 5.400.600s3.600-.200 5.400-.600M12 10.600v2.600M12 13.200l-2.200 4.600M12 13.200l2.200 4.600M12 5.900a1.100 1.100 0 1 1 0 2.200 1.100 1.100 0 0 1 0-2.200z"/>',kb:'<path d="M5 6.500h14a2 2 0 0 1 2 2v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-7a2 2 0 0 1 2-2zM7 10.500h.010M11 10.500h.010M15 10.500h.010M8 14h8"/>',bell:'<path d="M6 16.500V11a6 6 0 0 1 12 0v5.500l1.500 2h-15zM10 21h4"/>',out:'<path d="M10 4.500H6.500a2 2 0 0 0-2 2v11a2 2 0 0 0 2 2H10M15 8l4 4-4 4M19 12H9.500"/>'};
+const USERS=[['Andrés','astronauta-1'],['Laura','luna'],['Invitado',null]];
+const st={u:0,fails:0,from:'boot',locked:false};
+let cur='boot', timers=[]; const later=(f,ms)=>timers.push(setTimeout(f,ms));
+const NAMES={boot:'Arranque',menu:'Arranque con falla',disk:'Desbloquear disco',login:'Inicio de sesión',desk:'Escritorio',lock:'Bloqueo',off:'Apagar',bye:'Apagando'};
+const avS=(i,sz)=>`<span class="av" style="width:${sz}px;height:${sz}px"><span style="background:${USERS[i][1]?`url(img/av/${USERS[i][1]}.png) center/cover`:'url(img/logo-w.svg) center 46%/60% no-repeat,#3c3448'}"></span></span>`;
+const now=()=>{ const d=new Date(), h=d.getHours(), m=String(d.getMinutes()).padStart(2,'0'); return [`${h%12||12}:${m}`,h<12?'a. m.':'p. m.',['Dom','Lun','Mar','Mié','Jue','Vie','Sáb'][d.getDay()]+' '+d.getDate()+' '+['Ene','Feb','Mar','Abr','May','Jun','Jul','Ago','Sep','Oct','Nov','Dic'][d.getMonth()],h]; };
+const hola=()=>{ const h=now()[3]; return h<12?'Buenos días':h<19?'Buenas tardes':'Buenas noches'; };
+function go(id){ timers.forEach(clearTimeout); timers=[]; cur=id; render(); }
+function field(ph,id='pw'){ return `<div class="fld" id="fw"><input class="inp" id="${id}" type="password" placeholder="${ph}" autocomplete="off"><button class="go" id="gob" aria-label="Entrar">${S(I.arrow,'#171519',20,2.4)}</button></div><div class="msg" id="msg"></div>`; }
+function corners(lock){ return `<div class="corner" style="left:20px"><button class="pill ring" id="cacc">${S(I.acc)}Accesibilidad</button><button class="pill ring" id="ckb">${S(I.kb)}ES</button></div><div class="corner" style="right:20px">${lock?'':`<button class="pill ring" data-p="Suspender">${S(I.sleep)}Suspender</button><button class="pill ring" data-p="Reiniciar">${S(I.restart)}Reiniciar</button>`}<button class="pill ring" data-p="Apagar">${S(I.power)}Apagar</button></div>`; }
+function auth(ok){ const i=$('pw'), v=i.value; if(!v) return; if(v.toLowerCase()==='mal'||v.length<4){ st.fails++; $('fw').classList.remove('shake'); void $('fw').offsetWidth; $('fw').classList.add('shake'); i.value='';
+   const f=st.fails, w=f>=6?(10*Math.pow(2,f-6))+' min':f===5?'5 min':f>=3?'30 s':'';
+   if(w){ $('msg').textContent=`Demasiados intentos. Espera ${w}.`; i.disabled=true; later(()=>{ i.disabled=false; $('msg').textContent=''; i.focus(); },3000); log(`Intento fallido n.º ${f}: espera ${w} (aquí, 3 s). La espera crece: 3 = 30 s · 5 = 5 min · 6 = 10 min · y se duplica con cada intento más.`); }
+   else { $('msg').textContent='Esa no es. Inténtalo otra vez.'; log('Error: el campo se sacude y el mensaje sale en Melon.'); } return; }
+  st.fails=0; ok(); }
+function bindAuth(ok){ $('gob').onclick=()=>auth(ok); $('pw').onkeydown=e=>{ if(e.key==='Enter'){ auth(ok); return; } if(e.getModifierState&&e.getModifierState('CapsLock')) $('msg').textContent='Mayúsculas activadas'; else if($('msg').textContent==='Mayúsculas activadas') $('msg').textContent=''; }; $('pw').focus({preventScroll:true});
+ sc.querySelectorAll('[data-p]').forEach(b=>b.onclick=()=>{ if(b.dataset.p==='Apagar'){ st.from=cur; go('bye'); } else log(`${b.dataset.p}: desde aquí es directo, no hay apps abiertas de esta persona que cuidar.`); });
+ $('cacc')&&($('cacc').onclick=()=>log('Abre los mismos interruptores de Accesibilidad de la Bienvenida (texto grande, alto contraste, lector, teclado en pantalla).'));
+ $('ckb')&&($('ckb').onclick=()=>log('Cambia la distribución del teclado, por si la contraseña tiene símbolos.')); }
+const R={
+ boot(){ bg.className='off'; sc.innerHTML=`<img class="breath" src="img/logo.svg" style="width:170px" alt="">`; log('Arranque: solo el logo que respira sobre negro. Sin textos técnicos. (Tema de Plymouth.)'); later(()=>go('login'),3200); },
+ menu(){ bg.className='off'; sc.innerHTML=`<img src="img/logo.svg" style="width:110px;opacity:.9" alt=""><div style="font:400 30px Gloock,serif;margin:14px 0 6px">Borealis no pudo iniciar</div><div style="color:rgba(255,255,255,.72);font-size:16px;margin-bottom:22px;text-align:center;max-width:560px;line-height:1.5">Elige con "Arriba" y "Abajo" y pulsa "Enter". Tus archivos están a salvo.</div><div class="grub" id="grub"><div class="on" data-g="prev">Iniciar la versión anterior (0.6) · recomendado</div><div data-g="again">Intentar de nuevo con la 0.7</div></div><div style="margin-top:18px;font-size:13px;color:rgba(255,255,255,.5)">Si no eliges nada, en 10 s se inicia la versión anterior.</div>`;
+  const pick=g=>{ st.rolled=g==='prev'; go('boot'); }; sc.querySelectorAll('[data-g]').forEach(d=>{ d.onclick=()=>pick(d.dataset.g); d.onmouseenter=()=>{ sc.querySelectorAll('[data-g]').forEach(x=>x.classList.toggle('on',x===d)); }; });
+  log('Solo aparece si el arranque falla. Es el menú de arranque del sistema: admite fondo, tipografía y una lista simple, solo con teclado. Si el PC falla 3 veces, vuelve solo a la versión anterior.'); },
+ disk(){ bg.className='off'; sc.innerHTML=`<div class="in" style="display:flex;flex-direction:column;align-items:center"><img src="img/logo.svg" style="width:110px" alt=""><div style="font:400 34px Gloock,serif;margin-top:12px">Desbloquea tu disco</div><div style="color:rgba(255,255,255,.72);font-size:16px;margin:8px 0 22px">Es la clave del disco, la que elegiste al instalar. No es la de tu sesión.</div>${field('Clave del disco')}</div>`;
+  bindAuth(()=>{ sc.innerHTML=`<img class="breath" src="img/logo.svg" style="width:170px" alt="">`; later(()=>go('login'),1800); }); log('Solo si el disco está cifrado. Sale antes de que cargue el sistema, así que es deliberadamente simple: logo, un campo y un mensaje.'); },
+ login(){ bg.className='blur'; const u=USERS[st.u], t=now();
+  sc.innerHTML=`<div style="position:absolute;top:26px;left:0;right:0;text-align:center;font-size:16px;font-weight:600;opacity:.85">${t[0]} ${t[1]} · ${t[2]}</div>
+   <div class="in" style="display:flex;flex-direction:column;align-items:center" id="box">${avS(st.u,120)}<div style="font:400 40px Gloock,serif;margin:14px 0 18px">${u[0]}</div>${st.u===2?`<button class="btn p ring" id="guest">Entrar como invitado</button><div class="msg" style="color:rgba(255,255,255,.65);font-weight:500">Al salir, se borra lo que hiciste.</div>`:field('Contraseña o PIN')}
+   <div style="display:flex;gap:6px;margin-top:22px">${USERS.map((x,i)=>i===st.u?'':`<button class="who ring" data-u="${i}">${avS(i,48)}${x[0]}</button>`).join('')}</div></div>${corners(false)}`;
+  sc.querySelectorAll('[data-u]').forEach(b=>b.onclick=()=>{ st.u=+b.dataset.u; st.fails=0; render(); log('Cambiar de persona: su avatar pasa al centro. El campo queda listo para escribir.'); });
+  if(st.u===2){ $('guest').onclick=()=>enter(); sc.querySelectorAll('[data-p]').forEach(b=>b.onclick=()=>log(b.dataset.p+'.')); } else bindAuth(enter);
+  log('Inicio de sesión: la última persona que entró sale primero, con el campo ya enfocado: basta escribir y "Enter". (Tema del gestor de inicio de sesión, en QML; el mismo en Lite.)'); },
+ lock(){ bg.className=''; const t=now(); st.locked=true;
+  sc.innerHTML=`<div id="clock" style="display:flex;flex-direction:column;align-items:center;transition:transform .5s var(--in)"><div style="font:400 150px/1 Gloock,serif;transition:font-size .5s var(--in)" id="tm">${t[0]}<span style="font:600 26px Montserrat;margin-left:10px;opacity:.85">${t[1]}</span></div><div style="font-size:22px;font-weight:600;margin-top:8px" id="dt">${t[2]}</div>
+   <div class="pill" id="ntf" style="margin-top:22px;cursor:default">${S(I.bell,'#fff',18)}3 avisos · entra para verlos</div></div>
+   <div id="hint" style="position:absolute;bottom:34px;font-size:15px;font-weight:600;opacity:.8">Pulsa cualquier tecla o haz clic para entrar</div><div id="lbox" style="display:none;flex-direction:column;align-items:center;margin-top:26px"></div>`;
+  const wake=()=>{ if($('lbox').style.display==='flex') return; bg.className='blur'; $('hint').style.display='none'; $('ntf').style.display='none'; $('tm').style.fontSize='64px'; $('tm').querySelector('span').style.fontSize='16px'; $('dt').style.fontSize='15px';
+   const b=$('lbox'); b.style.display='flex'; b.className='in'; b.innerHTML=`${avS(st.u,96)}<div style="font:400 30px Gloock,serif;margin:10px 0 14px">${USERS[st.u][0]}</div>${field('Contraseña o PIN')}<button class="who ring" id="other" style="margin-top:8px;flex-direction:row">Entrar con otra persona</button>`+corners(true);
+   bindAuth(()=>{ st.locked=false; enter(true); }); $('other').onclick=()=>{ log('Va al Inicio de sesión. La sesión de '+USERS[st.u][0]+' sigue abierta y bloqueada.'); go('login'); };
+   log('Al tocar una tecla: el fondo se desenfoca, la hora sube y se encoge, y aparecen tu avatar y el campo. "Esc" o 20 s sin escribir vuelven a la hora grande.'); };
+  setTimeout(()=>{ if(cur==='lock') sc.onclick=e=>{ if(!e.target.closest('#lbox,.corner')) wake(); }; },0); R._wake=wake;
+  log('Bloqueo (tecla del logo + "L", inactividad o cerrar la tapa): hora grande sobre tu fondo. Los avisos se cuentan, pero no se leen sin entrar.'); },
+ desk(){ bg.className=''; sc.innerHTML=`<div id="aura"></div><div style="display:flex;gap:10px"><button class="btn ring" id="dlock">${'Bloquear · tecla del logo + "L"'}</button><button class="btn ring" id="doff">Apagar…</button><button class="btn ring" id="dout">Cerrar sesión…</button></div>
+   <div id="bar"><i class="ic" style="border-radius:50%;background:var(--grad)"></i>${[L,P,M,'#7DB8FF'].map(c=>`<i class="ic" style="background:${c}"></i>`).join('')}<span style="flex:1"></span><span class="pill" style="background:rgba(255,255,255,.1);cursor:default">Centro rápido</span></div>`;
+  const a=$('aura'), t=now(); a.innerHTML=`<span style="font:400 22px Gloock,serif">${st.rolled?'Volviste a la 0.6':st.back?`Hola de nuevo, ${USERS[st.u][0]}`:`${hola()}, ${USERS[st.u][0]}`}</span>`; a.animate([{opacity:0,transform:'scale(.9)'},{opacity:1,transform:'none'}],{duration:420,easing:'cubic-bezier(0.22,1,0.36,1)'});
+  later(()=>{ a.innerHTML=`<b style="font-size:22px">${t[0]}</b><span style="opacity:.8">${t[2]}</span><span style="flex:1"></span><span style="opacity:.8">24° Soleado</span>`; },3000);
+  $('dlock').onclick=()=>go('lock'); $('doff').onclick=()=>{ st.what='Apagar'; go('off'); }; $('dout').onclick=()=>{ st.what='Cerrar sesión'; go('off'); };
+  log(st.rolled?'Tras volver a la versión anterior, Aura lo cuenta al entrar.':st.back?'Al desbloquear, Aura saluda corto y vuelve a la hora.':'El escritorio aparece con Enfoque al revés y Aura saluda según la hora. (Apagar, Reiniciar y Cerrar sesión se piden desde el Centro rápido, que ya confirma en su fila.)'); st.rolled=st.back=false; },
+ off(){ bg.className='blur'; const w=st.what||'Apagar', v=w==='Apagar'?'apagar':'cerrar sesión';
+  sc.innerHTML=`<div class="dlg"><div style="font:400 28px Gloock,serif">Antes de ${v}</div><div style="color:rgba(255,255,255,.75);font-size:15px;margin:8px 0 16px;line-height:1.5">Estas apps tienen cambios sin guardar:</div>${[['Notas','Lista del mercado',L],['Editor de fotos','vacaciones-03.jpg',P]].map(([a,f,c])=>`<div style="height:52px;border-radius:16px;background:rgba(255,255,255,.07);display:flex;align-items:center;gap:12px;padding:0 14px;margin:6px 0"><i class="ic" style="width:30px;height:30px;border-radius:9px;background:${c}"></i><b style="font-size:15px">${a}</b><span style="flex:1;color:rgba(255,255,255,.65);font-size:14px">${f}</span><button class="btn ring" style="height:34px;font-size:13px;padding:0 14px" data-see>Ver</button></div>`).join('')}
+   <div style="display:flex;gap:10px;justify-content:flex-end;margin-top:20px"><button class="btn ring" id="oc">Cancelar</button><button class="btn p ring" id="oy">${w} igual</button></div></div>`;
+  $('oc').focus(); $('oc').onclick=()=>go('desk'); $('oy').onclick=()=>{ st.from='desk'; go(w==='Apagar'?'bye':'login'); }; sc.querySelectorAll('[data-see]').forEach(b=>b.onclick=()=>log('"Ver" cancela y trae esa app al frente para que guardes.'));
+  log('Solo aparece si hay cambios sin guardar; si no, se apaga de una. El foco empieza en "Cancelar". Si hay una actualización lista, el botón dice "Actualizar y apagar" y no hay que esperar: se aplica al prender.'); },
+ bye(){ bg.className=st.from==='desk'?'blur':'off'; sc.innerHTML=`<div class="in" style="display:flex;flex-direction:column;align-items:center"><img class="breath" src="img/logo.svg" style="width:150px" alt="">${st.from==='desk'?`<div style="font:400 40px Gloock,serif;margin-top:14px">Hasta pronto, ${USERS[st.u][0]}</div>`:''}</div>`;
+  later(()=>{ bg.className='off'; sc.innerHTML=`<button class="btn ring" id="on" style="opacity:.7">Prender el PC</button>`; $('on').onclick=()=>go('boot'); log('Apagado. Un clic lo prende de nuevo.'); },2400); log('Apagando: el logo respira y se despide por tu nombre; luego, negro.'); }
+};
+function enter(back){ st.back=!!back; go('desk'); }
+function render(){ sc.onclick=null; $('jump').innerHTML=Object.keys(NAMES).map(k=>`<button data-j="${k}" class="${k===cur?'on':''}">${NAMES[k]}</button>`).join(''); $('jump').querySelectorAll('button').forEach(b=>b.onclick=()=>{ if(b.dataset.j==='off') st.what='Apagar'; if(b.dataset.j==='bye') st.from='desk'; go(b.dataset.j); }); R[cur](); }
+document.addEventListener('keydown',e=>{ if(cur==='lock'){ if(e.key==='Escape'){ go('lock'); return; } if(!['Shift','Control','Alt','Meta','Tab'].includes(e.key)&&document.activeElement.id!=='pw'){ R._wake&&R._wake(); } }
+ if(cur==='menu'&&['ArrowUp','ArrowDown','Enter'].includes(e.key)){ const ds=[...sc.querySelectorAll('[data-g]')], i=ds.findIndex(d=>d.classList.contains('on')); if(e.key==='Enter') ds[i].click(); else ds.forEach((d,j)=>d.classList.toggle('on',j===(e.key==='ArrowDown'?1:0))); }
+ if(cur==='off'&&e.key==='Escape') go('desk'); });
+render();
+})();
+</script>
+</body>
+</html>

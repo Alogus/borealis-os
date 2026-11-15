@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Borealis OS · Prototipo de Puente</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gloock&family=Montserrat:wght@500;600;700&display=swap">
+<style>
+:root{--grad:linear-gradient(90deg,#B79CFE,#E99794 55%,#FE9565);--in:cubic-bezier(0.22,1,0.36,1);--acc:#B79CFE;--L:#B79CFE;--P:#E99794;--M:#FE9565}
+*{box-sizing:border-box}
+html,body{margin:0;background:#0f0d12;color:#fff;font-family:"Montserrat",system-ui,sans-serif}
+body{display:flex;flex-direction:column;align-items:center;gap:10px;padding:18px}
+h1.t{margin:0;font-family:"Gloock",Georgia,serif;font-weight:400;font-size:28px}
+.sub{margin:-2px 0 0;font-size:14px;color:rgba(255,255,255,.72);text-align:center;max-width:1040px;line-height:1.5}
+.wrap{width:min(1280px,100%);aspect-ratio:16/9;position:relative}
+#stage{position:absolute;left:0;top:0;width:1280px;height:720px;transform-origin:0 0;overflow:hidden;border-radius:18px;background:url(img/aurora.jpg) center/cover;user-select:none}
+#log{min-height:22px;font-size:13px;color:rgba(255,255,255,.8);text-align:center;max-width:1100px}
+.ring{position:relative}.ring:focus{outline:none}
+.ring:hover::before,.ring:focus-visible::before{content:"";position:absolute;inset:-5px;border-radius:var(--rr,20px);border:3px solid transparent;background:linear-gradient(#1c1920,#1c1920) padding-box,var(--grad) border-box;z-index:-1}
+#aura{position:absolute;left:16px;top:12px;height:44px;border-radius:22px;background:rgba(23,21,25,.88);display:flex;align-items:center;gap:10px;padding:0 18px;font-weight:600;font-size:14px;min-width:230px;white-space:nowrap}
+#aura .pr{position:absolute;inset:0;border-radius:22px;padding:3px;background:conic-gradient(from -90deg,#B79CFE,#E99794,#FE9565 var(--p,0%),transparent 0);-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude;pointer-events:none}
+#bar{position:absolute;left:16px;right:16px;bottom:12px;height:56px;border-radius:28px;background:rgba(23,21,25,.88);display:flex;align-items:center;gap:10px;padding:0 16px}
+.ic{width:34px;height:34px;border-radius:10px;flex-shrink:0;display:flex;align-items:center;justify-content:center}
+#win{position:absolute;left:80px;top:66px;width:1120px;height:574px;border-radius:16px;background:#1b181f;border:1px solid rgba(255,255,255,.16);box-shadow:0 30px 80px rgba(0,0,0,.6);display:flex;flex-direction:column;overflow:hidden;isolation:isolate}
+#hd{height:56px;display:flex;align-items:center;gap:12px;padding:0 10px 0 18px;flex-shrink:0}
+#hd .ttl{font:400 22px Gloock,serif;margin-right:8px}
+.tab{height:36px;border-radius:18px;border:none;background:none;color:rgba(255,255,255,.75);font:600 14px Montserrat,system-ui,sans-serif;padding:0 14px;cursor:pointer;display:flex;align-items:center;gap:6px;--rr:24px}
+.tab.on{background:#26212b;color:var(--acc);font-weight:700}.tab:hover{background:#26212b}
+.tab b{min-width:20px;height:20px;border-radius:10px;background:var(--M);color:#171519;font-size:12px;display:inline-flex;align-items:center;justify-content:center;padding:0 5px}
+#q{width:230px;height:36px;border-radius:18px;background:rgba(255,255,255,.1);border:none;color:#fff;font:600 14px Montserrat,system-ui,sans-serif;padding:0 14px 0 36px;outline:none}#q::placeholder{color:rgba(255,255,255,.5)}
+.wc{display:flex;align-items:center;height:32px;border-radius:16px;background:rgba(255,255,255,.09);padding:0 3px}.wc span{width:34px;height:26px;border-radius:13px;display:flex;align-items:center;justify-content:center}
+#view{flex:1;overflow-y:auto;scrollbar-width:none;padding:6px 22px 24px}
+#view.in{animation:vin 300ms var(--in)}@keyframes vin{from{opacity:0;transform:translateY(10px)}}
+h3{margin:22px 0 10px;font-size:15px;font-weight:700}
+.hero{height:170px;border-radius:22px;background:linear-gradient(120deg,#4a3a8a,#a5565e 60%,#f29a6c);padding:26px 30px;display:flex;align-items:center;gap:24px;cursor:pointer;position:relative;overflow:hidden;--rr:27px}
+.hero .big{font:400 34px/1.1 Gloock,serif}
+.row{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}
+.ac{height:76px;border-radius:18px;background:rgba(255,255,255,.06);display:flex;align-items:center;gap:12px;padding:0 12px;cursor:pointer;--rr:23px;min-width:0}
+.ac:hover{background:#26212b}
+.ai{border-radius:26%;display:flex;align-items:center;justify-content:center;font:700 20px Montserrat;color:#171519;flex-shrink:0}
+.ac .n{min-width:0;flex:1}.ac .n b{display:block;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.ac .n small{display:block;font-size:12px;color:rgba(255,255,255,.6);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:2px}
+.btn{height:36px;padding:0 16px;border-radius:18px;border:none;background:rgba(255,255,255,.1);color:#fff;font:600 13px Montserrat,system-ui,sans-serif;cursor:pointer;--rr:24px;white-space:nowrap;flex-shrink:0;position:relative;overflow:hidden}
+.btn.p{background:var(--grad);color:#171519;font-weight:700}.btn.w{background:rgba(254,149,101,.18);color:var(--M)}
+.btn.big{height:48px;border-radius:24px;font-size:16px;padding:0 28px;--rr:30px;min-width:170px}
+.btn .fill{position:absolute;left:0;top:0;bottom:0;background:rgba(255,255,255,.28);width:0;transition:width .16s linear}
+.cats{display:flex;gap:10px;flex-wrap:wrap}
+.cat{height:44px;border-radius:22px;border:none;background:rgba(255,255,255,.07);color:#fff;font:600 14px Montserrat,system-ui,sans-serif;padding:0 18px;cursor:pointer;display:flex;align-items:center;gap:8px;--rr:28px}.cat:hover,.cat.on{background:#26212b}.cat.on{color:var(--acc)}
+.tag{height:24px;border-radius:12px;padding:0 10px;font-size:12px;font-weight:700;display:inline-flex;align-items:center;gap:5px;background:rgba(255,255,255,.1)}
+.shots{display:flex;gap:12px;margin-top:6px}.shots i{flex:1;height:150px;border-radius:14px}
+.perm{display:flex;align-items:flex-start;gap:12px;padding:10px 0;border-bottom:1px solid rgba(255,255,255,.08)}.perm:last-child{border:none}
+.perm b{font-size:14px}.perm small{display:block;font-size:13px;color:rgba(255,255,255,.65);margin-top:2px}
+.box{border-radius:18px;background:rgba(255,255,255,.05);padding:6px 18px}
+.li{height:64px;border-radius:18px;display:flex;align-items:center;gap:14px;padding:0 12px;margin:4px 0;--rr:23px}.li:hover{background:#26212b}
+#confirm{height:0;overflow:hidden;transition:height .25s var(--in);display:flex;align-items:center;gap:10px;padding:0 22px;font-size:14px;font-weight:600;background:rgba(254,149,101,.1);flex-shrink:0}#confirm.show{height:52px}
+.back{height:36px;border-radius:18px;border:none;background:rgba(255,255,255,.08);color:#fff;font:600 13px Montserrat,system-ui,sans-serif;padding:0 14px 0 8px;display:flex;align-items:center;gap:4px;cursor:pointer;--rr:24px}
+@media (prefers-reduced-motion:reduce){*{animation-duration:.01s!important;transition:none!important}}
+.step{display:flex;flex-direction:column;align-items:center;text-align:center;padding-top:26px}
+.exe{width:100%;height:60px;border-radius:18px;background:rgba(255,255,255,.06);display:flex;align-items:center;gap:14px;padding:0 14px;cursor:pointer;margin:5px 0;--rr:23px;text-align:left;border:none;color:#fff;font:inherit}.exe:hover{background:#26212b}
+.lvl{height:26px;border-radius:13px;padding:0 11px;font-size:12px;font-weight:700;display:inline-flex;align-items:center;gap:6px;color:#171519}
+.pbar{width:420px;height:8px;border-radius:4px;background:rgba(255,255,255,.18);overflow:hidden;margin-top:22px}.pbar i{display:block;height:100%;width:0;background:var(--grad);transition:width .2s linear}
+.pg{display:grid;grid-template-columns:repeat(5,1fr);gap:14px}
+.pt{border-radius:18px;background:rgba(255,255,255,.06);padding:16px 10px 12px;display:flex;flex-direction:column;align-items:center;gap:8px;cursor:pointer;--rr:23px;text-align:center;border:none;color:#fff;font:inherit}.pt:hover{background:#26212b}.pt b{font-size:14px}
+.sw{width:52px;height:30px;border-radius:15px;background:rgba(255,255,255,.28);position:relative;flex-shrink:0;transition:background .2s;cursor:pointer}.sw i{position:absolute;top:3px;left:3px;width:24px;height:24px;border-radius:12px;background:#fff;transition:left .2s var(--in)}.sw.on{background:linear-gradient(90deg,#B79CFE,#E99794)}.sw.on i{left:25px}
+.rw{display:flex;align-items:center;gap:14px;min-height:54px;border-bottom:1px solid rgba(255,255,255,.08)}.rw:last-child{border:none}.rw b{font-size:14px}.rw small{display:block;font-size:13px;color:rgba(255,255,255,.62);margin-top:2px}
+.fake{width:460px;border-radius:6px;background:#ECE9D8;color:#111;font:13px Tahoma,Arial,sans-serif;text-align:left;box-shadow:0 14px 34px rgba(0,0,0,.5);overflow:hidden;margin-top:18px}.fake .ft{height:26px;background:linear-gradient(#2a5fd0,#1941a5);color:#fff;font-weight:700;display:flex;align-items:center;padding:0 8px}.fake .fb{padding:16px}.fake button{font:13px Tahoma,Arial;padding:3px 16px;margin-left:6px}
+</style>
+</head>
+<body>
+<h1 class="t">Prototipo · Puente</h1>
+<p class="sub">Puente abre programas de Windows (.exe). Prueba "Abrir un .exe" con los tres archivos de ejemplo: uno que funciona bien, uno desconocido y uno que no funciona. Luego entra a un programa para ver sus permisos. (Se construye después de la primera alfa.)</p>
+<div class="wrap" id="wrap"><div id="stage">
+ <div id="aura"><span id="auT"></span><span class="pr" id="auP" style="display:none"></span></div>
+ <div id="win"><div id="hd"><span class="ttl">Puente</span><span style="font-size:13px;font-weight:600;color:rgba(255,255,255,.6)">Programas de Windows</span><span style="flex:1"></span><button class="btn p ring" id="openexe">Abrir un .exe</button><div class="wc" id="wc"></div></div><div id="confirm"></div><div id="view"></div></div>
+ <div id="bar"></div>
+</div></div>
+<div id="log">Mis programas: los programas de Windows que ya instalaste.</div>
+<script>
+(function(){
+const stage=document.getElementById('stage'),wrap=document.getElementById('wrap');
+function fit(){stage.style.transform='scale('+(wrap.clientWidth/1280)+')';} addEventListener('resize',fit); fit();
+const $=id=>document.getElementById(id), log=t=>$('log').textContent=t;
+const S=(d,c='#fff',sz=20,w=1.8)=>`<svg width="${sz}" height="${sz}" viewBox="0 0 24 24" fill="none" stroke="${c}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round">${d}</svg>`;
+const L='#B79CFE',P='#E99794',M='#FE9565',G='#7DB8FF',V='#7FE3B0',R='#FF6F6F', CK='<path d="M5 12.500l4.500 4.500L19 7.500"/>';
+const LV={ok:['Funciona bien',V],mid:['Funciona con detalles',G],no:['No funciona todavía',R],unk:['No lo conocemos',P]};
+const lvl=k=>`<span class="lvl" style="background:${LV[k][1]}">${LV[k][0]}</span>`;
+const PR={ps:{n:'PhotoScape',col:'#9FD0FF',lv:'ok',size:'310 MB',files:false,net:true,note:'Probado por la comunidad.'},wr:{n:'WinRAR',col:'#C9B6FF',lv:'ok',size:'120 MB',files:true,net:false,note:'Probado por la comunidad.'}};
+const EXE=[['PhotoScape-setup.exe','ps2',{n:'PhotoScape X',col:'#9FD0FF',lv:'ok',size:'340 MB',note:'Lo conocemos: hay una receta probada para instalarlo.'}],['Facturador-2019.exe','fa',{n:'Facturador 2019',col:'#F2C879',lv:'unk',size:'95 MB',note:'No está en la lista de programas probados. Puente lo intenta con los ajustes más comunes.'}],['SuperShooter-Online.exe','ss',{n:'SuperShooter Online',col:'#F2A6C8',lv:'no',size:'38 GB',note:'Usa un sistema antitrampas que solo funciona en Windows.'}]];
+const st={view:'home',p:null,x:null};
+const ai=(a,sz)=>`<span class="ai" style="width:${sz}px;height:${sz}px;background:${a.col};font-size:${Math.round(sz*.42)}px" title="Aquí va el icono propio del programa">${a.n[0]}</span>`;
+function aura(t,p){ $('auT').innerHTML=t||'<b style="font-size:17px">1:22</b>&nbsp; <span style="opacity:.8">Dom 15 Nov</span>'; const e=$('auP'); if(p===undefined) e.style.display='none'; else { e.style.display='block'; e.style.setProperty('--p',p+'%'); } }
+const V_={
+ home:()=>`<h3 style="color:${L}">Mis programas</h3>${Object.keys(PR).length?`<div class="pg">${Object.entries(PR).map(([id,a])=>`<button class="pt ring" data-p="${id}">${ai(a,64)}<b>${a.n}</b>${lvl(a.lv)}</button>`).join('')}<button class="pt ring" id="addp" style="background:none;border:2px dashed rgba(255,255,255,.2);justify-content:center">${S('<path d="M12 5v14M5 12h14"/>','#fff',30)}<b>Abrir un .exe</b></button></div>`:''}
+  <div class="box" style="margin-top:22px;padding:16px 18px;display:flex;gap:14px;align-items:flex-start">${S('<path d="M12 3l7 2.800v5.400c0 4.400-2.900 8.100-7 9.800-4.100-1.700-7-5.400-7-9.800V5.800z"/>',V,26)}<div style="font-size:14px;line-height:1.55;color:rgba(255,255,255,.85)"><b style="color:#fff">Cada programa vive en su propia burbuja.</b><br>No puede tocar Borealis ni tus archivos, salvo las carpetas que tú le abras. Si trae un virus de Windows, se queda encerrado ahí.</div></div>
+  <div style="margin-top:16px;font-size:13px;color:rgba(255,255,255,.55);line-height:1.5">No todos los programas de Windows funcionan. Puente te dice qué esperar antes de instalar. También puedes abrir un .exe con doble clic desde Archivos.</div>`,
+ pick:()=>`<div class="step" style="align-items:stretch;text-align:left;max-width:640px;margin:0 auto"><div style="font:400 30px Gloock,serif;text-align:center">Elige el archivo .exe</div><div style="color:rgba(255,255,255,.7);text-align:center;margin:8px 0 18px">En el sistema real se abre Archivos. Aquí tienes tres de ejemplo:</div>${EXE.map(([f,k,a],i)=>`<button class="exe ring" data-x="${i}">${S('<path d="M7 3.500h7l4 4V19a1.500 1.500 0 0 1-1.500 1.500h-9.500A1.500 1.500 0 0 1 5.500 19V5A1.500 1.500 0 0 1 7 3.500zM14 3.500v4h4"/>','#fff',24)}<b style="flex:1;font-size:15px">${f}</b><small style="color:rgba(255,255,255,.6)">Descargas</small></button>`).join('')}<button class="btn ring" id="cancel" style="align-self:center;margin-top:16px">Cancelar</button></div>`,
+ check:()=>{ const [f,k,a]=EXE[st.x]; return `<div class="step">${ai(a,88)}<div style="font:400 34px Gloock,serif;margin-top:12px">${a.n}</div><div style="font-size:13px;color:rgba(255,255,255,.6);margin:4px 0 12px">${f} · ${a.size}</div>${lvl(a.lv)}<div style="max-width:560px;font-size:16px;line-height:1.5;margin-top:14px;color:rgba(255,255,255,.88)">${a.note}</div>
+  ${a.lv==='no'?`<div class="box" style="margin-top:18px;padding:14px 18px;max-width:560px;text-align:left;font-size:14px;line-height:1.55"><b>Qué puedes hacer</b><br>· Buscar un juego o app parecida en la Tienda.<br>· Más adelante, <b>Modo Windows</b> abrirá un Windows completo dentro de Borealis para casos así.</div><div style="display:flex;gap:10px;margin-top:20px"><button class="btn big ring" id="cancel">Volver</button><button class="btn big ring" id="try">Intentar de todas formas</button></div>`
+  :`<div style="display:flex;gap:10px;margin-top:22px"><button class="btn big ring" id="cancel">Cancelar</button><button class="btn p big ring" id="doin">${a.lv==='unk'?'Intentar instalar':'Instalar'}</button></div><div style="font-size:13px;color:rgba(255,255,255,.55);margin-top:14px;max-width:520px">Se instala en su propia burbuja. Puedes borrarlo después sin dejar rastro.</div>`}</div>`; },
+ run:()=>{ const a=EXE[st.x][2]; return `<div class="step"><div style="font:400 30px Gloock,serif" id="rt">Preparando su burbuja…</div><div class="pbar"><i id="pb"></i></div><div id="fk"></div><div style="font-size:13px;color:rgba(255,255,255,.55);margin-top:18px;max-width:520px" id="rn">Puente arma un espacio aislado con lo que este programa necesita de Windows.</div></div>`; },
+ done:()=>{ const a=st.last; return `<div class="step"><span style="width:72px;height:72px;border-radius:36px;background:var(--grad);display:flex;align-items:center;justify-content:center">${S(CK,'#171519',38,3)}</span><div style="font:400 34px Gloock,serif;margin-top:14px">${a.n} está listo</div><div style="font-size:16px;color:rgba(255,255,255,.8);margin-top:8px;max-width:540px;line-height:1.5">Lo encuentras aquí, en Mis programas, y también en Todas las apps, como cualquier otra app.${a.lv==='mid'?' <b style="color:#7DB8FF">Abrió, pero algunas cosas pueden fallar.</b> Si te da problemas, cuéntalo desde su ficha.':''}</div><div style="display:flex;gap:10px;margin-top:22px"><button class="btn big ring" id="cancel">Ir a Mis programas</button><button class="btn p big ring" id="openp">Abrir</button></div></div>`; },
+ prog:()=>{ const a=PR[st.p]; return `<div style="margin-top:6px"><button class="back ring" id="cancel">${S('<path d="M15 6l-6 6 6 6"/>','#fff',18,2)}Volver</button></div>
+  <div style="display:flex;align-items:center;gap:22px;margin-top:16px">${ai(a,96)}<div style="flex:1"><div style="font:400 36px Gloock,serif">${a.n}</div><div style="margin-top:8px;display:flex;gap:8px;align-items:center">${lvl(a.lv)}<span style="font-size:13px;color:rgba(255,255,255,.6)">${a.note||''}</span></div></div><div style="display:flex;flex-direction:column;gap:8px;align-items:flex-end"><button class="btn p big ring" id="openp">Abrir</button><button class="btn w ring" id="unp">Desinstalar</button></div></div>
+  <div style="display:flex;gap:18px"><div style="flex:1.3"><h3 style="color:${L}">Lo que este programa puede ver</h3><div class="box"><div class="rw"><div style="flex:1"><b>Su propia carpeta</b><small>Siempre. Es lo único que ve si no le abres nada más.</small></div>${S(CK,V,22,2.600)}</div><div class="rw"><div style="flex:1"><b>Tus Documentos</b><small>Para abrir y guardar tus archivos desde el programa.</small></div><span class="sw ${a.files?'on':''}" data-sw="files"><i></i></span></div><div class="rw"><div style="flex:1"><b>Internet</b><small>Apágalo si el programa no lo necesita.</small></div><span class="sw ${a.net?'on':''}" data-sw="net"><i></i></span></div></div></div>
+  <div style="flex:1"><h3 style="color:${P}">Su burbuja</h3><div class="box" style="padding:12px 18px;font-size:14px;line-height:2">Ocupa <b style="float:right">${a.size}</b><br>Se comporta como <b style="float:right">Windows 10</b></div><div style="display:flex;gap:8px;margin-top:10px;flex-wrap:wrap"><button class="btn ring" id="rep">Reparar</button><button class="btn ring" id="fold">Ver sus archivos</button><button class="btn ring" id="tell">Contar cómo funciona</button></div></div></div>`; }
+};
+function go(v,o={}){ Object.assign(st,{view:v},o); $('confirm').classList.remove('show'); render(); }
+function render(){ const v=$('view'); v.innerHTML=V_[st.view](); v.scrollTop=0; v.classList.remove('in'); void v.offsetWidth; v.classList.add('in');
+ v.querySelectorAll('[data-p]').forEach(e=>e.onclick=()=>{ go('prog',{p:e.dataset.p}); log('Ficha del programa: qué puede ver y su burbuja. Los permisos se cambian con un interruptor.'); });
+ const on=(id,f)=>{ const e=$(id); if(e) e.onclick=f; };
+ on('addp',pick); on('cancel',()=>{ go('home'); log('Mis programas.'); });
+ v.querySelectorAll('[data-x]').forEach(e=>e.onclick=()=>{ go('check',{x:+e.dataset.x}); log('Antes de instalar, Puente dice qué esperar: funciona bien, con detalles, no funciona o no lo conocemos.'); });
+ on('doin',()=>install()); on('try',()=>install(true));
+ on('openp',()=>log('El programa se abre en su propia ventana, con el marco de Borealis y su icono en la Barra.'));
+ on('unp',()=>{ const c=$('confirm'), a=PR[st.p]; c.innerHTML=`<span style="flex:1;color:#FE9565">¿Desinstalar ${a.n}? Se borra su burbuja completa. Lo que guardaste en tus Documentos se queda.</span><button class="btn ring" id="cn">Cancelar</button><button class="btn w ring" id="cy">Desinstalar</button>`; c.classList.add('show'); $('cn').focus(); $('cn').onclick=()=>c.classList.remove('show'); $('cy').onclick=()=>{ delete PR[st.p]; go('home'); log('Desinstalado: se fue con toda su burbuja, sin dejar rastro en el sistema.'); }; });
+ on('rep',()=>log('Reparar: vuelve a armar la burbuja sin borrar lo que el programa guardó.')); on('fold',()=>log('Abre Archivos en la carpeta de este programa.')); on('tell',()=>log('Opcional: cuentas si funcionó bien, con detalles o no. Ayuda a los demás; no se envía nada más que eso y el nombre del programa.'));
+ v.querySelectorAll('[data-sw]').forEach(e=>e.onclick=()=>{ const k=e.dataset.sw, a=PR[st.p]; a[k]=!a[k]; e.classList.toggle('on',a[k]); log(`${k==='files'?'Tus Documentos':'Internet'}: ${a[k]?'permitido':'bloqueado'} para ${a.n}. Vale desde la próxima vez que lo abras.`); }); }
+function pick(){ go('pick'); log('También se llega aquí con doble clic en un .exe desde Archivos.'); }
+function install(force){ const [f,k,a0]=EXE[st.x], a={...a0}; go('run'); let p=0, ph=0; log('Instalación: primero la burbuja, luego corre el instalador del propio programa. El avance también va en Aura.');
+ const t=setInterval(()=>{ p+=4; $('pb')&&($('pb').style.width=p+'%'); aura(`Instalando ${a.n} · ${Math.min(p,100)} %`,p);
+  if(p>=40&&ph===0){ ph=1; clearInterval(t); $('rt').textContent='Sigue los pasos del instalador'; $('rn').textContent='Esta ventana es del programa, no de Borealis: por eso se ve distinta.'; $('fk').innerHTML=`<div class="fake"><div class="ft">Instalar ${a.n}</div><div class="fb">Bienvenido al asistente de instalación de ${a.n}.<br><br>Haga clic en Siguiente para continuar.<div style="text-align:right;margin-top:18px"><button id="fnext">Siguiente &gt;</button><button disabled>Cancelar</button></div></div></div>`;
+   $('fnext').onclick=()=>{ $('fk').innerHTML=''; $('rt').textContent='Terminando…'; const t2=setInterval(()=>{ p+=6; $('pb').style.width=Math.min(p,100)+'%'; aura(`Instalando ${a.n} · ${Math.min(p,100)} %`,Math.min(p,100)); if(p>=100){ clearInterval(t2);
+     if(force){ aura(); go('check'); $('view').querySelector('.step').insertAdjacentHTML('beforeend',`<div style="color:#FF6F6F;font-weight:600;margin-top:14px">Lo intentamos y no abrió. Se borró su burbuja; nada quedó instalado.</div>`); log('Si no funciona, Puente lo dice claro y limpia lo que hizo.'); return; }
+     if(a.lv==='unk') a.lv='mid'; a.files=false; a.net=true; PR[k]=a; st.last=a; aura(`${a.n} está listo`); setTimeout(()=>aura(),2200); go('done'); log(a.lv==='mid'?'Un programa desconocido que abre queda como "Funciona con detalles" hasta que se sepa más.':'Listo: el programa queda en Mis programas y en Todas las apps.'); } },140); }; } },120); }
+$('openexe').onclick=pick;
+$('wc').innerHTML=['<path d="M6.500 12h11"/>','<path d="M7.500 6h9a1.500 1.500 0 0 1 1.500 1.500v9a1.500 1.500 0 0 1-1.500 1.500h-9A1.500 1.500 0 0 1 6 16.500v-9A1.500 1.500 0 0 1 7.500 6z"/>','<path d="M7 7l10 10M17 7L7 17"/>'].map(d=>`<span>${S(d,'#fff',15,2.100)}</span>`).join('');
+$('bar').innerHTML=`<i class="ic" style="border-radius:50%;background:var(--grad)"></i><span style="position:relative"><i class="ic" style="background:#7DB8FF">${S('<path d="M3 16c0-5 4-9 9-9s9 4 9 9M3 16h18M7.500 16v-3.500M12 16V10M16.500 16v-3.500"/>','#171519',20,1.900)}</i><i style="position:absolute;left:9px;bottom:-7px;width:16px;height:6px;border-radius:3px;background:#fff"></i></span>${[L,M,P].map(c=>`<i class="ic" style="background:${c}"></i>`).join('')}<span style="flex:1"></span><span style="height:36px;border-radius:18px;background:rgba(255,255,255,.1);display:flex;align-items:center;padding:0 14px;font-size:13px;font-weight:600">Centro rápido</span>`;
+aura(); render();
+})();
+</script>
+</body>
+</html>
