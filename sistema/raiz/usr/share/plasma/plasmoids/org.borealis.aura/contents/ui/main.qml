@@ -254,7 +254,8 @@ PlasmoidItem {
     Layout.minimumWidth: vertical ? 46 : anchoEnBarra
     Layout.preferredWidth: Layout.minimumWidth
     Layout.maximumWidth: Layout.minimumWidth
-    Layout.minimumHeight: vertical ? (tapada ? pildora.implicitHeight : 0) : 46
+    Layout.minimumHeight: vertical ? (tapada ? pildora.implicitHeight : 0) : 0
+    Layout.preferredHeight: vertical ? Layout.minimumHeight : 46
     Behavior on anchoEnBarra {
         enabled: !raiz.sinMovimiento
         NumberAnimation { duration: 320; easing.type: Easing.BezierSpline; easing.bezierCurve: [0.22, 1, 0.36, 1, 1, 1] }

@@ -5,7 +5,7 @@
         "Id": "borealis",
         "License": "GPL-2.0-or-later",
         "Name": "Borealis",
-        "Version": "0.2"
+        "Version": "0.4"
     },
     "X-Plasma-API": "5.0"
 }

@@ -1,8 +1,8 @@
 /*
  * Borealis OS · La Barra (ficha docs/fichas/os-barra.md, v2)
- * Entrega 1: piezas y estados. Apps fijadas (sin límite fijo), "+", apps abiertas sin fijar,
- * aro igual con ratón y teclado, tamaños Normal y Compacto, etiqueta con el nombre,
- * aviso de Barra llena, menús, mover y teclado.
+ * Entregas 1 y 2: apps fijadas (sin límite fijo), "+", apps abiertas sin fijar, aro igual con
+ * ratón y teclado, tamaños Normal y Compacto, etiqueta con el nombre (apps cerradas),
+ * miniaturas y lista de ventanas (apps abiertas), aviso de Barra llena, menús y teclado.
  * Usa por debajo la librería de tareas de Plasma (la misma del gestor de tareas).
  */
 import QtQuick
@@ -44,10 +44,11 @@ PlasmoidItem {
 
     Layout.fillWidth: horizontal
     Layout.fillHeight: !horizontal
-    Layout.minimumWidth: horizontal ? fila.implicitWidth : lado
-    Layout.minimumHeight: horizontal ? lado : fila.implicitHeight
-    Layout.preferredWidth: Layout.minimumWidth
-    Layout.preferredHeight: Layout.minimumHeight
+    // En el sentido del grosor no se exige mínimo: así Plasma deja bajar la Barra a Compacto
+    Layout.minimumWidth: horizontal ? fila.implicitWidth : 0
+    Layout.minimumHeight: horizontal ? 0 : fila.implicitHeight
+    Layout.preferredWidth: horizontal ? fila.implicitWidth : lado
+    Layout.preferredHeight: horizontal ? lado : fila.implicitHeight
 
     Accessible.role: Accessible.ToolBar
     Accessible.name: "Barra"
@@ -75,8 +76,8 @@ PlasmoidItem {
             Plasmoid.configuration.apps = launcherList
             raiz.recontar()
         }
-        onCountChanged: raiz.recontar()
-        onDataChanged: raiz.recontar()
+        onCountChanged: { raiz.recontar(); refrescarMini.restart() }
+        onDataChanged: { raiz.recontar(); refrescarMini.restart() }
         Component.onCompleted: launcherList = Plasmoid.configuration.apps
     }
 
@@ -123,14 +124,166 @@ PlasmoidItem {
     function addLauncher(url) { fijar(url, "") }
     function removeLauncher(url) { quitar(url, "") }
 
-    function activar(i, m) {
+    function activar(i, m, pieza) {
         const idx = tareas.makeModelIndex(i)
         if (m.IsLauncher === true) {
             tareas.requestActivate(idx)                 // abre la app
-        } else if (m.IsActive === true && !(m.ChildCount > 1)) {
+        } else if (m.ChildCount > 1) {
+            if (pieza && pieza.ratonEncima) {
+                pedirMiniaturas(pieza, i, true)         // varias ventanas: la lista, de una vez
+            } else {
+                // Con teclado: cada "Enter" pasa a la siguiente ventana de la app
+                const lista = ventanasDe(i)
+                let actual = -1
+                for (let k = 0; k < lista.length; k++) {
+                    if (lista[k].alFrente)
+                        actual = k
+                }
+                tareas.requestActivate(lista[(actual + 1) % lista.length].indice)
+            }
+        } else if (m.IsActive === true) {
             tareas.requestToggleMinimized(idx)          // ya al frente: se minimiza
         } else {
             tareas.requestActivate(idx)                 // al frente
+        }
+    }
+
+    // --- Miniaturas: pasar el ratón (o el foco) por una app abierta (ficha § 5 y § 6) --------
+    property Item miniDe: null
+    property int miniFila: -1
+    property var miniVentanas: []
+
+    // Las ventanas de la app de esa fila: [{indice, titulo, uuid, alFrente, icono}]
+    function ventanasDe(fila) {
+        const lista = []
+        const padre = tareas.makeModelIndex(fila)
+        if (tareas.data(padre, TaskManager.AbstractTasksModel.IsWindow) !== true)
+            return lista
+        const hijos = tareas.data(padre, TaskManager.AbstractTasksModel.ChildCount) || 0
+        const una = (idx) => {
+            const ids = tareas.data(idx, TaskManager.AbstractTasksModel.WinIdList) || []
+            lista.push({
+                indice: idx,
+                titulo: tareas.data(idx, Qt.DisplayRole) || "",
+                uuid: ids.length > 0 ? String(ids[0]) : "",
+                alFrente: tareas.data(idx, TaskManager.AbstractTasksModel.IsActive) === true,
+                icono: tareas.data(idx, Qt.DecorationRole)
+            })
+        }
+        if (hijos > 1) {
+            for (let k = 0; k < hijos; k++)
+                una(tareas.makeModelIndex(fila, k))
+        } else {
+            una(padre)
+        }
+        return lista
+    }
+
+    function pedirMiniaturas(pieza, fila, yaMismo) {
+        ocultarEtiqueta()
+        finMini.stop()
+        miniDe = pieza
+        miniFila = fila
+        if (yaMismo || miniaturas.visible) {
+            esperaMini.stop()
+            abrirMiniaturas()
+        } else {
+            esperaMini.restart()
+        }
+    }
+    function abrirMiniaturas() {
+        if (!miniDe || miniFila < 0)
+            return
+        miniVentanas = ventanasDe(miniFila)
+        miniaturas.visible = miniVentanas.length > 0
+    }
+    // Se van 300 ms después de que el ratón sale (si entra a la miniatura, se quedan)
+    function soltarMiniaturas(pieza) {
+        if (pieza && pieza !== miniDe)
+            return
+        esperaMini.stop()
+        if (miniaturas.visible)
+            finMini.restart()
+    }
+    function cerrarMiniaturas() {
+        esperaMini.stop()
+        finMini.stop()
+        miniaturas.visible = false
+        miniVentanas = []
+    }
+    Timer { id: esperaMini; interval: 500; onTriggered: raiz.abrirMiniaturas() }
+    Timer {
+        id: finMini
+        interval: 300
+        onTriggered: {
+            const enLaApp = raiz.miniDe && (raiz.miniDe.ratonEncima || raiz.miniDe.activeFocus)
+            if (sobreMini.hovered || enLaApp)
+                return
+            raiz.cerrarMiniaturas()
+        }
+    }
+    // Si se abre o se cierra una ventana mientras se ven, la lista se pone al día
+    Timer {
+        id: refrescarMini
+        interval: 80
+        onTriggered: if (miniaturas.visible) raiz.abrirMiniaturas()
+    }
+
+    PlasmaCore.Dialog {
+        id: miniaturas
+        visualParent: raiz.miniDe
+        location: Plasmoid.location
+        type: PlasmaCore.Dialog.Tooltip
+        backgroundHints: PlasmaCore.Dialog.NoBackground
+        flags: Qt.WindowDoesNotAcceptFocus | Qt.FramelessWindowHint
+        hideOnWindowDeactivate: false
+
+        mainItem: Item {
+            // 12 px por encima de la Barra
+            width: tarjeta.width
+            height: tarjeta.height + 12
+
+            HoverHandler {
+                id: sobreMini
+                onHoveredChanged: {
+                    if (hovered)
+                        finMini.stop()
+                    else
+                        finMini.restart()
+                }
+            }
+
+            Rectangle {
+                id: tarjeta
+                width: filaMini.implicitWidth + 20
+                height: filaMini.implicitHeight + 20
+                radius: 22
+                color: Qt.rgba(23 / 255, 21 / 255, 25 / 255, 0.92)
+                border.width: 1
+                border.color: Qt.rgba(1, 1, 1, 0.14)
+
+                Row {
+                    id: filaMini
+                    x: 10
+                    y: 10
+                    spacing: 10
+                    Repeater {
+                        model: raiz.miniVentanas
+                        delegate: VentanaMini {
+                            required property var modelData
+                            uuid: modelData.uuid
+                            titulo: modelData.titulo
+                            icono: modelData.icono
+                            alFrente: modelData.alFrente
+                            onElegida: {
+                                tareas.requestActivate(modelData.indice)
+                                raiz.cerrarMiniaturas()
+                            }
+                            onCerrar: tareas.requestClose(modelData.indice)
+                        }
+                    }
+                }
+            }
         }
     }
 
@@ -298,6 +451,7 @@ PlasmoidItem {
     }
     function soltarTeclado(desde) {
         ocultarEtiqueta()
+        cerrarMiniaturas()
         if (desde)
             desde.focus = false
         Plasmoid.status = PlasmaCore.Types.PassiveStatus

@@ -1,7 +1,7 @@
 /*
  * Borealis OS · Una app en la Barra: fijada o abierta sin fijar.
- * Clic, menú (Mover · Quitar de la Barra · Fijar en la Barra · Cerrar ventana),
- * mover con ratón o teclado. docs/fichas/os-barra.md (v2) § 5 y § 6.
+ * Clic, menú (Quitar de la Barra · Fijar en la Barra · Cerrar ventana), reordenar arrastrando,
+ * nombre o miniaturas al pasar el ratón. docs/fichas/os-barra.md (v2) § 5 y § 6.
  */
 import QtQuick
 import org.kde.plasma.extras as PlasmaExtras
@@ -28,45 +28,38 @@ Ficha {
 
     onClic: {
         barra.ocultarEtiqueta()
-        barra.activar(index, model)
+        if (!(model.ChildCount > 1))
+            barra.cerrarMiniaturas()
+        barra.activar(index, model, app)
     }
     onPedirMenu: (x, y) => {
         barra.ocultarEtiqueta()
+        barra.cerrarMiniaturas()
         menu.open(x, y)
     }
 
-    // Nombre de la app a los 0,5 s (ratón encima o foco de teclado)
-    readonly property bool pideEtiqueta: (ratonEncima || activeFocus) && !moviendo
-    onPideEtiquetaChanged: {
-        if (pideEtiqueta)
-            barra.pedirEtiqueta(app, nombre)
-        else
+    // Enfocar = ver (ratón encima o foco de teclado), a los 0,5 s:
+    // app cerrada -> su nombre · app abierta -> la miniatura de su ventana o ventanas
+    readonly property bool pideVer: (ratonEncima || activeFocus) && !moviendo
+    onPideVerChanged: {
+        if (pideVer) {
+            if (abierta)
+                barra.pedirMiniaturas(app, index, false)
+            else
+                barra.pedirEtiqueta(app, nombre)
+        } else {
             barra.ocultarEtiqueta(app)
+            barra.soltarMiniaturas(app)
+        }
     }
 
-    onTecla: (e) => {
-        if (moviendo && e.key === Qt.Key_Escape) {
-            moviendo = false
-            barra.modelo.syncLaunchers()
-            e.accepted = true
-            return
-        }
-        if (moviendo) {
-            // "Mover" con teclado: Izquierda/Derecha (Arriba/Abajo en bordes laterales), "Enter" suelta
-            const atras = barra.horizontal ? Qt.Key_Left : Qt.Key_Up
-            const adelante = barra.horizontal ? Qt.Key_Right : Qt.Key_Down
-            const destino = index + (e.key === adelante ? 1 : e.key === atras ? -1 : 0)
-            if (destino !== index && destino >= 0 && destino < barra.modelo.count && barra.esFijada(destino))
-                barra.modelo.move(index, destino)
-            e.accepted = true
-            return
-        }
-        barra.navegar(app, e)
-    }
+    onTecla: (e) => barra.navegar(app, e)
 
-    // "Mover" con ratón: la app viaja; las demás se corren
+    // Reordenar: se arrastra con el ratón; la app viaja y las demás se corren
     onArrastrando: (x, y) => {
+        moviendo = true
         barra.ocultarEtiqueta()
+        barra.cerrarMiniaturas()
         const p = app.mapToItem(barra.contenedor, x, y)
         const otra = barra.contenedor.childAt(p.x, p.y)
         if (otra && otra !== app && otra.seccionFijadas === true && otra.fijada === true)
@@ -81,14 +74,6 @@ Ficha {
         id: menu
         visualParent: app
 
-        PlasmaExtras.MenuItem {
-            text: "Mover"
-            visible: app.fijada
-            onClicked: {
-                app.moviendo = true
-                app.forceActiveFocus(Qt.TabFocusReason)
-            }
-        }
         PlasmaExtras.MenuItem {
             text: "Quitar de la Barra"
             visible: app.fijada

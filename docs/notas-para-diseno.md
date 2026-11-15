@@ -107,3 +107,12 @@ Distinto o provisional:
 
 **Prueba de la entrega 1 (2026-11-16):** ✅ iconos propios, aro con ratón y teclado, etiqueta con el nombre, raya/punto, "Fijar en la Barra" / "Quitar de la Barra". ⚠️ `borealis-barra compacto` no cambió el tamaño (en revisión).
 - **Decisión de Andrés (2026-11-16): quitar "Mover" del menú de la app.** En un escritorio, reordenar se hace arrastrando. Se quita en la entrega 2. **Para diseño:** actualizar la ficha (§ 6 y § 10) y decidir si hace falta otra forma de reordenar **con el teclado**, porque "Mover" era la única (accesibilidad).
+
+## 2026-11-16 · Barra v2, entrega 2 de 3: miniaturas
+Hecho: miniatura en vivo al pasar el ratón o el foco por una app abierta (a los 0,5 s, 12 px sobre la Barra; se va 300 ms después de salir, y se queda si el ratón entra) · clic en una app con varias ventanas: lista con miniaturas de 200, título y "×" · ventana al frente con borde Lily · la etiqueta con el nombre queda solo para apps cerradas · se quitó "Mover" del menú (decisión de Andrés) · corregido el tamaño Compacto (las piezas exigían 46 de alto y Plasma no dejaba bajar la Barra de 64).
+
+Distinto o por decidir:
+- **Sin imagen:** si Plasma no entrega la imagen de una ventana (está minimizada, o la app no la da), la miniatura muestra el **icono de la app en grande** con su título.
+- **Con teclado y varias ventanas:** la lista sale, pero no recibe el teclado. Cada "Enter" sobre la app **pasa a la siguiente ventana**. **Para diseño:** ¿se acepta, o la lista debe poder recorrerse con flechas?
+- La imagen de la miniatura tiene esquinas rectas dentro de su marco redondeado (la imagen en vivo no se puede recortar en redondo sin costo). Por ver si se nota.
+- La demora de la miniatura es la misma de la etiqueta (0,5 s); la ficha no da un número para las apps abiertas.

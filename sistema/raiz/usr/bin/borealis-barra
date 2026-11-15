@@ -7,7 +7,7 @@ case "${1:-}" in
     compacto) alto=52 ;;
     *) echo "Uso: borealis-barra normal | compacto"; exit 1 ;;
 esac
-dbus-send --session --dest=org.kde.plasmashell --type=method_call /PlasmaShell \
+dbus-send --session --print-reply --dest=org.kde.plasmashell /PlasmaShell \
     org.kde.PlasmaShell.evaluateScript \
     string:"var p = panels(); for (var i = 0; i < p.length; i++) { p[i].height = ${alto}; }" \
-    && echo "Barra en tamaño $1"
+    > /dev/null && echo "Barra en tamaño $1"
