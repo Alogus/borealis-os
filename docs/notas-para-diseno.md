@@ -121,3 +121,17 @@ Distinto o por decidir:
 - ✅ La tarjeta de miniaturas sale, con título y borde Lily de la ventana al frente; ✅ etiqueta solo en apps cerradas; ✅ sin "Mover".
 - ⚠️ **La imagen en vivo no llega en la máquina virtual.** La transmisión de la ventana se crea y se conecta, pero el sistema no envía cuadros (se queda en pausa). Todo apunta a la máquina virtual sin tarjeta gráfica. Mientras tanto se ve el icono en grande con el título. **Pendiente: comprobar las miniaturas en hardware real.**
 - ⚠️ **Compacto:** Plasma no deja que la Barra sea más baja que las esquinas de su fondo, así que Compacto lleva su propio estilo (`borealis-compacto`). Con la pastilla exacta (esquinas de 26 en 52 de alto) las dos mitades del fondo se pisaban y salía una franja oscura en el centro; se bajaron las esquinas a **20**. **La Barra compacta no es una pastilla perfecta**: sus extremos quedan un poco más cuadrados. Por ver cómo se ve.
+
+## 2026-11-16 · Barra v2: se deja abierta y se avanza (decisión de Andrés)
+Entregas 1 y 2 construidas y probadas en lo principal. Para no estancarse en la Barra, lo que sigue queda **pendiente y se resuelve junto con otro avance**, no con parches sueltos:
+
+**Pendientes de la Barra v2 (dev):**
+1. **Compacto:** los extremos no quedan redondos y la Barra queda **pegada al borde derecho con espacio a la izquierda**. Revisar el fondo del estilo compacto y cómo Plasma coloca la Barra al cambiar de estilo y de alto.
+2. **Minimizar hacia la Barra:** el efecto que llevaba la ventana a su icono **dejó de verse**; ahora la ventana solo desaparece. Hay que informarle a Plasma dónde está cada icono (es parte de la entrega 3).
+3. **Entrega 3 (movimiento y comportamiento):** minimizar y volver viajando al icono, abrir creciendo desde el icono, "Se esconde sola" con la línea aurora y la pausa de 250 ms.
+4. **Miniaturas en vivo:** en la máquina virtual no llega la imagen (se ve el icono en grande). Comprobar en hardware real.
+5. **"La Barra está llena…":** sin probar todavía (hay que fijar muchas apps).
+6. Quitar el registro de diagnóstico de miniaturas y el comando `borealis-prueba` cuando se cierre el tema.
+7. Sin probar: escala 125 % y 150 %, y los bordes Arriba, Izquierda y Derecha.
+
+**Para diseño:** lo ya anotado arriba (reordenar con teclado tras quitar "Mover"; lista de ventanas con teclado; Compacto sin pastilla perfecta).

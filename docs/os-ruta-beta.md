@@ -55,5 +55,9 @@ USB en vivo y luego un segundo disco en el ROG (Windows no se toca). Driver de N
 - Canal de actualizaciones "beta" aparte del estable.
 - Reportes de fallos **a mano** (formulario o GitHub), porque Borealis no tiene telemetría.
 
+## Retomada 2026-11-15: fichas v2 con prototipos
+Diseño aprobó los prototipos (`docs/prototipos/`). Las fichas nuevas van en `docs/fichas/`, una a la vez; una ficha = una alfa. Orden: Barra v2 → Aura → Centro rápido → Todas las apps → Ventanas → Ajustes → Archivos → Entrar y salir → Bienvenida.
+- **Barra v2 (0.4):** entregas 1 (piezas y estados) y 2 (miniaturas) hechas. **Abierta:** entrega 3 y los pendientes listados en `notas-para-diseno.md` (2026-11-16). Se retoma junto con otro avance.
+
 ## Después de la beta
 Ola 2 (arranque, bloqueo, ventanas, Vista general), ola 3 (Puente completo, Centro de gráficos), navegador propio, Borealis OS Lite (LXQt) y Modo TV.
