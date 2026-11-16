@@ -1,7 +1,7 @@
 /*
  * Borealis OS · Aro de progreso de Aura (ficha os-aura § 8).
- * Mientras hay tareas en curso, el borde (2 px) se llena con el degradado Borealis
- * en el sentido del reloj, desde arriba al centro. Riel en `line`. Varias tareas: promedio.
+ * Progreso de tareas: el borde se llena con el degradado en el sentido del reloj.
+ * Tiempo de un aviso: el borde se vacía desde el inicio (inicio = 1 − restante).
  */
 import QtQuick
 import QtQuick.Shapes
@@ -24,8 +24,10 @@ Item {
     readonly property real r: Math.min(radio - grosor / 2, h / 2, w / 2)
     readonly property real o: grosor / 2
     readonly property real perimetro: 2 * (w - 2 * r) + 2 * (h - 2 * r) + 2 * Math.PI * r
+    // Como en el prototipo: el recorrido empieza arriba a la izquierda, justo después de la
+    // curva, y da la vuelta en el sentido del reloj.
     readonly property string camino:
-          "M" + (o + w / 2) + " " + o
+          "M" + (o + r) + " " + o
         + " H" + (o + w - r)
         + " A" + r + " " + r + " 0 0 1 " + (o + w) + " " + (o + r)
         + " V" + (o + h - r)
@@ -34,7 +36,6 @@ Item {
         + " A" + r + " " + r + " 0 0 1 " + o + " " + (o + h - r)
         + " V" + (o + r)
         + " A" + r + " " + r + " 0 0 1 " + (o + r) + " " + o
-        + " H" + (o + w / 2)
 
     // Riel
     Rectangle {

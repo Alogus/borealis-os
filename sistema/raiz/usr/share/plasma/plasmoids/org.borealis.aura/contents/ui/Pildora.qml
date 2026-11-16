@@ -58,7 +58,9 @@ Item {
         visible: pildora.bordeTiempo || pildora.aura.tareasActivas > 0
         grosor: pildora.bordeTiempo ? 3 : 2
         riel: pildora.bordeTiempo ? Qt.rgba(1, 1, 1, 0.18) : Qt.rgba(1, 1, 1, 0.14)
+        // Tiempo: se vacía desde el inicio (queda el tramo final). Progreso: se llena desde el inicio.
         progreso: pildora.bordeTiempo ? pildora.aura.tiempoRestante : pildora.aura.progreso
+        inicio: pildora.bordeTiempo ? 1 - pildora.aura.tiempoRestante : 0
     }
     // Un solo brillo: una pasada aurora por el borde cuando quedan avisos sin ver
     Aro {

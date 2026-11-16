@@ -87,80 +87,78 @@ PlasmoidItem {
         groupMode: NotificationManager.Notifications.GroupDisabled
         sortMode: NotificationManager.Notifications.SortByDate
         sortOrder: Qt.AscendingOrder
-        onCountChanged: raiz.revisarFila()
+        onCountChanged: if (count > 0) Qt.callLater(raiz.recibir)
     }
 
-    // La línea que Aura está mostrando: {quien, mensaje, icono, ids} o null
+    // La fila de espera: copia de cada aviso que llegó y todavía no se ha mostrado
+    property var fila: []
+    // La línea que Aura está mostrando: {quien, mensaje, icono} o null
     property var linea: null
     // De 1 a 0: el borde se vacía con el tiempo del aviso
     property real tiempoRestante: 0
     property bool ratonEnAura: false
 
     function dato(fila, rol) { return entrantes.data(entrantes.index(fila, 0), rol) }
-    function nombreApp(fila) {
-        const n = String(dato(fila, NotificationManager.Notifications.ApplicationNameRole) || "").trim()
-        return nombresTecnicos.indexOf(n.toLowerCase()) === -1 ? n : ""
-    }
     function textoLimpio(s) { return String(s || "").replace(/<[^>]*>/g, "").replace(/\s+/g, " ").trim() }
 
-    function revisarFila() {
-        if (linea || !atiende || pausaEntreAvisos.running)
+    // Aura toma cada aviso apenas llega: guarda su copia y lo pasa de una vez a la lista.
+    // Así Plasma no alcanza a mostrar su ventanita y el aviso no se pierde (queda en la ampliada).
+    function recibir() {
+        const nuevos = []
+        for (let i = 0; i < entrantes.count; i++) {
+            const n = String(dato(i, NotificationManager.Notifications.ApplicationNameRole) || "").trim()
+            const app = nombresTecnicos.indexOf(n.toLowerCase()) === -1 ? n : ""
+            const resumen = textoLimpio(dato(i, NotificationManager.Notifications.SummaryRole))
+            const cuerpo = textoLimpio(dato(i, NotificationManager.Notifications.BodyRole))
+            nuevos.push({
+                app: app,
+                quien: cuerpo !== "" ? (resumen || app || "Aviso") : (app || "Aviso"),
+                mensaje: cuerpo !== "" ? cuerpo : resumen,
+                icono: String(dato(i, NotificationManager.Notifications.ApplicationIconNameRole)
+                           || dato(i, NotificationManager.Notifications.IconNameRole) || "")
+            })
+        }
+        for (let i = entrantes.count - 1; i >= 0; i--)
+            entrantes.expire(entrantes.index(i, 0))
+        // Solo la Aura que está a la vista los muestra. En No molestar no sale ninguna línea.
+        if (!atiende || noMolestar || nuevos.length === 0)
             return
-        // En No molestar no sale ninguna línea: los avisos pasan directo a la lista
-        if (noMolestar) {
-            vencer(null)
+        fila = fila.concat(nuevos)
+        revisarFila()
+    }
+
+    function revisarFila() {
+        if (linea || pausaEntreAvisos.running || fila.length === 0)
+            return
+        if (!atiende || noMolestar) {
+            fila = []
             return
         }
-        const n = entrantes.count
-        if (n === 0)
-            return
-        const ids = []
-        if (n > 3) {
+        const pendientes = fila.slice()
+        if (pendientes.length > 3) {
             // Más de 3 seguidos: una sola línea
-            for (let i = 0; i < n; i++)
-                ids.push(dato(i, NotificationManager.Notifications.IdRole))
-            linea = { quien: "Llegaron " + n + " avisos", mensaje: "", icono: "", ids: ids }
+            linea = { quien: "Llegaron " + pendientes.length + " avisos", mensaje: "", icono: "" }
+            fila = []
         } else {
-            const app = nombreApp(0)
-            const icono = String(dato(0, NotificationManager.Notifications.ApplicationIconNameRole)
-                              || dato(0, NotificationManager.Notifications.IconNameRole) || "")
+            const primero = pendientes[0]
             // Varios de la misma app se juntan
-            if (app !== "") {
-                for (let i = 0; i < n; i++) {
-                    if (nombreApp(i) === app)
-                        ids.push(dato(i, NotificationManager.Notifications.IdRole))
-                }
-            }
-            if (ids.length > 1) {
-                linea = { quien: app, mensaje: ids.length + " mensajes nuevos", icono: icono, ids: ids }
+            const mismos = primero.app !== "" ? pendientes.filter(a => a.app === primero.app) : [primero]
+            if (mismos.length > 1) {
+                linea = { quien: primero.app, mensaje: mismos.length + " mensajes nuevos", icono: primero.icono }
+                fila = pendientes.filter(a => a.app !== primero.app)
             } else {
-                const resumen = textoLimpio(dato(0, NotificationManager.Notifications.SummaryRole))
-                const cuerpo = textoLimpio(dato(0, NotificationManager.Notifications.BodyRole))
-                linea = {
-                    quien: cuerpo !== "" ? (resumen || app || "Aviso") : (app || "Aviso"),
-                    mensaje: cuerpo !== "" ? cuerpo : resumen,
-                    icono: icono,
-                    ids: [dato(0, NotificationManager.Notifications.IdRole)]
-                }
+                linea = { quien: primero.quien, mensaje: primero.mensaje, icono: primero.icono }
+                fila = pendientes.slice(1)
             }
         }
         tiempoRestante = 1
         cuenta.restart()
     }
 
-    // Pasa a la lista (deja de estar "en pantalla") los avisos con esos ids; null = todos
-    function vencer(ids) {
-        for (let i = entrantes.count - 1; i >= 0; i--) {
-            if (ids === null || ids.indexOf(dato(i, NotificationManager.Notifications.IdRole)) !== -1)
-                entrantes.expire(entrantes.index(i, 0))
-        }
-    }
-
     function terminarLinea() {
         if (!linea)
             return
         cuenta.stop()
-        vencer(linea.ids)
         linea = null
         tiempoRestante = 0
         brillo()
@@ -180,16 +178,14 @@ PlasmoidItem {
     }
     Timer { id: pausaEntreAvisos; interval: 400; onTriggered: raiz.revisarFila() }
     onAtiendeChanged: {
-        if (!atiende && linea) {
-            // La otra Aura toma el relevo: esta suelta la línea sin tocar los avisos
+        if (!atiende) {
+            // La otra Aura queda a la vista: esta suelta lo que mostraba
             cuenta.stop()
             linea = null
+            fila = []
             tiempoRestante = 0
-        } else if (atiende) {
-            revisarFila()
         }
     }
-    onNoMolestarChanged: revisarFila()
 
     // Un solo brillo, nunca parpadeo: una pasada aurora por el borde al quedar avisos sin ver
     signal brilla()
@@ -339,6 +335,7 @@ PlasmoidItem {
         ampliada.haciaArriba = enBarra
         if (linea)
             terminarLinea()
+        fila = []
         ventanaAmpliada.toggle()
         ampliada.abrir()
         marcarVistos()

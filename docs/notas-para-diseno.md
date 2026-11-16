@@ -151,3 +151,8 @@ Provisional o distinto en esta entrega:
 - Fondo de Aura al 55 % como dice la ficha (el prototipo usa 62 %): **avisar a diseño de la diferencia**.
 
 Pendientes de la Barra incluidos aquí: se le informa a Plasma dónde está cada icono, para que **minimizar viaje hacia la Barra** (por probar). Compacto (extremos y posición) **sigue pendiente**.
+
+**Prueba de la entrega 1 de Aura v2 (2026-11-16):** ✅ saludo visible · ✅ fecha "Lun 16 Nov", sin campana en la Barra · ✅ la línea dentro de Aura y en la Aura de la Barra · ✅ campana con el número de avisos sin ver.
+- ⚠️ **Las ventanitas de Plasma seguían saliendo** aunque se quitó la campana (en esta versión de Plasma no dependen de ella) y tapaban a Aura. Cambio: **Aura toma cada aviso apenas llega y lo pasa de una vez a la lista**, para que Plasma no alcance a mostrarlo; la línea se muestra con la copia de Aura. Por probar si queda algún parpadeo. Si no basta, el plan B es el programa propio en C++.
+- ⚠️ **El borde empezaba arriba al centro**; ahora empieza arriba a la izquierda después de la curva y se vacía desde ahí, como en el prototipo.
+- ⚠️ **Minimizar hacia la Barra sigue sin verse** aunque ya se informa dónde está cada icono. Pendiente de investigar (puede ser el efecto de KWin en la máquina virtual).
