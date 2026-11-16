@@ -42,13 +42,14 @@ PlasmoidItem {
     Plasmoid.backgroundHints: PlasmaCore.Types.NoBackground
     Plasmoid.constraintHints: Plasmoid.CanFillArea
 
-    Layout.fillWidth: horizontal
-    Layout.fillHeight: !horizontal
-    // En el sentido del grosor no se exige mínimo: así Plasma deja bajar la Barra a Compacto
+    // A lo largo ocupa lo que quede libre; a lo ancho (el grosor) toma lo que la Barra le deje.
+    // Así sabe si la Barra está en Normal (deja 50) o en Compacto (deja 38).
+    Layout.fillWidth: true
+    Layout.fillHeight: true
     Layout.minimumWidth: horizontal ? fila.implicitWidth : 0
     Layout.minimumHeight: horizontal ? 0 : fila.implicitHeight
-    Layout.preferredWidth: horizontal ? fila.implicitWidth : lado
-    Layout.preferredHeight: horizontal ? lado : fila.implicitHeight
+    Layout.preferredWidth: horizontal ? fila.implicitWidth : -1
+    Layout.preferredHeight: horizontal ? -1 : fila.implicitHeight
 
     Accessible.role: Accessible.ToolBar
     Accessible.name: "Barra"
