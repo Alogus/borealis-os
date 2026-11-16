@@ -23,7 +23,7 @@ permissions:
 
 env:
   IMAGEN: ghcr.io/alogus/borealis-os
-  ALFA: "0.4"
+  ALFA: "0.5"
 
 jobs:
   construir:

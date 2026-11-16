@@ -135,3 +135,19 @@ Entregas 1 y 2 construidas y probadas en lo principal. Para no estancarse en la 
 7. Sin probar: escala 125 % y 150 %, y los bordes Arriba, Izquierda y Derecha.
 
 **Para diseño:** lo ya anotado arriba (reordenar con teclado tras quitar "Mover"; lista de ventanas con teclado; Compacto sin pastilla perfecta).
+
+## 2026-11-16 · Aura v2 (`fichas/os-aura.md`), entrega 1 de 4: Servicio Aura + reposo y línea
+**Servicio Aura (experimento):** en la edición con Plasma, Aura recibe los avisos con la librería de avisos de Plasma, sin programa aparte. Se quitó la **campana** de la Barra: con eso desaparecen las ventanitas de Plasma y Aura queda como la única que muestra avisos. **Por comprobar en la prueba** que los avisos siguen llegando sin la campana; si no, hay que volver al programa propio en C++ (que igual hará falta para Lite).
+
+Hecho: Aura de **tamaño fijo 470 × 52** (Compacto 400 × 40) · fecha "Lun 16 Nov" y **hora según la región** · campana con el número de **avisos sin ver** · **escalón 2, la línea** (icono de la app · quién en negrita · mensaje con "…") con "la línea pasa" (260 ms) · **el borde es el tiempo** (3 px, se vacía con el degradado; el ratón lo detiene; 6 s) · fila de espera de uno en uno, "Llegaron 5 avisos" y avisos de la misma app juntos · una **pasada aurora** al quedar avisos sin ver · en No molestar no sale ninguna línea · **saludo** en Gloock, 4,5 s, 3,5 s después de cargar · sin nombre de app: "Aviso" con icono neutro.
+
+Provisional o distinto en esta entrega:
+- **Clic en la línea** abre por ahora la ampliada (la tarjeta, escalón 3, llega en la entrega 3).
+- **Alarma, llamada y batería crítica** todavía salen como una línea normal con contador (deben ir directo a la tarjeta; entrega 3).
+- **Saludo "Hola de nuevo" al desbloquear:** pendiente de comprobar si la pieza puede detectar el desbloqueo (respuesta de diseño: si no, solo al iniciar sesión).
+- **No molestar:** ya muestra hora → luna → tiempo en Lily; el borde Lily que se vacía y la línea "Llegaron <n> avisos mientras no molestabas" llegan en la entrega 4.
+- **La música ya no sale en la píldora** hasta la entrega 2 (canales). El aro de progreso de tareas sigue.
+- **Compacto:** Aura cambia de tamaño, pero su lugar (12, 12) no se mueve todavía.
+- Fondo de Aura al 55 % como dice la ficha (el prototipo usa 62 %): **avisar a diseño de la diferencia**.
+
+Pendientes de la Barra incluidos aquí: se le informa a Plasma dónde está cada icono, para que **minimizar viaje hacia la Barra** (por probar). Compacto (extremos y posición) **sigue pendiente**.

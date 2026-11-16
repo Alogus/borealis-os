@@ -1,9 +1,10 @@
 /*
- * Borealis OS · Aura (ficha docs/entregas/os-aura.md)
- * Una sola pieza que vive en dos lugares:
- *   - en el escritorio (arriba a la izquierda): Aura completa, hora · fecha;
- *   - en la Barra: solo hora y fecha, y solo cuando una ventana tapa la Aura de arriba.
- * Alfa 0.3, parte 1: hora, fecha, saludo, Aura ampliada, avisos y No molestar.
+ * Borealis OS · Aura (ficha docs/fichas/os-aura.md, v2)
+ * La voz de Borealis: un solo lugar que cuenta lo que pasa sin interrumpir.
+ * Una sola pieza que vive en dos lugares: en el escritorio (arriba a la izquierda, tamaño fijo)
+ * y en la Barra (solo cuando una ventana tapa la de arriba).
+ * Entrega 1: Servicio Aura (recibe los avisos y lleva la fila de espera) + escalones 1 y 2
+ * (reposo y línea). Se conserva de la v1: viaje a la Barra, ampliada, No molestar, aro de progreso.
  */
 import QtQuick
 import QtQuick.Layouts
@@ -28,9 +29,18 @@ PlasmoidItem {
 
     // --- Hora y fecha ----------------------------------------------------------------
     property date ahora: new Date()
-    readonly property string hora: Qt.formatTime(ahora, "H:mm")
+    // Hora según la región (Colombia: "9:40 a. m."). Fecha: "Lun 16 Nov".
+    readonly property string hora: ahora.toLocaleTimeString(Qt.locale(), Locale.ShortFormat)
+    function tresLetras(formato) {
+        const s = ahora.toLocaleDateString(Qt.locale(), formato).replace(".", "").substring(0, 3)
+        return s.charAt(0).toUpperCase() + s.substring(1)
+    }
+    readonly property string fecha: tresLetras("ddd") + " " + ahora.getDate() + " " + tresLetras("MMM")
     readonly property string fechaLarga: ahora.toLocaleDateString(Qt.locale(), "dddd d 'de' MMMM")
-    readonly property string fechaCorta: ahora.toLocaleDateString(Qt.locale(), "ddd d").replace(".", "")
+    readonly property string fechaCorta: fecha
+
+    // Tamaño: Normal o Compacto
+    readonly property bool compacto: Plasmoid.configuration.compacto
 
     Timer {
         interval: 1000
@@ -40,7 +50,7 @@ PlasmoidItem {
         onTriggered: raiz.ahora = new Date()
     }
 
-    // --- Saludo al entrar (primer inicio de sesión del día, 2,5 s) ---------------------
+    // --- Saludo: al iniciar sesión, cuando el escritorio terminó de cargar; dura 4,5 s --------
     KCoreAddons.KUser { id: persona }
     readonly property string nombre: {
         const completo = (persona.fullName || persona.loginName || "").trim()
@@ -49,40 +59,148 @@ PlasmoidItem {
     property string saludo: ""
 
     function saludar() {
-        if (enBarra || !Plasmoid.configuration.saludo)
+        if (!Plasmoid.configuration.saludo || !atiende)
             return
-        const hoy = Qt.formatDate(new Date(), "yyyy-MM-dd")
-        if (Plasmoid.configuration.ultimoSaludo === hoy)
-            return
-        Plasmoid.configuration.ultimoSaludo = hoy
         const h = new Date().getHours()
         const parte = (h >= 5 && h < 12) ? "Buenos días" : (h >= 12 && h < 19) ? "Buenas tardes" : "Buenas noches"
         saludo = nombre ? parte + ", " + nombre : parte
         finSaludo.restart()
     }
-    Timer { id: finSaludo; interval: 2500; onTriggered: raiz.saludo = "" }
-    Component.onCompleted: {
-        saludar()
-        ajustarAvisos()
+    // Espera a que el escritorio termine de cargar
+    Timer { id: esperaSaludo; interval: 3500; running: true; onTriggered: raiz.saludar() }
+    Timer { id: finSaludo; interval: 4500; onTriggered: raiz.saludo = "" }
+
+    // --- Servicio Aura: recibe los avisos del sistema y lleva la fila de espera -------------
+    // Los avisos llegan por la librería de avisos de Plasma. Aura es quien los muestra:
+    // las ventanitas de Plasma y su campana ya no están en la Barra.
+    // Una sola Aura atiende a la vez: la de arriba si está a la vista; si no, la de la Barra.
+    readonly property bool atiende: enBarra ? tapada : !tapada
+    readonly property int tiempoAviso: Math.max(1000, Plasmoid.configuration.tiempoAvisos)
+    readonly property var nombresTecnicos: ["notify-send", "notify-send.sh", "dunstify", "gdbus", "dbus-send"]
+
+    NotificationManager.Notifications {
+        id: entrantes
+        showExpired: false
+        showDismissed: false
+        showJobs: false
+        showNotifications: true
+        groupMode: NotificationManager.Notifications.GroupDisabled
+        sortMode: NotificationManager.Notifications.SortByDate
+        sortOrder: Qt.AscendingOrder
+        onCountChanged: raiz.revisarFila()
     }
 
-    // Provisional hasta el Servicio Aura: los avisos de Plasma salen arriba a la izquierda,
-    // desde el lugar de Aura, y duran 6 s (ficha § 5: Normal 6 s).
-    function ajustarAvisos() {
-        if (enBarra)
-            return
-        let cambio = false
-        if (ajustesAvisos.popupPosition !== NotificationManager.Settings.TopLeft) {
-            ajustesAvisos.popupPosition = NotificationManager.Settings.TopLeft
-            cambio = true
-        }
-        if (ajustesAvisos.popupTimeout !== 6000) {
-            ajustesAvisos.popupTimeout = 6000
-            cambio = true
-        }
-        if (cambio)
-            ajustesAvisos.save()
+    // La línea que Aura está mostrando: {quien, mensaje, icono, ids} o null
+    property var linea: null
+    // De 1 a 0: el borde se vacía con el tiempo del aviso
+    property real tiempoRestante: 0
+    property bool ratonEnAura: false
+
+    function dato(fila, rol) { return entrantes.data(entrantes.index(fila, 0), rol) }
+    function nombreApp(fila) {
+        const n = String(dato(fila, NotificationManager.Notifications.ApplicationNameRole) || "").trim()
+        return nombresTecnicos.indexOf(n.toLowerCase()) === -1 ? n : ""
     }
+    function textoLimpio(s) { return String(s || "").replace(/<[^>]*>/g, "").replace(/\s+/g, " ").trim() }
+
+    function revisarFila() {
+        if (linea || !atiende || pausaEntreAvisos.running)
+            return
+        // En No molestar no sale ninguna línea: los avisos pasan directo a la lista
+        if (noMolestar) {
+            vencer(null)
+            return
+        }
+        const n = entrantes.count
+        if (n === 0)
+            return
+        const ids = []
+        if (n > 3) {
+            // Más de 3 seguidos: una sola línea
+            for (let i = 0; i < n; i++)
+                ids.push(dato(i, NotificationManager.Notifications.IdRole))
+            linea = { quien: "Llegaron " + n + " avisos", mensaje: "", icono: "", ids: ids }
+        } else {
+            const app = nombreApp(0)
+            const icono = String(dato(0, NotificationManager.Notifications.ApplicationIconNameRole)
+                              || dato(0, NotificationManager.Notifications.IconNameRole) || "")
+            // Varios de la misma app se juntan
+            if (app !== "") {
+                for (let i = 0; i < n; i++) {
+                    if (nombreApp(i) === app)
+                        ids.push(dato(i, NotificationManager.Notifications.IdRole))
+                }
+            }
+            if (ids.length > 1) {
+                linea = { quien: app, mensaje: ids.length + " mensajes nuevos", icono: icono, ids: ids }
+            } else {
+                const resumen = textoLimpio(dato(0, NotificationManager.Notifications.SummaryRole))
+                const cuerpo = textoLimpio(dato(0, NotificationManager.Notifications.BodyRole))
+                linea = {
+                    quien: cuerpo !== "" ? (resumen || app || "Aviso") : (app || "Aviso"),
+                    mensaje: cuerpo !== "" ? cuerpo : resumen,
+                    icono: icono,
+                    ids: [dato(0, NotificationManager.Notifications.IdRole)]
+                }
+            }
+        }
+        tiempoRestante = 1
+        cuenta.restart()
+    }
+
+    // Pasa a la lista (deja de estar "en pantalla") los avisos con esos ids; null = todos
+    function vencer(ids) {
+        for (let i = entrantes.count - 1; i >= 0; i--) {
+            if (ids === null || ids.indexOf(dato(i, NotificationManager.Notifications.IdRole)) !== -1)
+                entrantes.expire(entrantes.index(i, 0))
+        }
+    }
+
+    function terminarLinea() {
+        if (!linea)
+            return
+        cuenta.stop()
+        vencer(linea.ids)
+        linea = null
+        tiempoRestante = 0
+        brillo()
+        pausaEntreAvisos.restart()
+    }
+
+    // El borde es el tiempo: se vacía en `tiempoAviso`; pasar el ratón lo detiene
+    NumberAnimation {
+        id: cuenta
+        target: raiz
+        property: "tiempoRestante"
+        from: 1
+        to: 0
+        duration: raiz.tiempoAviso
+        paused: running && raiz.ratonEnAura
+        onFinished: raiz.terminarLinea()
+    }
+    Timer { id: pausaEntreAvisos; interval: 400; onTriggered: raiz.revisarFila() }
+    onAtiendeChanged: {
+        if (!atiende && linea) {
+            // La otra Aura toma el relevo: esta suelta la línea sin tocar los avisos
+            cuenta.stop()
+            linea = null
+            tiempoRestante = 0
+        } else if (atiende) {
+            revisarFila()
+        }
+    }
+    onNoMolestarChanged: revisarFila()
+
+    // Un solo brillo, nunca parpadeo: una pasada aurora por el borde al quedar avisos sin ver
+    signal brilla()
+    function brillo() {
+        if (sinVer > 0 && !sinMovimiento)
+            brilla()
+    }
+
+    // Avisos sin ver: el número junto a la hora
+    readonly property int sinVer: avisos.unreadNotificationsCount
+    function marcarVistos() { avisos.lastRead = undefined }
 
     // --- No molestar ---------------------------------------------------------------------
     NotificationManager.Settings { id: ajustesAvisos }
@@ -125,9 +243,6 @@ PlasmoidItem {
         sortMode: NotificationManager.Notifications.SortByDate
     }
     readonly property var modeloAvisos: avisos
-    // Hay un aviso en pantalla (no vencido): la Aura de arriba se esconde mientras tanto,
-    // porque el aviso sale desde su lugar. En No molestar los avisos no salen.
-    readonly property bool avisoEnPantalla: avisos.activeNotificationsCount > 0 && !noMolestar
 
     function abrirAviso(fila) {
         const idx = avisos.index(fila, 0)
@@ -222,8 +337,11 @@ PlasmoidItem {
         const p = pildora.mapToGlobal(0, 0)
         ampliada.desde = Qt.rect(p.x - g.x, p.y - g.y, pildora.width, pildora.height)
         ampliada.haciaArriba = enBarra
+        if (linea)
+            terminarLinea()
         ventanaAmpliada.toggle()
         ampliada.abrir()
+        marcarVistos()
     }
 
     Connections {
@@ -249,13 +367,13 @@ PlasmoidItem {
     activationTogglesExpanded: false
     Plasmoid.backgroundHints: PlasmaCore.Types.NoBackground
 
-    // En la Barra: ocupa lugar solo cuando Aura baja
-    property real anchoEnBarra: enBarra && tapada ? pildora.implicitWidth : 0
-    Layout.minimumWidth: vertical ? 46 : anchoEnBarra
-    Layout.preferredWidth: Layout.minimumWidth
-    Layout.maximumWidth: Layout.minimumWidth
-    Layout.minimumHeight: vertical ? (tapada ? pildora.implicitHeight : 0) : 0
-    Layout.preferredHeight: vertical ? Layout.minimumHeight : 46
+    // En la Barra: ocupa lugar solo cuando Aura baja. Su ancho cambia según lo que muestra.
+    property real anchoEnBarra: enBarra && tapada ? pildora.width : 0
+    Layout.minimumWidth: vertical ? 0 : anchoEnBarra
+    Layout.preferredWidth: vertical ? -1 : anchoEnBarra
+    Layout.maximumWidth: vertical ? -1 : anchoEnBarra
+    Layout.fillHeight: !vertical
+    Layout.minimumHeight: vertical ? (tapada ? pildora.height : 0) : 0
     Behavior on anchoEnBarra {
         enabled: !raiz.sinMovimiento
         NumberAnimation { duration: 320; easing.type: Easing.BezierSpline; easing.bezierCurve: [0.22, 1, 0.36, 1, 1, 1] }
@@ -264,7 +382,7 @@ PlasmoidItem {
     clip: enBarra
 
     Accessible.role: Accessible.Button
-    Accessible.name: "Aura, " + hora + ", " + fechaLarga
+    Accessible.name: linea ? "Aviso: " + linea.quien + ", " + linea.mensaje : "Aura, " + hora + ", " + fechaLarga
     Accessible.onPressAction: alternarAmpliada()
 
     Pildora {
@@ -275,7 +393,7 @@ PlasmoidItem {
         anchors.verticalCenter: raiz.enBarra ? parent.verticalCenter : undefined
         anchors.top: raiz.enBarra ? undefined : parent.top
         visible: !raiz.enBarra || raiz.tapada || raiz.anchoEnBarra > 1
-        opacity: raiz.enBarra ? (raiz.tapada ? 1 : 0) : (ventanaAmpliada.visible || raiz.avisoEnPantalla ? 0 : 1)
+        opacity: raiz.enBarra ? (raiz.tapada ? 1 : 0) : (ventanaAmpliada.visible ? 0 : 1)
         Behavior on opacity { NumberAnimation { duration: 200 } }
         onClic: raiz.alternarAmpliada()
     }

@@ -24,7 +24,7 @@ Item {
         : Qt.rect(desde.x, desde.y, ancho, alto)
     // Cómo era la hora en la píldora (para que crezca desde ahí)
     readonly property int horaTamanoInicial: haciaArriba ? 17 : 22
-    readonly property int horaXInicial: haciaArriba ? 18 : 24
+    readonly property int horaXInicial: haciaArriba ? 14 : 24
 
     anchors.fill: parent
     focus: true
@@ -120,9 +120,9 @@ Item {
             anchors.verticalCenter: hora.verticalCenter
             opacity: amp.abierta ? 0 : 1
             Behavior on opacity { NumberAnimation { duration: 160 } }
-            text: amp.haciaArriba ? amp.aura.fechaCorta : amp.aura.fechaLarga
+            text: amp.aura.fecha
             font.family: "Montserrat"
-            font.pixelSize: amp.haciaArriba ? 15 : 16
+            font.pixelSize: amp.haciaArriba ? 14 : 16
             font.weight: Font.Medium
             color: Qt.rgba(1, 1, 1, 0.74)
         }

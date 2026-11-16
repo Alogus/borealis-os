@@ -10,9 +10,13 @@ import QtQuick.Effects
 Item {
     id: aro
 
-    property real progreso: 0       // de 0 a 1
+    property real progreso: 0       // de 0 a 1: cuánto del borde se pinta
+    property real inicio: 0         // de 0 a 1: dónde empieza (para la pasada aurora)
     property real radio: height / 2
-    readonly property real grosor: 2
+    property real grosor: 2
+    property color riel: Qt.rgba(1, 1, 1, 0.14)
+    property bool conRiel: true
+    property color tinta: "transparent"   // un solo color (No molestar); transparente = degradado
 
     // Rectángulo redondeado por dentro del borde, empezando arriba al centro
     readonly property real w: width - grosor
@@ -34,11 +38,12 @@ Item {
 
     // Riel
     Rectangle {
+        visible: aro.conRiel
         anchors.fill: parent
         radius: aro.radio
         color: "transparent"
         border.width: aro.grosor
-        border.color: Qt.rgba(1, 1, 1, 0.14)
+        border.color: aro.riel
     }
 
     // Lo recorrido: el trazo hace de máscara para el degradado
@@ -56,6 +61,7 @@ Item {
             strokeStyle: ShapePath.DashLine
             // el patrón se mide en grosores de trazo
             dashPattern: [Math.max(0.001, aro.perimetro * Math.min(1, Math.max(0, aro.progreso)) / aro.grosor), 100000]
+            dashOffset: -aro.perimetro * aro.inicio / aro.grosor
             PathSvg { path: aro.camino }
         }
     }
@@ -64,12 +70,15 @@ Item {
         anchors.fill: parent
         visible: false
         layer.enabled: true
-        gradient: Gradient {
-            orientation: Gradient.Horizontal
-            GradientStop { position: 0; color: "#b79cfe" }
-            GradientStop { position: 0.55; color: "#e99794" }
-            GradientStop { position: 1; color: "#fe9565" }
-        }
+        color: aro.tinta
+        gradient: aro.tinta.a > 0 ? null : degradadoMarca
+    }
+    Gradient {
+        id: degradadoMarca
+        orientation: Gradient.Horizontal
+        GradientStop { position: 0; color: "#b79cfe" }
+        GradientStop { position: 0.55; color: "#e99794" }
+        GradientStop { position: 1; color: "#fe9565" }
     }
     MultiEffect {
         anchors.fill: parent

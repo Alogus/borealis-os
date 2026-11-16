@@ -55,6 +55,20 @@ Ficha {
 
     onTecla: (e) => barra.navegar(app, e)
 
+    // Le dice a Plasma dónde está el icono de cada ventana: al minimizar, la ventana viaja hacia él
+    function publicarLugar() {
+        if (!abierta || !visible)
+            return
+        const p = app.mapToGlobal(0, 0)
+        barra.modelo.requestPublishDelegateGeometry(barra.modelo.makeModelIndex(index),
+                                                    Qt.rect(p.x, p.y, width, height), app)
+    }
+    Timer { id: publicarLuego; interval: 250; onTriggered: app.publicarLugar() }
+    onAbiertaChanged: publicarLuego.restart()
+    onXChanged: publicarLuego.restart()
+    onVisibleChanged: publicarLuego.restart()
+    Component.onCompleted: publicarLuego.restart()
+
     // Reordenar: se arrastra con el ratón; la app viaja y las demás se corren
     onArrastrando: (x, y) => {
         moviendo = true
