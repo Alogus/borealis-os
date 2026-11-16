@@ -87,7 +87,7 @@ PlasmoidItem {
         groupMode: NotificationManager.Notifications.GroupDisabled
         sortMode: NotificationManager.Notifications.SortByDate
         sortOrder: Qt.AscendingOrder
-        onCountChanged: if (count > 0) Qt.callLater(raiz.recibir)
+        onCountChanged: if (count > 0) raiz.recibir()
     }
 
     // La fila de espera: copia de cada aviso que llegó y todavía no se ha mostrado
@@ -103,9 +103,16 @@ PlasmoidItem {
 
     // Aura toma cada aviso apenas llega: guarda su copia y lo pasa de una vez a la lista.
     // Así Plasma no alcanza a mostrar su ventanita y el aviso no se pierde (queda en la ampliada).
+    // Hay dos Auras (escritorio y Barra): las dos copian en el momento y solo después se pasa
+    // a la lista, para que ninguna se lo quite a la otra.
+    property var yaCopiados: ({})
     function recibir() {
         const nuevos = []
         for (let i = 0; i < entrantes.count; i++) {
+            const id = dato(i, NotificationManager.Notifications.IdRole)
+            if (yaCopiados[id])
+                continue
+            yaCopiados[id] = true
             const n = String(dato(i, NotificationManager.Notifications.ApplicationNameRole) || "").trim()
             const app = nombresTecnicos.indexOf(n.toLowerCase()) === -1 ? n : ""
             const resumen = textoLimpio(dato(i, NotificationManager.Notifications.SummaryRole))
@@ -118,13 +125,16 @@ PlasmoidItem {
                            || dato(i, NotificationManager.Notifications.IconNameRole) || "")
             })
         }
-        for (let i = entrantes.count - 1; i >= 0; i--)
-            entrantes.expire(entrantes.index(i, 0))
+        Qt.callLater(raiz.pasarALaLista)
         // Solo la Aura que está a la vista los muestra. En No molestar no sale ninguna línea.
         if (!atiende || noMolestar || nuevos.length === 0)
             return
         fila = fila.concat(nuevos)
-        revisarFila()
+        Qt.callLater(raiz.revisarFila)
+    }
+    function pasarALaLista() {
+        for (let i = entrantes.count - 1; i >= 0; i--)
+            entrantes.expire(entrantes.index(i, 0))
     }
 
     function revisarFila() {
