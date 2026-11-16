@@ -180,7 +180,7 @@ PlasmoidItem {
     }
 
     readonly property int prueba: Plasmoid.configuration.pruebaMini
-    function anotar(texto) { console.log("BarraBorealis miniaturas: " + texto) }
+    function anotar(texto) { console.warn("BarraBorealis miniaturas: " + texto) }
 
     function pedirMiniaturas(pieza, fila, yaMismo) {
         anotar("pedir fila=" + fila + " yaMismo=" + yaMismo + " prueba=" + prueba)

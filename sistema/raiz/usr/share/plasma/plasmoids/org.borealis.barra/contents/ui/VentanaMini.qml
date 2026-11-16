@@ -57,14 +57,14 @@ Item {
                 TaskManager.ScreencastingRequest {
                     id: pedido
                     uuid: mini.uuid
-                    onNodeIdChanged: console.log("BarraBorealis miniaturas: imagen de " + mini.uuid + " nodo=" + nodeId)
+                    onNodeIdChanged: console.warn("BarraBorealis miniaturas: imagen de " + mini.uuid + " nodo=" + nodeId)
                 }
                 PipeWire.PipeWireSourceItem {
                     id: imagen
                     anchors.fill: parent
                     nodeId: pedido.nodeId
                     visible: ready
-                    onReadyChanged: console.log("BarraBorealis miniaturas: imagen lista=" + ready)
+                    onReadyChanged: console.warn("BarraBorealis miniaturas: imagen lista=" + ready)
                 }
             }
         }
