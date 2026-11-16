@@ -19,9 +19,8 @@ PlasmoidItem {
     readonly property bool horizontal: Plasmoid.formFactor !== PlasmaCore.Types.Vertical
 
     // --- Tamaño: Normal (Barra de 64, fichas de 46) o Compacto (Barra de 52, fichas de 38).
-    // Sale del grosor que la Barra le deja a la pieza.
-    readonly property real grosor: horizontal ? height : width
-    readonly property bool compacto: grosor > 0 && grosor < 46
+    // Lo dice el ajuste "Tamaño"; no se adivina por el espacio que deja Plasma.
+    readonly property bool compacto: Plasmoid.configuration.compacto
     readonly property int lado: compacto ? 38 : 46
     readonly property int separacion: 10
 

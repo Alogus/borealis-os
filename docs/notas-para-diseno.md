@@ -116,3 +116,8 @@ Distinto o por decidir:
 - **Con teclado y varias ventanas:** la lista sale, pero no recibe el teclado. Cada "Enter" sobre la app **pasa a la siguiente ventana**. **Para diseño:** ¿se acepta, o la lista debe poder recorrerse con flechas?
 - La imagen de la miniatura tiene esquinas rectas dentro de su marco redondeado (la imagen en vivo no se puede recortar en redondo sin costo). Por ver si se nota.
 - La demora de la miniatura es la misma de la etiqueta (0,5 s); la ficha no da un número para las apps abiertas.
+
+**Prueba de la entrega 2 (2026-11-16):**
+- ✅ La tarjeta de miniaturas sale, con título y borde Lily de la ventana al frente; ✅ etiqueta solo en apps cerradas; ✅ sin "Mover".
+- ⚠️ **La imagen en vivo no llega en la máquina virtual.** La transmisión de la ventana se crea y se conecta, pero el sistema no envía cuadros (se queda en pausa). Todo apunta a la máquina virtual sin tarjeta gráfica. Mientras tanto se ve el icono en grande con el título. **Pendiente: comprobar las miniaturas en hardware real.**
+- ⚠️ **Compacto:** Plasma no deja que la Barra sea más baja que las esquinas de su fondo, así que Compacto lleva su propio estilo (`borealis-compacto`). Con la pastilla exacta (esquinas de 26 en 52 de alto) las dos mitades del fondo se pisaban y salía una franja oscura en el centro; se bajaron las esquinas a **20**. **La Barra compacta no es una pastilla perfecta**: sus extremos quedan un poco más cuadrados. Por ver cómo se ve.
