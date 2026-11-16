@@ -30,6 +30,8 @@ Item {
     // Ancho natural de la línea (sin recortar), para la Aura de la Barra
     readonly property real anchoLinea: 24 + 9 + quien.implicitWidth
                                        + (mensaje.text !== "" ? 9 + mensaje.implicitWidth : 0)
+    onCapaChanged: console.warn("AuraBorealis " + (enBarra ? "[barra]" : "[arriba]") + " la píldora dice: " + capa
+                                + " visible=" + visible + " opacidad=" + opacity + " ancho=" + width)
     readonly property real anchoEnBarra: capa === "linea" ? Math.min(420, anchoLinea + relleno * 2)
                                        : capa === "saludo" ? textoSaludo.implicitWidth + relleno * 2
                                        : filaReposo.implicitWidth + relleno * 2

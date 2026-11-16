@@ -106,6 +106,8 @@ PlasmoidItem {
     // Hay dos Auras (escritorio y Barra): las dos copian en el momento y solo después se pasa
     // a la lista, para que ninguna se lo quite a la otra.
     property var yaCopiados: ({})
+    // Registro de diagnóstico (se quita cuando la fila de avisos quede probada)
+    function anotar(texto) { console.warn("AuraBorealis " + (enBarra ? "[barra] " : "[arriba] ") + texto) }
     function recibir() {
         const nuevos = []
         for (let i = 0; i < entrantes.count; i++) {
@@ -126,6 +128,8 @@ PlasmoidItem {
             })
         }
         Qt.callLater(raiz.pasarALaLista)
+        anotar("recibir: en el modelo=" + entrantes.count + " nuevos=" + nuevos.length + " atiende=" + atiende
+               + " tapada=" + tapada + " noMolestar=" + noMolestar + " sinVer=" + sinVer)
         // Solo la Aura que está a la vista los muestra. En No molestar no sale ninguna línea.
         if (!atiende || noMolestar || nuevos.length === 0)
             return
@@ -138,6 +142,8 @@ PlasmoidItem {
     }
 
     function revisarFila() {
+        anotar("revisarFila: fila=" + fila.length + " linea=" + (linea ? linea.quien : "ninguna")
+               + " pausa=" + pausaEntreAvisos.running + " atiende=" + atiende)
         if (linea || pausaEntreAvisos.running || fila.length === 0)
             return
         if (!atiende || noMolestar) {
@@ -163,9 +169,11 @@ PlasmoidItem {
         }
         tiempoRestante = 1
         cuenta.restart()
+        anotar("muestra la línea: " + linea.quien + " · " + linea.mensaje + " (tiempo " + tiempoAviso + " ms, corriendo=" + cuenta.running + ")")
     }
 
     function terminarLinea() {
+        anotar("terminarLinea: linea=" + (linea ? linea.quien : "ninguna") + " sinVer=" + sinVer)
         if (!linea)
             return
         cuenta.stop()
@@ -188,6 +196,7 @@ PlasmoidItem {
     }
     Timer { id: pausaEntreAvisos; interval: 400; onTriggered: raiz.revisarFila() }
     onAtiendeChanged: {
+        anotar("atiende cambió a " + atiende + " (tapada=" + tapada + ")")
         if (!atiende) {
             // La otra Aura queda a la vista: esta suelta lo que mostraba
             cuenta.stop()
