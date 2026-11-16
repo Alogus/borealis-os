@@ -1,0 +1,11 @@
+{
+    "KPlugin": {
+        "Authors": [{ "Name": "Borealis (Compacto)" }],
+        "Description": "El estilo de Borealis OS con la Barra en tamaño Compacto. Lo que no está aquí viene de Breeze.",
+        "Id": "borealis-compacto",
+        "License": "GPL-2.0-or-later",
+        "Name": "Borealis (Compacto)",
+        "Version": "0.4"
+    },
+    "X-Plasma-API": "5.0"
+}

@@ -1,0 +1,14 @@
+#!/usr/bin/bash
+# Borealis OS · solo para diagnóstico: cambia cómo se muestran las miniaturas de la Barra.
+#   borealis-prueba 0   normal
+#   borealis-prueba 1   la tarjeta no recibe el ratón
+#   borealis-prueba 2   la tarjeta como menú emergente
+#   borealis-prueba 3   sin imagen en vivo (solo iconos)
+case "${1:-}" in
+    0|1|2|3) ;;
+    *) echo "Uso: borealis-prueba 0 | 1 | 2 | 3"; exit 1 ;;
+esac
+dbus-send --session --print-reply --dest=org.kde.plasmashell /PlasmaShell \
+    org.kde.PlasmaShell.evaluateScript \
+    string:"var p = panels(); for (var i = 0; i < p.length; i++) { var w = p[i].widgets('org.borealis.barra'); for (var j = 0; j < w.length; j++) { w[j].currentConfigGroup = ['General']; w[j].writeConfig('pruebaMini', $1); w[j].reloadConfig(); } }" > /dev/null \
+    && echo "Miniaturas en modo de prueba $1"

@@ -49,9 +49,9 @@ def marco(radio, opacidad, margenes, nota):
     return "\n".join(lineas)
 
 
-def guardar(ruta, texto):
+def guardar(ruta, texto, tema=TEMA):
     for base in ("", "translucent/"):
-        archivo = os.path.join(TEMA, base + ruta)
+        archivo = os.path.join(tema, base + ruta)
         os.makedirs(os.path.dirname(archivo), exist_ok=True)
         with open(archivo, "w") as f:
             f.write(texto)
@@ -70,4 +70,17 @@ guardar("dialogs/background.svg",
 guardar("widgets/tooltip.svg",
         marco(12, 0.62, {"top": 8, "bottom": 8, "left": 8, "right": 8},
               "Nombre encima de una app: scrim-light 62 %"))
+# Estilo "borealis-compacto": igual, pero la pastilla de la Barra para 52 de alto (esquinas de 26).
+# Plasma no deja que la Barra sea más baja que sus esquinas (2 × 32 = 64), por eso Compacto
+# necesita su propio fondo.
+COMPACTO = TEMA + "-compacto"
+guardar("widgets/panel-background.svg",
+        marco(26, 0.72, {"top": 7, "bottom": 7, "left": 10, "right": 12},
+              "La Barra en Compacto: 52 de alto, radio total"), COMPACTO)
+guardar("dialogs/background.svg",
+        marco(24, 1, {"top": 14, "bottom": 14, "left": 14, "right": 14},
+              "Paneles y avisos de Plasma: night opaco, borde line, radio 24"), COMPACTO)
+guardar("widgets/tooltip.svg",
+        marco(12, 0.62, {"top": 8, "bottom": 8, "left": 8, "right": 8},
+              "Nombre encima de una app: scrim-light 62 %"), COMPACTO)
 print("marcos listos")

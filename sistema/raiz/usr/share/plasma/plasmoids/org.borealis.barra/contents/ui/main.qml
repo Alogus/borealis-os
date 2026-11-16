@@ -77,7 +77,7 @@ PlasmoidItem {
             raiz.recontar()
         }
         onCountChanged: { raiz.recontar(); refrescarMini.restart() }
-        onDataChanged: { raiz.recontar(); refrescarMini.restart() }
+        onDataChanged: raiz.recontar()
         Component.onCompleted: launcherList = Plasmoid.configuration.apps
     }
 
@@ -179,7 +179,11 @@ PlasmoidItem {
         return lista
     }
 
+    readonly property int prueba: Plasmoid.configuration.pruebaMini
+    function anotar(texto) { console.log("BarraBorealis miniaturas: " + texto) }
+
     function pedirMiniaturas(pieza, fila, yaMismo) {
+        anotar("pedir fila=" + fila + " yaMismo=" + yaMismo + " prueba=" + prueba)
         ocultarEtiqueta()
         finMini.stop()
         miniDe = pieza
@@ -195,7 +199,16 @@ PlasmoidItem {
         if (!miniDe || miniFila < 0)
             return
         miniVentanas = ventanasDe(miniFila)
+        anotar("abrir fila=" + miniFila + " ventanas=" + miniVentanas.length
+               + (miniVentanas.length > 0 ? " uuid=" + miniVentanas[0].uuid + " titulo=" + miniVentanas[0].titulo : ""))
         miniaturas.visible = miniVentanas.length > 0
+        revisarMini.restart()
+    }
+    Timer {
+        id: revisarMini
+        interval: 400
+        onTriggered: raiz.anotar("400 ms después: visible=" + miniaturas.visible + " tamaño=" + miniaturas.width + "x" + miniaturas.height
+                                 + " en " + miniaturas.x + "," + miniaturas.y + " contenido=" + tarjeta.width + "x" + tarjeta.height)
     }
     // Se van 300 ms después de que el ratón sale (si entra a la miniatura, se quedan)
     function soltarMiniaturas(pieza) {
@@ -206,6 +219,8 @@ PlasmoidItem {
             finMini.restart()
     }
     function cerrarMiniaturas() {
+        if (miniaturas.visible)
+            anotar("cerrar")
         esperaMini.stop()
         finMini.stop()
         miniaturas.visible = false
@@ -233,9 +248,11 @@ PlasmoidItem {
         id: miniaturas
         visualParent: raiz.miniDe
         location: Plasmoid.location
-        type: PlasmaCore.Dialog.Tooltip
+        type: raiz.prueba === 2 ? PlasmaCore.Dialog.PopupMenu : PlasmaCore.Dialog.Tooltip
         backgroundHints: PlasmaCore.Dialog.NoBackground
-        flags: Qt.WindowDoesNotAcceptFocus | Qt.FramelessWindowHint
+        flags: raiz.prueba === 1
+               ? Qt.WindowDoesNotAcceptFocus | Qt.WindowTransparentForInput | Qt.FramelessWindowHint
+               : Qt.WindowDoesNotAcceptFocus | Qt.FramelessWindowHint
         hideOnWindowDeactivate: false
 
         mainItem: Item {
@@ -275,6 +292,7 @@ PlasmoidItem {
                             titulo: modelData.titulo
                             icono: modelData.icono
                             alFrente: modelData.alFrente
+                            conImagen: raiz.prueba !== 3
                             onElegida: {
                                 tareas.requestActivate(modelData.indice)
                                 raiz.cerrarMiniaturas()

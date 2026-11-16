@@ -16,6 +16,7 @@ Item {
     property string titulo
     property var icono
     property bool alFrente: false
+    property bool conImagen: true
     signal elegida()
     signal cerrar()
 
@@ -45,19 +46,31 @@ Item {
         color: "#171519"
         clip: true
 
-        TaskManager.ScreencastingRequest {
-            id: pedido
-            uuid: mini.uuid
-        }
-        PipeWire.PipeWireSourceItem {
-            id: imagen
+        // La imagen en vivo se pide solo si hace falta (conImagen) y hay identificador
+        Loader {
+            id: enVivo
             anchors.fill: parent
-            nodeId: pedido.nodeId
-            visible: ready
+            active: mini.conImagen && mini.uuid !== ""
+            readonly property bool lista: status === Loader.Ready && item.lista
+            sourceComponent: Item {
+                readonly property bool lista: imagen.ready
+                TaskManager.ScreencastingRequest {
+                    id: pedido
+                    uuid: mini.uuid
+                    onNodeIdChanged: console.log("BarraBorealis miniaturas: imagen de " + mini.uuid + " nodo=" + nodeId)
+                }
+                PipeWire.PipeWireSourceItem {
+                    id: imagen
+                    anchors.fill: parent
+                    nodeId: pedido.nodeId
+                    visible: ready
+                    onReadyChanged: console.log("BarraBorealis miniaturas: imagen lista=" + ready)
+                }
+            }
         }
         // Si Plasma no entrega la imagen (ventana minimizada o app que no la da): icono en grande
         Kirigami.Icon {
-            visible: !imagen.ready
+            visible: !enVivo.lista
             anchors.centerIn: parent
             width: 48
             height: 48

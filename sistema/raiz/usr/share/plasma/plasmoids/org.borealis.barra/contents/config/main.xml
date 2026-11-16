@@ -9,5 +9,8 @@
     <entry name="apps" type="StringList">
       <default>applications:org.kde.dolphin.desktop,applications:@NAVEGADOR@,applications:org.kde.discover.desktop,applications:@AJUSTES@</default>
     </entry>
+    <!-- Solo para diagnóstico (comando borealis-prueba). 0 normal · 1 tarjeta que no recibe el ratón ·
+         2 tarjeta como menú emergente · 3 sin imagen en vivo (solo iconos) -->
+    <entry name="pruebaMini" type="Int"><default>0</default></entry>
   </group>
 </kcfg>
