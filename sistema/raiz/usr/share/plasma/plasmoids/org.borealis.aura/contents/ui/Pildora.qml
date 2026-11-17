@@ -1,8 +1,9 @@
 /*
- * Borealis OS · La píldora de Aura (ficha os-aura v2 § 2 a § 6, § 11 y § 12).
+ * Borealis OS · La píldora de Aura (ficha os-aura v2 § 2 a § 7, § 11 y § 12).
  * La píldora nunca se transforma en otra cosa: cambia lo que dice ("la línea pasa").
- *   Escalón 1 · Reposo: hora · (avisos sin ver) · fecha
+ *   Escalón 1 · Un canal de la perilla: reposo · música · descarga · una app con avisos sin ver
  *   Escalón 2 · Línea: icono de la app · quién o qué (negrita) · mensaje con "…"
+ * La rueda del ratón gira la perilla; los puntos de la derecha dicen en qué canal estás.
  * En el escritorio: tamaño fijo 470 × 52 (Compacto 400 × 40); lo que no cabe se corta con "…".
  * En la Barra: alto 46 (Compacto 38); el ancho cambia según lo que muestra (línea: máx. 420).
  */
@@ -23,21 +24,55 @@ Item {
     readonly property int relleno: enBarra ? 14 : (compacto ? 16 : 24)
     readonly property int tamanoHora: enBarra ? 17 : (compacto ? 16 : 22)
     readonly property int tamanoTexto: enBarra ? 14 : (compacto ? 13 : 16)
-    // Qué dice ahora: saludo · línea de un aviso · reposo
+    readonly property int tamanoBoton: Math.min(32, alto - 14)
+    // Qué dice ahora: saludo · línea de un aviso · el canal de la perilla
     readonly property string capa: aura.atiende && aura.saludo !== "" ? "saludo"
                                  : aura.atiende && aura.linea ? "linea"
-                                 : "reposo"
+                                 : aura.canal.startsWith("app:") ? "app"
+                                 : aura.canal
+    readonly property var app: aura.appDelCanal(aura.canal)
+    // Los puntos de la perilla: solo con 2 canales o más y cuando no pasa una línea
+    readonly property bool conPerilla: !vertical && aura.canales.length > 1
+                                       && (capa === "reposo" || capa === "musica" || capa === "descarga" || capa === "app")
+    readonly property int espacioPerilla: conPerilla ? (enBarra ? 24 : 30) : relleno
+
     // Ancho natural de la línea (sin recortar), para la Aura de la Barra
     readonly property real anchoLinea: 24 + 9 + quien.implicitWidth
                                        + (mensaje.text !== "" ? 9 + mensaje.implicitWidth : 0)
     onCapaChanged: console.warn("AuraBorealis " + (enBarra ? "[barra]" : "[arriba]") + " la píldora dice: " + capa
-                                + " visible=" + visible + " opacidad=" + opacity + " ancho=" + width)
-    readonly property real anchoEnBarra: capa === "linea" ? Math.min(420, anchoLinea + relleno * 2)
-                                       : capa === "saludo" ? textoSaludo.implicitWidth + relleno * 2
-                                       : filaReposo.implicitWidth + relleno * 2
+                                + " canal=" + aura.canal + " ancho=" + width)
+    readonly property real anchoContenido: capa === "linea" ? Math.min(420 - relleno * 2, anchoLinea)
+                                         : capa === "saludo" ? textoSaludo.implicitWidth
+                                         : capa === "musica" ? filaMusica.implicitWidth
+                                         : capa === "descarga" ? filaDescarga.implicitWidth
+                                         : capa === "app" ? filaApp.implicitWidth
+                                         : filaReposo.implicitWidth
+    readonly property real anchoEnBarra: relleno + anchoContenido + espacioPerilla
 
     width: vertical ? 46 : enBarra ? anchoEnBarra : (compacto ? 400 : 470)
     height: vertical ? columna.implicitHeight + 20 : alto
+
+    // Aura nunca toma el foco: solo ratón. Pasar el ratón detiene el tiempo del aviso.
+    // (Va primero para que los controles de música queden encima y reciban su clic.)
+    MouseArea {
+        id: area
+        anchors.fill: parent
+        onClicked: pildora.clic()
+    }
+    HoverHandler {
+        id: encima
+        onHoveredChanged: pildora.aura.ratonEnAura = hovered
+    }
+    // La rueda gira la perilla (abajo: siguiente canal; arriba: el anterior)
+    WheelHandler {
+        acceptedDevices: PointerDevice.Mouse | PointerDevice.TouchPad
+        onWheel: event => {
+            const d = event.angleDelta.y !== 0 ? event.angleDelta.y : event.angleDelta.x
+            if (Math.abs(d) < 15)
+                return
+            pildora.aura.girar(d < 0 ? 1 : -1)
+        }
+    }
 
     // --- Fondo ---------------------------------------------------------------------------
     Rectangle {
@@ -48,7 +83,7 @@ Item {
              : Qt.rgba(23 / 255, 21 / 255, 25 / 255, 0.55)
         border.width: 1
         border.color: pildora.aura.noMolestar ? "#b79cfe"
-                    : area.containsMouse ? Qt.rgba(1, 1, 1, 0.22)
+                    : encima.hovered ? Qt.rgba(1, 1, 1, 0.22)
                     : Qt.rgba(1, 1, 1, 0.14)
     }
 
@@ -96,7 +131,64 @@ Item {
         color: "white"
         anchors.verticalCenter: parent ? parent.verticalCenter : undefined
     }
-    // Una capa de la píldora: entra desde abajo y se va hacia arriba (260 ms, curva de entrada)
+    // Caja de 24 para el icono de una app (tal como viene) o un símbolo propio
+    component CajaIcono: Rectangle {
+        id: caja
+        property string icono: ""
+        property string camino: ""
+        property color fondo: Qt.rgba(1, 1, 1, 0.09)
+        anchors.verticalCenter: parent ? parent.verticalCenter : undefined
+        width: 24
+        height: 24
+        radius: 7
+        color: caja.camino !== "" ? Qt.rgba(1, 1, 1, 0.12) : caja.fondo
+        Kirigami.Icon {
+            visible: caja.icono !== "" && caja.camino === ""
+            anchors.centerIn: parent
+            width: 20
+            height: 20
+            source: caja.icono
+        }
+        Icono {
+            visible: caja.icono === "" || caja.camino !== ""
+            anchors.centerIn: parent
+            tamano: 15
+            camino: caja.camino !== "" ? caja.camino
+                  : "M6 9a6 6 0 0 1 12 0c0 5 2 6.5 2 6.5H4S6 14 6 9z M10 19a2 2 0 0 0 4 0"
+        }
+    }
+    // Botón redondo de la música (anterior · pausa · siguiente)
+    component BotonMusica: Item {
+        id: boton
+        property string camino
+        property string nombre
+        property string accion
+        width: pildora.tamanoBoton
+        height: width
+        anchors.verticalCenter: parent ? parent.verticalCenter : undefined
+        Accessible.role: Accessible.Button
+        Accessible.name: nombre
+        Accessible.onPressAction: pildora.aura.musica(accion)
+        Rectangle {
+            anchors.fill: parent
+            radius: width / 2
+            color: zonaBoton.containsMouse ? Qt.rgba(1, 1, 1, 0.18) : Qt.rgba(1, 1, 1, 0.08)
+        }
+        Icono {
+            anchors.centerIn: parent
+            tamano: 14
+            relleno: true
+            camino: boton.camino
+        }
+        MouseArea {
+            id: zonaBoton
+            anchors.fill: parent
+            hoverEnabled: true
+            onClicked: pildora.aura.musica(boton.accion)
+        }
+    }
+    // Una capa de la píldora: lo nuevo entra desde abajo y lo de antes se va hacia arriba
+    // (o al revés si la perilla gira hacia atrás). 260 ms, curva de entrada.
     component Capa: Item {
         id: unaCapa
         property bool activa: false
@@ -109,12 +201,14 @@ Item {
         onActivaChanged: {
             if (sinMovimiento)
                 return
+            const dir = pildora.aura.direccion
             if (activa) {
                 salir.stop()
-                y = height
+                y = dir * height
                 entrar.start()
             } else {
                 entrar.stop()
+                salir.to = -dir * height
                 salir.start()
             }
         }
@@ -126,7 +220,7 @@ Item {
         }
         NumberAnimation {
             id: salir
-            target: unaCapa; property: "y"; to: -unaCapa.height; duration: 260
+            target: unaCapa; property: "y"; duration: 260
             easing.type: Easing.BezierSpline; easing.bezierCurve: [0.22, 1, 0.36, 1, 1, 1]
         }
     }
@@ -137,10 +231,10 @@ Item {
         visible: !pildora.vertical
         anchors.fill: parent
         anchors.leftMargin: pildora.relleno
-        anchors.rightMargin: pildora.relleno
+        anchors.rightMargin: pildora.espacioPerilla
         clip: true
 
-        // Escalón 1 · Reposo
+        // Canal reposo
         Capa {
             activa: pildora.capa === "reposo"
             sinMovimiento: pildora.aura.sinMovimiento
@@ -203,6 +297,162 @@ Item {
             }
         }
 
+        // Canal música: barras · título · artista + "1:36 / 6:52" · línea de reproducción · controles
+        Capa {
+            activa: pildora.capa === "musica"
+            sinMovimiento: pildora.aura.sinMovimiento
+            Row {
+                id: filaMusica
+                anchors.verticalCenter: parent.verticalCenter
+                spacing: 11
+                readonly property real anchoBloque: pildora.enBarra ? 230
+                    : contenido.width - barrasMusica.width - controles.width - 11 - 12
+
+                Barras {
+                    id: barrasMusica
+                    anchors.verticalCenter: parent.verticalCenter
+                    moviendo: pildora.aura.suena && !pildora.aura.sinMovimiento
+                }
+                Column {
+                    anchors.verticalCenter: parent.verticalCenter
+                    width: filaMusica.anchoBloque
+                    spacing: 5
+                    Item {
+                        width: parent.width
+                        height: tituloMusica.implicitHeight
+                        Text {
+                            id: tituloMusica
+                            anchors.left: parent.left
+                            anchors.right: tiempoMusica.left
+                            anchors.rightMargin: 10
+                            elide: Text.ElideRight
+                            textFormat: Text.StyledText
+                            text: "<font color=\"#ffffff\"><b>" + escapar(pildora.aura.cancion) + "</b></font>"
+                                  + (pildora.aura.artista ? " · " + escapar(pildora.aura.artista) : "")
+                            font.family: "Montserrat"
+                            font.pixelSize: pildora.enBarra ? 13 : 14
+                            font.weight: Font.Medium
+                            color: Qt.rgba(1, 1, 1, 0.82)
+                            function escapar(t) {
+                                return String(t || "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;")
+                            }
+                        }
+                        Text {
+                            id: tiempoMusica
+                            anchors.right: parent.right
+                            anchors.baseline: tituloMusica.baseline
+                            visible: pildora.aura.duracion > 0
+                            text: pildora.aura.minutos(pildora.aura.posicion) + " / " + pildora.aura.minutos(pildora.aura.duracion)
+                            font.family: "Montserrat"
+                            font.features: { "tnum": 1 }
+                            font.pixelSize: 11
+                            font.weight: Font.DemiBold
+                            color: Qt.rgba(1, 1, 1, 0.6)
+                        }
+                    }
+                    // Línea de reproducción: 3 px, riel 16 % y el degradado
+                    Rectangle {
+                        width: parent.width
+                        height: 3
+                        radius: 2
+                        color: Qt.rgba(1, 1, 1, 0.16)
+                        Rectangle {
+                            width: pildora.aura.duracion > 0 ? parent.width * pildora.aura.posicion / pildora.aura.duracion : 0
+                            height: parent.height
+                            radius: 2
+                            gradient: Gradient {
+                                orientation: Gradient.Horizontal
+                                GradientStop { position: 0; color: "#b79cfe" }
+                                GradientStop { position: 0.5; color: "#e99794" }
+                                GradientStop { position: 1; color: "#fe9565" }
+                            }
+                        }
+                    }
+                }
+                Row {
+                    id: controles
+                    anchors.verticalCenter: parent.verticalCenter
+                    spacing: 6
+                    leftPadding: 1
+                    BotonMusica {
+                        nombre: "Anterior"
+                        accion: "anterior"
+                        camino: "M18 6.4v11.2a.8.8 0 0 1-1.2.7l-8.4-5.6a.8.8 0 0 1 0-1.4l8.4-5.6a.8.8 0 0 1 1.2.7z M5.6 6h1.8v12H5.6z"
+                    }
+                    BotonMusica {
+                        nombre: pildora.aura.suena ? "Pausar" : "Reproducir"
+                        accion: "pausa"
+                        camino: pildora.aura.suena ? "M8 5.5h2.4v13H8zM13.6 5.5H16v13h-2.4z" : "M8 5.4v13.2l10.5-6.6z"
+                    }
+                    BotonMusica {
+                        nombre: "Siguiente"
+                        accion: "siguiente"
+                        camino: "M6 6.4v11.2a.8.8 0 0 0 1.2.7l8.4-5.6a.8.8 0 0 0 0-1.4L7.2 5.7A.8.8 0 0 0 6 6.4z M16.6 6h1.8v12h-1.8z"
+                    }
+                }
+            }
+        }
+
+        // Canal descarga: "Descargando · nombre · 62 % · quedan 4 min" (el borde se llena)
+        Capa {
+            activa: pildora.capa === "descarga"
+            sinMovimiento: pildora.aura.sinMovimiento
+            Row {
+                id: filaDescarga
+                anchors.verticalCenter: parent.verticalCenter
+                width: pildora.enBarra ? implicitWidth : parent.width
+                spacing: 9
+                readonly property var d: pildora.aura.descarga || ({ nombre: "", porcentaje: 0, queda: "" })
+                CajaIcono { camino: "M12 3.5v10.5M7.5 9.5L12 14l4.5-4.5M5 19.5h14" }
+                Texto {
+                    id: tituloDescarga
+                    text: "Descargando"
+                    font.pixelSize: 15
+                    font.weight: Font.Bold
+                }
+                Texto {
+                    text: filaDescarga.d.nombre + " · " + filaDescarga.d.porcentaje + " %"
+                          + (filaDescarga.d.queda ? " · " + filaDescarga.d.queda : "")
+                    font.pixelSize: 14
+                    font.weight: Font.Medium
+                    color: Qt.rgba(1, 1, 1, 0.82)
+                    elide: Text.ElideLeft
+                    width: pildora.enBarra ? Math.min(implicitWidth, 330)
+                                           : Math.max(0, Math.min(implicitWidth, filaDescarga.width - 24 - tituloDescarga.width - 18))
+                }
+            }
+        }
+
+        // Canal de una app: sus avisos sin ver ("Correo · 3 nuevos" · el último)
+        Capa {
+            activa: pildora.capa === "app"
+            sinMovimiento: pildora.aura.sinMovimiento
+            Row {
+                id: filaApp
+                anchors.verticalCenter: parent.verticalCenter
+                width: pildora.enBarra ? implicitWidth : parent.width
+                spacing: 9
+                readonly property var a: pildora.app || ({ nombre: "", icono: "", cuantos: 0, ultimo: "" })
+                CajaIcono { icono: filaApp.a.icono }
+                Texto {
+                    id: tituloApp
+                    text: filaApp.a.nombre + (filaApp.a.cuantos > 1 ? " · " + filaApp.a.cuantos + " nuevos" : "")
+                    font.pixelSize: 15
+                    font.weight: Font.Bold
+                }
+                Texto {
+                    text: filaApp.a.ultimo
+                    font.pixelSize: 14
+                    font.weight: Font.Medium
+                    color: Qt.rgba(1, 1, 1, 0.82)
+                    elide: Text.ElideRight
+                    textFormat: Text.PlainText
+                    width: pildora.enBarra ? Math.min(implicitWidth, 200)
+                                           : Math.max(0, Math.min(implicitWidth, filaApp.width - 24 - tituloApp.width - 18))
+                }
+            }
+        }
+
         // Escalón 2 · Línea: icono · quién o qué · mensaje
         Capa {
             activa: pildora.capa === "linea"
@@ -212,29 +462,12 @@ Item {
                 anchors.verticalCenter: parent.verticalCenter
                 width: parent.width
                 spacing: 9
-                readonly property var linea: pildora.aura.linea || ({ quien: "", mensaje: "", icono: "" })
+                readonly property var linea: pildora.aura.linea || ({ quien: "", mensaje: "", icono: "", camino: "" })
 
-                // Icono de la app, tal como viene; sin app: icono neutro
-                Rectangle {
+                CajaIcono {
                     id: cajaIcono
-                    anchors.verticalCenter: parent.verticalCenter
-                    width: 24
-                    height: 24
-                    radius: 7
-                    color: Qt.rgba(1, 1, 1, 0.09)
-                    Kirigami.Icon {
-                        visible: filaLinea.linea.icono !== ""
-                        anchors.centerIn: parent
-                        width: 20
-                        height: 20
-                        source: filaLinea.linea.icono
-                    }
-                    Icono {
-                        visible: filaLinea.linea.icono === ""
-                        anchors.centerIn: parent
-                        tamano: 15
-                        camino: "M6 9a6 6 0 0 1 12 0c0 5 2 6.5 2 6.5H4S6 14 6 9z M10 19a2 2 0 0 0 4 0"
-                    }
+                    icono: filaLinea.linea.icono || ""
+                    camino: filaLinea.linea.camino || ""
                 }
                 Texto {
                     id: quien
@@ -276,6 +509,30 @@ Item {
         }
     }
 
+    // --- Los puntos de la perilla: el actual largo al 100 %, vecinos 55 %, luego 30 %, extremos 18 %
+    Column {
+        visible: pildora.conPerilla
+        anchors.right: parent.right
+        anchors.rightMargin: pildora.enBarra ? 11 : 15
+        anchors.verticalCenter: parent.verticalCenter
+        spacing: 3
+        Repeater {
+            model: pildora.aura.canales
+            Rectangle {
+                required property int index
+                required property string modelData
+                readonly property int distancia: Math.abs(index - Math.max(0, pildora.aura.canales.indexOf(pildora.aura.canal)))
+                width: 4
+                height: distancia === 0 ? 10 : 4
+                radius: 2
+                color: "white"
+                opacity: distancia === 0 ? 1 : distancia === 1 ? 0.55 : distancia === 2 ? 0.3 : 0.18
+                Behavior on height { NumberAnimation { duration: 200 } }
+                Behavior on opacity { NumberAnimation { duration: 200 } }
+            }
+        }
+    }
+
     // --- Vertical (Barra a la izquierda o a la derecha): hora en dos líneas y fecha ---------
     Column {
         id: columna
@@ -301,14 +558,5 @@ Item {
             font.weight: Font.Medium
             color: Qt.rgba(1, 1, 1, 0.74)
         }
-    }
-
-    // Aura nunca toma el foco: solo ratón. Pasar el ratón detiene el tiempo del aviso.
-    MouseArea {
-        id: area
-        anchors.fill: parent
-        hoverEnabled: true
-        onContainsMouseChanged: pildora.aura.ratonEnAura = containsMouse
-        onClicked: pildora.clic()
     }
 }

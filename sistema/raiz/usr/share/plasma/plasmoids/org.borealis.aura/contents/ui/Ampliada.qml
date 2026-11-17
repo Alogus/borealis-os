@@ -2,7 +2,8 @@
  * Borealis OS · Aura ampliada (ficha os-aura § 4).
  * Crece desde la píldora hasta 520 × 604 (520 ms, curva de entrada). Arriba: anclada a la
  * esquina superior izquierda de Aura. En la Barra: hacia arriba, anclada a su esquina
- * inferior derecha, 12 px por encima de la Barra. Detrás, el escritorio entra en Enfoque.
+ * inferior derecha, 12 px por encima de la Barra. Detrás, el escritorio entra en Enfoque
+ * (la Barra no: queda afuera de la ventana y sigue funcionando).
  */
 import QtQuick
 import org.kde.kirigami as Kirigami
@@ -50,9 +51,9 @@ Item {
     Keys.onEscapePressed: cerrar()
 
     // --- Enfoque: velo rgba(23,21,25,0.6) sobre el escritorio ---------------------------
-    // La Barra no entra en Enfoque (decisión de Andrés, 2026-11-17): el velo se detiene
-    // encima de ella y se desvanece en 32 px para que no quede un corte duro.
-    property int zonaBarra: 72
+    // La Barra no entra en Enfoque (decisión de Andrés, 2026-11-17): la ventana ya termina
+    // encima de ella; el velo se desvanece en los últimos 32 px para que no quede un corte duro.
+    property int zonaBarra: 0
     readonly property color colorVelo: Qt.rgba(23 / 255, 21 / 255, 25 / 255, 0.6)
     Item {
         anchors.fill: parent
@@ -78,7 +79,7 @@ Item {
         }
         MouseArea {
             anchors.fill: parent
-            onClicked: amp.cerrar()      // clic fuera cierra (también sobre la Barra, por ahora)
+            onClicked: amp.cerrar()      // clic fuera cierra
         }
     }
 

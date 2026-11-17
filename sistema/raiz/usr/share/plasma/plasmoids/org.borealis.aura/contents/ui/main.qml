@@ -4,7 +4,9 @@
  * Una sola pieza que vive en dos lugares: en el escritorio (arriba a la izquierda, tamaño fijo)
  * y en la Barra (solo cuando una ventana tapa la de arriba).
  * Entrega 1: Servicio Aura (recibe los avisos y lleva la fila de espera) + escalones 1 y 2
- * (reposo y línea). Se conserva de la v1: viaje a la Barra, ampliada, No molestar, aro de progreso.
+ * (reposo y línea). Entrega 2: perilla de canales (reposo · música · descarga · una por app con
+ * avisos sin ver), canales de música y descarga. Se conserva de la v1: viaje a la Barra,
+ * ampliada, No molestar, aro de progreso.
  */
 import QtQuick
 import QtQuick.Layouts
@@ -14,7 +16,7 @@ import org.kde.kirigami as Kirigami
 import org.kde.coreaddons as KCoreAddons
 import org.kde.notificationmanager as NotificationManager
 import org.kde.taskmanager as TaskManager
-import org.kde.plasma.private.kicker as Kicker
+import org.kde.layershell as LayerShell
 import org.kde.plasma.private.mpris as Mpris
 
 PlasmoidItem {
@@ -181,10 +183,11 @@ PlasmoidItem {
                 linea = { quien: primero.app, mensaje: mismos.length + " mensajes nuevos", icono: primero.icono }
                 fila = pendientes.filter(a => a.app !== primero.app)
             } else {
-                linea = { quien: primero.quien, mensaje: primero.mensaje, icono: primero.icono }
+                linea = { quien: primero.quien, mensaje: primero.mensaje, icono: primero.icono, camino: primero.camino || "" }
                 fila = pendientes.slice(1)
             }
         }
+        direccion = 1          // el aviso rueda hasta Aura (entra desde abajo)
         tiempoRestante = 1
         cuenta.restart()
         anotar("muestra la línea: " + linea.quien + " · " + linea.mensaje + " (tiempo " + tiempoAviso + " ms, corriendo=" + cuenta.running + ")")
@@ -195,6 +198,7 @@ PlasmoidItem {
         if (!linea)
             return
         cuenta.stop()
+        direccion = -1         // y rueda de vuelta al canal donde estaba la persona
         linea = null
         tiempoRestante = 0
         brillo()
@@ -277,6 +281,62 @@ PlasmoidItem {
     }
     readonly property var modeloAvisos: avisos
 
+    // Avisos sin ver agrupados por app (un canal de la perilla por cada una), el más reciente primero
+    property var appsSinVer: []
+    function contarSinVer() {
+        const grupos = {}
+        const orden = []
+        const visto = avisos.lastRead
+        for (let i = 0; i < avisos.rowCount(); i++) {
+            const idx = avisos.index(i, 0)
+            if (avisos.data(idx, NotificationManager.Notifications.ReadRole) === true)
+                continue
+            const cuando = avisos.data(idx, NotificationManager.Notifications.UpdatedRole)
+                        || avisos.data(idx, NotificationManager.Notifications.CreatedRole)
+            if (visto && !isNaN(visto) && cuando && cuando <= visto)
+                continue
+            const n = String(avisos.data(idx, NotificationManager.Notifications.ApplicationNameRole) || "").trim()
+            const app = nombresTecnicos.indexOf(n.toLowerCase()) === -1 ? n : ""
+            const resumen = textoLimpio(avisos.data(idx, NotificationManager.Notifications.SummaryRole))
+            const cuerpo = textoLimpio(avisos.data(idx, NotificationManager.Notifications.BodyRole))
+            if (!grupos[app]) {
+                grupos[app] = {
+                    clave: app,
+                    nombre: app || "Avisos",
+                    icono: String(avisos.data(idx, NotificationManager.Notifications.ApplicationIconNameRole) || ""),
+                    cuantos: 0,
+                    ultimo: cuerpo !== "" ? resumen + " · " + cuerpo : resumen,
+                    cuando: cuando
+                }
+                orden.push(app)
+            }
+            grupos[app].cuantos++
+            if (cuando > grupos[app].cuando) {
+                grupos[app].cuando = cuando
+                grupos[app].ultimo = cuerpo !== "" ? resumen + " · " + cuerpo : resumen
+            }
+        }
+        appsSinVer = orden.map(k => grupos[k]).sort((a, b) => b.cuando - a.cuando)
+    }
+    Timer { id: recontar; interval: 150; onTriggered: raiz.contarSinVer() }
+    Connections {
+        target: avisos
+        function onRowsInserted() { recontar.restart() }
+        function onRowsRemoved() { recontar.restart() }
+        function onDataChanged() { recontar.restart() }
+        function onModelReset() { recontar.restart() }
+    }
+    onSinVerChanged: recontar.restart()
+    function appDelCanal(c) {
+        if (!c.startsWith("app:"))
+            return null
+        const clave = c.substring(4)
+        for (const a of appsSinVer)
+            if (a.clave === clave)
+                return a
+        return null
+    }
+
     function abrirAviso(fila) {
         const idx = avisos.index(fila, 0)
         avisos.invokeDefaultAction(idx, NotificationManager.Notifications.Close)
@@ -304,6 +364,27 @@ PlasmoidItem {
     readonly property bool hayMusica: !!reproductor && cancion !== ""
         && reproductor.playbackStatus !== Mpris.PlaybackStatus.Stopped
     readonly property string queSuena: artista ? cancion + " · " + artista : cancion
+    // Tiempo: "1:36 / 6:52" (Mpris da microsegundos)
+    readonly property real duracion: reproductor ? (reproductor.length || 0) / 1e6 : 0
+    readonly property real posicion: reproductor ? Math.min(duracion, (reproductor.position || 0) / 1e6) : 0
+    function minutos(seg) {
+        const t = Math.max(0, Math.floor(seg))
+        return Math.floor(t / 60) + ":" + String(t % 60).padStart(2, "0")
+    }
+    Timer {
+        interval: 1000
+        repeat: true
+        running: raiz.suena && raiz.canal === "musica"
+        onTriggered: if (raiz.reproductor && typeof raiz.reproductor.updatePosition === "function")
+                         raiz.reproductor.updatePosition()
+    }
+    function musica(accion) {
+        if (!reproductor)
+            return
+        if (accion === "anterior") reproductor.Previous()
+        else if (accion === "siguiente") reproductor.Next()
+        else reproductor.PlayPause()
+    }
 
     // --- Tareas en curso (las que informan su progreso a KDE) --------------------------------
     NotificationManager.Notifications {
@@ -317,6 +398,105 @@ PlasmoidItem {
     readonly property var modeloTareas: trabajos
     readonly property int tareasActivas: trabajos.activeJobsCount
     readonly property real progreso: trabajos.jobsPercentage / 100
+
+    // Canal de descarga: "Descargando · nombre · 62 % · quedan 4 min". Al terminar, una línea.
+    property var descarga: null
+    property var seguimiento: ({})
+    function nombreDe(texto) {
+        const t = String(texto || "").replace(/\/+$/, "")
+        return decodeURIComponent(t.substring(t.lastIndexOf("/") + 1))
+    }
+    function duracionTexto(seg) {
+        seg = Math.max(1, Math.round(seg))
+        return seg < 60 ? seg + " s" : Math.round(seg / 60) + " min"
+    }
+    function revisarDescargas() {
+        let actual = null
+        for (let i = 0; i < trabajos.rowCount(); i++) {
+            const idx = trabajos.index(i, 0)
+            const id = trabajos.data(idx, NotificationManager.Notifications.IdRole)
+            const estado = trabajos.data(idx, NotificationManager.Notifications.JobStateRole)
+            const j = trabajos.data(idx, NotificationManager.Notifications.JobDetailsRole)
+            const resumen = textoLimpio(trabajos.data(idx, NotificationManager.Notifications.SummaryRole))
+            let nombre = ""
+            if (j)
+                nombre = nombreDe(j.destUrl ? j.destUrl.toString() : "") || nombreDe(j.descriptionValue2) || nombreDe(j.descriptionValue1)
+            nombre = nombre || resumen || "Tarea"
+            if (estado === NotificationManager.Notifications.JobStateRunning
+                    || estado === NotificationManager.Notifications.JobStateSuspended) {
+                if (!seguimiento[id])
+                    seguimiento[id] = { nombre: nombre, inicio: Date.now() }
+                seguimiento[id].nombre = nombre
+                if (!actual) {
+                    const pct = Math.round(trabajos.data(idx, NotificationManager.Notifications.PercentageRole) || 0)
+                    let queda = ""
+                    if (j && j.speed > 0 && j.totalBytes > 0)
+                        queda = "quedan " + duracionTexto((j.totalBytes - j.processedBytes) / j.speed)
+                    actual = { nombre: nombre, porcentaje: pct, queda: queda }
+                }
+            } else if (seguimiento[id]) {
+                const s = seguimiento[id]
+                delete seguimiento[id]
+                if (!trabajos.data(idx, NotificationManager.Notifications.JobErrorRole) && atiende && !noMolestar) {
+                    fila = fila.concat([{ app: "", quien: "Descarga terminada",
+                                          mensaje: s.nombre + " · tardó " + duracionTexto((Date.now() - s.inicio) / 1000),
+                                          icono: "", camino: "M12 3.5v10.5M7.5 9.5L12 14l4.5-4.5M5 19.5h14" }])
+                    juntar.restart()
+                }
+            }
+        }
+        descarga = actual
+    }
+    Timer {
+        interval: 1000
+        repeat: true
+        running: raiz.tareasActivas > 0 || Object.keys(raiz.seguimiento).length > 0
+        triggeredOnStart: true
+        onTriggered: raiz.revisarDescargas()
+    }
+    Connections {
+        target: trabajos
+        function onRowsInserted() { Qt.callLater(raiz.revisarDescargas) }
+        function onDataChanged() { Qt.callLater(raiz.revisarDescargas) }
+    }
+
+    // --- La perilla: un canal a la vez -------------------------------------------------------
+    // "reposo" · "musica" · "descarga" · "app:<nombre>". La rueda del ratón gira entre ellos.
+    property string canal: "reposo"
+    // 1: lo nuevo entra desde abajo · -1: desde arriba
+    property int direccion: 1
+    readonly property var canales: {
+        const c = ["reposo"]
+        if (hayMusica) c.push("musica")
+        if (descarga) c.push("descarga")
+        for (const a of appsSinVer) c.push("app:" + a.clave)
+        return c
+    }
+    function irA(c, dir) {
+        if (c === canal)
+            return
+        direccion = dir
+        canal = c
+    }
+    property double ultimoGiro: 0
+    function girar(paso) {
+        if (linea || saludo !== "")
+            return
+        const ahoraMs = Date.now()
+        if (ahoraMs - ultimoGiro < 350)
+            return
+        const i = Math.max(0, canales.indexOf(canal))
+        const j = i + paso
+        if (j < 0 || j >= canales.length)
+            return
+        ultimoGiro = ahoraMs
+        irA(canales[j], paso)
+    }
+    // Si el canal deja de existir (la música para, la descarga termina), Aura vuelve a reposo
+    onCanalesChanged: if (canales.indexOf(canal) === -1) irA("reposo", -1)
+    // Lo que empieza hace rodar a Aura a su canal
+    onHayMusicaChanged: if (hayMusica) irA("musica", 1)
+    onDescargaChanged: if (descarga && canal !== "descarga" && canal !== "musica") irA("descarga", 1)
 
     // --- ¿Una ventana tapa la Aura de arriba? Entonces Aura baja a la Barra -----------------
     TaskManager.VirtualDesktopInfo { id: escritorios }
@@ -370,12 +550,10 @@ PlasmoidItem {
         const p = pildora.mapToGlobal(0, 0)
         ampliada.desde = Qt.rect(p.x - g.x, p.y - g.y, pildora.width, pildora.height)
         ampliada.haciaArriba = enBarra
-        // Franja de la Barra (alto + separación de la Barra flotante): ahí no va el velo
-        ampliada.zonaBarra = (compacto ? 52 : 64) + 8
         if (linea)
             terminarLinea()
         fila = []
-        ventanaAmpliada.toggle()
+        ventanaAmpliada.visible = true
         ampliada.abrir()
         marcarVistos()
     }
@@ -385,16 +563,35 @@ PlasmoidItem {
         function onActivated() { raiz.alternarAmpliada() }
     }
 
-    Kicker.DashboardWindow {
+    // La ventana de la ampliada ocupa la pantalla menos la Barra (layer-shell, sin cruzar las
+    // zonas reservadas): la Barra queda afuera, sin velo y funcionando. Si se abre una app
+    // desde la Barra, esta ventana deja de estar activa y Aura se cierra.
+    Window {
         id: ventanaAmpliada
-        visualParent: raiz
-        backgroundColor: "transparent"
-        keyEventProxy: ampliada
-        onKeyEscapePressed: ampliada.cerrar()
-        mainItem: Ampliada {
+        visible: false
+        color: "transparent"
+        flags: Qt.FramelessWindowHint
+        LayerShell.Window.scope: "borealis-aura"
+        LayerShell.Window.layer: LayerShell.Window.LayerTop
+        LayerShell.Window.anchors: LayerShell.Window.AnchorTop | LayerShell.Window.AnchorBottom
+                                   | LayerShell.Window.AnchorLeft | LayerShell.Window.AnchorRight
+        LayerShell.Window.exclusionZone: 0
+        LayerShell.Window.keyboardInteractivity: LayerShell.Window.KeyboardInteractivityOnDemand
+        LayerShell.Window.activateOnShow: true
+        property bool estuvoActiva: false
+        onVisibleChanged: estuvoActiva = false
+        onActiveChanged: {
+            if (active)
+                estuvoActiva = true
+            else if (visible && estuvoActiva)
+                ampliada.cerrar()
+        }
+
+        Ampliada {
             id: ampliada
+            anchors.fill: parent
             aura: raiz
-            onCerrada: if (ventanaAmpliada.visible) ventanaAmpliada.toggle()
+            onCerrada: ventanaAmpliada.visible = false
         }
     }
 
