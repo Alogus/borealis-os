@@ -496,7 +496,15 @@ PlasmoidItem {
     onCanalesChanged: if (canales.indexOf(canal) === -1) irA("reposo", -1)
     // Lo que empieza hace rodar a Aura a su canal
     onHayMusicaChanged: if (hayMusica) irA("musica", 1)
-    onDescargaChanged: if (descarga && canal !== "descarga" && canal !== "musica") irA("descarga", 1)
+    // (La descarga empieza cuando aparece; mientras avanza, Aura no vuelve a rodar si la persona giró.)
+    property bool habiaDescarga: false
+    onDescargaChanged: {
+        if (descarga && !habiaDescarga) {
+            anotar("empezó una tarea: " + descarga.nombre)
+            irA("descarga", 1)
+        }
+        habiaDescarga = !!descarga
+    }
 
     // --- ¿Una ventana tapa la Aura de arriba? Entonces Aura baja a la Barra -----------------
     TaskManager.VirtualDesktopInfo { id: escritorios }
