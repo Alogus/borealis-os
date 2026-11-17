@@ -89,6 +89,19 @@ PlasmoidItem {
         sortOrder: Qt.AscendingOrder
         onCountChanged: if (count > 0) raiz.recibir()
     }
+    // En esta versión de Plasma la cantidad no siempre avisa cuando llega uno nuevo (solo al
+    // refrescar la lista, por ejemplo con un clic). Se escucha también la llegada de filas y,
+    // como respaldo, se revisa cada medio segundo.
+    Connections {
+        target: entrantes
+        function onRowsInserted() { Qt.callLater(raiz.recibir) }
+    }
+    Timer {
+        interval: 500
+        running: true
+        repeat: true
+        onTriggered: if (entrantes.rowCount() > 0) raiz.recibir()
+    }
 
     // La fila de espera: copia de cada aviso que llegó y todavía no se ha mostrado
     property var fila: []
@@ -110,7 +123,8 @@ PlasmoidItem {
     function anotar(texto) { console.warn("AuraBorealis " + (enBarra ? "[barra] " : "[arriba] ") + texto) }
     function recibir() {
         const nuevos = []
-        for (let i = 0; i < entrantes.count; i++) {
+        const total = entrantes.rowCount()
+        for (let i = 0; i < total; i++) {
             const id = dato(i, NotificationManager.Notifications.IdRole)
             if (yaCopiados[id])
                 continue
@@ -127,8 +141,10 @@ PlasmoidItem {
                            || dato(i, NotificationManager.Notifications.IconNameRole) || "")
             })
         }
+        if (nuevos.length === 0)
+            return
         Qt.callLater(raiz.pasarALaLista)
-        anotar("recibir: en el modelo=" + entrantes.count + " nuevos=" + nuevos.length + " atiende=" + atiende
+        anotar("recibir: en el modelo=" + total + " nuevos=" + nuevos.length + " atiende=" + atiende
                + " tapada=" + tapada + " noMolestar=" + noMolestar + " sinVer=" + sinVer)
         // Solo la Aura que está a la vista los muestra. En No molestar no sale ninguna línea.
         if (!atiende || noMolestar || nuevos.length === 0)
@@ -137,7 +153,7 @@ PlasmoidItem {
         Qt.callLater(raiz.revisarFila)
     }
     function pasarALaLista() {
-        for (let i = entrantes.count - 1; i >= 0; i--)
+        for (let i = entrantes.rowCount() - 1; i >= 0; i--)
             entrantes.expire(entrantes.index(i, 0))
     }
 
