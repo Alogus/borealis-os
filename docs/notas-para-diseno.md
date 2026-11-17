@@ -157,3 +157,12 @@ Pendientes de la Barra incluidos aquí: se le informa a Plasma dónde está cada
 - ⚠️ **El borde empezaba arriba al centro**; ahora empieza arriba a la izquierda después de la curva y se vacía desde ahí, como en el prototipo.
 - ⚠️ **Minimizar hacia la Barra sigue sin verse** aunque ya se informa dónde está cada icono. Pendiente de investigar (puede ser el efecto de KWin en la máquina virtual).
 - ⚠️ **Prueba 2026-11-17:** las ventanitas de Plasma ya no salen ✅, pero **la línea no aparecía al llegar el aviso**, solo después de un clic en Aura. Medido: el procesador estaba libre (no es lentitud de la máquina virtual); Plasma no avisaba a Aura que había un aviso nuevo hasta refrescar la lista. Corregido: Aura escucha la llegada de cada aviso y revisa cada medio segundo como respaldo.
+
+## 2026-11-17 · Pregunta de Andrés: ¿dejar de depender de Plasma?
+Plasma es dos cosas: **el motor** (gestor de ventanas KWin, pantallas, wifi, sonido, batería, bloqueo, accesibilidad) y **la cara** (paneles, menús, avisos, escritorio). Borealis ya reemplaza la cara pieza por pieza.
+Opciones, de menor a mayor esfuerzo:
+1. **Seguir como vamos:** motor de Plasma + cara Borealis. A veces hay que rodear comportamientos de Plasma (como los avisos). Lo más rápido hacia la beta.
+2. **Programas propios para las piezas que estorben:** p. ej. el Servicio Aura en C++ para los avisos (moderado; también sirve para Lite).
+3. **Cara 100 % propia sobre KWin:** control total, pero meses de trabajo y rehacer o conectar a mano lo que Plasma da (bloqueo, wifi, sonido…).
+4. **Cambiar de base:** empezar de nuevo; contradice la decisión D9.
+**Recomendación de dev:** 1, pasando a 2 donde Plasma estorbe (los avisos son la primera candidata). La 3, cuando Borealis OS tenga usuarios y equipo. **Decisión de producto para diseño.**
