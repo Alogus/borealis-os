@@ -150,8 +150,10 @@ PlasmoidItem {
         if (!atiende || noMolestar || nuevos.length === 0)
             return
         fila = fila.concat(nuevos)
-        Qt.callLater(raiz.revisarFila)
+        // Se espera un momento corto: si llegan varios seguidos, se juntan en una sola línea
+        juntar.restart()
     }
+    Timer { id: juntar; interval: 300; onTriggered: raiz.revisarFila() }
     function pasarALaLista() {
         for (let i = entrantes.rowCount() - 1; i >= 0; i--)
             entrantes.expire(entrantes.index(i, 0))
@@ -160,7 +162,7 @@ PlasmoidItem {
     function revisarFila() {
         anotar("revisarFila: fila=" + fila.length + " linea=" + (linea ? linea.quien : "ninguna")
                + " pausa=" + pausaEntreAvisos.running + " atiende=" + atiende)
-        if (linea || pausaEntreAvisos.running || fila.length === 0)
+        if (linea || pausaEntreAvisos.running || juntar.running || fila.length === 0)
             return
         if (!atiende || noMolestar) {
             fila = []
@@ -368,6 +370,8 @@ PlasmoidItem {
         const p = pildora.mapToGlobal(0, 0)
         ampliada.desde = Qt.rect(p.x - g.x, p.y - g.y, pildora.width, pildora.height)
         ampliada.haciaArriba = enBarra
+        // Franja de la Barra (alto + separación de la Barra flotante): ahí no va el velo
+        ampliada.zonaBarra = (compacto ? 52 : 64) + 8
         if (linea)
             terminarLinea()
         fila = []

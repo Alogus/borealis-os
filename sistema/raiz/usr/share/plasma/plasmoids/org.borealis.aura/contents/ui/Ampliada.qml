@@ -49,15 +49,36 @@ Item {
 
     Keys.onEscapePressed: cerrar()
 
-    // --- Enfoque: velo rgba(23,21,25,0.6) (el desenfoque lo pone la ventana) ---------
-    Rectangle {
+    // --- Enfoque: velo rgba(23,21,25,0.6) sobre el escritorio ---------------------------
+    // La Barra no entra en Enfoque (decisión de Andrés, 2026-11-17): el velo se detiene
+    // encima de ella y se desvanece en 32 px para que no quede un corte duro.
+    property int zonaBarra: 72
+    readonly property color colorVelo: Qt.rgba(23 / 255, 21 / 255, 25 / 255, 0.6)
+    Item {
         anchors.fill: parent
-        color: Qt.rgba(23 / 255, 21 / 255, 25 / 255, 0.6)
         opacity: amp.abierta ? 1 : 0
         Behavior on opacity { NumberAnimation { duration: amp.abierta ? 380 : 260 } }
+        Rectangle {
+            id: velo
+            anchors.left: parent.left
+            anchors.right: parent.right
+            anchors.top: parent.top
+            height: Math.max(0, parent.height - amp.zonaBarra - 32)
+            color: amp.colorVelo
+        }
+        Rectangle {
+            anchors.left: parent.left
+            anchors.right: parent.right
+            anchors.top: velo.bottom
+            height: 32
+            gradient: Gradient {
+                GradientStop { position: 0; color: amp.colorVelo }
+                GradientStop { position: 1; color: "transparent" }
+            }
+        }
         MouseArea {
             anchors.fill: parent
-            onClicked: amp.cerrar()      // clic fuera cierra
+            onClicked: amp.cerrar()      // clic fuera cierra (también sobre la Barra, por ahora)
         }
     }
 
