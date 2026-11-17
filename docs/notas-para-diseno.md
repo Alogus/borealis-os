@@ -166,3 +166,4 @@ Opciones, de menor a mayor esfuerzo:
 3. **Cara 100 % propia sobre KWin:** control total, pero meses de trabajo y rehacer o conectar a mano lo que Plasma da (bloqueo, wifi, sonido…).
 4. **Cambiar de base:** empezar de nuevo; contradice la decisión D9.
 **Recomendación de dev:** 1, pasando a 2 donde Plasma estorbe (los avisos son la primera candidata). La 3, cuando Borealis OS tenga usuarios y equipo. **Decisión de producto para diseño.**
+- **Decisión de Andrés (2026-11-17), para el próximo parche:** al abrir Aura ampliada (desde el escritorio o desde la Barra), **la Barra no se oscurece ni se desenfoca**: el velo de Enfoque cubre solo el escritorio. Precisión a la ficha de Aura § 8 ("el escritorio entra en Enfoque"); **llevar a diseño** para que quede escrito.
