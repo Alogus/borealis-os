@@ -163,12 +163,14 @@ Item {
         property string camino
         property string nombre
         property string accion
-        width: pildora.tamanoBoton
+        property var aura
+        property int lado: 32
+        width: lado
         height: width
         anchors.verticalCenter: parent ? parent.verticalCenter : undefined
         Accessible.role: Accessible.Button
         Accessible.name: nombre
-        Accessible.onPressAction: pildora.aura.musica(accion)
+        Accessible.onPressAction: boton.aura.musica(boton.accion)
         Rectangle {
             anchors.fill: parent
             radius: width / 2
@@ -184,7 +186,7 @@ Item {
             id: zonaBoton
             anchors.fill: parent
             hoverEnabled: true
-            onClicked: pildora.aura.musica(boton.accion)
+            onClicked: boton.aura.musica(boton.accion)
         }
     }
     // Una capa de la píldora: lo nuevo entra desde abajo y lo de antes se va hacia arriba
@@ -193,6 +195,7 @@ Item {
         id: unaCapa
         property bool activa: false
         property bool sinMovimiento: false
+        property int direccion: 1
         width: parent ? parent.width : 0
         height: parent ? parent.height : 0
         opacity: activa ? 1 : 0
@@ -201,7 +204,7 @@ Item {
         onActivaChanged: {
             if (sinMovimiento)
                 return
-            const dir = pildora.aura.direccion
+            const dir = unaCapa.direccion
             if (activa) {
                 salir.stop()
                 y = dir * height
@@ -238,6 +241,7 @@ Item {
         Capa {
             activa: pildora.capa === "reposo"
             sinMovimiento: pildora.aura.sinMovimiento
+            direccion: pildora.aura.direccion
             Row {
                 id: filaReposo
                 anchors.verticalCenter: parent.verticalCenter
@@ -301,6 +305,7 @@ Item {
         Capa {
             activa: pildora.capa === "musica"
             sinMovimiento: pildora.aura.sinMovimiento
+            direccion: pildora.aura.direccion
             Row {
                 id: filaMusica
                 anchors.verticalCenter: parent.verticalCenter
@@ -375,16 +380,22 @@ Item {
                     spacing: 6
                     leftPadding: 1
                     BotonMusica {
+                        aura: pildora.aura
+                        lado: pildora.tamanoBoton
                         nombre: "Anterior"
                         accion: "anterior"
                         camino: "M18 6.4v11.2a.8.8 0 0 1-1.2.7l-8.4-5.6a.8.8 0 0 1 0-1.4l8.4-5.6a.8.8 0 0 1 1.2.7z M5.6 6h1.8v12H5.6z"
                     }
                     BotonMusica {
+                        aura: pildora.aura
+                        lado: pildora.tamanoBoton
                         nombre: pildora.aura.suena ? "Pausar" : "Reproducir"
                         accion: "pausa"
                         camino: pildora.aura.suena ? "M8 5.5h2.4v13H8zM13.6 5.5H16v13h-2.4z" : "M8 5.4v13.2l10.5-6.6z"
                     }
                     BotonMusica {
+                        aura: pildora.aura
+                        lado: pildora.tamanoBoton
                         nombre: "Siguiente"
                         accion: "siguiente"
                         camino: "M6 6.4v11.2a.8.8 0 0 0 1.2.7l8.4-5.6a.8.8 0 0 0 0-1.4L7.2 5.7A.8.8 0 0 0 6 6.4z M16.6 6h1.8v12h-1.8z"
@@ -397,6 +408,7 @@ Item {
         Capa {
             activa: pildora.capa === "descarga"
             sinMovimiento: pildora.aura.sinMovimiento
+            direccion: pildora.aura.direccion
             Row {
                 id: filaDescarga
                 anchors.verticalCenter: parent.verticalCenter
@@ -427,6 +439,7 @@ Item {
         Capa {
             activa: pildora.capa === "app"
             sinMovimiento: pildora.aura.sinMovimiento
+            direccion: pildora.aura.direccion
             Row {
                 id: filaApp
                 anchors.verticalCenter: parent.verticalCenter
@@ -457,6 +470,7 @@ Item {
         Capa {
             activa: pildora.capa === "linea"
             sinMovimiento: pildora.aura.sinMovimiento
+            direccion: pildora.aura.direccion
             Row {
                 id: filaLinea
                 anchors.verticalCenter: parent.verticalCenter
@@ -496,6 +510,7 @@ Item {
         Capa {
             activa: pildora.capa === "saludo"
             sinMovimiento: pildora.aura.sinMovimiento
+            direccion: pildora.aura.direccion
             Text {
                 id: textoSaludo
                 anchors.verticalCenter: parent.verticalCenter
