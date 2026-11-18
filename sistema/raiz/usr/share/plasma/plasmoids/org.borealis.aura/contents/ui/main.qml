@@ -135,12 +135,34 @@ PlasmoidItem {
             const app = nombresTecnicos.indexOf(n.toLowerCase()) === -1 ? n : ""
             const resumen = textoLimpio(dato(i, NotificationManager.Notifications.SummaryRole))
             const cuerpo = textoLimpio(dato(i, NotificationManager.Notifications.BodyRole))
+            const quien = cuerpo !== "" ? (resumen || app || "Aviso") : (app || "Aviso")
+            const mensaje = cuerpo !== "" ? cuerpo : resumen
+            // Para la tarjeta: el texto completo (con sus saltos de línea) y las acciones de la app
+            const cuerpoLargo = String(dato(i, NotificationManager.Notifications.BodyRole) || "")
+                .replace(/<br\s*\/?>/gi, "\n").replace(/<[^>]*>/g, "").trim()
+            const nombresAcc = dato(i, NotificationManager.Notifications.ActionNamesRole) || []
+            const etiquetasAcc = dato(i, NotificationManager.Notifications.ActionLabelsRole) || []
+            const acciones = []
+            for (let k = 0; k < nombresAcc.length; k++)
+                acciones.push({ id: "accion:" + nombresAcc[k], etiqueta: etiquetasAcc[k] || nombresAcc[k] })
+            const categoria = String(dato(i, NotificationManager.Notifications.CategoryRole) || "")
+            const urgencia = dato(i, NotificationManager.Notifications.UrgencyRole)
             nuevos.push({
+                id: id,
                 app: app,
-                quien: cuerpo !== "" ? (resumen || app || "Aviso") : (app || "Aviso"),
-                mensaje: cuerpo !== "" ? cuerpo : resumen,
+                quien: quien,
+                mensaje: mensaje,
                 icono: String(dato(i, NotificationManager.Notifications.ApplicationIconNameRole)
-                           || dato(i, NotificationManager.Notifications.IconNameRole) || "")
+                           || dato(i, NotificationManager.Notifications.IconNameRole) || ""),
+                titulo: app && quien !== app ? app + " · " + quien : quien,
+                completo: cuerpoLargo !== "" ? cuerpoLargo : resumen,
+                acciones: acciones,
+                puedeAbrir: dato(i, NotificationManager.Notifications.HasDefaultActionRole) === true,
+                etiquetaAbrir: String(dato(i, NotificationManager.Notifications.DefaultActionLabelRole) || ""),
+                cuando: dato(i, NotificationManager.Notifications.CreatedRole),
+                // Alarma, llamada o batería crítica: directo a la tarjeta, sin tiempo
+                urgente: urgencia === NotificationManager.Notifications.CriticalUrgency
+                         || /^(call|alarm)/i.test(categoria) || /\.(call|alarm)/i.test(categoria)
             })
         }
         if (nuevos.length === 0)
@@ -171,19 +193,30 @@ PlasmoidItem {
             return
         }
         const pendientes = fila.slice()
+        // Un urgente pasa primero y va directo a la tarjeta, sin tiempo
+        const urgente = pendientes.find(a => a.urgente)
+        if (urgente) {
+            fila = pendientes.filter(a => a !== urgente)
+            direccion = 1
+            linea = { tipo: "aviso", aviso: urgente, quien: urgente.quien, mensaje: urgente.mensaje,
+                      icono: urgente.icono, camino: "" }
+            tiempoRestante = 1
+            abrirTarjeta({ tipo: "aviso", aviso: urgente, urgente: true }, false)
+            return
+        }
         if (pendientes.length > 3) {
-            // Más de 3 seguidos: una sola línea
-            linea = { quien: "Llegaron " + pendientes.length + " avisos", mensaje: "", icono: "" }
+            // Más de 3 seguidos: una sola línea (clic: la ampliada)
+            linea = { tipo: "grupo", quien: "Llegaron " + pendientes.length + " avisos", mensaje: "", icono: "" }
             fila = []
         } else {
             const primero = pendientes[0]
             // Varios de la misma app se juntan
             const mismos = primero.app !== "" ? pendientes.filter(a => a.app === primero.app) : [primero]
             if (mismos.length > 1) {
-                linea = { quien: primero.app, mensaje: mismos.length + " mensajes nuevos", icono: primero.icono }
+                linea = { tipo: "app", clave: primero.app, quien: primero.app, mensaje: mismos.length + " mensajes nuevos", icono: primero.icono }
                 fila = pendientes.filter(a => a.app !== primero.app)
             } else {
-                linea = { quien: primero.quien, mensaje: primero.mensaje, icono: primero.icono, camino: primero.camino || "" }
+                linea = { tipo: "aviso", aviso: primero, quien: primero.quien, mensaje: primero.mensaje, icono: primero.icono, camino: primero.camino || "" }
                 fila = pendientes.slice(1)
             }
         }
@@ -289,7 +322,8 @@ PlasmoidItem {
         const visto = avisos.lastRead
         for (let i = 0; i < avisos.rowCount(); i++) {
             const idx = avisos.index(i, 0)
-            if (avisos.data(idx, NotificationManager.Notifications.ReadRole) === true)
+            const idAviso = avisos.data(idx, NotificationManager.Notifications.IdRole)
+            if (avisos.data(idx, NotificationManager.Notifications.ReadRole) === true || vistosAqui[idAviso])
                 continue
             const cuando = avisos.data(idx, NotificationManager.Notifications.UpdatedRole)
                         || avisos.data(idx, NotificationManager.Notifications.CreatedRole)
@@ -306,9 +340,22 @@ PlasmoidItem {
                     icono: String(avisos.data(idx, NotificationManager.Notifications.ApplicationIconNameRole) || ""),
                     cuantos: 0,
                     ultimo: cuerpo !== "" ? resumen + " · " + cuerpo : resumen,
-                    cuando: cuando
+                    cuando: cuando,
+                    ids: [],
+                    mensajes: [],
+                    puedeAbrir: false
                 }
                 orden.push(app)
+            }
+            const g = grupos[app]
+            g.ids.push(idAviso)
+            g.mensajes.push(cuerpo !== "" ? resumen + ": " + cuerpo : resumen)
+            // "Abrir <app>": con la acción principal del aviso más nuevo que la tenga
+            if (app !== "" && avisos.data(idx, NotificationManager.Notifications.HasDefaultActionRole) === true
+                    && (!g.puedeAbrir || cuando > g.cuandoAbrir)) {
+                g.puedeAbrir = true
+                g.idAbrir = idAviso
+                g.cuandoAbrir = cuando
             }
             grupos[app].cuantos++
             if (cuando > grupos[app].cuando) {
@@ -426,8 +473,10 @@ PlasmoidItem {
             if (estado === NotificationManager.Notifications.JobStateRunning
                     || estado === NotificationManager.Notifications.JobStateSuspended) {
                 if (!seguimiento[id])
-                    seguimiento[id] = { nombre: nombre, inicio: Date.now() }
+                    seguimiento[id] = { nombre: nombre, inicio: Date.now(), carpeta: "" }
                 seguimiento[id].nombre = nombre
+                if (j && j.destUrl && j.destUrl.toString() !== "")
+                    seguimiento[id].carpeta = j.destUrl.toString()
                 if (!actual) {
                     const pct = Math.round(trabajos.data(idx, NotificationManager.Notifications.PercentageRole) || 0)
                     let queda = ""
@@ -439,8 +488,13 @@ PlasmoidItem {
                 const s = seguimiento[id]
                 delete seguimiento[id]
                 if (!trabajos.data(idx, NotificationManager.Notifications.JobErrorRole) && atiende && !noMolestar) {
+                    const tardo = duracionTexto((Date.now() - s.inicio) / 1000)
                     fila = fila.concat([{ app: "", quien: "Descarga terminada",
-                                          mensaje: s.nombre + " · tardó " + duracionTexto((Date.now() - s.inicio) / 1000),
+                                          mensaje: s.nombre + " · tardó " + tardo,
+                                          titulo: "Descarga terminada",
+                                          completo: s.nombre + " se guardó en " + (nombreDe(s.carpeta) || "su carpeta") + ". Tardó " + tardo + ".",
+                                          acciones: s.carpeta ? [{ id: "carpeta:" + s.carpeta, etiqueta: "Mostrar en Archivos" }] : [],
+                                          cuando: new Date(),
                                           icono: "", camino: "M12 3.5v10.5M7.5 9.5L12 14l4.5-4.5M5 19.5h14" }])
                     juntar.restart()
                 }
@@ -491,16 +545,22 @@ PlasmoidItem {
         if (j < 0 || j >= canales.length)
             return
         ultimoGiro = ahoraMs
+        musicaFija = false
         irA(canales[j], paso)
     }
     // Si el canal deja de existir (la música para, la descarga termina), Aura vuelve a reposo
     onCanalesChanged: if (canales.indexOf(canal) === -1) irA("reposo", -1)
     // Lo que empieza hace rodar a Aura a su canal
-    onHayMusicaChanged: if (hayMusica) irA("musica", 1)
+    onHayMusicaChanged: {
+        if (hayMusica)
+            irA("musica", 1)
+        else if (ventanaReproductor.visible)
+            cerrarReproductor()
+    }
     // (La descarga empieza cuando aparece; mientras avanza, Aura no vuelve a rodar si la persona giró.)
     property bool habiaDescarga: false
     onDescargaChanged: {
-        if (descarga && !habiaDescarga) {
+        if (descarga && !habiaDescarga && !musicaFija) {
             anotar("empezó una tarea: " + descarga.nombre)
             irA("descarga", 1)
         }
@@ -544,6 +604,210 @@ PlasmoidItem {
                 }
             }
             raiz.tapada = t
+        }
+    }
+
+    // --- Clic en Aura: según lo que muestra -----------------------------------------------
+    //   línea → su tarjeta ("Llegaron n avisos" → la ampliada) · música → el reproductor
+    //   canal de una app → sus avisos sin ver · lo demás → la ampliada
+    function alClic(capa) {
+        if (capa === "linea" && linea) {
+            if (linea.tipo === "grupo") {
+                terminarLinea()
+                abrirAmpliada()
+            } else if (linea.tipo === "app") {
+                abrirTarjetaApp(linea.clave)
+            } else {
+                abrirTarjeta({ tipo: "aviso", aviso: linea.aviso, urgente: false }, true)
+            }
+        } else if (capa === "musica") {
+            abrirReproductor()
+        } else if (capa === "app") {
+            abrirTarjetaApp(canal.substring(4))
+        } else {
+            alternarAmpliada()
+        }
+    }
+
+    // Dónde está la píldora en la pantalla, para colgar de ella
+    function lugarPildora() {
+        const p = pildora.mapToGlobal(0, 0)
+        return Qt.rect(p.x, p.y, pildora.width, pildora.height)
+    }
+    function colgar(ventana, ancho, alto) {
+        const r = lugarPildora()
+        const g = Plasmoid.containment.screenGeometry
+        if (enBarra) {
+            ventana.x = Math.max(g.x + 16, r.x + r.width - ancho)
+            ventana.y = r.y - 9 - 12 - alto
+        } else {
+            ventana.x = r.x
+            ventana.y = r.y + r.height + 8
+        }
+    }
+
+    // --- Tarjeta (escalón 3) ------------------------------------------------------------------
+    property var tarjeta: null
+    function abrirTarjeta(datos, conFoco) {
+        if (!datos || !datos.aviso)
+            return
+        cuenta.stop()                    // mientras la tarjeta está abierta, el tiempo se detiene
+        tarjeta = datos
+        ventanaTarjeta.conFoco = conFoco
+        ventanaTarjeta.visible = false
+        Qt.callLater(function() {
+            raiz.colgar(ventanaTarjeta, contenidoTarjeta.width, contenidoTarjeta.height)
+            ventanaTarjeta.visible = true
+            contenidoTarjeta.mostrar = true
+            if (conFoco) {
+                ventanaTarjeta.requestActivate()
+                contenidoTarjeta.forceActiveFocus()
+            }
+        })
+    }
+    function abrirTarjetaApp(clave) {
+        const a = appDelCanal("app:" + clave)
+        if (!a) {
+            alternarAmpliada()
+            return
+        }
+        cuenta.stop()
+        tarjeta = { tipo: "app", app: a }
+        ventanaTarjeta.conFoco = true
+        ventanaTarjeta.visible = false
+        Qt.callLater(function() {
+            raiz.colgar(ventanaTarjeta, contenidoTarjeta.width, contenidoTarjeta.height)
+            ventanaTarjeta.visible = true
+            contenidoTarjeta.mostrar = true
+            ventanaTarjeta.requestActivate()
+            contenidoTarjeta.forceActiveFocus()
+        })
+    }
+    function cerrarTarjeta() {
+        if (!tarjeta)
+            return
+        contenidoTarjeta.mostrar = false
+        finTarjeta.restart()
+    }
+    Timer {
+        id: finTarjeta
+        interval: 200
+        onTriggered: {
+            ventanaTarjeta.visible = false
+            raiz.tarjeta = null
+            if (raiz.linea)
+                raiz.terminarLinea()     // la línea se va y Aura rueda de vuelta a su canal
+        }
+    }
+    // El aviso de la tarjeta en la lista de Plasma (para tocar sus botones o marcarlo visto)
+    function indiceAviso(id) {
+        for (let i = 0; i < avisos.rowCount(); i++) {
+            const idx = avisos.index(i, 0)
+            if (avisos.data(idx, NotificationManager.Notifications.IdRole) === id)
+                return idx
+        }
+        return null
+    }
+    function accionTarjeta(accion) {
+        const t = tarjeta
+        if (!t)
+            return
+        if (t.tipo === "app") {
+            const ids = t.app.ids || []
+            if (accion === "abrirApp" && t.app.idAbrir !== undefined) {
+                const idx = indiceAviso(t.app.idAbrir)
+                if (idx)
+                    avisos.invokeDefaultAction(idx, NotificationManager.Notifications.None)
+            }
+            for (const id of ids) {
+                const idx = indiceAviso(id)
+                if (idx)
+                    avisos.setData(idx, true, NotificationManager.Notifications.ReadRole)
+                vistosAqui[id] = true
+            }
+            recontar.restart()
+        } else {
+            const a = t.aviso
+            if (accion.startsWith("carpeta:")) {
+                Qt.openUrlExternally(accion.substring(8))
+            } else {
+                const idx = a.id !== undefined ? indiceAviso(a.id) : null
+                anotar("tarjeta: acción " + accion + " aviso=" + a.id + " encontrado=" + !!idx)
+                if (idx) {
+                    if (accion === "default")
+                        avisos.invokeDefaultAction(idx, NotificationManager.Notifications.None)
+                    else
+                        avisos.invokeAction(idx, accion.substring(7), NotificationManager.Notifications.None)
+                    avisos.setData(idx, true, NotificationManager.Notifications.ReadRole)
+                }
+            }
+        }
+        cerrarTarjeta()
+    }
+    property var vistosAqui: ({})
+
+    PlasmaCore.Dialog {
+        id: ventanaTarjeta
+        property bool conFoco: true
+        location: PlasmaCore.Types.Floating
+        type: PlasmaCore.Dialog.Notification
+        backgroundHints: PlasmaCore.Dialog.NoBackground
+        flags: conFoco ? Qt.FramelessWindowHint | Qt.WindowStaysOnTopHint
+                       : Qt.FramelessWindowHint | Qt.WindowStaysOnTopHint | Qt.WindowDoesNotAcceptFocus
+        // Clic fuera la cierra (los urgentes se quedan hasta que la persona responde)
+        hideOnWindowDeactivate: conFoco
+        onVisibleChanged: if (!visible && raiz.tarjeta && !finTarjeta.running) {
+            raiz.tarjeta = null
+            contenidoTarjeta.mostrar = false
+            if (raiz.linea)
+                raiz.terminarLinea()
+        }
+        mainItem: Tarjeta {
+            id: contenidoTarjeta
+            aura: raiz
+            datos: raiz.tarjeta
+            haciaArriba: raiz.enBarra
+        }
+    }
+
+    // --- Reproductor en miniatura -------------------------------------------------------------
+    // "–" lo devuelve a Aura y Aura se queda en el canal de música hasta que se gire la perilla
+    property bool musicaFija: false
+    function abrirReproductor() {
+        ventanaReproductor.visible = false
+        Qt.callLater(function() {
+            raiz.colgar(ventanaReproductor, contenidoReproductor.width, contenidoReproductor.height)
+            ventanaReproductor.visible = true
+            contenidoReproductor.mostrar = true
+        })
+    }
+    function cerrarReproductor() {
+        contenidoReproductor.mostrar = false
+        finReproductor.restart()
+    }
+    function minimizarReproductor() {
+        cerrarReproductor()
+        musicaFija = true
+        irA("musica", -1)
+    }
+    Timer { id: finReproductor; interval: 200; onTriggered: ventanaReproductor.visible = false }
+
+    PlasmaCore.Dialog {
+        id: ventanaReproductor
+        location: PlasmaCore.Types.Floating
+        type: PlasmaCore.Dialog.Notification
+        backgroundHints: PlasmaCore.Dialog.NoBackground
+        // Nunca toma el foco: se queda abierto aunque la persona siga trabajando
+        flags: Qt.FramelessWindowHint | Qt.WindowStaysOnTopHint | Qt.WindowDoesNotAcceptFocus
+        hideOnWindowDeactivate: false
+        mainItem: Reproductor {
+            id: contenidoReproductor
+            aura: raiz
+            haciaArriba: raiz.enBarra
+            onArrastra: (dx, dy) => {
+                ventanaReproductor.x += dx
+                ventanaReproductor.y += dy
+            }
         }
     }
 
@@ -642,6 +906,6 @@ PlasmoidItem {
         visible: !raiz.enBarra || raiz.tapada || raiz.anchoEnBarra > 1
         opacity: raiz.enBarra ? (raiz.tapada ? 1 : 0) : (ventanaAmpliada.visible ? 0 : 1)
         Behavior on opacity { NumberAnimation { duration: 200 } }
-        onClic: raiz.alternarAmpliada()
+        onClic: raiz.alClic(pildora.capa)
     }
 }
