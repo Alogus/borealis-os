@@ -18,6 +18,10 @@ Item {
 
     width: 360
     height: columna.implicitHeight + 32
+    function medir() {
+        columna.forceLayout()
+        return height
+    }
 
     opacity: mostrar ? 1 : 0
     Behavior on opacity { NumberAnimation { duration: 180 } }

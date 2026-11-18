@@ -656,7 +656,7 @@ PlasmoidItem {
         ventanaTarjeta.conFoco = conFoco
         ventanaTarjeta.visible = false
         Qt.callLater(function() {
-            raiz.colgar(ventanaTarjeta, contenidoTarjeta.width, contenidoTarjeta.height)
+            raiz.colgar(ventanaTarjeta, contenidoTarjeta.width, contenidoTarjeta.medir())
             ventanaTarjeta.visible = true
             contenidoTarjeta.mostrar = true
             if (conFoco) {
@@ -676,7 +676,7 @@ PlasmoidItem {
         ventanaTarjeta.conFoco = true
         ventanaTarjeta.visible = false
         Qt.callLater(function() {
-            raiz.colgar(ventanaTarjeta, contenidoTarjeta.width, contenidoTarjeta.height)
+            raiz.colgar(ventanaTarjeta, contenidoTarjeta.width, contenidoTarjeta.medir())
             ventanaTarjeta.visible = true
             contenidoTarjeta.mostrar = true
             ventanaTarjeta.requestActivate()
@@ -767,6 +767,9 @@ PlasmoidItem {
             aura: raiz
             datos: raiz.tarjeta
             haciaArriba: raiz.enBarra
+            // Si el alto cambia ya abierta, se vuelve a colgar para que el pie quede a 12 px de la Barra
+            onHeightChanged: if (ventanaTarjeta.visible && raiz.tarjeta)
+                raiz.colgar(ventanaTarjeta, width, height)
         }
     }
 
@@ -776,7 +779,7 @@ PlasmoidItem {
     function abrirReproductor() {
         ventanaReproductor.visible = false
         Qt.callLater(function() {
-            raiz.colgar(ventanaReproductor, contenidoReproductor.width, contenidoReproductor.height)
+            raiz.colgar(ventanaReproductor, contenidoReproductor.width, contenidoReproductor.medir())
             ventanaReproductor.visible = true
             contenidoReproductor.mostrar = true
         })

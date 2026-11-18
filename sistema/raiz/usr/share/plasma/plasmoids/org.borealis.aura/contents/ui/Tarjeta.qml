@@ -38,6 +38,12 @@ Item {
     width: 440
     height: columna.implicitHeight + 32
     focus: true
+    // La columna se acomoda tarde (y nada, si la ventana está escondida): antes de colgar la tarjeta
+    // se le pide acomodarse ya, para medir su alto real
+    function medir() {
+        columna.forceLayout()
+        return height
+    }
     Keys.onEscapePressed: aura.cerrarTarjeta()
 
     // Aparece: sube (o baja) 10 px y crece de 97 % a 100 % (300 ms, curva de entrada); fundido 180 ms
