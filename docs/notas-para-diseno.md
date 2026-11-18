@@ -171,3 +171,11 @@ Opciones, de menor a mayor esfuerzo:
 - ⚠️ **Prueba 2026-11-17 (ráfaga):** la línea ya aparece sola ✅. Con 5 avisos seguidos salía "Aviso 1" y los otros esperaban turno, en vez de "Llegaron 5 avisos". Corregido: Aura espera 0,3 s antes de mostrar un aviso para juntar los que llegan seguidos.
 - ✅ **Prueba 2026-11-17:** "Llegaron 5 avisos", aviso suelto al instante y Barra sin velo (desde el escritorio y desde la Barra): todo bien. **Entrega 1 de Aura v2 cerrada.**
 - **Decisión de Andrés (2026-11-17), para un próximo parche:** con Aura ampliada abierta (en el escritorio o en la Barra, normal o Compacto), **la Barra sigue funcionando**: se puede abrir apps, ver etiquetas, etc. Hoy un clic en la Barra solo cierra Aura. **Llevar a diseño** como precisión a la ficha de Aura § 8.
+
+## 2026-11-17 · Aura v2, entrega 2 (perilla, música y descarga)
+- ✅ Canal de música (título · artista, tiempo, línea, controles) y rueda entre reposo y música: probado.
+- ✅ Canal de descarga probado con Archivos: "Descargando · … %" y al terminar "Descarga terminada · tardó 40 s", aunque suene música (la descarga hace rodar a Aura, como dice la ficha § 5).
+- ⚠️ Mostraba la carpeta de destino ("Documentos") en vez del archivo; corregido para el próximo parche.
+- ⚠️ Solo aparecen las tareas que avisan su progreso a Plasma (Archivos sí; `kioclient` y Firefox no siempre).
+- ⚠️ **Aura ampliada ya no lleva desenfoque detrás:** para que la Barra quede afuera y siga funcionando, la ampliada usa otra clase de ventana, sin desenfoque; el escritorio solo se oscurece. Si diseño quiere el desenfoque, dev lo busca (parte de C++).
+- Con Aura ampliada abierta, la Barra funciona; abrir una app desde ella cierra Aura sola.

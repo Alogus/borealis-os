@@ -420,7 +420,8 @@ PlasmoidItem {
             const resumen = textoLimpio(trabajos.data(idx, NotificationManager.Notifications.SummaryRole))
             let nombre = ""
             if (j)
-                nombre = nombreDe(j.destUrl ? j.destUrl.toString() : "") || nombreDe(j.descriptionValue2) || nombreDe(j.descriptionValue1)
+                // Primero el archivo que se copia o descarga (Fuente); el destino suele ser solo la carpeta
+                nombre = nombreDe(j.descriptionValue1) || nombreDe(j.destUrl ? j.destUrl.toString() : "") || nombreDe(j.descriptionValue2)
             nombre = nombre || resumen || "Tarea"
             if (estado === NotificationManager.Notifications.JobStateRunning
                     || estado === NotificationManager.Notifications.JobStateSuspended) {
