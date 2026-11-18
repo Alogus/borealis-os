@@ -32,9 +32,6 @@ Item {
         const b = (aviso.acciones || []).slice()
         if (b.length === 0 && aviso.puedeAbrir)
             b.push({ id: "default", etiqueta: aviso.etiquetaAbrir || "Abrir" })
-        // Un urgente sin botones no tiene clic fuera ni tiempo: se le da "Cerrar"
-        if (b.length === 0 && urgente)
-            b.push({ id: "cerrar", etiqueta: "Cerrar" })
         return b
     }
 
@@ -77,6 +74,39 @@ Item {
     // La tarjeta no deja pasar clics a lo de atrás
     MouseArea { anchors.fill: parent }
 
+    // Los urgentes no se cierran con clic fuera ni con tiempo: llevan una "×" arriba a la derecha
+    Item {
+        id: equis
+        visible: tarjeta.urgente
+        z: 1
+        width: 28
+        height: 28
+        anchors.right: parent.right
+        anchors.rightMargin: 14
+        y: 14
+        Accessible.role: Accessible.Button
+        Accessible.name: "Cerrar"
+        Accessible.onPressAction: tarjeta.aura.accionTarjeta("cerrar")
+        Rectangle {
+            anchors.fill: parent
+            radius: 14
+            color: zonaEquis.containsMouse ? Qt.rgba(1, 1, 1, 0.18) : Qt.rgba(1, 1, 1, 0.08)
+        }
+        Icono {
+            anchors.centerIn: parent
+            tamano: 14
+            relleno: false
+            camino: "M6.5 6.5l11 11M17.5 6.5l-11 11"
+            color: "white"
+        }
+        MouseArea {
+            id: zonaEquis
+            anchors.fill: parent
+            hoverEnabled: true
+            onClicked: tarjeta.aura.accionTarjeta("cerrar")
+        }
+    }
+
     Column {
         id: columna
         x: 18
@@ -100,7 +130,8 @@ Item {
                 font.weight: Font.DemiBold
                 color: "white"
                 elide: Text.ElideRight
-                width: Math.min(implicitWidth, columna.width - 24 - 10 - cuando.implicitWidth - 10)
+                width: Math.min(implicitWidth, columna.width - 24 - 10 - cuando.implicitWidth - 10
+                                               - (tarjeta.urgente ? 38 : 0))
             }
             Text {
                 id: cuando
