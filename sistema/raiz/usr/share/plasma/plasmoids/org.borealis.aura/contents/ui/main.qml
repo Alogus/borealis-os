@@ -616,8 +616,13 @@ PlasmoidItem {
     Layout.maximumWidth: vertical ? -1 : anchoEnBarra
     Layout.fillHeight: !vertical
     Layout.minimumHeight: vertical ? (tapada ? pildora.height : 0) : 0
+    // El viaje a la Barra (aparecer o irse) se anima aquí; los cambios de ancho entre canales
+    // ya los anima la píldora, así que mientras no hay viaje el lugar la sigue sin retraso.
+    property bool viajando: false
+    onTapadaChanged: { viajando = true; finViaje.restart() }
+    Timer { id: finViaje; interval: 340; onTriggered: raiz.viajando = false }
     Behavior on anchoEnBarra {
-        enabled: !raiz.sinMovimiento
+        enabled: !raiz.sinMovimiento && raiz.viajando
         NumberAnimation { duration: 320; easing.type: Easing.BezierSpline; easing.bezierCurve: [0.22, 1, 0.36, 1, 1, 1] }
     }
 

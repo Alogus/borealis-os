@@ -51,6 +51,12 @@ Item {
 
     width: vertical ? 46 : enBarra ? anchoEnBarra : (compacto ? 400 : 470)
     height: vertical ? columna.implicitHeight + 20 : alto
+    // En la Barra es la misma píldora que se estira o se encoge mientras lo de adentro rueda
+    // (260 ms, curva de entrada), nunca un salto.
+    Behavior on width {
+        enabled: pildora.enBarra && !pildora.vertical && !pildora.aura.sinMovimiento
+        NumberAnimation { duration: 260; easing.type: Easing.BezierSpline; easing.bezierCurve: [0.22, 1, 0.36, 1, 1, 1] }
+    }
 
     // Aura nunca toma el foco: solo ratón. Pasar el ratón detiene el tiempo del aviso.
     // (Va primero para que los controles de música queden encima y reciban su clic.)
