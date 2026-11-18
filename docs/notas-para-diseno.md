@@ -180,3 +180,11 @@ Opciones, de menor a mayor esfuerzo:
 - ⚠️ **Aura ampliada ya no lleva desenfoque detrás:** para que la Barra quede afuera y siga funcionando, la ampliada usa otra clase de ventana, sin desenfoque; el escritorio solo se oscurece. Si diseño quiere el desenfoque, dev lo busca (parte de C++).
 - Con Aura ampliada abierta, la Barra funciona; abrir una app desde ella cierra Aura sola.
 - ✅ **Prueba 2026-11-17:** Barra activa con Aura abierta, puntos de la perilla, canal "Avisos" y Aura en la Barra estirándose suave al girar: todo bien. **Entrega 2 de Aura v2 cerrada.**
+
+## 2026-11-18 · Aura v2, entrega 3 (tarjeta y reproductor)
+- ✅ **Prueba 2026-11-17:** tarjeta al hacer clic en la línea, tarjeta de cada app, "Llegaron 5" → ampliada y reproductor en miniatura (arrastrar, "–", "×"): todo bien.
+- ⚠️ Desde la Barra, la tarjeta quedaba muy arriba o tapando la Barra (usaba el alto de la tarjeta anterior). Corregido: mide su alto antes de colgarse.
+- ⚠️ **Los botones de los avisos no llegaban a la app** ("Sí, vamos" no respondía): Aura cerraba cada aviso al llegar para esconder las ventanitas de Plasma. Cambio: se quita de la imagen el widget de avisos de Plasma (el único que dibuja esas ventanitas) y Aura ya no cierra los avisos. **Por probar** que los avisos siguen llegando y que no vuelven las ventanitas; si no, plan B: Servicio Aura en C++.
+- **Decisión de Andrés (2026-11-18):** la tarjeta tiene **el mismo ancho que Aura en el escritorio** (470; 400 en Compacto), no 440 como el prototipo. **Llevar a diseño.**
+- **Decisión de Andrés (2026-11-18):** una tarjeta urgente se tiene que poder cerrar. Si el aviso urgente no trae botones propios (como la batería), dev le pone un botón **"Cerrar"** (no está en el prototipo, donde las alarmas siempre traen "Posponer"/"Detener"). "Esc" la cierra después de hacerle clic; no se adueña del teclado al llegar. **Llevar a diseño.**
+- Para diseño: la tarjeta y el reproductor no tienen sombra; el reproductor dice "Música · <app que suena>" en vez de la salida de audio.

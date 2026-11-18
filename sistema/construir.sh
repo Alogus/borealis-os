@@ -67,6 +67,11 @@ systemctl mask rpm-ostree-countme.timer
 # Apps: Flathub (lo usará la Tienda) en vez del repositorio de Fedora.
 systemctl mask flatpak-add-fedora-repos.service
 
+# Avisos: los muestra Aura. Se quita el widget de avisos de Plasma (el único que dibuja
+# sus ventanitas), así Aura ya no tiene que cerrar cada aviso al llegar y los botones
+# de los avisos siguen funcionando en la app que los mandó.
+rm -f /usr/lib64/qt6/plugins/plasma/applets/org.kde.plasma.notifications.so
+
 # 4. Fuentes e iconos --------------------------------------------------------------
 fc-cache -f
 gtk-update-icon-cache -f /usr/share/icons/hicolor || true

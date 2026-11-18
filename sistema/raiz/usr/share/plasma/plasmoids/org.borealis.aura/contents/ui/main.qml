@@ -116,10 +116,9 @@ PlasmoidItem {
     function dato(fila, rol) { return entrantes.data(entrantes.index(fila, 0), rol) }
     function textoLimpio(s) { return String(s || "").replace(/<[^>]*>/g, "").replace(/\s+/g, " ").trim() }
 
-    // Aura toma cada aviso apenas llega: guarda su copia y lo pasa de una vez a la lista.
-    // Así Plasma no alcanza a mostrar su ventanita y el aviso no se pierde (queda en la ampliada).
-    // Hay dos Auras (escritorio y Barra): las dos copian en el momento y solo después se pasa
-    // a la lista, para que ninguna se lo quite a la otra.
+    // Aura toma cada aviso apenas llega y guarda su copia. Ya no lo cierra: el widget de avisos de
+    // Plasma (el que dibujaba sus ventanitas) no viene en la imagen, y así la app que lo mandó
+    // sigue escuchando sus botones.
     property var yaCopiados: ({})
     // Registro de diagnóstico (se quita cuando la fila de avisos quede probada)
     function anotar(texto) { console.warn("AuraBorealis " + (enBarra ? "[barra] " : "[arriba] ") + texto) }
@@ -167,7 +166,6 @@ PlasmoidItem {
         }
         if (nuevos.length === 0)
             return
-        Qt.callLater(raiz.pasarALaLista)
         anotar("recibir: en el modelo=" + total + " nuevos=" + nuevos.length + " atiende=" + atiende
                + " tapada=" + tapada + " noMolestar=" + noMolestar + " sinVer=" + sinVer)
         // Solo la Aura que está a la vista los muestra. En No molestar no sale ninguna línea.
@@ -178,10 +176,6 @@ PlasmoidItem {
         juntar.restart()
     }
     Timer { id: juntar; interval: 300; onTriggered: raiz.revisarFila() }
-    function pasarALaLista() {
-        for (let i = entrantes.rowCount() - 1; i >= 0; i--)
-            entrantes.expire(entrantes.index(i, 0))
-    }
 
     function revisarFila() {
         anotar("revisarFila: fila=" + fila.length + " linea=" + (linea ? linea.quien : "ninguna")
@@ -728,7 +722,11 @@ PlasmoidItem {
             recontar.restart()
         } else {
             const a = t.aviso
-            if (accion.startsWith("carpeta:")) {
+            if (accion === "cerrar") {
+                const idx = a.id !== undefined ? indiceAviso(a.id) : null
+                if (idx)
+                    avisos.setData(idx, true, NotificationManager.Notifications.ReadRole)
+            } else if (accion.startsWith("carpeta:")) {
                 Qt.openUrlExternally(accion.substring(8))
             } else {
                 const idx = a.id !== undefined ? indiceAviso(a.id) : null
@@ -752,8 +750,9 @@ PlasmoidItem {
         location: PlasmaCore.Types.Floating
         type: PlasmaCore.Dialog.Notification
         backgroundHints: PlasmaCore.Dialog.NoBackground
-        flags: conFoco ? Qt.FramelessWindowHint | Qt.WindowStaysOnTopHint
-                       : Qt.FramelessWindowHint | Qt.WindowStaysOnTopHint | Qt.WindowDoesNotAcceptFocus
+        // Los urgentes no se adueñan del teclado al llegar, pero sí lo reciben si la persona les
+        // hace clic (para que "Esc" los cierre)
+        flags: Qt.FramelessWindowHint | Qt.WindowStaysOnTopHint
         // Clic fuera la cierra (los urgentes se quedan hasta que la persona responde)
         hideOnWindowDeactivate: conFoco
         onVisibleChanged: if (!visible && raiz.tarjeta && !finTarjeta.running) {
