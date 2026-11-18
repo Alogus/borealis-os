@@ -179,3 +179,4 @@ Opciones, de menor a mayor esfuerzo:
 - ⚠️ Solo aparecen las tareas que avisan su progreso a Plasma (Archivos sí; `kioclient` y Firefox no siempre).
 - ⚠️ **Aura ampliada ya no lleva desenfoque detrás:** para que la Barra quede afuera y siga funcionando, la ampliada usa otra clase de ventana, sin desenfoque; el escritorio solo se oscurece. Si diseño quiere el desenfoque, dev lo busca (parte de C++).
 - Con Aura ampliada abierta, la Barra funciona; abrir una app desde ella cierra Aura sola.
+- ✅ **Prueba 2026-11-17:** Barra activa con Aura abierta, puntos de la perilla, canal "Avisos" y Aura en la Barra estirándose suave al girar: todo bien. **Entrega 2 de Aura v2 cerrada.**
