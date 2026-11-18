@@ -282,7 +282,7 @@ Item {
             x: 22
             y: enCurso.hay ? enCurso.y + enCurso.height + 24 : 216
             width: amp.ancho - 44
-            height: pie.y - 14 - y
+            height: pieCine.y - 14 - y
             mostrar: amp.abierta
             retraso: 280
             sinMovimiento: amp.sinMovimiento
@@ -346,7 +346,51 @@ Item {
             }
         }
 
-        // --- 5. Pie: No molestar ----------------------------------------------------------
+        // --- 5. Modo Cine: en pantalla completa no interrumpe nada, salvo las alarmas -------
+        Seccion {
+            id: pieCine
+            x: 22
+            y: pie.y - 14 - 36 - 14
+            width: amp.ancho - 44
+            height: 36
+            mostrar: amp.abierta
+            retraso: 320
+            sinMovimiento: amp.sinMovimiento
+
+            Rectangle {
+                y: -14
+                width: parent.width
+                height: 1
+                color: Qt.rgba(1, 1, 1, 0.14)
+            }
+            Row {
+                anchors.verticalCenter: parent.verticalCenter
+                spacing: 10
+                Icono {
+                    anchors.verticalCenter: parent.verticalCenter
+                    tamano: 18
+                    relleno: false
+                    color: "#b79cfe"
+                    camino: "M4 6.5h16v11H4zM4 10h16M4 14h16M8 6.5v11M16 6.5v11"
+                }
+                Text {
+                    anchors.verticalCenter: parent.verticalCenter
+                    text: amp.aura.modoCine ? "Modo Cine · solo pasan alarmas" : "Modo Cine"
+                    font.family: "Montserrat"
+                    font.pixelSize: 14
+                    font.weight: Font.DemiBold
+                    color: "white"
+                }
+            }
+            Pastilla {
+                anchors.right: parent.right
+                anchors.verticalCenter: parent.verticalCenter
+                texto: amp.aura.modoCine ? "Terminar" : "Activar"
+                onClic: amp.aura.activarCine(!amp.aura.modoCine)
+            }
+        }
+
+        // --- 6. Pie: No molestar ----------------------------------------------------------
         Seccion {
             id: pie
             x: 22

@@ -6,10 +6,13 @@
  * Entrega 1: Servicio Aura (recibe los avisos y lleva la fila de espera) + escalones 1 y 2
  * (reposo y línea). Entrega 2: perilla de canales (reposo · música · descarga · una por app con
  * avisos sin ver), canales de música y descarga. Se conserva de la v1: viaje a la Barra,
- * ampliada, No molestar, aro de progreso.
+ * ampliada, No molestar, aro de progreso. Entrega 3: tarjeta, urgentes, reproductor en miniatura.
+ * Entrega 4a: No molestar (borde Lily que se vacía y línea al terminar), pantalla completa
+ * (Aura mínima y filtro), Modo Cine y borde de toda la pantalla.
  */
 import QtQuick
 import QtQuick.Layouts
+import QtCore
 import org.kde.plasma.plasmoid
 import org.kde.plasma.core as PlasmaCore
 import org.kde.kirigami as Kirigami
@@ -78,6 +81,9 @@ PlasmoidItem {
     // Una sola Aura atiende a la vez: la de arriba si está a la vista; si no, la de la Barra.
     readonly property bool atiende: enBarra ? tapada : !tapada
     readonly property int tiempoAviso: Math.max(1000, Plasmoid.configuration.tiempoAvisos)
+    // Apps de mensajes y correo: sus avisos cuentan como "de una persona"
+    readonly property var appsDePersonas: ["telegram", "signal", "whatsapp", "discord", "element", "slack",
+        "thunderbird", "kmail", "evolution", "geary", "betterbird", "neochat", "fractal", "kdeconnect"]
     readonly property var nombresTecnicos: ["notify-send", "notify-send.sh", "dunstify", "gdbus", "dbus-send"]
 
     NotificationManager.Notifications {
@@ -89,6 +95,7 @@ PlasmoidItem {
         groupMode: NotificationManager.Notifications.GroupDisabled
         sortMode: NotificationManager.Notifications.SortByDate
         sortOrder: Qt.AscendingOrder
+        showAddedDuringInhibition: true
         onCountChanged: if (count > 0) raiz.recibir()
     }
     // En esta versión de Plasma la cantidad no siempre avisa cuando llega uno nuevo (solo al
@@ -146,6 +153,7 @@ PlasmoidItem {
                 acciones.push({ id: "accion:" + nombresAcc[k], etiqueta: etiquetasAcc[k] || nombresAcc[k] })
             const categoria = String(dato(i, NotificationManager.Notifications.CategoryRole) || "")
             const urgencia = dato(i, NotificationManager.Notifications.UrgencyRole)
+            const entrada = String(dato(i, NotificationManager.Notifications.DesktopEntryRole) || "").toLowerCase()
             nuevos.push({
                 id: id,
                 app: app,
@@ -161,8 +169,14 @@ PlasmoidItem {
                 cuando: dato(i, NotificationManager.Notifications.CreatedRole),
                 // Alarma, llamada o batería crítica: directo a la tarjeta, sin tiempo
                 urgente: urgencia === NotificationManager.Notifications.CriticalUrgency
-                         || /^(call|alarm)/i.test(categoria) || /\.(call|alarm)/i.test(categoria)
+                         || /^(call|alarm)/i.test(categoria) || /\.(call|alarm)/i.test(categoria),
+                // De una persona: mensajes, correo o llamadas (Plasma no lo dice; se deduce)
+                persona: /^(im|email|call)/i.test(categoria) || /\.(im|email|call)/i.test(categoria)
+                         || appsDePersonas.some(a => entrada.indexOf(a) !== -1),
+                terminado: false
             })
+            if (noMolestar)
+                llegaronEnSilencio++
         }
         if (nuevos.length === 0)
             return
@@ -186,7 +200,22 @@ PlasmoidItem {
             fila = []
             return
         }
-        const pendientes = fila.slice()
+        // Pantalla completa: solo personas, alarmas y lo terminado. Modo Cine: solo alarmas.
+        // Lo demás no interrumpe: queda contado en Aura (avisos sin ver).
+        const pendientes = fila.filter(a => a.hecha || pasaAhora(a))
+        if (pendientes.length === 0) {
+            fila = []
+            return
+        }
+        // Una línea ya armada (p. ej. al terminar No molestar)
+        if (pendientes[0].hecha) {
+            fila = pendientes.slice(1)
+            direccion = 1
+            linea = pendientes[0].hecha
+            tiempoRestante = 1
+            cuenta.restart()
+            return
+        }
         // Un urgente pasa primero y va directo a la tarjeta, sin tiempo
         const urgente = pendientes.find(a => a.urgente)
         if (urgente) {
@@ -196,6 +225,7 @@ PlasmoidItem {
                       icono: urgente.icono, camino: "" }
             tiempoRestante = 1
             abrirTarjeta({ tipo: "aviso", aviso: urgente, urgente: true }, false)
+            pasarBorde(urgente)
             return
         }
         if (pendientes.length > 3) {
@@ -217,7 +247,17 @@ PlasmoidItem {
         direccion = 1          // el aviso rueda hasta Aura (entra desde abajo)
         tiempoRestante = 1
         cuenta.restart()
+        if (linea.aviso)
+            pasarBorde(linea.aviso)
         anotar("muestra la línea: " + linea.quien + " · " + linea.mensaje + " (tiempo " + tiempoAviso + " ms, corriendo=" + cuenta.running + ")")
+    }
+
+    function pasaAhora(a) {
+        if (!pantallaCompleta)
+            return true
+        if (modoCine)
+            return !!a.urgente
+        return !!(a.urgente || a.persona || a.terminado)
     }
 
     function terminarLinea() {
@@ -278,6 +318,50 @@ PlasmoidItem {
                          : "quedan " + min + " min"
     }
 
+    // Cuánto del borde Lily queda (de 1 a 0). Plasma no guarda cuándo empezó: Aura lo anota.
+    property var noMolestarDesde: null
+    readonly property real noMolestarFraccion: {
+        if (!noMolestar)
+            return 0
+        const desde = noMolestarDesde ? noMolestarDesde.getTime() : ahora.getTime()
+        const total = noMolestarHasta.getTime() - desde
+        return total > 0 ? Math.max(0, Math.min(1, (noMolestarHasta.getTime() - ahora.getTime()) / total)) : 0
+    }
+    property int llegaronEnSilencio: 0
+    onNoMolestarChanged: {
+        if (noMolestar) {
+            if (!noMolestarDesde)
+                noMolestarDesde = new Date()
+            llegaronEnSilencio = 0
+            return
+        }
+        noMolestarDesde = null
+        const n = llegaronEnSilencio
+        llegaronEnSilencio = 0
+        if (n > 0 && atiende) {
+            fila = [{ hecha: { tipo: "grupo", quien: n === 1 ? "Llegó 1 aviso mientras no molestabas"
+                                                           : "Llegaron " + n + " avisos mientras no molestabas",
+                               mensaje: "", icono: "" } }].concat(fila)
+            juntar.restart()
+        }
+    }
+
+    // --- Modo Cine: en pantalla completa no interrumpe nada, salvo las alarmas ---------------
+    // Se guarda aparte para que las dos Auras (escritorio y Barra) lo compartan.
+    Settings {
+        id: compartido
+        location: StandardPaths.writableLocation(StandardPaths.GenericConfigLocation) + "/borealis-aura.conf"
+        category: "Aura"
+    }
+    property bool modoCine: false
+    function leerCine() { modoCine = compartido.value("modoCine", false) === true || compartido.value("modoCine", false) === "true" }
+    function activarCine(si) {
+        compartido.setValue("modoCine", si)
+        compartido.sync()
+        modoCine = si
+    }
+    Timer { interval: 1000; running: true; repeat: true; triggeredOnStart: true; onTriggered: raiz.leerCine() }
+
     function activarNoMolestar(minutos) {
         let hasta = new Date()
         if (minutos > 0) {
@@ -287,6 +371,7 @@ PlasmoidItem {
             hasta.setDate(hasta.getDate() + 1)
             hasta.setHours(7, 0, 0, 0)
         }
+        noMolestarDesde = new Date()
         ajustesAvisos.notificationsInhibitedUntil = hasta
         ajustesAvisos.save()
     }
@@ -305,6 +390,7 @@ PlasmoidItem {
         showNotifications: true
         groupMode: NotificationManager.Notifications.GroupDisabled
         sortMode: NotificationManager.Notifications.SortByDate
+        showAddedDuringInhibition: true
     }
     readonly property var modeloAvisos: avisos
 
@@ -488,7 +574,7 @@ PlasmoidItem {
                                           titulo: "Descarga terminada",
                                           completo: s.nombre + " se guardó en " + (nombreDe(s.carpeta) || "su carpeta") + ". Tardó " + tardo + ".",
                                           acciones: s.carpeta ? [{ id: "carpeta:" + s.carpeta, etiqueta: "Mostrar en Archivos" }] : [],
-                                          cuando: new Date(),
+                                          cuando: new Date(), terminado: true,
                                           icono: "", camino: "M12 3.5v10.5M7.5 9.5L12 14l4.5-4.5M5 19.5h14" }])
                     juntar.restart()
                 }
@@ -577,6 +663,8 @@ PlasmoidItem {
         onDataChanged: revisar.restart()
     }
     property bool tapada: false
+    // Una ventana a pantalla completa (video, juego) en esta pantalla
+    property bool pantallaCompleta: false
     Timer {
         id: revisar
         interval: 120
@@ -585,19 +673,21 @@ PlasmoidItem {
             // Lugar de la Aura de arriba: (64, 28), alto 52
             const zx = g.x + 64, zy = g.y + 28, zw = 420, zh = 52
             let t = false
+            let completa = false
             for (let i = 0; i < ventanas.count; i++) {
                 const idx = ventanas.makeModelIndex(i)
                 if (ventanas.data(idx, TaskManager.AbstractTasksModel.IsMinimized) === true)
                     continue
+                if (ventanas.data(idx, TaskManager.AbstractTasksModel.IsFullScreen) === true)
+                    completa = true
                 const r = ventanas.data(idx, TaskManager.AbstractTasksModel.Geometry)
                 if (!r || r.width <= 0)
                     continue
-                if (r.x < zx + zw && r.x + r.width > zx && r.y < zy + zh && r.y + r.height > zy) {
+                if (r.x < zx + zw && r.x + r.width > zx && r.y < zy + zh && r.y + r.height > zy)
                     t = true
-                    break
-                }
             }
-            raiz.tapada = t
+            raiz.tapada = t || completa
+            raiz.pantallaCompleta = completa
         }
     }
 
@@ -624,14 +714,21 @@ PlasmoidItem {
     }
 
     // Dónde está la píldora en la pantalla, para colgar de ella
+    readonly property bool usaMinima: enBarra && pantallaCompleta
+    // Hacia arriba solo desde la Barra; sobre pantalla completa todo cuelga hacia abajo
+    readonly property bool cuelgaArriba: enBarra && !pantallaCompleta
     function lugarPildora() {
-        const p = pildora.mapToGlobal(0, 0)
-        return Qt.rect(p.x, p.y, pildora.width, pildora.height)
+        const pieza = usaMinima ? pildoraMinima : pildora
+        const p = pieza.mapToGlobal(0, 0)
+        return Qt.rect(p.x, p.y, pieza.width, pieza.height)
     }
     function colgar(ventana, ancho, alto) {
         const r = lugarPildora()
         const g = Plasmoid.containment.screenGeometry
-        if (enBarra) {
+        if (usaMinima) {
+            ventana.x = g.x + 24
+            ventana.y = g.y + 20 + 44 + 8
+        } else if (enBarra) {
             ventana.x = Math.max(g.x + 16, r.x + r.width - ancho)
             ventana.y = r.y - 9 - 12 - alto
         } else {
@@ -748,7 +845,8 @@ PlasmoidItem {
         id: ventanaTarjeta
         property bool conFoco: true
         location: PlasmaCore.Types.Floating
-        type: PlasmaCore.Dialog.Notification
+        // Sobre pantalla completa, la tarjeta va por encima del video o el juego
+        type: raiz.pantallaCompleta ? PlasmaCore.Dialog.CriticalNotification : PlasmaCore.Dialog.Notification
         backgroundHints: PlasmaCore.Dialog.NoBackground
         // Los urgentes no se adueñan del teclado al llegar, pero sí lo reciben si la persona les
         // hace clic (para que "Esc" los cierre)
@@ -765,7 +863,7 @@ PlasmoidItem {
             id: contenidoTarjeta
             aura: raiz
             datos: raiz.tarjeta
-            haciaArriba: raiz.enBarra
+            haciaArriba: raiz.cuelgaArriba
             // Si el alto cambia ya abierta, se vuelve a colgar para que el pie quede a 12 px de la Barra
             onHeightChanged: if (ventanaTarjeta.visible && raiz.tarjeta)
                 raiz.colgar(ventanaTarjeta, width, height)
@@ -805,7 +903,7 @@ PlasmoidItem {
         mainItem: Reproductor {
             id: contenidoReproductor
             aura: raiz
-            haciaArriba: raiz.enBarra
+            haciaArriba: raiz.cuelgaArriba
             onArrastra: (dx, dy) => {
                 ventanaReproductor.x += dx
                 ventanaReproductor.y += dy
@@ -867,6 +965,66 @@ PlasmoidItem {
             anchors.fill: parent
             aura: raiz
             onCerrada: ventanaAmpliada.visible = false
+        }
+    }
+
+    // --- Aura mínima: sobre pantalla completa (ficha § 10) ----------------------------------
+    // Arriba a la izquierda (24, 20), alto 44, se ajusta a lo que muestra. Por ahora sale solo
+    // mientras pasa una línea o hay una tarjeta (la privacidad llega en la entrega 4b).
+    readonly property bool minimaVisible: usaMinima && atiende && (linea !== null || tarjeta !== null)
+    PlasmaCore.Dialog {
+        id: ventanaMinima
+        visible: raiz.minimaVisible
+        location: PlasmaCore.Types.Floating
+        type: PlasmaCore.Dialog.CriticalNotification
+        backgroundHints: PlasmaCore.Dialog.NoBackground
+        flags: Qt.FramelessWindowHint | Qt.WindowStaysOnTopHint | Qt.WindowDoesNotAcceptFocus
+        hideOnWindowDeactivate: false
+        onVisibleChanged: if (visible) {
+            const g = Plasmoid.containment.screenGeometry
+            x = g.x + 24
+            y = g.y + 20
+        }
+        mainItem: Pildora {
+            id: pildoraMinima
+            aura: raiz
+            enBarra: true
+            minima: true
+            onClic: raiz.alClic(pildoraMinima.capa)
+        }
+    }
+
+    // --- Borde de toda la pantalla (ficha § 13) -----------------------------------------------
+    // Personas, alarmas y lo crítico: una sola pasada del degradado por el borde, 1,2 s.
+    // Con "Reducir movimiento": un brillo quieto. No va sobre videos ni juegos (Ajustes, apagado).
+    function pasarBorde(a) {
+        if (!a || !(a.persona || a.urgente) || !atiende)
+            return
+        if (!Plasmoid.configuration.bordePantalla)
+            return
+        if (pantallaCompleta && !Plasmoid.configuration.bordeSobrePantallaCompleta)
+            return
+        anotar("borde de pantalla: " + a.quien)
+        ventanaBorde.visible = true
+        borde.pasar()
+    }
+    Window {
+        id: ventanaBorde
+        visible: false
+        color: "transparent"
+        flags: Qt.FramelessWindowHint | Qt.WindowTransparentForInput | Qt.WindowDoesNotAcceptFocus
+        LayerShell.Window.scope: "borealis-aura-borde"
+        LayerShell.Window.layer: LayerShell.Window.LayerOverlay
+        LayerShell.Window.anchors: LayerShell.Window.AnchorTop | LayerShell.Window.AnchorBottom
+                                   | LayerShell.Window.AnchorLeft | LayerShell.Window.AnchorRight
+        LayerShell.Window.exclusionZone: -1
+        LayerShell.Window.keyboardInteractivity: LayerShell.Window.KeyboardInteractivityNone
+        LayerShell.Window.activateOnShow: false
+        BordePantalla {
+            id: borde
+            anchors.fill: parent
+            sinMovimiento: raiz.sinMovimiento
+            onTermino: ventanaBorde.visible = false
         }
     }
 

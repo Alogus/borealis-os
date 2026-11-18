@@ -16,11 +16,13 @@ Item {
 
     property var aura
     property bool enBarra: false
+    // Aura mínima sobre pantalla completa: medidas de la Barra, alto 44, fondo 92 %
+    property bool minima: false
     signal clic()
 
     readonly property bool vertical: aura.vertical
     readonly property bool compacto: aura.compacto
-    readonly property int alto: enBarra ? (compacto ? 38 : 46) : (compacto ? 40 : 52)
+    readonly property int alto: minima ? 44 : enBarra ? (compacto ? 38 : 46) : (compacto ? 40 : 52)
     readonly property int relleno: enBarra ? 14 : (compacto ? 16 : 24)
     readonly property int tamanoHora: enBarra ? 17 : (compacto ? 16 : 22)
     readonly property int tamanoTexto: enBarra ? 14 : (compacto ? 13 : 16)
@@ -84,12 +86,12 @@ Item {
     Rectangle {
         anchors.fill: parent
         radius: pildora.vertical ? 23 : height / 2
-        color: pildora.aura.noMolestar && !pildora.enBarra ? "#2a2633"
+        color: pildora.minima ? Qt.rgba(23 / 255, 21 / 255, 25 / 255, 0.92)
+             : pildora.aura.noMolestar && !pildora.enBarra ? "#2a2633"
              : pildora.enBarra ? Qt.rgba(1, 1, 1, 0.06)
              : Qt.rgba(23 / 255, 21 / 255, 25 / 255, 0.55)
         border.width: 1
-        border.color: pildora.aura.noMolestar ? "#b79cfe"
-                    : encima.hovered ? Qt.rgba(1, 1, 1, 0.22)
+        border.color: encima.hovered ? Qt.rgba(1, 1, 1, 0.22)
                     : Qt.rgba(1, 1, 1, 0.14)
     }
 
@@ -104,6 +106,18 @@ Item {
         // Tiempo: se vacía desde el inicio (queda el tramo final). Progreso: se llena desde el inicio.
         progreso: pildora.bordeTiempo ? pildora.aura.tiempoRestante : pildora.aura.progreso
         inicio: pildora.bordeTiempo ? 1 - pildora.aura.tiempoRestante : 0
+    }
+    // No molestar: el borde Lily se vacía con el tiempo que queda (cuando no hay tiempo de aviso
+    // ni progreso usando el borde)
+    Aro {
+        anchors.fill: parent
+        radio: pildora.vertical ? 23 : height / 2
+        visible: pildora.aura.noMolestar && !pildora.bordeTiempo && pildora.aura.tareasActivas === 0
+        conRiel: false
+        grosor: 2
+        tinta: "#b79cfe"
+        progreso: pildora.aura.noMolestarFraccion
+        inicio: 1 - pildora.aura.noMolestarFraccion
     }
     // Un solo brillo: una pasada aurora por el borde cuando quedan avisos sin ver
     Aro {
