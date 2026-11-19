@@ -34,7 +34,7 @@ Item {
                                  : aura.canal
     readonly property var app: aura.appDelCanal(aura.canal)
     // Los puntos de la perilla: solo con 2 canales o más y cuando no pasa una línea
-    readonly property bool conPerilla: !vertical && aura.canales.length > 1
+    readonly property bool conPerilla: !vertical && !minima && aura.canales.length > 1
                                        && (capa === "reposo" || capa === "musica" || capa === "descarga" || capa === "app")
     readonly property int espacioPerilla: conPerilla ? (enBarra ? 24 : 30) : relleno
 
@@ -49,7 +49,13 @@ Item {
                                          : capa === "descarga" ? filaDescarga.implicitWidth
                                          : capa === "app" ? filaApp.implicitWidth
                                          : filaReposo.implicitWidth
-    readonly property real anchoEnBarra: relleno + anchoContenido + espacioPerilla
+    // Privacidad: la cápsula va al inicio (ficha § 9). En la Aura mínima, sin línea, va sola.
+    readonly property bool conCapsula: !vertical && aura.sensoresEnUso.length > 0
+    readonly property real margenCapsula: (alto - 28) / 2
+    readonly property bool soloCapsula: minima && conCapsula && capa !== "linea"
+    readonly property real inicioContenido: conCapsula ? margenCapsula + capsula.width + 10 : relleno
+    readonly property real anchoEnBarra: soloCapsula ? capsula.width + margenCapsula * 2
+                                       : inicioContenido + anchoContenido + espacioPerilla
 
     width: vertical ? 46 : enBarra ? anchoEnBarra : (compacto ? 400 : 470)
     height: vertical ? columna.implicitHeight + 20 : alto
@@ -133,6 +139,18 @@ Item {
             NumberAnimation { target: pasada; property: "inicio"; from: 0; to: 0.78; duration: 900; easing.type: Easing.InOutSine }
         }
     }
+    // La cápsula de privacidad (encima del clic de la píldora: tiene su propio clic)
+    Capsula {
+        id: capsula
+        visible: pildora.conCapsula
+        z: 2
+        x: pildora.margenCapsula
+        anchors.verticalCenter: parent.verticalCenter
+        sensores: pildora.aura.sensoresEnUso
+        onEncima: si => pildora.aura.encimaCapsula(si, capsula)
+        onClic: pildora.aura.abrirEnUso(capsula)
+    }
+
     Connections {
         target: pildora.aura
         function onBrilla() { if (pildora.aura.atiende) animPasada.restart() }
@@ -225,9 +243,9 @@ Item {
     // --- Lo que dice (horizontal) ----------------------------------------------------------
     Item {
         id: contenido
-        visible: !pildora.vertical
+        visible: !pildora.vertical && !pildora.soloCapsula
         anchors.fill: parent
-        anchors.leftMargin: pildora.relleno
+        anchors.leftMargin: pildora.inicioContenido
         anchors.rightMargin: pildora.espacioPerilla
         clip: true
 

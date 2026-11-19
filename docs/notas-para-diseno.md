@@ -198,3 +198,12 @@ Opciones, de menor a mayor esfuerzo:
 - Al salir de Modo Cine no sale ninguna línea: lo que llegó queda contado en Aura (avisos sin ver). La ficha no pide más.
 - **Borde de la pantalla:** marco de 4 px con el degradado que corre de lado a lado, 1,2 s, para personas, alarmas y críticos; no sobre pantalla completa. Esquinas rectas (las de la pantalla); el prototipo tiene radio 18 porque su escenario es redondeado. Con "Reducir movimiento": brillo quieto. Los dos interruptores de Ajustes ya existen por dentro (encendido / apagado).
 - ✅ **Prueba 2026-11-18:** borde de pantalla, No molestar (borde Lily y línea al terminar), Aura mínima sobre pantalla completa y Modo Cine (solo alarmas, con tarjeta y ×): todo bien. **Entrega 4a cerrada.**
+
+## 2026-11-18 · Aura v2, entrega 4b (privacidad y "Hola de nuevo")
+- **Cápsula de privacidad** (cámara y micrófono): Melon, al inicio de Aura arriba y de la Aura de la Barra; sobre pantalla completa, sola en la Aura mínima. Ratón encima o clic: "EN USO AHORA" con una fila por app; clic en la fila trae su ventana al frente.
+- Cómo se sabe: Aura le pregunta a PipeWire cada 3 s (todo dentro del equipo). La cápsula puede tardar hasta 3 s en salir o irse.
+- ⚠️ Color fijo Melon hasta que exista Ajustes (Lily y Amarillo de alto contraste por construir).
+- ⚠️ Pantalla compartida y ubicación: no construidas todavía (diseño dijo cámara y micrófono primero).
+- ⚠️ Llevar a la app: se busca la ventana por el programa que usa el sensor; si lo usa un proceso sin ventana (p. ej. una herramienta de consola), la fila no lleva a ningún lado.
+- **"Hola de nuevo, <nombre>" al desbloquear:** Aura revisa cada 3 s si la pantalla está bloqueada; al desbloquear saluda (4,5 s).
+- Los iconos de cámara y micrófono los dibujó dev (trazo 2.4); **revisar con diseño** si hay iconos oficiales.

@@ -8,7 +8,8 @@
  * avisos sin ver), canales de música y descarga. Se conserva de la v1: viaje a la Barra,
  * ampliada, No molestar, aro de progreso. Entrega 3: tarjeta, urgentes, reproductor en miniatura.
  * Entrega 4a: No molestar (borde Lily que se vacía y línea al terminar), pantalla completa
- * (Aura mínima y filtro), Modo Cine y borde de toda la pantalla.
+ * (Aura mínima y filtro), Modo Cine y borde de toda la pantalla. Entrega 4b: privacidad a la vista
+ * (cámara y micrófono) y "Hola de nuevo" al desbloquear.
  */
 import QtQuick
 import QtQuick.Layouts
@@ -21,6 +22,7 @@ import org.kde.notificationmanager as NotificationManager
 import org.kde.taskmanager as TaskManager
 import org.kde.layershell as LayerShell
 import org.kde.plasma.private.mpris as Mpris
+import org.kde.plasma.plasma5support as P5Support
 
 PlasmoidItem {
     id: raiz
@@ -74,6 +76,12 @@ PlasmoidItem {
     // Espera a que el escritorio termine de cargar
     Timer { id: esperaSaludo; interval: 3500; running: true; onTriggered: raiz.saludar() }
     Timer { id: finSaludo; interval: 4500; onTriggered: raiz.saludo = "" }
+    function saludarDeNuevo() {
+        if (!Plasmoid.configuration.saludo || !atiende)
+            return
+        saludo = nombre ? "Hola de nuevo, " + nombre : "Hola de nuevo"
+        finSaludo.restart()
+    }
 
     // --- Servicio Aura: recibe los avisos del sistema y lleva la fila de espera -------------
     // Los avisos llegan por la librería de avisos de Plasma. Aura es quien los muestra:
@@ -288,6 +296,7 @@ PlasmoidItem {
         anotar("atiende cambió a " + atiende + " (tapada=" + tapada + ")")
         if (!atiende) {
             // La otra Aura queda a la vista: esta suelta lo que mostraba
+            enUso = []
             cuenta.stop()
             linea = null
             fila = []
@@ -969,9 +978,9 @@ PlasmoidItem {
     }
 
     // --- Aura mínima: sobre pantalla completa (ficha § 10) ----------------------------------
-    // Arriba a la izquierda (24, 20), alto 44, se ajusta a lo que muestra. Por ahora sale solo
-    // mientras pasa una línea o hay una tarjeta (la privacidad llega en la entrega 4b).
-    readonly property bool minimaVisible: usaMinima && atiende && (linea !== null || tarjeta !== null)
+    // Arriba a la izquierda (24, 20), alto 44, se ajusta a lo que muestra: la línea que pasa y,
+    // mientras una app use la cámara o el micrófono, la cápsula de privacidad.
+    readonly property bool minimaVisible: usaMinima && atiende && (linea !== null || tarjeta !== null || sensoresEnUso.length > 0)
     PlasmaCore.Dialog {
         id: ventanaMinima
         visible: raiz.minimaVisible
@@ -992,6 +1001,185 @@ PlasmoidItem {
             minima: true
             onClic: raiz.alClic(pildoraMinima.capa)
         }
+    }
+
+    // --- Privacidad a la vista (ficha § 9) ----------------------------------------------------
+    // Cada 3 s se le pregunta a PipeWire qué apps tienen abierta la cámara o el micrófono
+    // (sin salir del equipo). La Aura que está a la vista es la que pregunta.
+    property var enUso: []             // [{ sensor: "camara" | "microfono", app, pid, binario }]
+    readonly property var sensoresEnUso: {
+        const s = []
+        if (enUso.some(u => u.sensor === "camara")) s.push("camara")
+        if (enUso.some(u => u.sensor === "microfono")) s.push("microfono")
+        return s
+    }
+    readonly property string cmdPipewire: "pw-dump"
+    readonly property string cmdBloqueo: "gdbus call --session --dest org.freedesktop.ScreenSaver --object-path /ScreenSaver --method org.freedesktop.ScreenSaver.GetActive"
+    P5Support.DataSource {
+        id: comandos
+        engine: "executable"
+        connectedSources: []
+        onNewData: (fuente, datos) => {
+            disconnectSource(fuente)
+            if (fuente === raiz.cmdPipewire)
+                raiz.leerPipewire(datos["stdout"] || "")
+            else if (fuente === raiz.cmdBloqueo)
+                raiz.leerBloqueo(datos["stdout"] || "")
+        }
+    }
+    Timer {
+        interval: 3000
+        repeat: true
+        running: raiz.atiende
+        triggeredOnStart: true
+        onTriggered: {
+            comandos.connectSource(raiz.cmdPipewire)
+            comandos.connectSource(raiz.cmdBloqueo)
+        }
+    }
+    function leerPipewire(texto) {
+        let objetos
+        try { objetos = JSON.parse(texto) } catch (e) { return }
+        const nodos = {}
+        for (const o of objetos)
+            if (o.type === "PipeWire:Interface:Node" && o.info && o.info.props)
+                nodos[o.id] = o
+        // Las fuentes: micrófonos (Audio/Source) y cámaras (Video/Source de una cámara)
+        const fuentes = {}
+        for (const id in nodos) {
+            const p = nodos[id].info.props
+            const clase = String(p["media.class"] || "")
+            if (clase === "Audio/Source" || clase === "Audio/Source/Virtual")
+                fuentes[id] = "microfono"
+            else if (clase === "Video/Source" && (p["media.role"] === "Camera" || /v4l2|libcamera/.test(String(p["device.api"] || ""))))
+                fuentes[id] = "camara"
+        }
+        const vistos = {}
+        const lista = []
+        for (const o of objetos) {
+            if (o.type !== "PipeWire:Interface:Link" || !o.info)
+                continue
+            const sensor = fuentes[o.info["output-node-id"]]
+            const n = nodos[o.info["input-node-id"]]
+            if (!sensor || !n || o.info.state !== "active")
+                continue
+            if (n.info.state !== "running" || !/^Stream\/Input/.test(String(n.info.props["media.class"] || "")))
+                continue
+            const p = n.info.props
+            const binario = String(p["application.process.binary"] || "")
+            // Los medidores de volumen de Plasma no cuentan
+            if (/^(plasmashell|pipewire|wireplumber|pulseaudio|kded6|kwin_wayland)$/.test(binario))
+                continue
+            if (String(p["stream.monitor"]) === "true")
+                continue
+            const pid = parseInt(p["application.process.id"] || "0") || 0
+            const clave = sensor + ":" + (pid || binario || p["application.name"])
+            if (vistos[clave])
+                continue
+            vistos[clave] = true
+            const ventana = ventanaDe(pid, binario, String(p["application.name"] || ""))
+            const nombreVentana = ventana ? String(todasLasVentanas.data(ventana, TaskManager.AbstractTasksModel.AppName) || "") : ""
+            lista.push({ sensor: sensor, pid: pid, binario: binario,
+                         app: nombreVentana || String(p["application.name"] || binario || "Una app") })
+        }
+        if (JSON.stringify(lista) !== JSON.stringify(enUso)) {
+            anotar("privacidad: " + JSON.stringify(lista))
+            enUso = lista
+        }
+    }
+
+    // Para llevar a la app: todas sus ventanas, en cualquier Espacio
+    TaskManager.TasksModel {
+        id: todasLasVentanas
+        groupMode: TaskManager.TasksModel.GroupDisabled
+        filterByVirtualDesktop: false
+        filterByScreen: false
+        filterByActivity: false
+    }
+    function ventanaDe(pid, binario, nombre) {
+        const b = binario.toLowerCase()
+        const n = nombre.toLowerCase()
+        let porNombre = null
+        for (let i = 0; i < todasLasVentanas.count; i++) {
+            const idx = todasLasVentanas.makeModelIndex(i)
+            if (pid && todasLasVentanas.data(idx, TaskManager.AbstractTasksModel.AppPid) === pid)
+                return idx
+            if (!porNombre) {
+                const id = String(todasLasVentanas.data(idx, TaskManager.AbstractTasksModel.AppId) || "").toLowerCase()
+                const app = String(todasLasVentanas.data(idx, TaskManager.AbstractTasksModel.AppName) || "").toLowerCase()
+                if ((b && (id.indexOf(b) !== -1 || app.indexOf(b) !== -1)) || (n && (app === n || id.indexOf(n) !== -1)))
+                    porNombre = idx
+            }
+        }
+        return porNombre
+    }
+    function irALaApp(u) {
+        const idx = ventanaDe(u.pid, u.binario, u.app)
+        anotar("privacidad: llevar a " + u.app + " ventana=" + !!idx)
+        if (idx)
+            todasLasVentanas.requestActivate(idx)
+        cerrarEnUso()
+    }
+
+    // El desplegable "EN USO AHORA": sale al pasar el ratón o con clic en la cápsula
+    property bool capsulaEncima: false
+    function encimaCapsula(si, pieza) {
+        capsulaEncima = si
+        if (si)
+            abrirEnUso(pieza)
+        else
+            finEnUso.restart()
+    }
+    function abrirEnUso(pieza) {
+        finEnUso.stop()
+        if (ventanaEnUso.visible)
+            return
+        ventanaEnUso.visible = false
+        Qt.callLater(function() {
+            const p = pieza.mapToGlobal(0, 0)
+            const r = lugarPildora()
+            const alto = contenidoEnUso.medir()
+            ventanaEnUso.x = p.x
+            ventanaEnUso.y = cuelgaArriba ? r.y - 9 - 12 - alto : r.y + r.height + 8
+            ventanaEnUso.visible = true
+            contenidoEnUso.mostrar = true
+        })
+    }
+    function cerrarEnUso() {
+        contenidoEnUso.mostrar = false
+        cierreEnUso.restart()
+    }
+    Timer {
+        id: finEnUso
+        interval: 400
+        onTriggered: if (!raiz.capsulaEncima && !contenidoEnUso.encima) raiz.cerrarEnUso()
+    }
+    Timer { id: cierreEnUso; interval: 170; onTriggered: ventanaEnUso.visible = false }
+    onSensoresEnUsoChanged: if (sensoresEnUso.length === 0 && ventanaEnUso.visible) cerrarEnUso()
+    PlasmaCore.Dialog {
+        id: ventanaEnUso
+        location: PlasmaCore.Types.Floating
+        type: raiz.pantallaCompleta ? PlasmaCore.Dialog.CriticalNotification : PlasmaCore.Dialog.Notification
+        backgroundHints: PlasmaCore.Dialog.NoBackground
+        flags: Qt.FramelessWindowHint | Qt.WindowStaysOnTopHint | Qt.WindowDoesNotAcceptFocus
+        hideOnWindowDeactivate: false
+        mainItem: EnUso {
+            id: contenidoEnUso
+            aura: raiz
+            haciaArriba: raiz.cuelgaArriba
+            onEncimaChanged: if (!encima) finEnUso.restart()
+        }
+    }
+
+    // --- "Hola de nuevo" al desbloquear (ficha § 12) -----------------------------------------
+    property bool estabaBloqueado: false
+    function leerBloqueo(texto) {
+        const bloqueado = texto.indexOf("true") !== -1
+        if (estabaBloqueado && !bloqueado) {
+            anotar("desbloqueo: saludo")
+            saludarDeNuevo()
+        }
+        estabaBloqueado = bloqueado
     }
 
     // --- Borde de toda la pantalla (ficha § 13) -----------------------------------------------

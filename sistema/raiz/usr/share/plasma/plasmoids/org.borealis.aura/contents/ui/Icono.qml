@@ -8,12 +8,13 @@ Shape {
     property color color: "white"
     property bool relleno: false
     property real tamano: 20
+    property real grosor: 1.7
     width: tamano
     height: tamano
     preferredRendererType: Shape.CurveRenderer
     ShapePath {
         strokeColor: icono.relleno ? "transparent" : icono.color
-        strokeWidth: 1.7
+        strokeWidth: icono.grosor
         fillColor: icono.relleno ? icono.color : "transparent"
         capStyle: ShapePath.RoundCap
         joinStyle: ShapePath.RoundJoin
