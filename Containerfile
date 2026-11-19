@@ -17,6 +17,7 @@ COPY --from=arte /salida/ /
 COPY sistema/fuentes/Gloock-Regular.ttf /usr/share/fonts/borealis/Gloock-Regular.ttf
 COPY sistema/fuentes/OFL-Gloock.txt /usr/share/licenses/borealis-fuentes/OFL-Gloock.txt
 COPY cosign.pub /etc/pki/containers/borealis-os.pub
+COPY sistema/parches/pastilla-barra.qml /tmp/pastilla-barra.qml
 COPY sistema/construir.sh /tmp/construir.sh
 RUN VERSION="${VERSION}" bash /tmp/construir.sh
 

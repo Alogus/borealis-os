@@ -221,3 +221,11 @@ Opciones, de menor a mayor esfuerzo:
 - ✅ **Prueba 2026-11-19 (efecto de ventanas):** minimizar al icono y abrir desde la Barra se ven bien. ⚠️ En la máquina virtual KWin dibuja sin tarjeta gráfica y **apaga todas las animaciones**; para probar hubo que forzarlas en el usuario de prueba (no va en la imagen). En un PC real se ven solas.
 - ⚠️ Al abrir una app, junto al puntero sale su icono animado ("aviso de inicio" de Plasma; viene de serie, no lo pide la ficha). **Preguntar a diseño** si se queda o se quita.
 - ✅ **Prueba 2026-11-19 (Compacto):** pastilla con las puntas redondas, alto 52 y fichas de 38. Los márgenes a los lados y al borde siguen siendo los de Plasma (un poco menos de 12), como ya estaba anotado.
+
+## 2026-11-19 · Barra: pastilla a cualquier escala y márgenes de la ficha
+- ⚠️ **Prueba de escala:** a 125, 150 y 200 % las puntas de la Barra salían menos redondas (Plasma no agranda bien las esquinas de su fondo por piezas). Ahora la pastilla la dibuja dev dentro del panel de Plasma: radio = mitad del alto, a cualquier escala. Se modifica un archivo de Plasma al construir; si Plasma lo cambia, la construcción se detiene y avisa.
+- **Márgenes:** ahora sí se pueden fijar. Normal: 16 a los lados, 14 del borde, 12 arriba (90 reservados). Compacto: 12, 12 y 8 (72). Resuelve la nota de "16/14 no se pueden fijar".
+- ⚠️ El desenfoque detrás de la Barra sigue la forma de Plasma: a escalas mayores de 100 % puede asomar un poco en las puntas.
+- ⚠️ Con una ventana maximizada Plasma sigue pegando la Barra al borde (ahora pegada conserva las puntas redondas).
+- ⚠️ **"Barra llena" sin probar:** con 8 apps no se llena (caben más de 14). Queda para cuando haya más apps o en un equipo real.
+- ⚠️ El "+" abre por ahora el panel de apps de Plasma (no fija): el modo fijar llega con la ficha de Todas las apps. Hoy se fija arrastrando o con "Fijar en la Barra" en el menú de una app abierta.

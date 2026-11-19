@@ -1,16 +1,47 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="146" height="66" viewBox="0 0 146 66">
-  <!-- La Barra: rgba(23,21,25,0.72), borde 1 px blanco 14 %, radio total -->
-  <g id="topleft"><path d="M0 32 A32 32 0 0 1 32 0 V32 Z" fill="#171519" fill-opacity="0.72"/><path d="M0 32 A32 32 0 0 1 32 0 V1 A31 31 0 0 0 1 32 Z" fill="#ffffff" fill-opacity="0.14"/></g>
-  <g id="topright"><path d="M34 0 A32 32 0 0 1 66 32 H34 Z" fill="#171519" fill-opacity="0.72"/><path d="M34 0 A32 32 0 0 1 66 32 H65 A31 31 0 0 0 34 1 Z" fill="#ffffff" fill-opacity="0.14"/></g>
-  <g id="bottomleft"><path d="M0 34 H32 V66 A32 32 0 0 1 0 34 Z" fill="#171519" fill-opacity="0.72"/><path d="M0 34 H1 A31 31 0 0 0 32 65 V66 A32 32 0 0 1 0 34 Z" fill="#ffffff" fill-opacity="0.14"/></g>
-  <g id="bottomright"><path d="M34 34 H66 A32 32 0 0 1 34 66 Z" fill="#171519" fill-opacity="0.72"/><path d="M65 34 H66 A32 32 0 0 1 34 66 V65 A31 31 0 0 0 65 34 Z" fill="#ffffff" fill-opacity="0.14"/></g>
-  <g id="top"><rect x="32" y="0" width="2" height="32" fill="#171519" fill-opacity="0.72"/><rect x="32" y="0" width="2" height="1" fill="#ffffff" fill-opacity="0.14"/></g>
-  <g id="bottom"><rect x="32" y="34" width="2" height="32" fill="#171519" fill-opacity="0.72"/><rect x="32" y="65" width="2" height="1" fill="#ffffff" fill-opacity="0.14"/></g>
-  <g id="left"><rect x="0" y="32" width="32" height="2" fill="#171519" fill-opacity="0.72"/><rect x="0" y="32" width="1" height="2" fill="#ffffff" fill-opacity="0.14"/></g>
-  <g id="right"><rect x="34" y="32" width="32" height="2" fill="#171519" fill-opacity="0.72"/><rect x="65" y="32" width="1" height="2" fill="#ffffff" fill-opacity="0.14"/></g>
-  <g id="center"><rect x="32" y="32" width="2" height="2" fill="#171519" fill-opacity="0.72"/></g>
+<svg xmlns="http://www.w3.org/2000/svg" width="226" height="66" viewBox="0 0 226 66">
+  <!-- La Barra (Normal): la pastilla la dibuja el panel; aquí la forma y los márgenes -->
+  <g id="topleft"><path d="M0 32 A32 32 0 0 1 32 0 V32 Z" fill="#171519" fill-opacity="0.01"/></g>
+  <g id="topright"><path d="M34 0 A32 32 0 0 1 66 32 H34 Z" fill="#171519" fill-opacity="0.01"/></g>
+  <g id="bottomleft"><path d="M0 34 H32 V66 A32 32 0 0 1 0 34 Z" fill="#171519" fill-opacity="0.01"/></g>
+  <g id="bottomright"><path d="M34 34 H66 A32 32 0 0 1 34 66 Z" fill="#171519" fill-opacity="0.01"/></g>
+  <g id="top"><rect x="32" y="0" width="2" height="32" fill="#171519" fill-opacity="0.01"/></g>
+  <g id="bottom"><rect x="32" y="34" width="2" height="32" fill="#171519" fill-opacity="0.01"/></g>
+  <g id="left"><rect x="0" y="32" width="32" height="2" fill="#171519" fill-opacity="0.01"/></g>
+  <g id="right"><rect x="34" y="32" width="32" height="2" fill="#171519" fill-opacity="0.01"/></g>
+  <g id="center"><rect x="32" y="32" width="2" height="2" fill="#171519" fill-opacity="0.01"/></g>
+  <g id="mask-topleft"><path d="M0 32 A32 32 0 0 1 32 0 V32 Z" fill="#000000"/></g>
+  <g id="mask-topright"><path d="M34 0 A32 32 0 0 1 66 32 H34 Z" fill="#000000"/></g>
+  <g id="mask-bottomleft"><path d="M0 34 H32 V66 A32 32 0 0 1 0 34 Z" fill="#000000"/></g>
+  <g id="mask-bottomright"><path d="M34 34 H66 A32 32 0 0 1 34 66 Z" fill="#000000"/></g>
+  <g id="mask-top"><rect x="32" y="0" width="2" height="32" fill="#000000"/></g>
+  <g id="mask-bottom"><rect x="32" y="34" width="2" height="32" fill="#000000"/></g>
+  <g id="mask-left"><rect x="0" y="32" width="32" height="2" fill="#000000"/></g>
+  <g id="mask-right"><rect x="34" y="32" width="32" height="2" fill="#000000"/></g>
+  <g id="mask-center"><rect x="32" y="32" width="2" height="2" fill="#000000"/></g>
+  <g id="floating-topleft"><path d="M0 32 A32 32 0 0 1 32 0 V32 Z" fill="#171519" fill-opacity="0.01"/></g>
+  <g id="floating-topright"><path d="M34 0 A32 32 0 0 1 66 32 H34 Z" fill="#171519" fill-opacity="0.01"/></g>
+  <g id="floating-bottomleft"><path d="M0 34 H32 V66 A32 32 0 0 1 0 34 Z" fill="#171519" fill-opacity="0.01"/></g>
+  <g id="floating-bottomright"><path d="M34 34 H66 A32 32 0 0 1 34 66 Z" fill="#171519" fill-opacity="0.01"/></g>
+  <g id="floating-top"><rect x="32" y="0" width="2" height="32" fill="#171519" fill-opacity="0.01"/></g>
+  <g id="floating-bottom"><rect x="32" y="34" width="2" height="32" fill="#171519" fill-opacity="0.01"/></g>
+  <g id="floating-left"><rect x="0" y="32" width="32" height="2" fill="#171519" fill-opacity="0.01"/></g>
+  <g id="floating-right"><rect x="34" y="32" width="32" height="2" fill="#171519" fill-opacity="0.01"/></g>
+  <g id="floating-center"><rect x="32" y="32" width="2" height="2" fill="#171519" fill-opacity="0.01"/></g>
+  <g id="borealis-topleft"><path d="M0 32 A32 32 0 0 1 32 0 V32 Z" fill="#171519" fill-opacity="0.01"/></g>
+  <g id="borealis-topright"><path d="M34 0 A32 32 0 0 1 66 32 H34 Z" fill="#171519" fill-opacity="0.01"/></g>
+  <g id="borealis-bottomleft"><path d="M0 34 H32 V66 A32 32 0 0 1 0 34 Z" fill="#171519" fill-opacity="0.01"/></g>
+  <g id="borealis-bottomright"><path d="M34 34 H66 A32 32 0 0 1 34 66 Z" fill="#171519" fill-opacity="0.01"/></g>
+  <g id="borealis-top"><rect x="32" y="0" width="2" height="32" fill="#171519" fill-opacity="0.01"/></g>
+  <g id="borealis-bottom"><rect x="32" y="34" width="2" height="32" fill="#171519" fill-opacity="0.01"/></g>
+  <g id="borealis-left"><rect x="0" y="32" width="32" height="2" fill="#171519" fill-opacity="0.01"/></g>
+  <g id="borealis-right"><rect x="34" y="32" width="32" height="2" fill="#171519" fill-opacity="0.01"/></g>
+  <g id="borealis-center"><rect x="32" y="32" width="2" height="2" fill="#171519" fill-opacity="0.01"/></g>
   <rect id="hint-top-margin" x="70" y="0" width="1" height="7" fill="none"/>
-  <rect id="hint-bottom-margin" x="81" y="0" width="1" height="7" fill="none"/>
-  <rect id="hint-left-margin" x="92" y="0" width="10" height="1" fill="none"/>
-  <rect id="hint-right-margin" x="106" y="0" width="12" height="1" fill="none"/>
+  <rect id="hint-bottom-margin" x="75" y="0" width="1" height="7" fill="none"/>
+  <rect id="hint-left-margin" x="80" y="0" width="10" height="1" fill="none"/>
+  <rect id="hint-right-margin" x="94" y="0" width="12" height="1" fill="none"/>
+  <rect id="floating-hint-top-margin" x="110" y="0" width="1" height="12" fill="none"/>
+  <rect id="floating-hint-bottom-margin" x="115" y="0" width="1" height="14" fill="none"/>
+  <rect id="floating-hint-left-margin" x="120" y="0" width="16" height="1" fill="none"/>
+  <rect id="floating-hint-right-margin" x="140" y="0" width="16" height="1" fill="none"/>
 </svg>

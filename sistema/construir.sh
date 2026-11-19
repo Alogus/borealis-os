@@ -72,6 +72,24 @@ systemctl mask flatpak-add-fedora-repos.service
 # de los avisos siguen funcionando en la app que los mandó.
 rm -f /usr/lib64/qt6/plugins/plasma/applets/org.kde.plasma.notifications.so
 
+# La Barra: Plasma dibuja el fondo de sus paneles por piezas y, a escalas mayores de 100 %,
+# no agranda bien las esquinas (la pastilla deja de ser redonda). Se le añade al panel de
+# Plasma una pastilla propia (sistema/parches/pastilla-barra.qml) que solo se ve con el
+# estilo de Borealis. Si Plasma cambia ese archivo, la construcción se detiene aquí.
+PANEL=/usr/share/plasma/shells/org.kde.plasma.desktop/contents/views/Panel.qml
+python3 - "$PANEL" /tmp/pastilla-barra.qml <<'PY'
+import sys
+panel, pastilla = sys.argv[1], sys.argv[2]
+texto = open(panel).read()
+marca = "    Keys.onEscapePressed: {"
+for necesario in (marca, "id: floatingTranslucentItem", "id: floatingPanelSvg", "property double panelOpacity"):
+    if texto.count(necesario) != 1:
+        sys.exit("Plasma cambió Panel.qml (no encuentro: %s). Revisar la pastilla de la Barra." % necesario)
+texto = texto.replace(marca, open(pastilla).read() + marca)
+open(panel, "w").write(texto)
+PY
+rm -f /tmp/pastilla-barra.qml
+
 # 4. Fuentes e iconos --------------------------------------------------------------
 fc-cache -f
 gtk-update-icon-cache -f /usr/share/icons/hicolor || true
