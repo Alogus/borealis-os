@@ -1,16 +1,16 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="122" height="42" viewBox="0 0 122 42">
-  <!-- La Barra en Compacto: 52 de alto; esquinas de 20 para dejar un tramo central -->
-  <g id="topleft"><path d="M0 20 A20 20 0 0 1 20 0 V20 Z" fill="#171519" fill-opacity="0.72"/><path d="M0 20 A20 20 0 0 1 20 0 V1 A19 19 0 0 0 1 20 Z" fill="#ffffff" fill-opacity="0.14"/></g>
-  <g id="topright"><path d="M22 0 A20 20 0 0 1 42 20 H22 Z" fill="#171519" fill-opacity="0.72"/><path d="M22 0 A20 20 0 0 1 42 20 H41 A19 19 0 0 0 22 1 Z" fill="#ffffff" fill-opacity="0.14"/></g>
-  <g id="bottomleft"><path d="M0 22 H20 V42 A20 20 0 0 1 0 22 Z" fill="#171519" fill-opacity="0.72"/><path d="M0 22 H1 A19 19 0 0 0 20 41 V42 A20 20 0 0 1 0 22 Z" fill="#ffffff" fill-opacity="0.14"/></g>
-  <g id="bottomright"><path d="M22 22 H42 A20 20 0 0 1 22 42 Z" fill="#171519" fill-opacity="0.72"/><path d="M41 22 H42 A20 20 0 0 1 22 42 V41 A19 19 0 0 0 41 22 Z" fill="#ffffff" fill-opacity="0.14"/></g>
-  <g id="top"><rect x="20" y="0" width="2" height="20" fill="#171519" fill-opacity="0.72"/><rect x="20" y="0" width="2" height="1" fill="#ffffff" fill-opacity="0.14"/></g>
-  <g id="bottom"><rect x="20" y="22" width="2" height="20" fill="#171519" fill-opacity="0.72"/><rect x="20" y="41" width="2" height="1" fill="#ffffff" fill-opacity="0.14"/></g>
-  <g id="left"><rect x="0" y="20" width="20" height="2" fill="#171519" fill-opacity="0.72"/><rect x="0" y="20" width="1" height="2" fill="#ffffff" fill-opacity="0.14"/></g>
-  <g id="right"><rect x="22" y="20" width="20" height="2" fill="#171519" fill-opacity="0.72"/><rect x="41" y="20" width="1" height="2" fill="#ffffff" fill-opacity="0.14"/></g>
-  <g id="center"><rect x="20" y="20" width="2" height="2" fill="#171519" fill-opacity="0.72"/></g>
-  <rect id="hint-top-margin" x="46" y="0" width="1" height="7" fill="none"/>
-  <rect id="hint-bottom-margin" x="57" y="0" width="1" height="7" fill="none"/>
-  <rect id="hint-left-margin" x="68" y="0" width="10" height="1" fill="none"/>
-  <rect id="hint-right-margin" x="82" y="0" width="12" height="1" fill="none"/>
+<svg xmlns="http://www.w3.org/2000/svg" width="110" height="54" viewBox="0 0 110 54">
+  <!-- La Barra en Compacto: 52 de alto; pastilla exacta (esquinas de 26). Plasma confirma alto=52. -->
+  <g id="topleft"><path d="M0 26 A26 26 0 0 1 26 0 V26 Z" fill="#171519" fill-opacity="0.72"/><path d="M0 26 A26 26 0 0 1 26 0 V1 A25 25 0 0 0 1 26 Z" fill="#ffffff" fill-opacity="0.14"/></g>
+  <g id="topright"><path d="M28 0 A26 26 0 0 1 54 26 H28 Z" fill="#171519" fill-opacity="0.72"/><path d="M28 0 A26 26 0 0 1 54 26 H53 A25 25 0 0 0 28 1 Z" fill="#ffffff" fill-opacity="0.14"/></g>
+  <g id="bottomleft"><path d="M0 28 H26 V54 A26 26 0 0 1 0 28 Z" fill="#171519" fill-opacity="0.72"/><path d="M0 28 H1 A25 25 0 0 0 26 53 V54 A26 26 0 0 1 0 28 Z" fill="#ffffff" fill-opacity="0.14"/></g>
+  <g id="bottomright"><path d="M28 28 H54 A26 26 0 0 1 28 54 Z" fill="#171519" fill-opacity="0.72"/><path d="M53 28 H54 A26 26 0 0 1 28 54 V53 A25 25 0 0 0 53 28 Z" fill="#ffffff" fill-opacity="0.14"/></g>
+  <g id="top"><rect x="26" y="0" width="2" height="26" fill="#171519" fill-opacity="0.72"/><rect x="26" y="0" width="2" height="1" fill="#ffffff" fill-opacity="0.14"/></g>
+  <g id="bottom"><rect x="26" y="28" width="2" height="26" fill="#171519" fill-opacity="0.72"/><rect x="26" y="53" width="2" height="1" fill="#ffffff" fill-opacity="0.14"/></g>
+  <g id="left"><rect x="0" y="26" width="26" height="2" fill="#171519" fill-opacity="0.72"/><rect x="0" y="26" width="1" height="2" fill="#ffffff" fill-opacity="0.14"/></g>
+  <g id="right"><rect x="28" y="26" width="26" height="2" fill="#171519" fill-opacity="0.72"/><rect x="53" y="26" width="1" height="2" fill="#ffffff" fill-opacity="0.14"/></g>
+  <g id="center"><rect x="26" y="26" width="2" height="2" fill="#171519" fill-opacity="0.72"/></g>
+  <rect id="hint-top-margin" x="58" y="0" width="1" height="7" fill="none"/>
+  <rect id="hint-bottom-margin" x="69" y="0" width="1" height="7" fill="none"/>
+  <rect id="hint-left-margin" x="80" y="0" width="10" height="1" fill="none"/>
+  <rect id="hint-right-margin" x="94" y="0" width="12" height="1" fill="none"/>
 </svg>

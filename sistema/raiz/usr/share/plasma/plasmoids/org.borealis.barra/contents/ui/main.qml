@@ -3,6 +3,8 @@
  * Entregas 1 y 2: apps fijadas (sin límite fijo), "+", apps abiertas sin fijar, aro igual con
  * ratón y teclado, tamaños Normal y Compacto, etiqueta con el nombre (apps cerradas),
  * miniaturas y lista de ventanas (apps abiertas), aviso de Barra llena, menús y teclado.
+ * Entrega 3: le dice a Plasma dónde está cada icono (minimizar viaja a él; efecto propio de
+ * KWin "borealis_ventanas") y "Se esconde sola" con la línea aurora en el borde.
  * Usa por debajo la librería de tareas de Plasma (la misma del gestor de tareas).
  */
 import QtQuick
@@ -12,6 +14,7 @@ import org.kde.plasma.plasmoid
 import org.kde.plasma.core as PlasmaCore
 import org.kde.plasma.plasma5support as P5Support
 import org.kde.taskmanager as TaskManager
+import org.kde.layershell as LayerShell
 
 PlasmoidItem {
     id: raiz
@@ -142,6 +145,8 @@ PlasmoidItem {
                 tareas.requestActivate(lista[(actual + 1) % lista.length].indice)
             }
         } else if (m.IsActive === true) {
+            if (pieza && pieza.publicarLugar)
+                pieza.publicarLugar()                   // que la ventana sepa a dónde viajar
             tareas.requestToggleMinimized(idx)          // ya al frente: se minimiza
         } else {
             tareas.requestActivate(idx)                 // al frente
@@ -179,11 +184,7 @@ PlasmoidItem {
         return lista
     }
 
-    readonly property int prueba: Plasmoid.configuration.pruebaMini
-    function anotar(texto) { console.warn("BarraBorealis miniaturas: " + texto) }
-
     function pedirMiniaturas(pieza, fila, yaMismo) {
-        anotar("pedir fila=" + fila + " yaMismo=" + yaMismo + " prueba=" + prueba)
         ocultarEtiqueta()
         finMini.stop()
         miniDe = pieza
@@ -199,16 +200,7 @@ PlasmoidItem {
         if (!miniDe || miniFila < 0)
             return
         miniVentanas = ventanasDe(miniFila)
-        anotar("abrir fila=" + miniFila + " ventanas=" + miniVentanas.length
-               + (miniVentanas.length > 0 ? " uuid=" + miniVentanas[0].uuid + " titulo=" + miniVentanas[0].titulo : ""))
         miniaturas.visible = miniVentanas.length > 0
-        revisarMini.restart()
-    }
-    Timer {
-        id: revisarMini
-        interval: 400
-        onTriggered: raiz.anotar("400 ms después: visible=" + miniaturas.visible + " tamaño=" + miniaturas.width + "x" + miniaturas.height
-                                 + " en " + miniaturas.x + "," + miniaturas.y + " contenido=" + tarjeta.width + "x" + tarjeta.height)
     }
     // Se van 300 ms después de que el ratón sale (si entra a la miniatura, se quedan)
     function soltarMiniaturas(pieza) {
@@ -219,8 +211,6 @@ PlasmoidItem {
             finMini.restart()
     }
     function cerrarMiniaturas() {
-        if (miniaturas.visible)
-            anotar("cerrar")
         esperaMini.stop()
         finMini.stop()
         miniaturas.visible = false
@@ -248,11 +238,9 @@ PlasmoidItem {
         id: miniaturas
         visualParent: raiz.miniDe
         location: Plasmoid.location
-        type: raiz.prueba === 2 ? PlasmaCore.Dialog.PopupMenu : PlasmaCore.Dialog.Tooltip
+        type: PlasmaCore.Dialog.Tooltip
         backgroundHints: PlasmaCore.Dialog.NoBackground
-        flags: raiz.prueba === 1
-               ? Qt.WindowDoesNotAcceptFocus | Qt.WindowTransparentForInput | Qt.FramelessWindowHint
-               : Qt.WindowDoesNotAcceptFocus | Qt.FramelessWindowHint
+        flags: Qt.WindowDoesNotAcceptFocus | Qt.FramelessWindowHint
         hideOnWindowDeactivate: false
 
         mainItem: Item {
@@ -292,7 +280,6 @@ PlasmoidItem {
                             titulo: modelData.titulo
                             icono: modelData.icono
                             alFrente: modelData.alFrente
-                            conImagen: raiz.prueba !== 3
                             onElegida: {
                                 tareas.requestActivate(modelData.indice)
                                 raiz.cerrarMiniaturas()
@@ -507,6 +494,74 @@ PlasmoidItem {
                     raiz.fijar(d.urls[i], "")
             }
             d.acceptProposedAction()
+        }
+    }
+
+    // --- "Se esconde sola" (ficha § 8): Plasma esconde la Barra cuando una ventana la toca; en el
+    // borde queda la línea aurora de 2 × 400 con el degradado al 90 %. -----------------------
+    readonly property bool seEscondeSola: Plasmoid.configuration.seEscondeSola
+    TaskManager.TasksModel {
+        id: ventanasCerca
+        groupMode: TaskManager.TasksModel.GroupDisabled
+        filterByVirtualDesktop: true
+        filterByScreen: true
+        filterByActivity: true
+        virtualDesktop: escritorios.currentDesktop
+        activity: actividades.currentActivity
+        screenGeometry: Plasmoid.containment.screenGeometry
+        onCountChanged: revisarToque.restart()
+        onDataChanged: revisarToque.restart()
+    }
+    property bool tocada: false
+    Timer {
+        id: revisarToque
+        interval: 120
+        onTriggered: {
+            const g = Plasmoid.containment.screenGeometry
+            const p = raiz.mapToGlobal(0, 0)
+            // La franja de la Barra: de su borde de arriba hasta el borde de la pantalla
+            const arriba = Math.min(p.y, g.y + g.height - 90)
+            let t = false
+            for (let i = 0; i < ventanasCerca.count; i++) {
+                const idx = ventanasCerca.makeModelIndex(i)
+                if (ventanasCerca.data(idx, TaskManager.AbstractTasksModel.IsMinimized) === true)
+                    continue
+                const r = ventanasCerca.data(idx, TaskManager.AbstractTasksModel.Geometry)
+                if (r && r.width > 0 && r.y + r.height > arriba) {
+                    t = true
+                    break
+                }
+            }
+            raiz.tocada = t
+        }
+    }
+    HoverHandler { id: ratonEnBarra }
+    // La línea se ve mientras la Barra está escondida (una ventana la toca y el ratón no está en ella)
+    readonly property bool conLinea: seEscondeSola && tocada && !ratonEnBarra.hovered
+                                     && !miniaturas.visible && Plasmoid.location === PlasmaCore.Types.BottomEdge
+    Window {
+        id: ventanaLinea
+        visible: raiz.conLinea
+        width: 400
+        height: 2
+        color: "transparent"
+        flags: Qt.FramelessWindowHint | Qt.WindowTransparentForInput | Qt.WindowDoesNotAcceptFocus
+        LayerShell.Window.scope: "borealis-barra-linea"
+        LayerShell.Window.layer: LayerShell.Window.LayerOverlay
+        LayerShell.Window.anchors: LayerShell.Window.AnchorBottom
+        LayerShell.Window.exclusionZone: -1
+        LayerShell.Window.keyboardInteractivity: LayerShell.Window.KeyboardInteractivityNone
+        LayerShell.Window.activateOnShow: false
+        Rectangle {
+            anchors.fill: parent
+            radius: 1
+            opacity: 0.9
+            gradient: Gradient {
+                orientation: Gradient.Horizontal
+                GradientStop { position: 0; color: "#b79cfe" }
+                GradientStop { position: 0.55; color: "#e99794" }
+                GradientStop { position: 1; color: "#fe9565" }
+            }
         }
     }
 

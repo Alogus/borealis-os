@@ -1,0 +1,12 @@
+# Borealis OS · ajustes de KWin por defecto
+[Plugins]
+# Minimizar, volver y abrir: el efecto propio de Borealis (viaja al icono de la Barra)
+borealis_ventanasEnabled=true
+squashEnabled=false
+magiclampEnabled=false
+scaleEnabled=false
+glideEnabled=false
+
+[Windows]
+# "Se esconde sola": la Barra vuelve al dejar el ratón 250 ms en el borde (vale para todos los bordes)
+ElectricBorderDelay=250

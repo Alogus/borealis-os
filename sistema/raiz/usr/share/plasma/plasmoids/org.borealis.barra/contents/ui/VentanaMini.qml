@@ -57,15 +57,12 @@ Item {
                 TaskManager.ScreencastingRequest {
                     id: pedido
                     uuid: mini.uuid
-                    onNodeIdChanged: console.warn("BarraBorealis miniaturas: imagen de " + mini.uuid + " nodo=" + nodeId)
                 }
                 PipeWire.PipeWireSourceItem {
                     id: imagen
                     anchors.fill: parent
                     nodeId: pedido.nodeId
                     visible: ready
-                    onReadyChanged: console.warn("BarraBorealis miniaturas: imagen lista=" + ready + " dmabuf=" + usingDmaBuf)
-                    onStateChanged: console.warn("BarraBorealis miniaturas: estado=" + state + " error=" + error())
                 }
                 // Sin tarjeta gráfica (máquina virtual) el camino rápido no entrega nada:
                 // si a los 1,2 s no hay imagen, se pide por memoria compartida.
@@ -73,8 +70,6 @@ Item {
                     interval: 1200
                     running: pedido.nodeId > 0 && !imagen.ready && imagen.allowDmaBuf
                     onTriggered: {
-                        console.warn("BarraBorealis miniaturas: sin imagen a los 1,2 s (estado=" + imagen.state
-                                     + " error=" + imagen.error() + "); se pide sin dmabuf")
                         const nodo = pedido.nodeId
                         imagen.nodeId = 0
                         imagen.allowDmaBuf = false

@@ -208,3 +208,13 @@ Opciones, de menor a mayor esfuerzo:
 - **"Hola de nuevo, <nombre>" al desbloquear:** Aura revisa cada 3 s si la pantalla está bloqueada; al desbloquear saluda (4,5 s).
 - Los iconos de cámara y micrófono los dibujó dev (trazo 2.4); **revisar con diseño** si hay iconos oficiales.
 - ✅ **Prueba 2026-11-18:** cápsula del micrófono (sale y se va), "EN USO AHORA" y "Hola de nuevo" al desbloquear: todo bien. **Entrega 4b cerrada. Aura v2 completa** (falta probar la cámara en un equipo real; pantalla compartida, ubicación y elegir qué deja pasar Modo Cine quedan pendientes de diseño).
+
+## 2026-11-18 · Barra v2, entrega 3 y pendientes (junto con el cierre de Aura)
+- **Efecto propio de ventanas** ("Borealis: ventanas", en KWin): minimizar viaja al icono (360 ms, curva de salida), volver hace el camino al revés (curva de entrada), abrir crece desde el icono, cerrar se encoge un poco y se desvanece. Reemplaza los efectos de Plasma "Aplastar" y "Escalar".
+- ⚠️ El efecto de Plasma no se veía porque **la ventana no recibía la posición de su icono**. Ahora la Barra la vuelve a informar justo antes de minimizar, y si aun así no llega, la ventana viaja **al centro de la Barra**. Por confirmar en la prueba cuál de los dos pasa.
+- ⚠️ **Abrir desde el icono:** cuando la ventana nace, Plasma casi nunca sabe todavía dónde está su icono, así que crece **desde el centro de la Barra**. Para que crezca exactamente desde su icono hace falta más trabajo (programa propio). **Llevar a diseño** si la diferencia se nota.
+- **Se esconde sola:** `borealis-barra sola` / `borealis-barra visible` mientras no exista Ajustes. Plasma esconde la Barra cuando una ventana la toca y la muestra con el ratón en el borde; la línea aurora (2 × 400, degradado al 90 %) la dibuja la Barra.
+  - ⚠️ La bajada y el fundido al esconderse son los de Plasma (no los 100 px / 260 ms exactos). Los 250 ms del borde se pusieron para **todos** los bordes de la pantalla (Plasma usa una sola pausa). Los 600 ms antes de esconderse son los de Plasma.
+  - ⚠️ La línea se va cuando el ratón está sobre las apps de la Barra; si el ratón está en otra parte de la Barra (Aura, sonido…), la línea puede verse debajo de ella.
+- **Compacto:** fondo con esquinas de 26 (pastilla exacta), ahora que Plasma confirma que la Barra mide 52.
+- Limpieza: se quitó `borealis-prueba` y los registros de diagnóstico de la Barra y de Aura.

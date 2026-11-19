@@ -2,6 +2,8 @@
 # Borealis OS · cambia el tamaño de la Barra mientras Ajustes no exista.
 #   borealis-barra normal     Barra de 64, fichas de 46
 #   borealis-barra compacto   Barra de 52, fichas de 38
+#   borealis-barra sola       Se esconde sola cuando una ventana la toca
+#   borealis-barra visible    Siempre visible (predeterminado)
 # Cada tamaño lleva su propio fondo de pastilla: Plasma no deja que la Barra sea más baja
 # que las esquinas de su fondo.
 alto() {
@@ -15,7 +17,23 @@ tamano() {
         org.kde.PlasmaShell.evaluateScript \
         string:"var p = panels(); for (var i = 0; i < p.length; i++) { var w = p[i].widgets('org.borealis.barra'); for (var j = 0; j < w.length; j++) { w[j].currentConfigGroup = ['General']; w[j].writeConfig('compacto', $1); w[j].reloadConfig(); } var a = p[i].widgets('org.borealis.aura'); for (var k = 0; k < a.length; k++) { a[k].currentConfigGroup = ['General']; a[k].writeConfig('compacto', $1); a[k].reloadConfig(); } } var d = desktops(); for (var m = 0; m < d.length; m++) { var b = d[m].widgets('org.borealis.aura'); for (var n = 0; n < b.length; n++) { b[n].currentConfigGroup = ['General']; b[n].writeConfig('compacto', $1); b[n].reloadConfig(); } }" > /dev/null
 }
+# Comportamiento: Plasma esconde la Barra ("dodgewindows") y la pieza dibuja la línea aurora
+comportamiento() {
+    dbus-send --session --print-reply --dest=org.kde.plasmashell /PlasmaShell \
+        org.kde.PlasmaShell.evaluateScript \
+        string:"var p = panels(); for (var i = 0; i < p.length; i++) { p[i].hiding = '$1'; var w = p[i].widgets('org.borealis.barra'); for (var j = 0; j < w.length; j++) { w[j].currentConfigGroup = ['General']; w[j].writeConfig('seEscondeSola', $2); w[j].reloadConfig(); } }" > /dev/null
+}
 case "${1:-}" in
+    sola)
+        comportamiento dodgewindows true
+        echo "La Barra se esconde sola"
+        exit 0
+        ;;
+    visible)
+        comportamiento none false
+        echo "La Barra está siempre visible"
+        exit 0
+        ;;
     normal)
         tamano false
         alto 64
@@ -27,6 +45,6 @@ case "${1:-}" in
         tamano true
         alto 52
         ;;
-    *) echo "Uso: borealis-barra normal | compacto"; exit 1 ;;
+    *) echo "Uso: borealis-barra normal | compacto | sola | visible"; exit 1 ;;
 esac
 echo "Barra en tamaño $1"

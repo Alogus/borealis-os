@@ -1,0 +1,15 @@
+{
+    "KPackageStructure": "KWin/Effect",
+    "KPlugin": {
+        "Authors": [ { "Name": "Borealis OS" } ],
+        "Category": "Appearance",
+        "Description": "Las ventanas viajan a su icono de la Barra al minimizar, vuelven de él y crecen desde la Barra al abrir.",
+        "EnabledByDefault": true,
+        "Id": "borealis_ventanas",
+        "License": "GPL",
+        "Name": "Borealis: ventanas"
+    },
+    "X-KDE-Ordering": 60,
+    "X-KWin-Exclusive-Category": "minimize",
+    "X-Plasma-API": "javascript"
+}

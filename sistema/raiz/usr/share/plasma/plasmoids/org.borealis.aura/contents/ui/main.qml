@@ -135,8 +135,6 @@ PlasmoidItem {
     // Plasma (el que dibujaba sus ventanitas) no viene en la imagen, y así la app que lo mandó
     // sigue escuchando sus botones.
     property var yaCopiados: ({})
-    // Registro de diagnóstico (se quita cuando la fila de avisos quede probada)
-    function anotar(texto) { console.warn("AuraBorealis " + (enBarra ? "[barra] " : "[arriba] ") + texto) }
     function recibir() {
         const nuevos = []
         const total = entrantes.rowCount()
@@ -188,8 +186,6 @@ PlasmoidItem {
         }
         if (nuevos.length === 0)
             return
-        anotar("recibir: en el modelo=" + total + " nuevos=" + nuevos.length + " atiende=" + atiende
-               + " tapada=" + tapada + " noMolestar=" + noMolestar + " sinVer=" + sinVer)
         // Solo la Aura que está a la vista los muestra. En No molestar no sale ninguna línea.
         if (!atiende || noMolestar || nuevos.length === 0)
             return
@@ -200,8 +196,6 @@ PlasmoidItem {
     Timer { id: juntar; interval: 300; onTriggered: raiz.revisarFila() }
 
     function revisarFila() {
-        anotar("revisarFila: fila=" + fila.length + " linea=" + (linea ? linea.quien : "ninguna")
-               + " pausa=" + pausaEntreAvisos.running + " atiende=" + atiende)
         if (linea || pausaEntreAvisos.running || juntar.running || fila.length === 0)
             return
         if (!atiende || noMolestar) {
@@ -257,7 +251,6 @@ PlasmoidItem {
         cuenta.restart()
         if (linea.aviso)
             pasarBorde(linea.aviso)
-        anotar("muestra la línea: " + linea.quien + " · " + linea.mensaje + " (tiempo " + tiempoAviso + " ms, corriendo=" + cuenta.running + ")")
     }
 
     function pasaAhora(a) {
@@ -269,7 +262,6 @@ PlasmoidItem {
     }
 
     function terminarLinea() {
-        anotar("terminarLinea: linea=" + (linea ? linea.quien : "ninguna") + " sinVer=" + sinVer)
         if (!linea)
             return
         cuenta.stop()
@@ -293,7 +285,6 @@ PlasmoidItem {
     }
     Timer { id: pausaEntreAvisos; interval: 400; onTriggered: raiz.revisarFila() }
     onAtiendeChanged: {
-        anotar("atiende cambió a " + atiende + " (tapada=" + tapada + ")")
         if (!atiende) {
             // La otra Aura queda a la vista: esta suelta lo que mostraba
             enUso = []
@@ -650,7 +641,6 @@ PlasmoidItem {
     property bool habiaDescarga: false
     onDescargaChanged: {
         if (descarga && !habiaDescarga && !musicaFija) {
-            anotar("empezó una tarea: " + descarga.nombre)
             irA("descarga", 1)
         }
         habiaDescarga = !!descarga
@@ -836,7 +826,6 @@ PlasmoidItem {
                 Qt.openUrlExternally(accion.substring(8))
             } else {
                 const idx = a.id !== undefined ? indiceAviso(a.id) : null
-                anotar("tarjeta: acción " + accion + " aviso=" + a.id + " encontrado=" + !!idx)
                 if (idx) {
                     if (accion === "default")
                         avisos.invokeDefaultAction(idx, NotificationManager.Notifications.None)
@@ -1083,7 +1072,6 @@ PlasmoidItem {
                          app: nombreVentana || String(p["application.name"] || binario || "Una app") })
         }
         if (JSON.stringify(lista) !== JSON.stringify(enUso)) {
-            anotar("privacidad: " + JSON.stringify(lista))
             enUso = lista
         }
     }
@@ -1115,7 +1103,6 @@ PlasmoidItem {
     }
     function irALaApp(u) {
         const idx = ventanaDe(u.pid, u.binario, u.app)
-        anotar("privacidad: llevar a " + u.app + " ventana=" + !!idx)
         if (idx)
             todasLasVentanas.requestActivate(idx)
         cerrarEnUso()
@@ -1176,7 +1163,6 @@ PlasmoidItem {
     function leerBloqueo(texto) {
         const bloqueado = texto.indexOf("true") !== -1
         if (estabaBloqueado && !bloqueado) {
-            anotar("desbloqueo: saludo")
             saludarDeNuevo()
         }
         estabaBloqueado = bloqueado
@@ -1192,7 +1178,6 @@ PlasmoidItem {
             return
         if (pantallaCompleta && !Plasmoid.configuration.bordeSobrePantallaCompleta)
             return
-        anotar("borde de pantalla: " + a.quien)
         ventanaBorde.visible = true
         borde.pasar()
     }
