@@ -86,9 +86,17 @@ for necesario in (marca, "id: floatingTranslucentItem", "id: floatingPanelSvg", 
     if texto.count(necesario) != 1:
         sys.exit("Plasma cambió Panel.qml (no encuentro: %s). Revisar la pastilla de la Barra." % necesario)
 texto = texto.replace(marca, open(pastilla).read() + marca)
+# La Barra sigue flotando aunque una ventana la toque (ficha § 8: la ventana maximizada llega
+# hasta el borde de la Barra, nunca debajo). Con otros estilos, Plasma hace lo de siempre.
+toca = "    readonly property bool touchingWindowOrKeyboard: touchingWindow || (bottomEdge && Keyboards.KWinVirtualKeyboard.visible)\n"
+if texto.count(toca) != 1:
+    sys.exit("Plasma cambió Panel.qml (no encuentro touchingWindowOrKeyboard). Revisar la Barra flotante.")
+texto = texto.replace(toca, "    readonly property bool touchingWindowOrKeyboard: (touchingWindow && !borealisPastilla.estiloBorealis) || (bottomEdge && Keyboards.KWinVirtualKeyboard.visible)\n")
 open(panel, "w").write(texto)
 PY
 rm -f /tmp/pastilla-barra.qml
+# Plasma no renueva su copia del estilo cuando la imagen trae uno nuevo: la borra Borealis
+systemctl --global enable borealis-estilo.service
 
 # 4. Fuentes e iconos --------------------------------------------------------------
 fc-cache -f

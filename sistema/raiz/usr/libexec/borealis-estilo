@@ -1,0 +1,17 @@
+#!/usr/bin/bash
+# Borealis OS · Plasma guarda una copia del estilo en ~/.cache y no la renueva cuando la
+# imagen trae un estilo nuevo (en el sistema todos los archivos tienen la misma fecha).
+# Si el estilo de Borealis cambió desde el último inicio, se borra esa copia antes de que
+# arranque la Barra.
+set -u
+huella=$(find /usr/share/plasma/desktoptheme/borealis /usr/share/plasma/desktoptheme/borealis-compacto \
+    -type f -print0 2>/dev/null | sort -z | xargs -0 cat 2>/dev/null | sha256sum | cut -c1-32)
+dir="${XDG_STATE_HOME:-$HOME/.local/state}/borealis"
+archivo="$dir/estilo"
+if [ "$(cat "$archivo" 2>/dev/null)" != "$huella" ]; then
+    cache="${XDG_CACHE_HOME:-$HOME/.cache}"
+    rm -rf "$cache"/ksvg-elements* "$cache"/plasma-svgelements* "$cache"/plasma_theme_*
+    mkdir -p "$dir"
+    printf '%s\n' "$huella" > "$archivo"
+fi
+exit 0

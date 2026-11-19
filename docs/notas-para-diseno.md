@@ -229,3 +229,6 @@ Opciones, de menor a mayor esfuerzo:
 - ⚠️ Con una ventana maximizada Plasma sigue pegando la Barra al borde (ahora pegada conserva las puntas redondas).
 - ⚠️ **"Barra llena" sin probar:** con 8 apps no se llena (caben más de 14). Queda para cuando haya más apps o en un equipo real.
 - ⚠️ El "+" abre por ahora el panel de apps de Plasma (no fija): el modo fijar llega con la ficha de Todas las apps. Hoy se fija arrastrando o con "Fijar en la Barra" en el menú de una app abierta.
+- ✅ **Prueba 2026-11-19:** puntas redondas a 150 % y separación de 16/14 (después de borrar la memoria del estilo).
+- La memoria del estilo de Plasma ahora se renueva sola al iniciar cuando la imagen trae un estilo nuevo.
+- **Ventana maximizada:** la Barra ya no se despega; sigue flotando como pastilla. ⚠️ Por confirmar en la prueba que la ventana se detiene a 12 por encima de la Barra (90 reservados).

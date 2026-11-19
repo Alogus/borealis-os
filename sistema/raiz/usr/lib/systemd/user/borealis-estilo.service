@@ -1,0 +1,11 @@
+# Borealis OS · renueva la memoria del estilo de Plasma cuando la imagen trae uno nuevo
+[Unit]
+Description=Borealis OS: renovar la memoria del estilo
+Before=plasma-plasmashell.service
+
+[Service]
+Type=oneshot
+ExecStart=/usr/libexec/borealis-estilo
+
+[Install]
+WantedBy=plasma-workspace.target
