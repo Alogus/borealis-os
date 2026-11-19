@@ -218,3 +218,5 @@ Opciones, de menor a mayor esfuerzo:
   - ⚠️ La línea se va cuando el ratón está sobre las apps de la Barra; si el ratón está en otra parte de la Barra (Aura, sonido…), la línea puede verse debajo de ella.
 - **Compacto:** fondo con esquinas de 26 (pastilla exacta), ahora que Plasma confirma que la Barra mide 52.
 - Limpieza: se quitó `borealis-prueba` y los registros de diagnóstico de la Barra y de Aura.
+- ✅ **Prueba 2026-11-19 (efecto de ventanas):** minimizar al icono y abrir desde la Barra se ven bien. ⚠️ En la máquina virtual KWin dibuja sin tarjeta gráfica y **apaga todas las animaciones**; para probar hubo que forzarlas en el usuario de prueba (no va en la imagen). En un PC real se ven solas.
+- ⚠️ Al abrir una app, junto al puntero sale su icono animado ("aviso de inicio" de Plasma; viene de serie, no lo pide la ficha). **Preguntar a diseño** si se queda o se quita.
