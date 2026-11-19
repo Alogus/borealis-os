@@ -220,3 +220,4 @@ Opciones, de menor a mayor esfuerzo:
 - Limpieza: se quitó `borealis-prueba` y los registros de diagnóstico de la Barra y de Aura.
 - ✅ **Prueba 2026-11-19 (efecto de ventanas):** minimizar al icono y abrir desde la Barra se ven bien. ⚠️ En la máquina virtual KWin dibuja sin tarjeta gráfica y **apaga todas las animaciones**; para probar hubo que forzarlas en el usuario de prueba (no va en la imagen). En un PC real se ven solas.
 - ⚠️ Al abrir una app, junto al puntero sale su icono animado ("aviso de inicio" de Plasma; viene de serie, no lo pide la ficha). **Preguntar a diseño** si se queda o se quita.
+- ✅ **Prueba 2026-11-19 (Compacto):** pastilla con las puntas redondas, alto 52 y fichas de 38. Los márgenes a los lados y al borde siguen siendo los de Plasma (un poco menos de 12), como ya estaba anotado.
