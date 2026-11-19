@@ -207,3 +207,4 @@ Opciones, de menor a mayor esfuerzo:
 - ⚠️ Llevar a la app: se busca la ventana por el programa que usa el sensor; si lo usa un proceso sin ventana (p. ej. una herramienta de consola), la fila no lleva a ningún lado.
 - **"Hola de nuevo, <nombre>" al desbloquear:** Aura revisa cada 3 s si la pantalla está bloqueada; al desbloquear saluda (4,5 s).
 - Los iconos de cámara y micrófono los dibujó dev (trazo 2.4); **revisar con diseño** si hay iconos oficiales.
+- ✅ **Prueba 2026-11-18:** cápsula del micrófono (sale y se va), "EN USO AHORA" y "Hola de nuevo" al desbloquear: todo bien. **Entrega 4b cerrada. Aura v2 completa** (falta probar la cámara en un equipo real; pantalla compartida, ubicación y elegir qué deja pasar Modo Cine quedan pendientes de diseño).
