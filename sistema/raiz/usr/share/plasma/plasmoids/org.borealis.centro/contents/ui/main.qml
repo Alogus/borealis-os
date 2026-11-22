@@ -201,13 +201,15 @@ PlasmoidItem {
             let m
             while ((m = re.exec(partes[2])) !== null)
                 p[m[1]] = m[2].replace(/\\'/g, "'")
-            if (p.Status === "Passive")
+            // También las "pasivas" (Spotify se marca así aunque siga en segundo plano). Fuera, las
+            // piezas del propio sistema, como la pasarela de video para compartir pantalla.
+            if ((p.IconName || "").indexOf("xwaylandvideobridge") !== -1 && p.Status !== "Active")
                 continue
             const icono = p.IconName || "application-x-executable"
             l.push({
                 servicio: partes[0], ruta: partes[1],
                 // Nunca el nombre técnico: el título de la app o, si no trae, una frase
-                nombre: p.Title || p.ToolTipTitle || "App en segundo plano",
+                nombre: raiz.mayuscula(p.Title || p.ToolTipTitle || "App en segundo plano"),
                 icono: p.IconThemePath && p.IconName ? "file://" + p.IconThemePath + "/" + p.IconName + ".png" : icono,
                 respaldo: icono,
                 menu: p.Menu || ""
@@ -223,6 +225,7 @@ PlasmoidItem {
         triggeredOnStart: true
         onTriggered: raiz.correr(raiz.cmdBandeja)
     }
+    function mayuscula(t) { return t.charAt(0).toUpperCase() + t.slice(1) }
     function comillas(t) { return "'" + String(t).replace(/'/g, "'\\''") + "'" }
     // Clic en el icono: su menú en un subpanel; si la app no trae menú, se le pasa el clic
     function menuApp(app, panel) {
