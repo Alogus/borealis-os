@@ -259,3 +259,14 @@ Opciones, de menor a mayor esfuerzo:
   - ⚠️ La primera vez que arrancó con el cambio de piezas, la Barra quedó encogida (invisible) hasta reiniciar Plasma; al reiniciar el equipo aparece normal. Pasa una sola vez por persona.
   - Se quitó la raya de foco de Plasma encima de la pieza enfocada (salía sobre la pastilla y las apps): basta el aro con degradado (decisión de Andrés).
   - La máquina virtual sí informa batería (85 %, cargando). El icono de "cable" de la Barra se parece a un enchufe: **revisar con diseño** si hay icono oficial.
+
+## 2026-11-21 · Centro rápido, entrega 2 (subpaneles y apps en segundo plano)
+- **Flechas de Wi‑Fi y Bluetooth** (36 de ancho, raya a la izquierda) → subpanel dentro del Centro rápido, como el prototipo: "Volver", título en Gloock 24, filas de 48. "Esc" vuelve con el foco en la flecha. Las flechas no salen si el equipo no tiene Wi‑Fi o Bluetooth.
+- **Wi‑Fi:** la conectada primero (fondo Lily, "Conectada" como en el prototipo; la ficha dice "✓ Conectada"), luego por señal; abiertas con "Abierta" en Melon; con contraseña, candado. Al abrir el subpanel se piden redes nuevas.
+  - ⚠️ Red con contraseña nueva: la pide **Plasma en su ventana** (hasta que exista Ajustes › Conexiones › Conectarse) y el Centro rápido se cierra.
+  - "Más ajustes de Wi‑Fi / Bluetooth": por ahora abren los Ajustes de Plasma.
+- **Bluetooth:** Conectados (Glaciar, batería si el dispositivo la informa, "Desconectar"), Emparejados antes ("Conectar"), Agregar un dispositivo → "Buscando cerca de ti…" con "Emparejar" y "Cancelar" → "Emparejando con…".
+  - ⚠️ El código para comparar lo muestra **Plasma en su ventana** (aceptado por Andrés). El texto de "Emparejando" dice: "Si tu dispositivo muestra un código, revisa que sea el mismo que aparece en la pantalla."
+- **Apps en segundo plano** (no dibujada): título "APPS EN SEGUNDO PLANO" (12, negrita, como los grupos), fichas de 44 con radio 14 y fondo blanco 8 %, iconos de 28, encima de la fila de apagado; solo si hay alguna. Si la app no trae nombre: "App en segundo plano". **Traer captura a diseño.**
+  - ⚠️ Clic = su menú: si el menú no aparece en alguna app, es un límite de Plasma (hace falta código propio) y se anota.
+- ⚠️ En la máquina virtual no hay Wi‑Fi ni Bluetooth: las listas se prueban en un equipo real.

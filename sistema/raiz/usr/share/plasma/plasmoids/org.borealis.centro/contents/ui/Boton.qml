@@ -14,8 +14,11 @@ Item {
     property var caminos: []
     property color tinta: "white"                     // color del icono encendido
     property color suave: Qt.rgba(1, 1, 1, 0.14)      // fondo encendido
-    readonly property bool resaltado: (area.containsMouse && habilitado) || activeFocus
+    property bool conFlecha: false                    // Wi‑Fi y Bluetooth: flecha → subpanel
+    readonly property alias flecha: botonFlecha
+    readonly property bool resaltado: (area.containsMouse && habilitado && !areaFlecha.containsMouse) || activeFocus
     signal clic()
+    signal abrirFlecha()
 
     height: 64
     activeFocusOnTab: true
@@ -39,7 +42,7 @@ Item {
         anchors.left: parent.left
         anchors.leftMargin: 14
         anchors.right: parent.right
-        anchors.rightMargin: 14
+        anchors.rightMargin: boton.conFlecha ? 44 : 14
         anchors.verticalCenter: parent.verticalCenter
         spacing: 12
         Icono {
@@ -83,6 +86,47 @@ Item {
         cursorShape: boton.habilitado ? Qt.PointingHandCursor : Qt.ArrowCursor
         onClicked: if (boton.habilitado) boton.clic()
     }
+    // Flecha "más": 36 de ancho a la derecha del botón, con su raya a la izquierda
+    Item {
+        id: botonFlecha
+        visible: boton.conFlecha && boton.habilitado
+        anchors.right: parent.right
+        width: 36
+        height: parent.height
+        activeFocusOnTab: visible
+        Accessible.role: Accessible.Button
+        Accessible.name: "Ver " + boton.nombre
+        readonly property bool resaltada: areaFlecha.containsMouse || activeFocus
+        Rectangle {
+            anchors.fill: parent
+            color: areaFlecha.containsMouse ? Qt.rgba(1, 1, 1, 0.08) : "transparent"
+            radius: 20
+            // solo las esquinas de la derecha redondas
+            Rectangle { width: 20; height: parent.height; color: parent.color }
+        }
+        Rectangle { width: 1; height: parent.height; color: Qt.rgba(1, 1, 1, 0.12) }
+        Icono {
+            anchors.centerIn: parent
+            tamano: 16
+            caminos: [{ d: "M9 6l6 6-6 6" }]
+            color: Qt.rgba(1, 1, 1, 0.7)
+        }
+        Aro { visible: botonFlecha.resaltada; radio: 14 }
+        MouseArea {
+            id: areaFlecha
+            anchors.fill: parent
+            hoverEnabled: true
+            cursorShape: Qt.PointingHandCursor
+            onClicked: boton.abrirFlecha()
+        }
+        Keys.onPressed: (e) => {
+            if (e.key === Qt.Key_Return || e.key === Qt.Key_Enter || e.key === Qt.Key_Space) {
+                boton.abrirFlecha()
+                e.accepted = true
+            }
+        }
+    }
+
     Keys.onPressed: (e) => {
         if ((e.key === Qt.Key_Return || e.key === Qt.Key_Enter || e.key === Qt.Key_Space) && boton.habilitado) {
             boton.clic()

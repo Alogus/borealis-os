@@ -5,6 +5,7 @@
  * Crece desde su esquina de la Barra (320 ms, curva de entrada) y se cierra al revés.
  */
 import QtQuick
+import org.kde.kirigami as Kirigami
 import "iconos.js" as Iconos
 
 Item {
@@ -20,6 +21,7 @@ Item {
     focus: true
 
     function abrir(conTeclado) {
+        subpanel.abierto = false
         confirmar = ""
         listaSalidas = false
         abierto = true
@@ -38,12 +40,14 @@ Item {
 
     // --- Navegación espacial con las flechas (como el prototipo) -------------------------
     function enfocables() {
-        const l = [engrane, botonWifi, botonBluetooth, botonAvion, botonCalida, botonAhorro, botonMicro,
-                   altavoz, sonido, salida]
+        const l = [engrane, botonWifi, botonWifi.flecha, botonBluetooth, botonBluetooth.flecha,
+                   botonAvion, botonCalida, botonAhorro, botonMicro, altavoz, sonido, salida]
         for (let i = 0; i < filasSalida.count; i++)
             l.push(filasSalida.itemAt(i))
         if (brillo.habilitado)
             l.push(brillo)
+        for (let k = 0; k < filaApps.count; k++)
+            l.push(filaApps.itemAt(k))
         if (confirmar)
             l.push(cancelar, aceptar)
         else
@@ -97,6 +101,17 @@ Item {
         }
     }
 
+    // Subpanel de Wi‑Fi o Bluetooth; al volver, el foco queda en su flecha
+    function abrirSubpanel(cual) {
+        confirmar = ""
+        subpanel.abrir(cual)
+        centro.decir(cual === "wifi" ? "Redes Wi‑Fi" : "Dispositivos Bluetooth")
+    }
+    function alVolver() {
+        const flecha = subpanel.tipo === "wifi" ? botonWifi.flecha : botonBluetooth.flecha
+        flecha.forceActiveFocus(Qt.TabFocusReason)
+    }
+
     function pedirConfirmacion(accion) {
         confirmar = accion
         Qt.callLater(() => cancelar.forceActiveFocus(Qt.TabFocusReason))
@@ -138,6 +153,14 @@ Item {
 
         // Un clic en el fondo del panel (no en un control) le quita el foco a los controles
         MouseArea { anchors.fill: parent; onPressed: panel.forceActiveFocus() }
+
+        Subpanel {
+            id: subpanel
+            anchors.fill: parent
+            z: 10
+            centro: panel.centro
+            onVolver: panel.alVolver()
+        }
 
         Column {
             id: columna
@@ -203,7 +226,9 @@ Item {
                     encendido: centro.wifi && centro.hayWifi
                     estado: !centro.hayWifi ? "No disponible" : !centro.wifi ? "Apagado" : (centro.redWifi || "Sin conectar")
                     caminos: Iconos.wifi(encendido)
+                    conFlecha: true
                     onClic: centro.ponerWifi(!centro.wifi)
+                    onAbrirFlecha: panel.abrirSubpanel("wifi")
                 }
                 Boton {
                     id: botonBluetooth
@@ -215,7 +240,9 @@ Item {
                     caminos: Iconos.bluetooth(encendido)
                     tinta: "#7db8ff"
                     suave: Qt.rgba(125 / 255, 184 / 255, 1, 0.16)
+                    conFlecha: true
                     onClic: centro.ponerBluetooth(!centro.bluetooth)
+                    onAbrirFlecha: panel.abrirSubpanel("bluetooth")
                 }
                 Boton {
                     id: botonAvion
@@ -431,6 +458,67 @@ Item {
             Item { width: 1; height: 12 }
             Rectangle { x: 4; width: parent.width - 8; height: 1; color: Qt.rgba(1, 1, 1, 0.14) }
             Item { width: 1; height: 12 }
+
+            // Apps en segundo plano (ficha § 7): solo si hay alguna. Iconos de 28; clic = su menú.
+            Column {
+                width: parent.width
+                visible: centro.appsFondo.length > 0
+                Text {
+                    x: 4
+                    height: 26
+                    text: "APPS EN SEGUNDO PLANO"
+                    font.family: "Montserrat"
+                    font.pixelSize: 12
+                    font.weight: Font.Bold
+                    font.letterSpacing: 12 * 0.08
+                    color: Qt.rgba(1, 1, 1, 0.6)
+                }
+                Flow {
+                    x: 4
+                    width: parent.width - 8
+                    spacing: 10
+                    Repeater {
+                        id: filaApps
+                        model: centro.appsFondo
+                        Item {
+                            id: app
+                            width: 44
+                            height: 44
+                            activeFocusOnTab: true
+                            Accessible.role: Accessible.Button
+                            Accessible.name: modelData.nombre
+                            readonly property bool resaltada: areaApp.containsMouse || activeFocus
+                            Rectangle { anchors.fill: parent; radius: 14; color: app.resaltada ? "#26212b" : Qt.rgba(1, 1, 1, 0.08) }
+                            Kirigami.Icon {
+                                anchors.centerIn: parent
+                                width: 28
+                                height: 28
+                                source: modelData.icono
+                            }
+                            Aro { visible: app.resaltada; radio: 14 }
+                            MouseArea {
+                                id: areaApp
+                                anchors.fill: parent
+                                hoverEnabled: true
+                                acceptedButtons: Qt.LeftButton | Qt.RightButton
+                                cursorShape: Qt.PointingHandCursor
+                                onClicked: (m) => {
+                                    const p = app.mapToGlobal(m.x, m.y)
+                                    centro.menuApp(modelData.fuente, p.x, p.y)
+                                }
+                            }
+                            Keys.onPressed: (e) => {
+                                if (e.key === Qt.Key_Return || e.key === Qt.Key_Enter || e.key === Qt.Key_Space || e.key === Qt.Key_Menu) {
+                                    const p = app.mapToGlobal(app.width / 2, app.height / 2)
+                                    centro.menuApp(modelData.fuente, p.x, p.y)
+                                    e.accepted = true
+                                }
+                            }
+                        }
+                    }
+                }
+                Item { width: 1; height: 12 }
+            }
 
             // 5. Fila de apagado: Apagar · Reiniciar · Suspender · Bloquear · Cerrar sesión
             Item {

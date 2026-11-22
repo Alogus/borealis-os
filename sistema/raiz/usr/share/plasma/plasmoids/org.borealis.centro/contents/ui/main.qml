@@ -42,6 +42,67 @@ PlasmoidItem {
     readonly property string redWifi: estadoWifi.wifiSSID
     readonly property bool cable: !hayWifi && dispositivos.wiredDeviceAvailable
 
+    // Redes cerca (subpanel de Wi‑Fi): una fila por red, la conectada primero y luego por señal
+    PlasmaNM.NetworkModel { id: modeloRedes }
+    PlasmaNM.AppletProxyModel { id: redesOrdenadas; sourceModel: modeloRedes }
+    Instantiator {
+        id: listaRedes
+        model: redesOrdenadas
+        delegate: QtObject {
+            readonly property int tipo: model.Type
+            readonly property string nombre: model.ItemUniqueName
+            readonly property int senal: model.Signal
+            readonly property int estado: model.ConnectionState
+            readonly property int seguridad: model.SecurityType
+            readonly property string uuid: model.Uuid
+            readonly property string conexion: model.ConnectionPath
+            readonly property string dispositivo: model.DevicePath
+            readonly property string especifico: model.SpecificPath
+        }
+    }
+    property int pulso: 0                 // vuelve a leer listas que no avisan cuando cambian
+    Timer {
+        interval: 1500
+        repeat: true
+        running: ventana.visible
+        onTriggered: raiz.pulso++
+    }
+    readonly property var redes: {
+        pulso
+        const vistas = {}
+        for (let i = 0; i < listaRedes.count; i++) {
+            const o = listaRedes.objectAt(i)
+            if (!o || o.tipo !== PlasmaNM.Enums.Wireless || !o.nombre)
+                continue
+            const r = {
+                nombre: o.nombre,
+                nivel: Math.max(1, Math.min(4, Math.ceil(o.senal / 25))),
+                senal: o.senal,
+                conectada: o.estado === PlasmaNM.Enums.Activated,
+                abierta: o.seguridad === PlasmaNM.Enums.NoneSecurity,
+                uuid: o.uuid, conexion: o.conexion, dispositivo: o.dispositivo, especifico: o.especifico
+            }
+            const antes = vistas[r.nombre]
+            if (!antes || r.conectada || (!antes.conectada && r.senal > antes.senal))
+                vistas[r.nombre] = r
+        }
+        return Object.values(vistas).sort((a, b) => (b.conectada - a.conectada) || (b.senal - a.senal))
+    }
+    function buscarRedes() {
+        manejador.requestScan()
+    }
+    // Red con contraseña: la pide Plasma en su propia ventana (hasta que exista Ajustes › Conexiones)
+    function conectarRed(r) {
+        if (r.conectada)
+            return
+        if (r.uuid)
+            manejador.activateConnection(r.conexion, r.dispositivo, r.especifico)
+        else
+            manejador.addAndActivateConnection(r.dispositivo, r.especifico)
+        if (!r.abierta && !r.uuid)
+            cerrar()
+    }
+
     function ponerWifi(si) {
         if (si && avion)
             salirDeAvion(false)
@@ -81,6 +142,82 @@ PlasmoidItem {
         for (const a of BluezQt.Manager.adapters)
             a.powered = si
     }
+    // Dispositivos (subpanel de Bluetooth)
+    readonly property var dispositivos: {
+        pulso
+        const l = []
+        for (const d of BluezQt.Manager.devices) {
+            if (!d)
+                continue
+            l.push({ objeto: d, nombre: d.name, conectado: d.connected, emparejado: d.paired,
+                     bateria: d.battery ? d.battery.percentage : -1 })
+        }
+        return l
+    }
+    function conectar(d) { d.connectToDevice(); pulso++ }
+    function desconectar(d) { d.disconnectFromDevice(); pulso++ }
+    function buscarDispositivos() {
+        const a = BluezQt.Manager.usableAdapter
+        if (a && !a.discovering)
+            a.startDiscovery()
+    }
+    function dejarDeBuscar() {
+        const a = BluezQt.Manager.usableAdapter
+        if (a && a.discovering)
+            a.stopDiscovery()
+    }
+    // Emparejar: si el dispositivo muestra un código, Plasma lo muestra en su ventana para comparar
+    function emparejar(d, listo) {
+        dejarDeBuscar()
+        const llamada = d.pair()
+        llamada.finished.connect(function() {
+            if (!llamada.error) {
+                d.trusted = true
+                d.connectToDevice()
+            }
+            listo()
+        })
+    }
+    function masAjustes(tipo) {
+        cerrar()
+        correr("kstart systemsettings " + (tipo === "wifi" ? "kcm_networkmanagement" : "kcm_bluetooth"))
+    }
+
+    // --- Apps en segundo plano (los iconos que ponen algunas apps de chat, música…) ------------
+    P5Support.DataSource {
+        id: bandeja
+        engine: "statusnotifieritem"
+        connectedSources: sources
+        onSourceAdded: (fuente) => connectSource(fuente)
+    }
+    readonly property var appsFondo: {
+        const l = []
+        for (const f of bandeja.sources) {
+            const d = bandeja.data[f]
+            if (!d || d["Status"] === "Passive")
+                continue
+            // Nunca el nombre técnico: el título de la app o, si no trae, una frase
+            const nombre = d["Title"] || d["ToolTipTitle"] || "App en segundo plano"
+            l.push({ fuente: f, nombre: nombre, icono: d["IconName"] || d["Icon"] || "application-x-executable" })
+        }
+        return l
+    }
+    // Clic = su menú. Si la app no trae menú propio, Plasma le pide a la app que lo muestre.
+    function menuApp(fuente, x, y) {
+        const servicio = bandeja.serviceForSource(fuente)
+        const op = servicio.operationDescription("ContextMenu")
+        op.x = x
+        op.y = y
+        const trabajo = servicio.startOperationCall(op)
+        trabajo.result.connect(function(t) {
+            const menu = t.result
+            if (menu && typeof menu.show === "function") {
+                menu.pos = Qt.point(x, y)
+                menu.show()
+            }
+        })
+    }
+
     function ponerBluetooth(si) {
         if (si && avion)
             salirDeAvion(false)
