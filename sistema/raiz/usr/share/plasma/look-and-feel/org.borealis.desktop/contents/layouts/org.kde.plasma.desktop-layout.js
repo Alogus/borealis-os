@@ -32,8 +32,6 @@ apps.globalShortcut = "Meta+T";
 // 3. Aura en la Barra: aparece con hora y fecha cuando una ventana tapa la Aura de arriba
 barra.addWidget("org.borealis.aura");
 
-// 4. Provisional, en el lugar del Centro rápido: wifi, sonido y batería de Plasma.
-//    Sin la campana de Plasma: los avisos los recibe y los muestra Aura (Servicio Aura).
-barra.addWidget("org.kde.plasma.networkmanagement");
-barra.addWidget("org.kde.plasma.volume");
-barra.addWidget("org.kde.plasma.battery");
+// 4. Centro rápido: Wi‑Fi, sonido y batería; clic → el panel (docs/fichas/os-centro-rapido.md).
+//    Sin la campana de Plasma: los avisos los recibe y los muestra Aura.
+barra.addWidget("org.borealis.centro");

@@ -234,3 +234,24 @@ Opciones, de menor a mayor esfuerzo:
 - **Ventana maximizada:** la Barra ya no se despega; sigue flotando como pastilla. ⚠️ Por confirmar en la prueba que la ventana se detiene a 12 por encima de la Barra (90 reservados).
 - ✅ **Prueba 2026-11-21:** con una ventana maximizada la Barra sigue flotando como pastilla. ⚠️ Pero la ventana llegaba hasta abajo, por detrás de la Barra: Plasma solo reserva el alto de la Barra, no la separación. Ahora la Barra reserva el resto con una ventana invisible (26 en Normal, 20 en Compacto) para llegar a los 90 / 72 de la ficha.
 - ✅ **Prueba 2026-11-21:** la ventana maximizada se detiene por encima de la Barra, con la franja del fondo entre las dos. **Pendientes de la Barra cerrados** (falta solo "Barra llena", cuando haya más apps).
+
+## 2026-11-21 · Decisiones de Andrés (Barra)
+- El icono que salta junto al puntero al abrir una app **se quita**. **Diseño hará los punteros propios** (normal, cargando, texto): nada visual que recuerde a otro sistema.
+- El "+" se queda: con Todas las apps (v2) sabrá fijar.
+- Desenfoque en las puntas a escalas > 100 %: se revisa en hardware real.
+
+## 2026-11-21 · Centro rápido, entrega 1 (la pieza y el panel)
+- **En la Barra:** pastilla de 46 (Compacto 38) con Wi‑Fi · sonido · batería al extremo derecho; reemplaza la red, el volumen y la batería de Plasma (también en equipos ya instalados, una vez). Abierto: anillo Lily como en el prototipo.
+- **Panel:** se siguió el prototipo donde difiere de la ficha: **ancho 400** (ficha 360), fondo 92 % (ficha 90 %), **fila de apagado en el orden del prototipo** (Apagar · Reiniciar · Suspender · Bloquear · Cerrar sesión; la ficha dice Bloquear · Suspender · Cerrar sesión · Reiniciar · Apagar), confirmación "¿Apagar el PC?" con "Cancelar" y el botón con degradado; cabecera con los textos del prototipo ("75 % · Cargando", "Llena en…", "Quedan… · activa Ahorro de energía").
+- ⚠️ **Sin sombra ni desenfoque** en el panel por ahora (igual que las tarjetas de Aura).
+- ⚠️ **Casos que la ficha no cubre (dev decidió, revisar con diseño):**
+  - Equipo **sin batería** (escritorio, máquina virtual): la Barra no muestra batería; la cabecera dice "Conectado a la corriente" con un enchufe (icono dibujado por dev).
+  - Equipo **sin Wi‑Fi** con cable: la Barra muestra un icono de cable (dibujado por dev) y el botón Wi‑Fi dice "No disponible" (atenuado). Lo mismo Bluetooth, Ahorro y Micrófono si el equipo no los tiene.
+  - Pastilla de salida: con dos salidas cambia a la otra; con más, abre una lista debajo del sonido (no dibujada: fila de 44, radio 14, la actual en Lily con ✓).
+  - Batería llena: "Batería llena".
+- **Luz cálida:** encender = cálida todo el tiempo; apagar = sin luz cálida (decisión de Andrés). Sin aceleración 3D puede no notarse.
+- **Modo avión:** recuerda cómo estaban Wi‑Fi y Bluetooth y los devuelve igual; si se enciende Wi‑Fi o Bluetooth durante el Modo avión, el Modo avión se apaga.
+- **Micrófono:** silencia todas las entradas de sonido.
+- **Mientras no existan sus fichas responde Plasma:** el engrane abre los Ajustes de Plasma; Cerrar sesión, Reiniciar y Apagar con apps sin guardar los maneja Plasma ("Antes de apagar" sin ficha).
+- ⚠️ **Bluetooth:** el código para emparejar lo muestra Plasma en su propia ventana (aceptado por ahora; llega en la entrega 2).
+- Las **flechas de Wi‑Fi y Bluetooth** (subpaneles) y la fila **"Apps en segundo plano"** llegan en la entrega 2.

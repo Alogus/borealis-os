@@ -1,0 +1,9 @@
+# Borealis OS · al abrir una app no sale el icono que salta junto al puntero
+# (diseño hará sus propios punteros: normal, cargando y texto)
+[FeedbackStyle]
+BusyCursor=false
+TaskbarButton=false
+
+[BusyCursorSettings]
+Bouncing=false
+Blinking=false

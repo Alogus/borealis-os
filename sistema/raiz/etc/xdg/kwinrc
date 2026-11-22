@@ -6,6 +6,8 @@ squashEnabled=false
 magiclampEnabled=false
 scaleEnabled=false
 glideEnabled=false
+# Sin el icono que salta junto al puntero al abrir una app (diseño hará sus propios punteros)
+startupfeedbackEnabled=false
 
 [Windows]
 # "Se esconde sola": la Barra vuelve al dejar el ratón 250 ms en el borde (vale para todos los bordes)
