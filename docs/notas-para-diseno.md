@@ -232,3 +232,4 @@ Opciones, de menor a mayor esfuerzo:
 - ✅ **Prueba 2026-11-19:** puntas redondas a 150 % y separación de 16/14 (después de borrar la memoria del estilo).
 - La memoria del estilo de Plasma ahora se renueva sola al iniciar cuando la imagen trae un estilo nuevo.
 - **Ventana maximizada:** la Barra ya no se despega; sigue flotando como pastilla. ⚠️ Por confirmar en la prueba que la ventana se detiene a 12 por encima de la Barra (90 reservados).
+- ✅ **Prueba 2026-11-21:** con una ventana maximizada la Barra sigue flotando como pastilla. ⚠️ Pero la ventana llegaba hasta abajo, por detrás de la Barra: Plasma solo reserva el alto de la Barra, no la separación. Ahora la Barra reserva el resto con una ventana invisible (26 en Normal, 20 en Compacto) para llegar a los 90 / 72 de la ficha. Por probar.

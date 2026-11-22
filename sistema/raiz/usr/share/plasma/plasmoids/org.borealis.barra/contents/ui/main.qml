@@ -565,6 +565,26 @@ PlasmoidItem {
         }
     }
 
+    // --- Reserva de la Barra flotante (ficha § 8): una ventana maximizada llega hasta 12 (Normal)
+    // u 8 (Compacto) por encima de la Barra, nunca debajo. Plasma solo reserva el alto de la
+    // Barra (64 o 52), no la separación a los bordes; esta ventana invisible reserva el resto
+    // (14 + 12 = 26, o 12 + 8 = 20). Va en la capa del fondo para que KWin la cuente después
+    // de la Barra y no la empuje hacia arriba.
+    Window {
+        id: ventanaReserva
+        visible: !raiz.seEscondeSola && Plasmoid.location === PlasmaCore.Types.BottomEdge
+        width: 1
+        height: 1
+        color: "transparent"
+        flags: Qt.FramelessWindowHint | Qt.WindowTransparentForInput | Qt.WindowDoesNotAcceptFocus
+        LayerShell.Window.scope: "borealis-barra-reserva"
+        LayerShell.Window.layer: LayerShell.Window.LayerBackground
+        LayerShell.Window.anchors: LayerShell.Window.AnchorBottom | LayerShell.Window.AnchorLeft | LayerShell.Window.AnchorRight
+        LayerShell.Window.exclusionZone: raiz.compacto ? 20 : 26
+        LayerShell.Window.keyboardInteractivity: LayerShell.Window.KeyboardInteractivityNone
+        LayerShell.Window.activateOnShow: false
+    }
+
     // --- La fila: separador · apps fijadas · "+" · separador · abiertas sin fijar -------
     Grid {
         id: fila
