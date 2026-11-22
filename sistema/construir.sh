@@ -91,6 +91,11 @@ texto = texto.replace(marca, open(pastilla).read() + marca)
 toca = "    readonly property bool touchingWindowOrKeyboard: touchingWindow || (bottomEdge && Keyboards.KWinVirtualKeyboard.visible)\n"
 if texto.count(toca) != 1:
     sys.exit("Plasma cambió Panel.qml (no encuentro touchingWindowOrKeyboard). Revisar la Barra flotante.")
+# Sin la raya de foco de Plasma encima de la pieza enfocada: Borealis ya usa su aro
+foco = "        visible: panel.active && panel.activeFocusItem\n"
+if texto.count(foco) != 1:
+    sys.exit("Plasma cambió Panel.qml (no encuentro la raya de foco). Revisar la Barra.")
+texto = texto.replace(foco, "        visible: panel.active && panel.activeFocusItem && !borealisPastilla.estiloBorealis\n")
 texto = texto.replace(toca, "    readonly property bool touchingWindowOrKeyboard: (touchingWindow && !borealisPastilla.estiloBorealis) || (bottomEdge && Keyboards.KWinVirtualKeyboard.visible)\n")
 open(panel, "w").write(texto)
 PY

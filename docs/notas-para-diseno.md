@@ -255,3 +255,7 @@ Opciones, de menor a mayor esfuerzo:
 - **Mientras no existan sus fichas responde Plasma:** el engrane abre los Ajustes de Plasma; Cerrar sesión, Reiniciar y Apagar con apps sin guardar los maneja Plasma ("Antes de apagar" sin ficha).
 - ⚠️ **Bluetooth:** el código para emparejar lo muestra Plasma en su propia ventana (aceptado por ahora; llega en la entrega 2).
 - Las **flechas de Wi‑Fi y Bluetooth** (subpaneles) y la fila **"Apps en segundo plano"** llegan en la entrega 2.
+- ✅ **Prueba 2026-11-21 (Centro rápido, entrega 1):** pastilla, panel, Modo avión, Micrófono, sonido, Luz cálida, Ahorro, confirmar apagado, teclado y reinicio: todo bien.
+  - ⚠️ La primera vez que arrancó con el cambio de piezas, la Barra quedó encogida (invisible) hasta reiniciar Plasma; al reiniciar el equipo aparece normal. Pasa una sola vez por persona.
+  - Se quitó la raya de foco de Plasma encima de la pieza enfocada (salía sobre la pastilla y las apps): basta el aro con degradado (decisión de Andrés).
+  - La máquina virtual sí informa batería (85 %, cargando). El icono de "cable" de la Barra se parece a un enchufe: **revisar con diseño** si hay icono oficial.
