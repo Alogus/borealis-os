@@ -9,7 +9,7 @@ import "iconos.js" as Iconos
 Item {
     id: sub
     property var centro
-    property string tipo: ""              // "wifi" · "bluetooth"
+    property string tipo: ""              // "wifi" · "bluetooth" · "app" (menú de una app en segundo plano)
     property bool abierto: false
     property string modoBt: "lista"       // "lista" · "buscando" · "emparejando"
     property string emparejando: ""
@@ -85,6 +85,12 @@ Item {
             const r = centro.redes.map(n => Object.assign({ clase: "red" }, n))
             return r.length ? r : [{ clase: "nota", texto: "Buscando redes cerca de ti…" }]
         }
+        if (tipo === "app") {
+            const f = centro.menuFilas
+            if (f === null)
+                return [{ clase: "nota", texto: "Cargando…" }]
+            return f.length ? f : [{ clase: "nota", texto: "Esta app no tiene opciones." }]
+        }
         if (tipo === "bluetooth") {
             if (!centro.bluetooth)
                 return [{ clase: "nota", texto: "El Bluetooth está apagado. Enciéndelo para ver tus dispositivos." }]
@@ -119,7 +125,9 @@ Item {
     }
 
     function activar(f) {
-        if (f.clase === "red")
+        if (f.clase === "opcion")
+            centro.elegirOpcion(f)
+        else if (f.clase === "red")
             centro.conectarRed(f)
         else if (f.clase === "agregar") {
             modoBt = "buscando"
@@ -191,7 +199,11 @@ Item {
         }
         Text {
             anchors.centerIn: parent
-            text: sub.tipo === "wifi" ? "Wi‑Fi" : "Bluetooth"
+            width: parent.width - 2 * (atras.width + 8)
+            horizontalAlignment: Text.AlignHCenter
+            elide: Text.ElideRight
+            text: sub.tipo === "wifi" ? "Wi‑Fi" : sub.tipo === "bluetooth" ? "Bluetooth"
+                : (centro.appMenu ? centro.appMenu.nombre : "")
             font.family: "Gloock"
             font.pixelSize: 24
             color: "white"
@@ -227,7 +239,8 @@ Item {
                 Item {
                     id: fila
                     readonly property var datos: modelData
-                    readonly property bool enfocable: ["red", "dispositivo", "agregar", "cancelar"].includes(datos.clase)
+                    readonly property bool enfocable: ["red", "dispositivo", "agregar", "cancelar", "opcion"].includes(datos.clase)
+                    opacity: datos.clase === "opcion" && !datos.habilitada ? 0.45 : 1
                     readonly property bool resaltada: enfocable && (areaF.containsMouse || activeFocus)
                     readonly property bool esActual: (datos.clase === "red" && datos.conectada) || (datos.clase === "dispositivo" && datos.modo === "conectado")
                     width: columnaFilas.width
@@ -237,6 +250,7 @@ Item {
                     Accessible.role: enfocable ? Accessible.Button : Accessible.StaticText
                     Accessible.name: datos.clase === "red" ? datos.nombre + (datos.conectada ? ", conectada" : datos.abierta ? ", abierta" : ", con contraseña")
                                    : datos.clase === "dispositivo" ? datos.nombre + (datos.modo === "conectado" ? ", conectado, desconectar" : datos.modo === "antes" ? ", conectar" : ", emparejar")
+                                   : datos.clase === "opcion" ? datos.texto + (datos.marcada ? ", marcada" : "")
                                    : (datos.texto || "")
 
                     Rectangle {
@@ -326,7 +340,7 @@ Item {
 
                     // Red, dispositivo, agregar o cancelar
                     Row {
-                        visible: fila.enfocable && datos.clase !== "cancelar"
+                        visible: fila.enfocable && datos.clase !== "cancelar" && datos.clase !== "opcion"
                         x: 12
                         width: parent.width - 24
                         anchors.verticalCenter: parent.verticalCenter
@@ -393,6 +407,27 @@ Item {
                             }
                         }
                     }
+                    // Opción del menú de una app (✓ si está marcada)
+                    Text {
+                        visible: datos.clase === "opcion"
+                        x: 12
+                        width: parent.width - 48
+                        anchors.verticalCenter: parent.verticalCenter
+                        elide: Text.ElideRight
+                        text: datos.texto || ""
+                        font.family: "Montserrat"
+                        font.pixelSize: 14
+                        font.weight: Font.DemiBold
+                        color: "white"
+                    }
+                    Icono {
+                        visible: datos.clase === "opcion" && !!datos.marcada
+                        x: parent.width - 30
+                        anchors.verticalCenter: parent.verticalCenter
+                        tamano: 16
+                        caminos: Iconos.marca()
+                        color: "#b79cfe"
+                    }
                     Text {
                         visible: datos.clase === "cancelar"
                         anchors.centerIn: parent
@@ -429,8 +464,9 @@ Item {
         x: 18
         y: parent.height - 18 - height
         width: parent.width - 36
-        height: 44
-        activeFocusOnTab: true
+        height: sub.tipo === "app" ? 0 : 44
+        visible: sub.tipo !== "app"
+        activeFocusOnTab: visible
         Accessible.role: Accessible.Link
         Accessible.name: textoMas.text
         readonly property bool resaltada: areaMas.containsMouse || activeFocus

@@ -1,0 +1,33 @@
+#!/usr/bin/bash
+# Borealis OS · Apps en segundo plano para el Centro rápido (todo dentro del equipo, por D-Bus).
+#   borealis-bandeja lista                         una línea por app: servicio<TAB>ruta<TAB>propiedades
+#   borealis-bandeja menu SERVICIO RUTA_MENU       las opciones de su menú
+#   borealis-bandeja elegir SERVICIO RUTA_MENU ID  "clic" en una opción del menú
+#   borealis-bandeja activar SERVICIO RUTA         "clic" en el icono (apps sin menú)
+set -u
+case "${1:-}" in
+    lista)
+        items=$(gdbus call --session --dest org.kde.StatusNotifierWatcher --object-path /StatusNotifierWatcher \
+            --method org.freedesktop.DBus.Properties.Get org.kde.StatusNotifierWatcher RegisteredStatusNotifierItems 2>/dev/null \
+            | grep -o "'[^']*'" | tr -d "'")
+        for item in $items; do
+            servicio="${item%%/*}"
+            ruta="/${item#*/}"
+            [ "$servicio" = "$item" ] && ruta="/StatusNotifierItem"
+            props=$(timeout 2 gdbus call --session --dest "$servicio" --object-path "$ruta" \
+                --method org.freedesktop.DBus.Properties.GetAll org.kde.StatusNotifierItem 2>/dev/null | tr '\n\t' '  ')
+            [ -n "$props" ] && printf '%s\t%s\t%s\n' "$servicio" "$ruta" "$props"
+        done
+        ;;
+    menu)
+        timeout 2 gdbus call --session --dest "$2" --object-path "$3" --method com.canonical.dbusmenu.AboutToShow 0 >/dev/null 2>&1
+        timeout 2 gdbus call --session --dest "$2" --object-path "$3" --method com.canonical.dbusmenu.GetLayout 0 -1 "@as []" 2>/dev/null | tr '\n\t' '  '
+        ;;
+    elegir)
+        timeout 2 gdbus call --session --dest "$2" --object-path "$3" --method com.canonical.dbusmenu.Event "$4" clicked "<int32 0>" 0 >/dev/null 2>&1
+        ;;
+    activar)
+        timeout 2 gdbus call --session --dest "$2" --object-path "$3" --method org.kde.StatusNotifierItem.Activate 0 0 >/dev/null 2>&1
+        ;;
+esac
+exit 0

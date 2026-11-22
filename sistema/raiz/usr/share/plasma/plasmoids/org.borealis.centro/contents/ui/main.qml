@@ -184,38 +184,88 @@ PlasmoidItem {
     }
 
     // --- Apps en segundo plano (los iconos que ponen algunas apps de chat, música…) ------------
-    P5Support.DataSource {
-        id: bandeja
-        engine: "statusnotifieritem"
-        connectedSources: sources
-        onSourceAdded: (fuente) => connectSource(fuente)
-    }
-    readonly property var appsFondo: {
+    // Se le pregunta al sistema (D-Bus, dentro del equipo) qué apps tienen icono de fondo y,
+    // al hacer clic, su menú, que dibuja Borealis en un subpanel. Ver /usr/libexec/borealis-bandeja.
+    readonly property string cmdBandeja: "/usr/libexec/borealis-bandeja lista"
+    property var appsFondo: []
+    property var menuFilas: null          // null = cargando
+    property var appMenu: null
+    function leerBandeja(texto) {
         const l = []
-        for (const f of bandeja.sources) {
-            const d = bandeja.data[f]
-            if (!d || d["Status"] === "Passive")
+        for (const linea of texto.split("\n")) {
+            const partes = linea.split("\t")
+            if (partes.length < 3)
                 continue
-            // Nunca el nombre técnico: el título de la app o, si no trae, una frase
-            const nombre = d["Title"] || d["ToolTipTitle"] || "App en segundo plano"
-            l.push({ fuente: f, nombre: nombre, icono: d["IconName"] || d["Icon"] || "application-x-executable" })
+            const p = {}
+            const re = /'([A-Za-z]+)': <(?:objectpath )?'((?:[^'\\]|\\.)*)'>/g
+            let m
+            while ((m = re.exec(partes[2])) !== null)
+                p[m[1]] = m[2].replace(/\\'/g, "'")
+            if (p.Status === "Passive")
+                continue
+            const icono = p.IconName || "application-x-executable"
+            l.push({
+                servicio: partes[0], ruta: partes[1],
+                // Nunca el nombre técnico: el título de la app o, si no trae, una frase
+                nombre: p.Title || p.ToolTipTitle || "App en segundo plano",
+                icono: p.IconThemePath && p.IconName ? "file://" + p.IconThemePath + "/" + p.IconName + ".png" : icono,
+                respaldo: icono,
+                menu: p.Menu || ""
+            })
         }
-        return l
+        if (JSON.stringify(l) !== JSON.stringify(appsFondo))
+            appsFondo = l
     }
-    // Clic = su menú. Si la app no trae menú propio, Plasma le pide a la app que lo muestre.
-    function menuApp(fuente, x, y) {
-        const servicio = bandeja.serviceForSource(fuente)
-        const op = servicio.operationDescription("ContextMenu")
-        op.x = x
-        op.y = y
-        const trabajo = servicio.startOperationCall(op)
-        trabajo.result.connect(function(t) {
-            const menu = t.result
-            if (menu && typeof menu.show === "function") {
-                menu.pos = Qt.point(x, y)
-                menu.show()
-            }
-        })
+    Timer {
+        interval: ventana.visible ? 2000 : 5000
+        repeat: true
+        running: true
+        triggeredOnStart: true
+        onTriggered: raiz.correr(raiz.cmdBandeja)
+    }
+    function comillas(t) { return "'" + String(t).replace(/'/g, "'\\''") + "'" }
+    // Clic en el icono: su menú en un subpanel; si la app no trae menú, se le pasa el clic
+    function menuApp(app, panel) {
+        if (!app.menu) {
+            correr("/usr/libexec/borealis-bandeja activar " + comillas(app.servicio) + " " + comillas(app.ruta))
+            cerrar()
+            return
+        }
+        appMenu = app
+        menuFilas = null
+        correr("/usr/libexec/borealis-bandeja menu " + comillas(app.servicio) + " " + comillas(app.menu))
+        panel.abrirSubpanel("app")
+    }
+    function leerMenu(texto) {
+        const filas = []
+        const re = /\((\d+), \{([^}]*)\}/g
+        let m
+        while ((m = re.exec(texto)) !== null) {
+            const id = parseInt(m[1])
+            if (id === 0)
+                continue
+            const p = {}
+            const rp = /'([a-z-]+)': <([^>]*)>/g
+            let q
+            while ((q = rp.exec(m[2])) !== null)
+                p[q[1]] = q[2]
+            if (p["visible"] === "false" || p["children-display"] || p["type"] === "'separator'")
+                continue
+            let etiqueta = (p["label"] || "").replace(/^['"]|['"]$/g, "").replace(/\\'/g, "'")
+            etiqueta = etiqueta.replace(/__/g, "\u0001").replace(/_/g, "").replace(/\u0001/g, "_")
+            if (!etiqueta)
+                continue
+            filas.push({ clase: "opcion", id: id, texto: etiqueta,
+                         habilitada: p["enabled"] !== "false",
+                         marcada: !!p["toggle-type"] && /1$/.test(p["toggle-state"] || "") })
+        }
+        menuFilas = filas
+    }
+    function elegirOpcion(fila) {
+        if (!appMenu || !fila.habilitada)
+            return
+        correr("/usr/libexec/borealis-bandeja elegir " + comillas(appMenu.servicio) + " " + comillas(appMenu.menu) + " " + fila.id)
+        cerrar()
     }
 
     function ponerBluetooth(si) {
@@ -357,6 +407,10 @@ PlasmoidItem {
                 raiz.ahorro = salida.indexOf("power-saver") !== -1
             } else if (fuente === raiz.cmdLeerCalida) {
                 raiz.calida = salida === "true"
+            } else if (fuente === raiz.cmdBandeja) {
+                raiz.leerBandeja(datos["stdout"] || "")
+            } else if (fuente.indexOf("borealis-bandeja menu ") !== -1) {
+                raiz.leerMenu(datos["stdout"] || "")
             } else if (fuente.indexOf("ActiveProfile") !== -1 || fuente.indexOf("NightColor") !== -1) {
                 Qt.callLater(raiz.leerEstado)
             }

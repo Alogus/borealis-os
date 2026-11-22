@@ -268,5 +268,7 @@ Opciones, de menor a mayor esfuerzo:
 - **Bluetooth:** Conectados (Glaciar, batería si el dispositivo la informa, "Desconectar"), Emparejados antes ("Conectar"), Agregar un dispositivo → "Buscando cerca de ti…" con "Emparejar" y "Cancelar" → "Emparejando con…".
   - ⚠️ El código para comparar lo muestra **Plasma en su ventana** (aceptado por Andrés). El texto de "Emparejando" dice: "Si tu dispositivo muestra un código, revisa que sea el mismo que aparece en la pantalla."
 - **Apps en segundo plano** (no dibujada): título "APPS EN SEGUNDO PLANO" (12, negrita, como los grupos), fichas de 44 con radio 14 y fondo blanco 8 %, iconos de 28, encima de la fila de apagado; solo si hay alguna. Si la app no trae nombre: "App en segundo plano". **Traer captura a diseño.**
-  - ⚠️ Clic = su menú: si el menú no aparece en alguna app, es un límite de Plasma (hace falta código propio) y se anota.
+  - ⚠️ La pieza de Plasma que leía estos iconos ya no existe en Plasma 6.8: Borealis los lee directo del sistema (cada 5 s; 2 s con el Centro rápido abierto).
+  - ⚠️ **Clic = su menú, dibujado por Borealis** en un subpanel como el de Wi‑Fi ("Volver", título = nombre de la app, una fila de 48 por opción, ✓ Lily si está marcada, atenuada si no se puede usar). Los separadores y submenús de la app no se muestran. Si la app no trae menú, el clic va a la app (suele abrir su ventana). **No dibujado: revisar con diseño.**
+  - ⚠️ Algunas apps dan su icono como imagen suelta: si no se encuentra, sale un icono genérico.
 - ⚠️ En la máquina virtual no hay Wi‑Fi ni Bluetooth: las listas se prueban en un equipo real.

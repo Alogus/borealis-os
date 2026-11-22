@@ -105,9 +105,21 @@ Item {
     function abrirSubpanel(cual) {
         confirmar = ""
         subpanel.abrir(cual)
-        centro.decir(cual === "wifi" ? "Redes Wi‑Fi" : "Dispositivos Bluetooth")
+        centro.decir(cual === "wifi" ? "Redes Wi‑Fi" : cual === "bluetooth" ? "Dispositivos Bluetooth"
+                     : "Menú de " + (centro.appMenu ? centro.appMenu.nombre : "la app"))
     }
     function alVolver() {
+        if (subpanel.tipo === "app") {
+            for (let k = 0; k < filaApps.count; k++) {
+                const a = filaApps.itemAt(k)
+                if (a && centro.appMenu && a.servicio === centro.appMenu.servicio) {
+                    a.forceActiveFocus(Qt.TabFocusReason)
+                    return
+                }
+            }
+            panel.forceActiveFocus()
+            return
+        }
         const flecha = subpanel.tipo === "wifi" ? botonWifi.flecha : botonBluetooth.flecha
         flecha.forceActiveFocus(Qt.TabFocusReason)
     }
@@ -482,6 +494,7 @@ Item {
                         model: centro.appsFondo
                         Item {
                             id: app
+                            readonly property string servicio: modelData.servicio
                             width: 44
                             height: 44
                             activeFocusOnTab: true
@@ -494,6 +507,7 @@ Item {
                                 width: 28
                                 height: 28
                                 source: modelData.icono
+                                fallback: modelData.respaldo
                             }
                             Aro { visible: app.resaltada; radio: 14 }
                             MouseArea {
@@ -502,15 +516,11 @@ Item {
                                 hoverEnabled: true
                                 acceptedButtons: Qt.LeftButton | Qt.RightButton
                                 cursorShape: Qt.PointingHandCursor
-                                onClicked: (m) => {
-                                    const p = app.mapToGlobal(m.x, m.y)
-                                    centro.menuApp(modelData.fuente, p.x, p.y)
-                                }
+                                onClicked: centro.menuApp(modelData, panel)
                             }
                             Keys.onPressed: (e) => {
                                 if (e.key === Qt.Key_Return || e.key === Qt.Key_Enter || e.key === Qt.Key_Space || e.key === Qt.Key_Menu) {
-                                    const p = app.mapToGlobal(app.width / 2, app.height / 2)
-                                    centro.menuApp(modelData.fuente, p.x, p.y)
+                                    centro.menuApp(modelData, panel)
                                     e.accepted = true
                                 }
                             }
