@@ -289,3 +289,4 @@ Opciones, de menor a mayor esfuerzo:
   - ⚠️ "Reducir movimiento" no se puede saber en el arranque: siempre va la animación.
 - ⚠️ **Firma en Acerca de** y **promesa de la Bienvenida**: Ajustes y Bienvenida aún no están construidos (diseño escribe sus v2); se aplican cuando lleguen. "Acerca de este sistema" de Plasma muestra solo el isotipo.
 - ⚠️ Avatar de Invitado, Preparando y Desbloquear disco con isotipo quieto: llegan con sus fichas (Entrar y salir, Bienvenida).
+- ✅ **Prueba 2026-11-22 (parche de marca y redes):** animación del arranque bien; lista de Wi‑Fi con margen derecho y espacio entre filas: todo bien. **Centro rápido completo** (Bluetooth real y emparejar con código: probar en un equipo real).
