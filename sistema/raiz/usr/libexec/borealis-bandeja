@@ -21,7 +21,7 @@ case "${1:-}" in
         ;;
     menu)
         timeout 2 gdbus call --session --dest "$2" --object-path "$3" --method com.canonical.dbusmenu.AboutToShow 0 >/dev/null 2>&1
-        timeout 2 gdbus call --session --dest "$2" --object-path "$3" --method com.canonical.dbusmenu.GetLayout 0 -1 "@as []" 2>/dev/null | tr '\n\t' '  '
+        timeout 2 gdbus call --session --dest "$2" --object-path "$3" --method com.canonical.dbusmenu.GetLayout -- 0 -1 "@as []" 2>/dev/null | tr '\n\t' '  '
         ;;
     elegir)
         timeout 2 gdbus call --session --dest "$2" --object-path "$3" --method com.canonical.dbusmenu.Event "$4" clicked "<int32 0>" 0 >/dev/null 2>&1
