@@ -3,7 +3,7 @@
  * Cuelga de la píldora (debajo en el escritorio; encima de la Barra a 12 px): el mensaje
  * completo y sus acciones. Ancho igual al de Aura en el escritorio (470; 400 en Compacto), radio 24, fondo 93 %, relleno 16 18.
  * Dos clases: un aviso (con sus botones) o el canal de una app (sus avisos sin ver).
- * Alarmas, llamadas y batería crítica: borde Brasa, sin tiempo, hasta que la persona responde.
+ * Alarmas, llamadas y batería crítica: borde Nova, sin tiempo, hasta que la persona responde.
  */
 import QtQuick
 

@@ -370,7 +370,7 @@ PlasmoidItem {
             return m + " min"
         return m > 0 ? h + " h " + (m < 10 ? "0" + m : m) + " min" : h + " h"
     }
-    // Cargando: Aurora verde · 10 % o menos: Brasa · 20 % o menos: Melon · Ahorro: Glaciar
+    // Cargando: Aurora verde · 10 % o menos: Nova · 20 % o menos: Melon · Ahorro: Neptune
     readonly property color colorBateria: !hayBateria ? "white"
                                         : cargando ? "#7fe3b0"
                                         : nivel <= 10 ? "#ff6f6f"

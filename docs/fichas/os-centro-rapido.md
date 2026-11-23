@@ -3,6 +3,7 @@
 **Estado:** lista para dev. Ficha nueva (antes era una parte de la Barra; hoy es la bandeja provisional de Plasma).
 **Prototipo (manda sobre el texto):** `docs/prototipos/centro/prototipo.html` · https://claude.ai/artifact/UmGQfmPcpiHueaBMbqYMXa
 **Decisiones:** `claude/os-decisiones-diseno.md` › "Parte 2 · Centro rápido". Relacionadas: `os-barra.md` (dónde vive), `os-aura.md` (los avisos NO van aquí).
+**🆕 Marca (2026-11-22):** el color Glaciar ahora se llama **Neptune** (token `neptune`, mismo valor #7DB8FF).
 **Medidas:** píxeles lógicos (lienzo 1280 × 720). Curvas: entrada `cubic-bezier(0.22,1,0.36,1)`, salida `cubic-bezier(0.4,0,0.2,1)`.
 
 ## ⚠️ Lenguaje
@@ -13,7 +14,7 @@
 
 ## 2. En la Barra
 - Pieza al extremo derecho de la Barra: **Wi‑Fi · sonido · batería** (iconos según su estado). Clic → abre el panel.
-- Si "Ahorro" está encendido, el icono de la batería de la Barra se pinta en Glaciar.
+- Si "Ahorro" está encendido, el icono de la batería de la Barra se pinta en Neptune.
 
 ## 3. El panel
 - **Crece desde su esquina de la Barra** (320 ms, curva de entrada); se cierra al revés (200 ms, curva de salida). Ancho 360, radio 28, fondo `rgba(23,21,25,0.9)` + desenfoque 14, borde 1 px blanco 14 %, sombra de panel; 12 px sobre la Barra, alineado a su borde derecho.
@@ -23,7 +24,7 @@
   3. **Sonido:** deslizador de volumen (clic en el altavoz = silenciar y volver al nivel anterior) + **pastilla de salida** (p. ej. "Audífonos"; clic → lista de salidas).
   4. **Brillo:** deslizador.
   5. **Fila de apagado:** Bloquear · Suspender · Cerrar sesión · Reiniciar · Apagar.
-- **Encendido:** icono pleno + fondo suave de su color: Bluetooth y Modo avión y Ahorro en **Glaciar** (16 %), Luz cálida en **Peach**, Wi‑Fi y Micrófono en **blanco 14 %** (no tienen color propio). **Apagado:** icono al 45 %, con raya, y borde fino blanco 14 %.
+- **Encendido:** icono pleno + fondo suave de su color: Bluetooth y Modo avión y Ahorro en **Neptune** (16 %), Luz cálida en **Peach**, Wi‑Fi y Micrófono en **blanco 14 %** (no tienen color propio). **Apagado:** icono al 45 %, con raya, y borde fino blanco 14 %.
 
 ## 4. Lo que hace cada control
 - **Modo avión** apaga Wi‑Fi y Bluetooth; al quitarlo **vuelven como estaban**.

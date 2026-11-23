@@ -1,6 +1,6 @@
 [Plymouth Theme]
 Name=Borealis
-Description=El logo de Borealis que respira mientras el PC prende.
+Description=El isotipo de Borealis: las luces suben y Polaris brilla mientras el PC prende o se apaga.
 ModuleName=script
 
 [script]

@@ -214,7 +214,7 @@ document.addEventListener('keydown',e=>{ if($('quick').style.display==='flex'){ 
  if(!st.sel.length) return; const one=st.sel.length===1&&F[st.sel[0]];
  if(e.key==='Enter'&&one) open(one.id); else if(e.key===' '&&one){ e.preventDefault(); quick(one.id); } else if(e.key==='F2'&&one&&st.cur!==trash){ e.preventDefault(); st.rename=one.id; render(); } else if(e.key==='Delete'&&st.cur!==trash) toTrash(st.sel);
  else if(ctrl&&e.key.toLowerCase()==='c'){ st.clip={ids:[...st.sel]}; log(`Copiado${st.sel.length>1?' ('+st.sel.length+')':''}.`); } else if(ctrl&&e.key.toLowerCase()==='x'){ st.clip={ids:[...st.sel],cut:true}; render(); } });
-const ACC=[['Lily','#B79CFE'],['Peach','#E99794'],['Melon','#FE9565'],['Glaciar','#7DB8FF'],['Aurora verde','#7FE3B0']];
+const ACC=[['Lily','#B79CFE'],['Peach','#E99794'],['Melon','#FE9565'],['Neptune','#7DB8FF'],['Aurora verde','#7FE3B0']];
 function accUI(){ $('acc').innerHTML='<span>Color de énfasis (vive en Ajustes › Apariencia):</span>'+ACC.map(([n,c])=>`<button title="${n}" data-a="${c}" style="width:26px;height:26px;border-radius:13px;border:none;background:${c};cursor:pointer;outline:${st.acc===c?'2px solid #fff':'none'};outline-offset:2px"></button>`).join(''); $('acc').querySelectorAll('[data-a]').forEach(b=>b.onclick=()=>{ st.acc=b.dataset.a; stage.style.setProperty('--acc',st.acc); accUI(); render(); log('El color de énfasis pinta las carpetas, lo elegido y los checks. El aro de foco sigue siendo el degradado de Borealis.'); }); }
 stage.style.setProperty('--acc',st.acc); accUI();
 $('rz').onpointerdown=e=>{ const sd=$('side'), k=$('win').getBoundingClientRect().width/1060, w0=sd.offsetWidth, x0=e.clientX; $('rz').classList.add('on'); $('rz').setPointerCapture(e.pointerId);

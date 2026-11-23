@@ -7,6 +7,8 @@
 **Medidas:** lienzo de 1280 × 720 en píxeles lógicos (escala 1). Curvas: entrada `cubic-bezier(0.22,1,0.36,1)`, salida `cubic-bezier(0.4,0,0.2,1)`.
 **Base técnica:** Borealis OS = KDE Plasma 6 (Fedora Atomic). Lite = LXQt (§ 11).
 
+**🆕 Marca (2026-11-22):** aplica el manual de marca nuevo (`claude/marca-manual.md`). Lo que cambia en esta ficha lo resume `claude/entregas/os-parche-marca.md`.
+
 ## ⚠️ Lenguaje
 - **"Barra"**, nunca "barra de tareas" ni "dock". Verbo: **"fijar"** (nunca "anclar"). 🆕 Acciones: **"Fijar en la Barra"** y **"Quitar de la Barra"**.
 - **"Ajustes"**, nunca "Configuración". Atajos entre comillas: "Esc", "Enter".
@@ -15,7 +17,7 @@
 La fila de apps fijadas del launcher hecha escritorio. Flota en un borde de la pantalla. De ella salen Todas las apps, las apps fijadas y abiertas, Aura (cuando baja) y el Centro rápido.
 
 ## 2. Anatomía (borde Abajo, apps a la Izquierda)
-1. **Logo de Borealis** → abre o cierra Todas las apps.
+1. **Logo de Borealis** (🆕 el **isotipo Fusión**: las tres luces + Polaris, plano, sin degradado) → abre o cierra Todas las apps.
 2. Separador.
 3. **Apps fijadas**, en el orden guardado. 🆕 **Sin límite fijo**: caben las que entren (a 1280 en tamaño Normal, unas 14).
 4. **"+"** punteado → abre Todas las apps en modo fijar "Tus apps a la mano". 🆕 **Cuando la Barra se llena, el "+" desaparece.**
@@ -32,7 +34,7 @@ La fila de apps fijadas del launcher hecha escritorio. Flota en un borde de la p
 | Pieza | Normal | Compacto | Estilo |
 |---|---|---|---|
 | Barra | alto 64; a 16 de los lados y 14 del borde | alto 52; a 12 de los lados y del borde | pastilla; fondo `rgba(23,21,25,0.72)` + desenfoque 14; borde 1 px blanco 14 %; sombra `0 20px 50px rgba(0,0,0,.45)` |
-| Logo | 46 × 46, círculo, logo 28 | 38 × 38, logo 22 | fondo blanco 8 % |
+| Logo | 46 × 46, círculo, 🆕 isotipo Fusión de 30 | 38 × 38, isotipo de 24 | fondo blanco 8 %. Isotipo de `docs/marca/borealis-isotipo.svg`, a color; nunca menos de 20 px |
 | App (fijada o abierta) | ficha 46 × 46, radio 14 | 38 × 38, radio 12 | fijada: blanco 9 %; abierta sin fijar: blanco 6 % |
 | Punto de app abierta | 4 × 4 | 4 × 4 | blanco, 7 px bajo la ficha; **ventana al frente: raya de 16 × 4** |
 | "+" | 46 × 46, radio 14 | 38 × 38 | borde punteado 1.5 px blanco 34 %; "+" de 20 en blanco 74 % |

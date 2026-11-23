@@ -55,7 +55,7 @@ IMAGE_VERSION=${VERSION}
 OSTREE_VERSION='${VERSION}'
 OSR
 
-# 2. Arranque: el logo que respira --------------------------------------------------
+# 2. Arranque: la animación del isotipo --------------------------------------------------
 plymouth-set-default-theme borealis
 KVER=$(ls /usr/lib/modules | head -n1)
 dracut --no-hostonly --kver "$KVER" --reproducible --zstd -f "/usr/lib/modules/$KVER/initramfs.img"

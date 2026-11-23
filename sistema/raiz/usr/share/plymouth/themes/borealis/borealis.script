@@ -1,6 +1,8 @@
-# Borealis OS · Arranque: el logo de Borealis respira.
-# Opacidad 0,75 <-> 1 y escala 1 <-> 1,04 en 2,6 s (misma medida que "Preparando tu PC",
-# ficha os-bienvenida). Fondo night #171519.
+# Borealis OS · Arranque y apagado: la animación de espera del isotipo Fusión
+# (docs/fichas/os-parche-marca.md § 4): las tres luces suben desde el horizonte, Polaris brilla
+# una vez, todo se queda quieto y se desvanece para empezar otra vez, cada 2,8 s.
+# Son 84 cuadros (30 por segundo) hechos desde docs/marca/ al construir la imagen.
+# Isotipo de 150 al centro (lienzo de 1280), fondo Night #171519, sin textos.
 
 Window.SetBackgroundTopColor(0.090, 0.082, 0.098);
 Window.SetBackgroundBottomColor(0.090, 0.082, 0.098);
@@ -8,31 +10,50 @@ Window.SetBackgroundBottomColor(0.090, 0.082, 0.098);
 centro.x = Window.GetX() + Window.GetWidth() / 2;
 centro.y = Window.GetY() + Window.GetHeight() / 2;
 
-logo.original = Image("logo.png");
-logo.ancho = Window.GetWidth() * 0.14;
-if (logo.ancho > logo.original.GetWidth())
-    logo.ancho = logo.original.GetWidth();
-logo.alto = logo.ancho * logo.original.GetHeight() / logo.original.GetWidth();
+quieto.original = Image("logo.png");
+logo.ancho = Window.GetWidth() * 150 / 1280;
+if (logo.ancho > quieto.original.GetWidth())
+    logo.ancho = quieto.original.GetWidth();
+logo.alto = logo.ancho * quieto.original.GetHeight() / quieto.original.GetWidth();
+
+cuadros.total = 84;
+i = 0;
+while (i < cuadros.total)
+{
+    cuadros[i] = Image("cuadro-" + i + ".png").Scale(Math.Int(logo.ancho), Math.Int(logo.alto));
+    i = i + 1;
+}
 logo.sprite = Sprite();
 logo.sprite.SetZ(10);
+logo.sprite.SetX(centro.x - logo.ancho / 2);
+logo.sprite.SetY(centro.y - logo.alto / 2);
 
-cuadro = 0;
+# Con la clave del disco en pantalla: el isotipo quieto de 96
+quieto.ancho = Window.GetWidth() * 96 / 1280;
+quieto.alto = quieto.ancho * quieto.original.GetHeight() / quieto.original.GetWidth();
+quieto.imagen = quieto.original.Scale(Math.Int(quieto.ancho), Math.Int(quieto.alto));
+quieto.activo = 0;
 
-# Plymouth llama a esta función 50 veces por segundo: 2,6 s = 130 cuadros.
-fun respirar ()
+tic = 0;
+
+# Plymouth llama a esta función 50 veces por segundo; los cuadros van a 30 por segundo.
+fun animar ()
 {
-    vueltas = global.cuadro / 130;
-    fase = vueltas - Math.Int(vueltas);
-    s = (1 - Math.Cos(fase * 2 * Math.Pi)) / 2;
-    escala = 1 + 0.04 * s;
-    img = global.logo.original.Scale(Math.Int(global.logo.ancho * escala), Math.Int(global.logo.alto * escala));
-    global.logo.sprite.SetImage(img);
-    global.logo.sprite.SetX(global.centro.x - img.GetWidth() / 2);
-    global.logo.sprite.SetY(global.centro.y - img.GetHeight() / 2);
-    global.logo.sprite.SetOpacity(0.75 + 0.25 * s);
-    global.cuadro = global.cuadro + 1;
+    if (global.quieto.activo)
+    {
+        global.logo.sprite.SetImage(global.quieto.imagen);
+        global.logo.sprite.SetX(global.centro.x - global.quieto.ancho / 2);
+        global.logo.sprite.SetY(global.centro.y - global.quieto.alto / 2 - global.quieto.alto * 0.6);
+        return;
+    }
+    f = Math.Int(global.tic * 30 / 50);
+    n = f - Math.Int(f / global.cuadros.total) * global.cuadros.total;
+    global.logo.sprite.SetImage(global.cuadros[n]);
+    global.logo.sprite.SetX(global.centro.x - global.logo.ancho / 2);
+    global.logo.sprite.SetY(global.centro.y - global.logo.alto / 2);
+    global.tic = global.tic + 1;
 }
-Plymouth.SetRefreshFunction(respirar);
+Plymouth.SetRefreshFunction(animar);
 
 # --- Clave del disco (solo si la persona eligió cifrarlo) ---
 dialogo.titulo = Sprite();
@@ -42,10 +63,11 @@ dialogo.puntos.SetZ(20);
 
 fun pedir_clave (pregunta, cantidad)
 {
+    global.quieto.activo = 1;
     titulo = Image.Text("Escribe la clave del disco", 1, 1, 1);
     global.dialogo.titulo.SetImage(titulo);
     global.dialogo.titulo.SetX(global.centro.x - titulo.GetWidth() / 2);
-    global.dialogo.titulo.SetY(global.centro.y + global.logo.alto);
+    global.dialogo.titulo.SetY(global.centro.y + global.quieto.alto * 0.4);
     global.dialogo.titulo.SetOpacity(1);
 
     if (cantidad > 0)
@@ -60,7 +82,7 @@ fun pedir_clave (pregunta, cantidad)
         puntos = Image.Text(texto, 0.718, 0.612, 0.996);
         global.dialogo.puntos.SetImage(puntos);
         global.dialogo.puntos.SetX(global.centro.x - puntos.GetWidth() / 2);
-        global.dialogo.puntos.SetY(global.centro.y + global.logo.alto + titulo.GetHeight() * 2);
+        global.dialogo.puntos.SetY(global.centro.y + global.quieto.alto * 0.4 + titulo.GetHeight() * 2);
         global.dialogo.puntos.SetOpacity(1);
     }
     else
@@ -69,6 +91,7 @@ fun pedir_clave (pregunta, cantidad)
 
 fun vista_normal ()
 {
+    global.quieto.activo = 0;
     global.dialogo.titulo.SetOpacity(0);
     global.dialogo.puntos.SetOpacity(0);
 }
@@ -76,15 +99,8 @@ fun vista_normal ()
 Plymouth.SetDisplayPasswordFunction(pedir_clave);
 Plymouth.SetDisplayNormalFunction(vista_normal);
 
-# --- Mensajes del sistema, abajo y discretos (ink-muted) ---
-mensaje.sprite = Sprite();
-mensaje.sprite.SetZ(20);
-
+# --- Mensajes del sistema: no se muestran (arranque sin textos técnicos, parche de marca § 3) ---
 fun mostrar_mensaje (texto)
 {
-    img = Image.Text(texto, 1, 1, 1, 0.74);
-    global.mensaje.sprite.SetImage(img);
-    global.mensaje.sprite.SetX(global.centro.x - img.GetWidth() / 2);
-    global.mensaje.sprite.SetY(Window.GetY() + Window.GetHeight() * 0.88);
 }
 Plymouth.SetMessageFunction(mostrar_mensaje);

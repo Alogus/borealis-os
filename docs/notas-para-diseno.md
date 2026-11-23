@@ -277,3 +277,15 @@ Opciones, de menor a mayor esfuerzo:
 - **Prueba 2026-11-22 (Wi‑Fi simulado en la máquina virtual):** las redes salen bien ("Abierta" Melon, candado).
   - Arreglado: el aro y el fondo de la flecha partían el botón en dos → ahora el aro rodea **el botón entero** y la flecha no tiene fondo propio: solo se pone blanca (igual con teclado). El aro de las filas se cortaba en el borde de la lista → la lista tiene aire de 6.
   - ⚠️ **Avisos de conexión en Aura:** Plasma manda a veces "Conexión «…» desactivada" y Aura lo muestra; otras veces no avisa nada. **Decidir con diseño** si el Centro rápido debe avisar en Aura al conectarse o desconectarse (hoy depende de Plasma).
+- Arreglado (2026-11-22): "Conectada", el candado y la batería quedaban pegados al borde derecho de la fila → ahora a 12. El aro de una red se montaba sobre la vecina → **8 px entre filas** (el prototipo no tiene espacio entre filas).
+
+## 2026-11-22 · Parche de marca (docs/fichas/os-parche-marca.md)
+- **Colores:** `glaciar → neptune` y `brasa → nova` en el código (no había textos visibles con esos nombres: Ajustes y los fondos "Neptune"/"Nova" todavía no existen).
+- **Logo:** el isotipo Fusión reemplaza al viejo en los iconos del sistema (`borealis-logo`, y también `distributor-logo` y `start-here` en el tema base), en "Acerca de este sistema" de Plasma y en el logo de la Barra. 16 y 22 px usan la versión favicon (sin Polaris); hay SVG para que se vea nítido a cualquier escala.
+  - ⚠️ El botón del logo de la Barra todavía es el lanzador provisional de Plasma: el círculo de 46/38 con el isotipo de 30/24 llega con Todas las apps.
+  - ⚠️ El tema de iconos de Plasma (Breeze) puede tener su propio `start-here`/`distributor-logo` que gane al nuestro en algunos lugares: revisar al probar.
+- **Arranque:** la animación de espera (luces que suben 0/120/240 ms en 480 ms, Polaris a los 500 ms con un brillo 0.4→1.35→1, quieto y fundido; bucle de 2,8 s) hecha como **84 cuadros** (30 por segundo) desde `docs/marca/`. Isotipo de 150 al centro (en un lienzo de 1280), fondo Night, **sin textos** (se quitaron los mensajes del sistema). Con la clave del disco: isotipo quieto de 96. Traer captura a diseño.
+  - ⚠️ El mismo tema sale al **apagar**, pero sin "Hasta pronto, <nombre>": el arranque no sabe el nombre de la persona. Revisar con diseño.
+  - ⚠️ "Reducir movimiento" no se puede saber en el arranque: siempre va la animación.
+- ⚠️ **Firma en Acerca de** y **promesa de la Bienvenida**: Ajustes y Bienvenida aún no están construidos (diseño escribe sus v2); se aplican cuando lleguen. "Acerca de este sistema" de Plasma muestra solo el isotipo.
+- ⚠️ Avatar de Invitado, Preparando y Desbloquear disco con isotipo quieto: llegan con sus fichas (Entrar y salir, Bienvenida).

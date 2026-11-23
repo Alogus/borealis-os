@@ -3,6 +3,7 @@
 **Estado:** lista para dev. Ficha nueva.
 **Prototipo (manda sobre el texto):** `docs/prototipos/ventanas/prototipo.html` · https://claude.ai/artifact/NDaQmzrDVoFdqyLK2DS3Ry
 **Decisiones:** `claude/os-decisiones-diseno.md` › "Marco de las ventanas e iconos del escritorio". Relacionadas: `os-barra.md` v2 (minimizar, miniaturas de grupo), `os-aura.md` v2 (Aura baja a la Barra).
+**🆕 Marca (2026-11-22):** el color Brasa ahora se llama **Nova** (token `nova`, mismo valor #FF6F6F).
 **Medidas:** píxeles lógicos (lienzo 1280 × 720). Curvas: entrada `cubic-bezier(0.22,1,0.36,1)`, salida `cubic-bezier(0.4,0,0.2,1)`.
 
 ## 1. Qué cubre
@@ -14,7 +15,7 @@ El marco de las ventanas (decoración de KWin), acomodar ventanas, grupos de dos
 - **Barra de título:** alto **44** (Compacto: **36**), relleno 0 10 0 14.
   - **Apps de Borealis:** su nombre en **Gloock 18**.
   - **Apps de terceros:** **su propio icono** (22) + título de la ventana en Montserrat 13/600, con "…" si no cabe.
-- **Controles: una píldora** a la derecha (alto 32, radio 16, fondo blanco 9 %, relleno 0 3) con **Minimizar · Maximizar · Cerrar** (cada botón 34 × 26, radio 13; iconos 15–16, trazo 2). Ratón encima: fondo `#3C3448`; **"Cerrar" en Brasa (#FF6F6F)** con su icono en Night. Maximizada: el segundo botón pasa a **Restaurar**. Cada botón tiene su **etiqueta emergente Borealis** (píldora, ver `os-barra.md` v2 § 5).
+- **Controles: una píldora** a la derecha (alto 32, radio 16, fondo blanco 9 %, relleno 0 3) con **Minimizar · Maximizar · Cerrar** (cada botón 34 × 26, radio 13; iconos 15–16, trazo 2). Ratón encima: fondo `#3C3448`; **"Cerrar" en Nova (#FF6F6F)** con su icono en Night. Maximizada: el segundo botón pasa a **Restaurar**. Cada botón tiene su **etiqueta emergente Borealis** (píldora, ver `os-barra.md` v2 § 5).
 - **Maximizada:** sin radio y sin borde; llega hasta el borde de la Barra; Aura baja a la Barra.
 
 ## 3. Comportamiento

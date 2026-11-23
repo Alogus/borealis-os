@@ -109,7 +109,7 @@ Item {
             }
             const conectados = d.filter(x => x.conectado)
             const antes = d.filter(x => x.emparejado && !x.conectado)
-            const r = [{ clase: "grupo", texto: "Conectados", glaciar: true }]
+            const r = [{ clase: "grupo", texto: "Conectados", neptune: true }]
             if (conectados.length)
                 conectados.forEach(x => r.push({ clase: "dispositivo", modo: "conectado", objeto: x.objeto, nombre: x.nombre, bateria: x.bateria }))
             else
@@ -235,6 +235,7 @@ Item {
             x: 6
             y: 6
             width: lista.width - 12
+            spacing: 8
             Repeater {
                 id: filas
                 model: sub.filasDatos
@@ -264,7 +265,7 @@ Item {
                              : "transparent"
                     }
 
-                    // Grupo: "CONECTADOS" (Glaciar) · "EMPAREJADOS ANTES"; también "Buscando cerca de ti…"
+                    // Grupo: "CONECTADOS" (Neptune) · "EMPAREJADOS ANTES"; también "Buscando cerca de ti…"
                     Row {
                         visible: datos.clase === "grupo" || datos.clase === "buscando"
                         x: 12
@@ -287,7 +288,7 @@ Item {
                             font.pixelSize: 12
                             font.weight: Font.Bold
                             font.letterSpacing: datos.clase === "grupo" ? 12 * 0.08 : 0
-                            color: datos.glaciar || datos.clase === "buscando" ? "#7db8ff" : Qt.rgba(1, 1, 1, 0.6)
+                            color: datos.neptune || datos.clase === "buscando" ? "#7db8ff" : Qt.rgba(1, 1, 1, 0.6)
                         }
                     }
 
@@ -359,7 +360,8 @@ Item {
                         Text {
                             id: nombreFila
                             anchors.verticalCenter: parent.verticalCenter
-                            width: parent.width - 32 - extra.width
+                            // icono 20 + dos espacios de 12: así lo de la derecha queda a 12 del borde
+                            width: parent.width - 20 - 24 - extra.width
                             elide: Text.ElideRight
                             text: datos.nombre || datos.texto || ""
                             font.family: "Montserrat"
