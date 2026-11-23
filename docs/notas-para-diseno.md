@@ -275,5 +275,5 @@ Opciones, de menor a mayor esfuerzo:
   - ⚠️ Algunas apps dan su icono como imagen suelta: si no se encuentra, sale un icono genérico.
 - ⚠️ En la máquina virtual no hay Wi‑Fi ni Bluetooth: las listas se prueban en un equipo real.
 - **Prueba 2026-11-22 (Wi‑Fi simulado en la máquina virtual):** las redes salen bien ("Abierta" Melon, candado).
-  - Arreglado: el aro de la flecha cortaba el botón → ahora el aro rodea **el botón entero** y la flecha solo se aclara (igual con teclado). El aro de las filas se cortaba en el borde de la lista → la lista tiene aire de 6.
+  - Arreglado: el aro y el fondo de la flecha partían el botón en dos → ahora el aro rodea **el botón entero** y la flecha no tiene fondo propio: solo se pone blanca (igual con teclado). El aro de las filas se cortaba en el borde de la lista → la lista tiene aire de 6.
   - ⚠️ **Avisos de conexión en Aura:** Plasma manda a veces "Conexión «…» desactivada" y Aura lo muestra; otras veces no avisa nada. **Decidir con diseño** si el Centro rápido debe avisar en Aura al conectarse o desconectarse (hoy depende de Plasma).

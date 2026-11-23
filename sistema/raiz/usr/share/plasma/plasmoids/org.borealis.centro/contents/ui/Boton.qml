@@ -98,19 +98,13 @@ Item {
         Accessible.role: Accessible.Button
         Accessible.name: "Ver " + boton.nombre
         readonly property bool resaltada: areaFlecha.containsMouse || activeFocus
-        Rectangle {
-            anchors.fill: parent
-            color: botonFlecha.resaltada ? Qt.rgba(1, 1, 1, 0.08) : "transparent"
-            radius: 20
-            // solo las esquinas de la derecha redondas
-            Rectangle { width: 20; height: parent.height; color: parent.color }
-        }
         Rectangle { width: 1; height: parent.height; color: Qt.rgba(1, 1, 1, 0.12) }
         Icono {
             anchors.centerIn: parent
             tamano: 16
             caminos: [{ d: "M9 6l6 6-6 6" }]
-            color: Qt.rgba(1, 1, 1, 0.7)
+            // Sin fondo propio (partía el botón en dos): al señalarla, la flecha se pone blanca
+            color: botonFlecha.resaltada ? "white" : Qt.rgba(1, 1, 1, 0.7)
         }
         MouseArea {
             id: areaFlecha
