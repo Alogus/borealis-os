@@ -213,26 +213,28 @@ Item {
     // La lista
     Flickable {
         id: lista
-        x: 18
-        y: cabecera.y + cabecera.height + 12
-        width: parent.width - 36
+        x: 12
+        y: cabecera.y + cabecera.height + 6
+        width: parent.width - 24
         height: mas.y - y - 8
-        contentHeight: columnaFilas.height
+        contentHeight: columnaFilas.height + 12
         clip: true
         boundsBehavior: Flickable.StopAtBounds
         function mostrar(item) {
             if (!item || item === atras || item === mas)
                 return
-            const p = item.mapToItem(columnaFilas, 0, 0)
-            if (p.y < contentY)
-                contentY = p.y
-            else if (p.y + item.height > contentY + height)
-                contentY = p.y + item.height - height
+            const p = item.mapToItem(lista.contentItem, 0, 0)
+            if (p.y - 6 < contentY)
+                contentY = p.y - 6
+            else if (p.y + item.height + 6 > contentY + height)
+                contentY = p.y + item.height + 6 - height
         }
 
         Column {
             id: columnaFilas
-            width: lista.width
+            x: 6
+            y: 6
+            width: lista.width - 12
             Repeater {
                 id: filas
                 model: sub.filasDatos

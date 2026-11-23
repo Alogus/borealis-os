@@ -77,7 +77,8 @@ Item {
         }
     }
 
-    Aro { visible: boton.resaltado; radio: 20 }
+    // Un solo aro, alrededor del botón entero (también cuando la flecha tiene el foco)
+    Aro { visible: boton.resaltado || botonFlecha.resaltada; radio: 20 }
 
     MouseArea {
         id: area
@@ -99,7 +100,7 @@ Item {
         readonly property bool resaltada: areaFlecha.containsMouse || activeFocus
         Rectangle {
             anchors.fill: parent
-            color: areaFlecha.containsMouse ? Qt.rgba(1, 1, 1, 0.08) : "transparent"
+            color: botonFlecha.resaltada ? Qt.rgba(1, 1, 1, 0.08) : "transparent"
             radius: 20
             // solo las esquinas de la derecha redondas
             Rectangle { width: 20; height: parent.height; color: parent.color }
@@ -111,7 +112,6 @@ Item {
             caminos: [{ d: "M9 6l6 6-6 6" }]
             color: Qt.rgba(1, 1, 1, 0.7)
         }
-        Aro { visible: botonFlecha.resaltada; radio: 14 }
         MouseArea {
             id: areaFlecha
             anchors.fill: parent
