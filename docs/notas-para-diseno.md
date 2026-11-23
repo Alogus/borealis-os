@@ -271,5 +271,6 @@ Opciones, de menor a mayor esfuerzo:
   - ⚠️ La pieza de Plasma que leía estos iconos ya no existe en Plasma 6.8: Borealis los lee directo del sistema (cada 5 s; 2 s con el Centro rápido abierto).
   - ⚠️ **Clic = su menú, dibujado por Borealis** en un subpanel como el de Wi‑Fi ("Volver", título = nombre de la app, una fila de 48 por opción, ✓ Lily si está marcada, atenuada si no se puede usar). Los separadores y submenús de la app no se muestran. Si la app no trae menú, el clic va a la app (suele abrir su ventana). **No dibujado: revisar con diseño.**
   - ⚠️ Se muestran también las apps que se marcan "pasivas" (Spotify lo hace aunque siga en segundo plano; Plasma las guarda en su lista escondida). Se excluye la pasarela de video del sistema (solo sale mientras se comparte pantalla). Los nombres en minúscula se muestran con mayúscula inicial ("spotify" → "Spotify").
+  - ✅ **Prueba 2026-11-22:** Spotify sale en la fila; su menú se abre en el subpanel ("Minimize to Tray", "Exit": vienen en inglés porque así los manda Spotify) y la opción llega a la app.
   - ⚠️ Algunas apps dan su icono como imagen suelta: si no se encuentra, sale un icono genérico.
 - ⚠️ En la máquina virtual no hay Wi‑Fi ni Bluetooth: las listas se prueban en un equipo real.
