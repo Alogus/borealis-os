@@ -303,3 +303,6 @@ Opciones, de menor a mayor esfuerzo:
 - **Aura baja a la Barra** mientras Todas las apps está abierta.
 - ⚠️ **Búsqueda provisional** hasta la entrega 2: escribir filtra las apps por nombre ("APPS" en Lily). Sin resultados: "No encontramos «…». Prueba con otra palabra." (sin el botón del navegador todavía).
 - ⚠️ "Abrir escribiendo con el escritorio a la vista": Plasma no deja escuchar el teclado sobre el escritorio; queda pendiente.
+- **Prueba 2026-11-23 (entrega 1):** todo bien, con dos arreglos:
+  - El menú decía "Fijar en la Barra" en apps ya fijadas: Todas las apps no lograba leer las fijadas de la Barra. Arreglado.
+  - Arrastrar: ahora la ficha va pegada al puntero hasta soltarla; dentro de Todas las apps no sale el símbolo de prohibido y, si se suelta ahí, la app sigue en su lugar.

@@ -31,11 +31,11 @@ pedir() {
 }
 case "${1:-}" in
     fijadas)
-        # Las apps fijadas, una por línea ("applications:<id>")
-        gdbus call --session --dest org.kde.plasmashell --object-path /PlasmaShell \
-            --method org.kde.PlasmaShell.evaluateScript \
-            "var p = panels(); for (var i = 0; i < p.length; i++) { var w = p[i].widgets('org.borealis.barra'); for (var j = 0; j < w.length; j++) { w[j].currentConfigGroup = ['General']; var a = w[j].readConfig('apps'); if (!Array.isArray(a)) a = String(a).split(','); print(a.join('\\n')); } }" \
-            | sed -e "s/^('//" -e "s/',)\$//" -e 's/\\n/\n/g'
+        # Las apps fijadas, una por línea ("applications:<id>" o la ruta del archivo .desktop)
+        dbus-send --session --print-reply=literal --dest=org.kde.plasmashell /PlasmaShell \
+            org.kde.PlasmaShell.evaluateScript \
+            string:"var p = panels(); for (var i = 0; i < p.length; i++) { var w = p[i].widgets('org.borealis.barra'); for (var j = 0; j < w.length; j++) { w[j].currentConfigGroup = ['General']; var a = w[j].readConfig('apps'); if (!Array.isArray(a)) a = String(a).split(','); print(a.join(',')); } }" \
+            | tr ',' '\n' | sed -e 's/^ *//' -e '/^$/d'
         exit 0
         ;;
     pedir)

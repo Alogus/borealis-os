@@ -402,6 +402,14 @@ Item {
         }
     }
 
+    // Arrastrar una app: dentro de Todas las apps no hay símbolo de prohibido; si se suelta aquí,
+    // no pasa nada (la app sigue en su lugar). En la Barra, se fija ahí.
+    DropArea {
+        anchors.fill: parent
+        onEntered: (arrastre) => arrastre.accept(Qt.CopyAction)
+        onDropped: (arrastre) => arrastre.accept(Qt.IgnoreAction)
+    }
+
     // Menú de una app (con un velo invisible que lo cierra al hacer clic fuera)
     MouseArea {
         anchors.fill: parent

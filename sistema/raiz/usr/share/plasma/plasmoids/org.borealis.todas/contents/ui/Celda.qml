@@ -15,6 +15,7 @@ Item {
     property bool resaltada: false          // la pone la cuadrícula (foco de teclado)
     readonly property bool esTv: !!(app && app.tv)
     readonly property bool encendida: !esTv && (area.containsMouse || resaltada)
+    property url imagenArrastre: ""          // la ficha, para llevarla pegada al puntero al arrastrar
     signal abrir()
     signal pedirMenu()
 
@@ -95,6 +96,7 @@ Item {
                 celda.abrir()
         }
         onPressAndHold: celda.pedirMenu()
+        onPressed: if (celda.app && !celda.esTv) caja.grabToImage(r => celda.imagenArrastre = r.url)
         // Arrastrar la app a la Barra la fija ahí
         drag.target: arrastre
         onReleased: if (arrastre.Drag.active) arrastre.Drag.drop()
@@ -107,5 +109,9 @@ Item {
         Drag.dragType: Drag.Automatic
         Drag.supportedActions: Qt.CopyAction
         Drag.mimeData: celda.app && celda.app.ruta ? { "text/uri-list": "file://" + celda.app.ruta } : {}
+        // La ficha va pegada al puntero hasta soltarla
+        Drag.imageSource: celda.imagenArrastre
+        Drag.hotSpot.x: celda.ficha / 2
+        Drag.hotSpot.y: celda.ficha / 2
     }
 }
