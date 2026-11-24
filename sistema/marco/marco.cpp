@@ -18,6 +18,7 @@
 #include <QCursor>
 #include <QDBusConnection>
 #include <QDBusMessage>
+#include <QDBusPendingCall>
 #include <QHoverEvent>
 #include <QLabel>
 #include <QMenu>
