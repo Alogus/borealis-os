@@ -23,6 +23,12 @@ PlasmoidItem {
 
     readonly property bool compacto: Plasmoid.configuration.compacto
     readonly property var ocultas: Plasmoid.configuration.ocultas || []
+    // Distribución (cuántas caben) y forma (cómo se ven): la forma nunca cambia cuántas caben
+    readonly property var distribuciones: ({ amplia: { columnas: 6, ficha: 72 },
+                                             equilibrada: { columnas: 8, ficha: 64 },
+                                             compacta: { columnas: 10, ficha: 56 } })
+    readonly property var distribucion: distribuciones[Plasmoid.configuration.distribucion] || distribuciones.equilibrada
+    readonly property bool circular: Plasmoid.configuration.forma === "circular"
     readonly property rect pantalla: Plasmoid.containment.screenGeometry
 
     property var apps: []
@@ -119,6 +125,20 @@ PlasmoidItem {
         volverALeer.restart()
     }
     Timer { id: volverALeer; interval: 500; onTriggered: raiz.correr(raiz.cmdFijadas) }
+    // Modo fijar: clic = fijar o quitar (la Barra avisa si está llena o si es la última app).
+    // El check cambia al instante y se confirma con la Barra medio segundo después.
+    function alternarFijada(app) {
+        if (estaFijada(app)) {
+            if (fijadas.length > 1)
+                fijadas = fijadas.filter(f => !(f === "applications:" + app.id || f.endsWith("/" + app.id)))
+            pedirALaBarra("quitar", app)
+            decir(app.nombre + " ya no está en la Barra")
+        } else {
+            fijadas = fijadas.concat(["applications:" + app.id])
+            pedirALaBarra("fijar", app)
+            decir(app.nombre + " fijada en la Barra")
+        }
+    }
     function accion(que, app) {
         if (que === "fijar" || que === "quitar") {
             pedirALaBarra(que, app)
@@ -160,11 +180,11 @@ PlasmoidItem {
     // --- Abrir y cerrar ---------------------------------------------------------------------
     readonly property bool abierta: ventana.visible
     property real cerradaEn: 0
-    function abrir() {
+    function abrir(modo) {
         leer()
         ventana.visible = true
         ventana.requestActivate()
-        contenido.abrir()
+        contenido.abrir(modo)
         avisarAura(true)
     }
     function cerrar() {
@@ -182,7 +202,16 @@ PlasmoidItem {
             abrir()
     }
     // Tecla del logo
-    Plasmoid.onActivated: alternar()
+    // El "+" de la Barra pide el modo fijar ("Tus apps a la mano") por el archivo compartido
+    Plasmoid.onActivated: {
+        const pedido = String(compartido.value("todasPedido", "")).split(" ")
+        if (pedido[0] === "fijar" && Date.now() - Number(pedido[1]) < 3000) {
+            compartido.setValue("todasPedido", "")
+            abrir("fijar")
+            return
+        }
+        alternar()
+    }
 
     // A pantalla completa, sin tapar la Barra (respeta su espacio reservado)
     Window {

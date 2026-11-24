@@ -17,6 +17,7 @@ Ficha {
 
     visible: fijada === seccionFijadas
     lado: barra.lado
+    circular: barra.circular
     nombre: model.display || ""
     nombreLector: nombre + (abierta ? ", abierta" : "") + (fijada ? ", fijada" : ", sin fijar")
     // Las apps muestran siempre su propio icono, tal como viene
@@ -67,7 +68,9 @@ Ficha {
     onAbiertaChanged: publicarLuego.restart()
     onXChanged: publicarLuego.restart()
     onVisibleChanged: publicarLuego.restart()
-    Component.onCompleted: publicarLuego.restart()
+    // Al fijarla (desde Todas las apps o el "+"), aparece en su lugar con un fundido de 200 ms
+    Component.onCompleted: { publicarLuego.restart(); aparecer.start() }
+    NumberAnimation { id: aparecer; target: app; property: "opacity"; from: 0; to: 1; duration: 200 }
 
     // Reordenar: se arrastra con el ratón; la app viaja y las demás se corren
     onArrastrando: (x, y) => {

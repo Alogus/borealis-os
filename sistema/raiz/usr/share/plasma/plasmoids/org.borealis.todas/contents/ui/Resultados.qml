@@ -15,6 +15,8 @@ Flickable {
     property int foco: 0                     // índice del resultado con el foco (el primero al escribir)
     property int columnas: 8
     property int ficha: 64
+    property bool circular: false
+    property bool soloApps: false            // modo fijar: solo apps, sin las ocultas, todas las que coincidan
 
     contentHeight: columna.height + 24
     clip: true
@@ -30,9 +32,11 @@ Flickable {
         if (!q)
             return []
         const n = sinTildes(q)
+        if (soloApps)
+            return centro.apps.filter(a => !centro.ocultas.includes(a.id) && sinTildes(a.nombre).includes(n))
         return centro.apps.filter(a => sinTildes(a.nombre).includes(n)).slice(0, 8)
     }
-    readonly property var archivos: centro.consulta === q ? centro.archivos.slice(0, 5) : []
+    readonly property var archivos: !soloApps && centro.consulta === q ? centro.archivos.slice(0, 5) : []
 
     // --- Respuesta rápida: cuentas y conversiones, calculadas aquí -------------------------------
     function numero(v) {
@@ -66,7 +70,7 @@ Flickable {
         }
         return ""
     }
-    readonly property string respuesta: q ? rapida(q) : ""
+    readonly property string respuesta: q && !soloApps ? rapida(q) : ""
 
     // Todos los resultados en orden, para el teclado ("Enter" abre el que tiene el foco)
     readonly property var lista: {
@@ -77,11 +81,11 @@ Flickable {
             l.push({ tipo: "ver" })
         if (respuesta)
             l.push({ tipo: "rapida" })
-        if (!l.length && q && centro.consulta === q)
+        if (!l.length && q && centro.consulta === q && !soloApps)
             l.push({ tipo: "web" })
         return l
     }
-    readonly property bool vacio: !!q && centro.consulta === q && apps.length === 0 && archivos.length === 0 && !respuesta
+    readonly property bool vacio: !!q && (soloApps || centro.consulta === q) && apps.length === 0 && archivos.length === 0 && !respuesta
 
     function indice(tipo, i) {
         let n = 0
@@ -107,7 +111,9 @@ Flickable {
         const r = lista[i === undefined ? foco : i]
         if (!r)
             return
-        if (r.tipo === "app")
+        if (r.tipo === "app" && soloApps)
+            centro.alternarFijada(r.app)
+        else if (r.tipo === "app")
             centro.abrirApp(r.app)
         else if (r.tipo === "archivo")
             centro.abrirArchivo(r.ruta)
@@ -163,7 +169,8 @@ Flickable {
             width: parent.width
             spacing: 6
             Etiqueta { texto: "Apps"; tinta: "#b79cfe" }
-            Row {
+            Flow {
+                width: parent.width
                 Repeater {
                     model: res.apps
                     Celda {
@@ -172,10 +179,13 @@ Flickable {
                         height: res.ficha + 38
                         app: modelData
                         ficha: res.ficha
-                        oculta: res.centro.ocultas.includes(modelData.id)
+                        circular: res.circular
+                        conCheck: res.soloApps && res.centro.estaFijada(modelData)
+                        atenuada: conCheck
+                        oculta: !res.soloApps && res.centro.ocultas.includes(modelData.id)
                         resaltada: res.foco === res.indice("app", index)
                         Accessible.name: modelData.nombre + (oculta ? ", oculta" : "")
-                        onAbrir: res.centro.abrirApp(modelData)
+                        onAbrir: res.soloApps ? res.centro.alternarFijada(modelData) : res.centro.abrirApp(modelData)
                         onPedirMenu: res.vista.abrirMenu(modelData, celdaResultado)
                     }
                 }
@@ -234,7 +244,7 @@ Flickable {
             topPadding: 82
             Text {
                 anchors.horizontalCenter: parent.horizontalCenter
-                text: "No encontramos «" + res.q + "». Prueba con otra palabra."
+                text: res.soloApps ? "No hay apps con «" + res.q + "»." : "No encontramos «" + res.q + "». Prueba con otra palabra."
                 font.family: "Montserrat"
                 font.pixelSize: 16
                 font.weight: Font.Medium
@@ -242,6 +252,7 @@ Flickable {
             }
             Item {
                 id: web
+                visible: !res.soloApps
                 anchors.horizontalCenter: parent.horizontalCenter
                 width: textoWeb.implicitWidth + 36
                 height: 40

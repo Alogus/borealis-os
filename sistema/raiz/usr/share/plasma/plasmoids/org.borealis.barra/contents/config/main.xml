@@ -15,6 +15,8 @@
     <!-- Comportamiento (Ajustes › Escritorio y Barra › BARRA › "Comportamiento"): Siempre visible o
          Se esconde sola. Mientras Ajustes no exista lo cambia el comando borealis-barra. -->
     <entry name="seEscondeSola" type="Bool"><default>false</default></entry>
+    <!-- Forma de las fichas: "cuadrada" o "circular" (borealis-barra cuadrada | circular) -->
+    <entry name="forma" type="String"><default>cuadrada</default></entry>
     <!-- Pedido de Todas las apps: "<hora> fijar|quitar applications:<id>" (borealis-barra pedir) -->
     <entry name="pedido" type="String"><default></default></entry>
   </group>

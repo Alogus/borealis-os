@@ -10,6 +10,7 @@
 import QtQuick
 import QtQuick.Layouts
 import QtQuick.Effects
+import QtCore
 import org.kde.plasma.plasmoid
 import org.kde.plasma.core as PlasmaCore
 import org.kde.plasma.plasma5support as P5Support
@@ -25,6 +26,8 @@ PlasmoidItem {
     // Lo dice el ajuste "Tamaño"; no se adivina por el espacio que deja Plasma.
     readonly property bool compacto: Plasmoid.configuration.compacto
     readonly property int lado: compacto ? 38 : 46
+    // Forma de las fichas (Ajustes › Escritorio y Barra › "Iconos y distribución"): Cuadrada o Circular
+    readonly property bool circular: Plasmoid.configuration.forma === "circular"
     readonly property int separacion: 10
 
     // --- Barra llena: no hay límite fijo; caben las que entren. Llena = no cabe una ficha más.
@@ -318,7 +321,15 @@ PlasmoidItem {
         connectedSources: []
         onNewData: (fuente, datos) => disconnectSource(fuente)
     }
-    function abrirTodasLasApps() {
+    // El "+" abre Todas las apps en el modo fijar ("Tus apps a la mano"): se lo dice por el
+    // archivo compartido de Borealis (las dos piezas viven en el mismo Plasma) y la abre.
+    Settings {
+        id: compartido
+        location: StandardPaths.writableLocation(StandardPaths.GenericConfigLocation) + "/borealis-aura.conf"
+        category: "Aura"
+    }
+    function abrirTodasLasApps(modo) {
+        compartido.setValue("todasPedido", (modo || "todas") + " " + Date.now())
         ejecutar.connectSource("dbus-send --session --type=method_call --dest=org.kde.plasmashell /PlasmaShell org.kde.PlasmaShell.activateLauncherMenu")
     }
 
@@ -648,11 +659,12 @@ PlasmoidItem {
             id: botonMas
             visible: !raiz.lleno
             lado: raiz.lado
+            circular: raiz.circular
             punteada: true
             nombre: "Fijar apps"
             onClic: {
                 raiz.ocultarEtiqueta()
-                raiz.abrirTodasLasApps()
+                raiz.abrirTodasLasApps("fijar")
             }
             onTecla: (e) => raiz.navegar(botonMas, e)
             readonly property bool pideEtiqueta: ratonEncima || activeFocus

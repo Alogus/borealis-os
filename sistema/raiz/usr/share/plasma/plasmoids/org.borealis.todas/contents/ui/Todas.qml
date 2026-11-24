@@ -13,9 +13,10 @@ Item {
     id: vista
     property var centro
     property bool abierto: false
-    property string modo: "todas"             // "todas" · "ocultas"
+    property string modo: "todas"             // "todas" · "ocultas" · "fijar" ("Tus apps a la mano")
+    readonly property bool fijando: modo === "fijar"
     property bool teclado: false              // la pastilla "Esc" solo con el teclado
-    readonly property string busqueda: modo === "todas" ? campo.text.trim() : ""
+    readonly property string busqueda: modo !== "ocultas" ? campo.text.trim() : ""
     signal cerrada()
 
     // Búsqueda: archivos (índice local) mientras se escribe; "<n> resultados" al parar 500 ms
@@ -29,13 +30,15 @@ Item {
         onTriggered: if (vista.busqueda) vista.centro.decir(resultados.lista.length + " resultados")
     }
 
-    readonly property int columnas: 8          // distribución Equilibrada (las otras, en la entrega 3)
-    readonly property int ficha: 64
+    readonly property int columnas: centro.distribucion.columnas
+    readonly property int ficha: centro.distribucion.ficha
+    readonly property bool circular: centro.circular
     readonly property var curvaEntrada: [0.22, 1, 0.36, 1, 1, 1]
     readonly property var curvaSalida: [0.4, 0, 0.2, 1, 1, 1]
 
-    function abrir() {
-        modo = "todas"
+    function abrir(modoInicial) {
+        fin.stop()
+        modo = modoInicial || "todas"
         campo.text = ""
         teclado = false
         menu.visible = false
@@ -43,7 +46,8 @@ Item {
         rejilla.currentIndex = 0
         rejilla.positionViewAtBeginning()
         rejilla.forceActiveFocus()
-        centro.decir("Todas las apps. Escribe para buscar.")
+        centro.decir(fijando ? "Tus apps a la mano. Elige las apps que quieres tener en la Barra."
+                             : "Todas las apps. Escribe para buscar.")
     }
     function cerrar() {
         if (!abierto)
@@ -72,15 +76,15 @@ Item {
                 menu.visible = false
             else if (campo.text)
                 campo.text = ""                 // primer "Esc": borra la búsqueda
-            else if (modo === "ocultas")
-                modo = "todas"
+            else if (modo !== "todas")
+                modo = "todas"                  // "Esc" en apps ocultas o en el modo fijar: volver
             else
                 cerrar()
             e.accepted = true
             return
         }
         // Escribir en cualquier momento va directo a la búsqueda (sin perder la primera letra)
-        if (modo === "todas" && e.text && e.text.length === 1 && e.text >= " " && !(e.modifiers & (Qt.ControlModifier | Qt.AltModifier | Qt.MetaModifier))) {
+        if (modo !== "ocultas" && e.text && e.text.length === 1 && e.text >= " " && !(e.modifiers & (Qt.ControlModifier | Qt.AltModifier | Qt.MetaModifier))) {
             campo.text += e.text
             campo.forceActiveFocus()
             campo.cursorPosition = campo.text.length
@@ -197,14 +201,14 @@ Item {
             spacing: 22
 
             Text {
-                text: vista.modo === "ocultas" ? "Apps ocultas" : "Todas las apps"
+                text: vista.modo === "ocultas" ? "Apps ocultas" : vista.fijando ? "Tus apps a la mano" : "Todas las apps"
                 font.family: "Gloock"
                 font.pixelSize: 34
                 color: "white"
             }
             // Campo de búsqueda: alto 52, hasta 560, radio total; con foco, borde de 2 px con el degradado
             Item {
-                visible: vista.modo === "todas"
+                visible: vista.modo !== "ocultas"
                 Layout.fillWidth: true
                 Layout.maximumWidth: 560
                 Layout.preferredHeight: 52
@@ -246,11 +250,11 @@ Item {
                     selectionColor: Qt.rgba(183 / 255, 156 / 255, 254 / 255, 0.4)
                     clip: true
                     Accessible.role: Accessible.EditableText
-                    Accessible.name: "Busca apps, archivos y ajustes"
+                    Accessible.name: vista.fijando ? "Busca apps" : "Busca apps, archivos y ajustes"
                     Text {
                         visible: !campo.text
                         anchors.verticalCenter: parent.verticalCenter
-                        text: "Busca apps, archivos y ajustes"
+                        text: vista.fijando ? "Busca apps" : "Busca apps, archivos y ajustes"
                         font: campo.font
                         color: Qt.rgba(1, 1, 1, 0.45)
                     }
@@ -281,6 +285,16 @@ Item {
                 MouseArea { anchors.fill: parent; cursorShape: Qt.IBeamCursor; onClicked: campo.forceActiveFocus(); z: -1 }
             }
             Text {
+                visible: vista.fijando
+                Layout.maximumWidth: 320
+                wrapMode: Text.WordWrap
+                lineHeight: 1.3
+                text: "Haz clic en una app para fijarla en la Barra. Las que tienen check ya están fijadas."
+                font.family: "Montserrat"
+                font.pixelSize: 15
+                color: Qt.rgba(1, 1, 1, 0.74)
+            }
+            Text {
                 visible: vista.modo === "ocultas"
                 text: "Clic derecho en una para volver a mostrarla."
                 font.family: "Montserrat"
@@ -291,6 +305,7 @@ Item {
             // "Apps ocultas" · "‹ Todas las apps"
             Item {
                 id: enlace
+                visible: !vista.fijando
                 Layout.preferredWidth: textoEnlace.implicitWidth + 16
                 Layout.preferredHeight: 34
                 activeFocusOnTab: true
@@ -324,9 +339,55 @@ Item {
                     vista.centro.decir(vista.modo === "ocultas" ? "Apps ocultas" : "Todas las apps")
                 }
             }
+            // "Listo" (modo fijar): degradado, texto oscuro; todo ya quedó guardado
+            Item {
+                id: listo
+                visible: vista.fijando
+                Layout.preferredWidth: textoListo.implicitWidth + 44
+                Layout.preferredHeight: 42
+                activeFocusOnTab: visible
+                Accessible.role: Accessible.Button
+                Accessible.name: "Listo"
+                readonly property bool resaltado: areaListo.containsMouse || activeFocus
+                Rectangle {
+                    anchors.fill: parent
+                    radius: 21
+                    gradient: Gradient {
+                        orientation: Gradient.Horizontal
+                        GradientStop { position: 0; color: "#b79cfe" }
+                        GradientStop { position: 0.55; color: "#e99794" }
+                        GradientStop { position: 1; color: "#fe9565" }
+                    }
+                }
+                Text {
+                    id: textoListo
+                    anchors.centerIn: parent
+                    text: "Listo"
+                    font.family: "Montserrat"
+                    font.pixelSize: 15
+                    font.weight: Font.Bold
+                    color: "#171519"
+                }
+                Aro { visible: listo.resaltado; radio: 21 }
+                MouseArea { id: areaListo; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: listo.usar() }
+                Keys.onPressed: (e) => {
+                    if (e.key === Qt.Key_Return || e.key === Qt.Key_Enter || e.key === Qt.Key_Space) {
+                        listo.usar()
+                        e.accepted = true
+                    } else if (e.key === Qt.Key_Escape) {
+                        vista.tecla(e)
+                    }
+                }
+                function usar() {
+                    vista.modo = "todas"
+                    campo.text = ""
+                    rejilla.forceActiveFocus()
+                    vista.centro.decir("Listo. Todas las apps")
+                }
+            }
             // "Esc" · Cerrar: solo cuando se usa el teclado
             Rectangle {
-                visible: vista.teclado
+                visible: vista.teclado && !vista.fijando
                 Layout.preferredWidth: filaEsc.implicitWidth + 28
                 Layout.preferredHeight: 38
                 radius: 19
@@ -393,7 +454,10 @@ Item {
                 height: rejilla.cellHeight
                 app: modelData
                 ficha: vista.ficha
-                atenuada: vista.modo === "ocultas"
+                circular: vista.circular
+                // Modo fijar: las ya fijadas al 55 % con check
+                conCheck: vista.fijando && vista.centro.estaFijada(modelData)
+                atenuada: vista.modo === "ocultas" || conCheck
                 resaltada: GridView.isCurrentItem && rejilla.activeFocus && vista.teclado
                 Accessible.name: modelData.tv ? "Modo TV, pronto"
                                : modelData.nombre + (vista.centro.estaFijada(modelData) ? ", en la Barra" : "")
@@ -401,7 +465,10 @@ Item {
                 onAbrir: {
                     if (vista.modo === "ocultas")
                         return
-                    vista.centro.abrirApp(modelData)
+                    if (vista.fijando)
+                        vista.centro.alternarFijada(modelData)
+                    else
+                        vista.centro.abrirApp(modelData)
                 }
                 onPedirMenu: { rejilla.currentIndex = index; vista.abrirMenu(modelData, celdaDelegado) }
             }
@@ -412,6 +479,8 @@ Item {
                 if (e.key === Qt.Key_Return || e.key === Qt.Key_Enter || e.key === Qt.Key_Space) {
                     if (item && !item.app.tv && vista.modo === "todas")
                         vista.centro.abrirApp(item.app)
+                    else if (item && !item.app.tv && vista.fijando)
+                        vista.centro.alternarFijada(item.app)
                     e.accepted = true
                 } else if (e.key === Qt.Key_Menu || (e.key === Qt.Key_F10 && (e.modifiers & Qt.ShiftModifier))) {
                     if (item)
@@ -422,7 +491,7 @@ Item {
                     const paso = filas * vista.columnas * (e.key === Qt.Key_PageDown ? 1 : -1)
                     currentIndex = Math.max(0, Math.min(count - 1, currentIndex + paso))
                     e.accepted = true
-                } else if (e.key === Qt.Key_Up && currentIndex < vista.columnas && vista.modo === "todas") {
+                } else if (e.key === Qt.Key_Up && currentIndex < vista.columnas && vista.modo !== "ocultas") {
                     campo.forceActiveFocus()          // de la primera fila, arriba va a la búsqueda
                     e.accepted = true
                 } else {
@@ -444,6 +513,8 @@ Item {
         q: vista.busqueda
         columnas: vista.columnas
         ficha: vista.ficha
+        circular: vista.circular
+        soloApps: vista.fijando
     }
 
     // Arrastrar una app: dentro de Todas las apps no hay símbolo de prohibido; si se suelta aquí,

@@ -4,6 +4,8 @@
 #   borealis-barra compacto   Barra de 52, fichas de 38
 #   borealis-barra sola       Se esconde sola cuando una ventana la toca
 #   borealis-barra visible    Siempre visible (predeterminado)
+#   borealis-barra amplia | equilibrada | compacta   Distribución de Todas las apps (6, 8 o 10 columnas)
+#   borealis-barra cuadrada | circular                Forma de las fichas (Todas las apps y la Barra)
 # Cada tamaño lleva su propio fondo de pastilla: Plasma no deja que la Barra sea más baja
 # que las esquinas de su fondo.
 alto() {
@@ -23,6 +25,13 @@ comportamiento() {
         org.kde.PlasmaShell.evaluateScript \
         string:"var p = panels(); for (var i = 0; i < p.length; i++) { p[i].hiding = '$1'; var w = p[i].widgets('org.borealis.barra'); for (var j = 0; j < w.length; j++) { w[j].currentConfigGroup = ['General']; w[j].writeConfig('seEscondeSola', $2); w[j].reloadConfig(); } }" > /dev/null
 }
+# "Iconos y distribución de las apps" mientras Ajustes no exista: escribe en Todas las apps (y la
+# forma también en la Barra)
+apariencia() {
+    dbus-send --session --print-reply --dest=org.kde.plasmashell /PlasmaShell \
+        org.kde.PlasmaShell.evaluateScript \
+        string:"var p = panels(); for (var i = 0; i < p.length; i++) { var w = p[i].widgets('org.borealis.todas'); if ('$1' === 'forma') w = w.concat(p[i].widgets('org.borealis.barra')); for (var j = 0; j < w.length; j++) { w[j].currentConfigGroup = ['General']; w[j].writeConfig('$1', '$2'); w[j].reloadConfig(); } }" > /dev/null
+}
 # Todas las apps le pide cambios a la Barra (una sola fuente de las apps fijadas)
 pedir() {
     dbus-send --session --print-reply --dest=org.kde.plasmashell /PlasmaShell \
@@ -36,6 +45,16 @@ case "${1:-}" in
             org.kde.PlasmaShell.evaluateScript \
             string:"var p = panels(); for (var i = 0; i < p.length; i++) { var w = p[i].widgets('org.borealis.barra'); for (var j = 0; j < w.length; j++) { w[j].currentConfigGroup = ['General']; var a = w[j].readConfig('apps'); if (!Array.isArray(a)) a = String(a).split(','); print(a.join(',')); } }" \
             | tr ',' '\n' | sed -e 's/^ *//' -e '/^$/d'
+        exit 0
+        ;;
+    amplia|equilibrada|compacta)
+        apariencia distribucion "$1"
+        echo "Todas las apps en distribución ${1^}"
+        exit 0
+        ;;
+    cuadrada|circular)
+        apariencia forma "$1"
+        echo "Fichas en forma ${1^}"
         exit 0
         ;;
     pedir)
@@ -65,6 +84,6 @@ case "${1:-}" in
         tamano true
         alto 52
         ;;
-    *) echo "Uso: borealis-barra normal | compacto | sola | visible"; exit 1 ;;
+    *) echo "Uso: borealis-barra normal | compacto | sola | visible | amplia | equilibrada | compacta | cuadrada | circular"; exit 1 ;;
 esac
 echo "Barra en tamaño $1"

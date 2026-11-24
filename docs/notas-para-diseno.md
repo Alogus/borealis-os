@@ -316,3 +316,8 @@ Opciones, de menor a mayor esfuerzo:
 - ⚠️ "Buscar en el navegador" usa **DuckDuckGo** hasta que Ajustes deje elegir el buscador. "Ver todos en Archivos" abre Dolphin con la búsqueda hasta que exista Archivos.
 - ⚠️ Los archivos aparecen solo cuando el índice de Plasma ya los tiene (los nuevos pueden tardar unos segundos).
 - ✅ **Prueba 2026-11-24 (entrega 2):** búsqueda de apps, archivos, respuesta rápida, "No encontramos…" y "Esc": todo bien. **Entrega 2 de Todas las apps cerrada.**
+
+## 2026-11-24 · Todas las apps v2, entrega 3 (modo fijar y distribuciones)
+- **"Tus apps a la mano"** (desde el "+" de la Barra): cabecera, instrucción, búsqueda "Busca apps" (solo apps, sin las ocultas, todas las que coinciden; sin resultados: "No hay apps con «…».") y "Listo", con los textos del prototipo (la ficha dice "Elige las apps que quieres tener en la Barra."; el lector de pantalla usa esa frase). Fijadas al 55 % con check Lily. Clic = fijar o quitar; el check cambia al instante. "Listo" y "Esc" vuelven a Todas las apps (prototipo).
+- La app nueva **aparece en su lugar en la Barra con un fundido de 200 ms**. ⚠️ Ese mismo fundido se ve en todas las fichas al arrancar el PC.
+- **Distribución** (Amplia 6 × 72 · Equilibrada 8 × 64 · Compacta 10 × 56) y **forma** (Cuadrada · Circular; la Circular también en la Barra), con `borealis-barra amplia | equilibrada | compacta | cuadrada | circular` mientras no exista Ajustes. El editor con miniaturas llega con Ajustes.

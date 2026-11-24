@@ -14,6 +14,9 @@ Item {
     property bool atenuada: false           // vista de apps ocultas: al 55 %
     property bool resaltada: false          // la pone la cuadrícula (foco de teclado)
     property bool oculta: false             // en la búsqueda: etiqueta "oculta"
+    property bool circular: false           // forma Circular
+    property bool conCheck: false           // modo fijar: ya está en la Barra
+    readonly property real radio: circular ? ficha / 2 : ficha * 0.28
     readonly property bool esTv: !!(app && app.tv)
     readonly property bool encendida: !esTv && (area.containsMouse || resaltada)
     property url imagenArrastre: ""          // la ficha, para llevarla pegada al puntero al arrastrar
@@ -35,7 +38,7 @@ Item {
 
         Rectangle {
             anchors.fill: parent
-            radius: celda.ficha * 0.28
+            radius: celda.radio
             visible: !celda.esTv
             color: celda.encendida ? "#3c3448" : Qt.rgba(1, 1, 1, 0.08)
         }
@@ -43,7 +46,7 @@ Item {
         Rectangle {
             anchors.fill: parent
             visible: celda.esTv
-            radius: celda.ficha * 0.28
+            radius: celda.radio
             color: "transparent"
             border.width: 1.5
             border.color: Qt.rgba(1, 1, 1, 0.22)
@@ -63,7 +66,7 @@ Item {
             source: celda.app ? celda.app.icono : ""
             fallback: "application-x-executable"
         }
-        Aro { visible: celda.encendida; radio: celda.ficha * 0.28; aire: 4 }
+        Aro { visible: celda.encendida; radio: celda.radio; aire: 4 }
         // Etiqueta "oculta" (búsqueda normal): 10/700, fondo blanco 14 %
         Rectangle {
             visible: celda.oculta
@@ -82,6 +85,26 @@ Item {
                 font.weight: Font.Bold
                 color: Qt.rgba(1, 1, 1, 0.8)
             }
+        }
+    }
+
+    // Check (modo fijar): círculo de 24 en Lily, arriba a la derecha de la ficha, con borde oscuro
+    Rectangle {
+        visible: celda.conCheck
+        x: caja.x + caja.width - 18
+        y: caja.y - 6
+        width: 24
+        height: 24
+        radius: 12
+        color: "#b79cfe"
+        border.width: 3
+        border.color: "#231f28"
+        Icono {
+            anchors.centerIn: parent
+            tamano: 14
+            grosor: 3
+            color: "#171519"
+            caminos: [{ d: "M5 12.5l4.5 4.5L19 7.5" }]
         }
     }
 

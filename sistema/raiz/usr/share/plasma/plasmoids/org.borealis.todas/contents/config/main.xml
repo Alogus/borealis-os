@@ -8,5 +8,9 @@
     <entry name="compacto" type="Bool"><default>false</default></entry>
     <!-- Apps ocultas (ids de sus archivos .desktop): salen de la A a la Z -->
     <entry name="ocultas" type="StringList"><default></default></entry>
+    <!-- Ajustes › Escritorio y Barra › "Iconos y distribución de las apps" (mientras no exista Ajustes:
+         borealis-barra amplia | equilibrada | compacta y cuadrada | circular) -->
+    <entry name="distribucion" type="String"><default>equilibrada</default></entry>
+    <entry name="forma" type="String"><default>cuadrada</default></entry>
   </group>
 </kcfg>

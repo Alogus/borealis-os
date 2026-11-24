@@ -11,7 +11,8 @@ Item {
     id: ficha
 
     property int lado: 46
-    readonly property real radio: lado >= 46 ? 14 : 12
+    property bool circular: false           // forma Circular: fichas redondas
+    readonly property real radio: circular ? lado / 2 : (lado >= 46 ? 14 : 12)
     property string nombre
     property string nombreLector: nombre
     property var icono
