@@ -306,3 +306,4 @@ Opciones, de menor a mayor esfuerzo:
 - **Prueba 2026-11-23 (entrega 1):** todo bien, con dos arreglos:
   - El menú decía "Fijar en la Barra" en apps ya fijadas: Todas las apps no lograba leer las fijadas de la Barra. Arreglado.
   - Arrastrar: ahora la ficha va pegada al puntero hasta soltarla; dentro de Todas las apps no sale el símbolo de prohibido y, si se suelta ahí, la app sigue en su lugar.
+- ✅ **Prueba 2026-11-23:** "Quitar de la Barra" en apps fijadas y arrastrar con la ficha pegada al puntero: bien. **Entrega 1 de Todas las apps cerrada.**
