@@ -362,6 +362,19 @@ PlasmoidItem {
     }
     Timer { interval: 1000; running: true; repeat: true; triggeredOnStart: true; onTriggered: raiz.leerCine() }
 
+    // Todas las apps abierta: Aura baja a la Barra (ficha de Aura; lo avisa Todas las apps)
+    property bool todasAbierta: false
+    onTodasAbiertaChanged: revisar.restart()
+    Timer {
+        interval: 150
+        running: true
+        repeat: true
+        onTriggered: {
+            const v = compartido.value("todasAbierta", false)
+            raiz.todasAbierta = v === true || v === "true"
+        }
+    }
+
     function activarNoMolestar(minutos) {
         let hasta = new Date()
         if (minutos > 0) {
@@ -685,7 +698,7 @@ PlasmoidItem {
                 if (r.x < zx + zw && r.x + r.width > zx && r.y < zy + zh && r.y + r.height > zy)
                     t = true
             }
-            raiz.tapada = t || completa
+            raiz.tapada = t || completa || raiz.todasAbierta
             raiz.pantallaCompleta = completa
         }
     }

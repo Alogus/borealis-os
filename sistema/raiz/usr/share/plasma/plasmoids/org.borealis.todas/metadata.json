@@ -1,0 +1,15 @@
+{
+    "KPackageStructure": "Plasma/Applet",
+    "KPlugin": {
+        "Authors": [{ "Name": "Borealis" }],
+        "Category": "Application Launchers",
+        "Description": "Todas las apps del PC y la búsqueda del sistema",
+        "Icon": "borealis-logo",
+        "Id": "org.borealis.todas",
+        "License": "GPL-2.0-or-later",
+        "Name": "Todas las apps",
+        "Version": "0.1"
+    },
+    "X-Plasma-API-Minimum-Version": "6.0",
+    "X-Plasma-Provides": ["org.kde.plasma.launchermenu"]
+}

@@ -18,10 +18,8 @@ barra.height = 64;
 barra.floating = true;
 barra.hiding = "none";
 
-// 1. Logo de Borealis. Provisional hasta la Alfa 0.4: abre el panel de apps de Plasma.
-var logo = barra.addWidget("org.kde.plasma.kickerdash");
-logo.currentConfigGroup = ["General"];
-logo.writeConfig("icon", "borealis-logo");
+// 1. Logo de Borealis → Todas las apps (docs/fichas/os-todas-las-apps.md).
+var logo = barra.addWidget("org.borealis.todas");
 // La tecla del logo abre Todas las apps: Plasma la manda al lanzador que tenga atajo propio
 logo.globalShortcut = "Alt+F1";
 

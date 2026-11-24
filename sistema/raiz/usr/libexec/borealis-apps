@@ -1,0 +1,141 @@
+#!/usr/bin/python3
+# Borealis OS · Las apps del PC para Todas las apps (docs/fichas/os-todas-las-apps.md § 4).
+#   borealis-apps lista          JSON: las apps instaladas (sistema y Flatpak), de la A a la Z
+#   borealis-apps fondo          la imagen del fondo de pantalla actual (para el Enfoque)
+# Todo se lee del PC: nada sale a internet.
+import configparser
+import json
+import os
+import sys
+import unicodedata
+
+INICIO = os.path.expanduser("~")
+
+
+def carpetas_de_datos():
+    casa = os.environ.get("XDG_DATA_HOME") or os.path.join(INICIO, ".local/share")
+    otras = os.environ.get("XDG_DATA_DIRS") or "/usr/local/share:/usr/share"
+    lista = [casa] + otras.split(":")
+    for extra in (os.path.join(INICIO, ".local/share/flatpak/exports/share"), "/var/lib/flatpak/exports/share"):
+        if extra not in lista:
+            lista.append(extra)
+    return [c for c in lista if c]
+
+
+def idiomas():
+    lang = (os.environ.get("LC_MESSAGES") or os.environ.get("LANG") or "es").split(".")[0]
+    r = [lang]
+    if "_" in lang:
+        r.append(lang.split("_")[0])
+    return r
+
+
+def leer(ruta):
+    p = configparser.RawConfigParser(strict=False, interpolation=None)
+    p.optionxform = str
+    try:
+        with open(ruta, encoding="utf-8", errors="replace") as f:
+            p.read_file(f)
+    except Exception:
+        return None
+    if not p.has_section("Desktop Entry"):
+        return None
+    return p["Desktop Entry"]
+
+
+def traducido(e, clave):
+    for l in idiomas():
+        v = e.get(f"{clave}[{l}]")
+        if v:
+            return v
+    return e.get(clave, "")
+
+
+def verdad(v):
+    return (v or "").strip().lower() == "true"
+
+
+def para_ordenar(t):
+    # Orden en español, sin distinguir tildes ni mayúsculas
+    t = unicodedata.normalize("NFD", t.casefold())
+    return "".join(c for c in t if unicodedata.category(c) != "Mn")
+
+
+def lista():
+    vistas = {}
+    for base in carpetas_de_datos():
+        raiz = os.path.join(base, "applications")
+        if not os.path.isdir(raiz):
+            continue
+        for carpeta, _, archivos in os.walk(raiz):
+            for nombre in archivos:
+                if not nombre.endswith(".desktop"):
+                    continue
+                ruta = os.path.join(carpeta, nombre)
+                ident = os.path.relpath(ruta, raiz).replace("/", "-")
+                if ident in vistas:                 # la primera carpeta manda (la de la persona primero)
+                    continue
+                e = leer(ruta)
+                vistas[ident] = None
+                if e is None or e.get("Type", "Application") != "Application":
+                    continue
+                if verdad(e.get("NoDisplay")) or verdad(e.get("Hidden")):
+                    continue
+                solo = [x for x in e.get("OnlyShowIn", "").split(";") if x]
+                if solo and "KDE" not in solo:
+                    continue
+                if "KDE" in e.get("NotShowIn", "").split(";"):
+                    continue
+                titulo = traducido(e, "Name")
+                if not titulo:
+                    continue
+                vistas[ident] = {
+                    "id": ident,
+                    "nombre": titulo,
+                    "icono": e.get("Icon", "") or "application-x-executable",
+                    "ruta": ruta,
+                    "flatpak": e.get("X-Flatpak", ""),
+                }
+    apps = [a for a in vistas.values() if a]
+    apps.sort(key=lambda a: (para_ordenar(a["nombre"]), a["id"]))
+    print(json.dumps(apps, ensure_ascii=False))
+
+
+def fondo():
+    defecto = "/usr/share/wallpapers/Aurora/"
+    imagen = defecto
+    archivo = os.path.join(INICIO, ".config/plasma-org.kde.plasma.desktop-appletsrc")
+    try:
+        grupo = ""
+        with open(archivo, encoding="utf-8", errors="replace") as f:
+            for linea in f:
+                linea = linea.strip()
+                if linea.startswith("["):
+                    grupo = linea
+                elif linea.startswith("Image=") and "[Wallpaper][org.kde.image][General]" in grupo:
+                    imagen = linea[len("Image="):]
+                    break
+    except Exception:
+        pass
+    if imagen.startswith("file://"):
+        imagen = imagen[len("file://"):]
+    # Un paquete de fondos: la imagen más grande de contents/images
+    if os.path.isdir(imagen):
+        carpeta = os.path.join(imagen, "contents/images")
+        try:
+            opciones = [x for x in os.listdir(carpeta) if x.lower().endswith((".jpg", ".jpeg", ".png", ".webp"))]
+        except Exception:
+            opciones = []
+
+        def area(n):
+            try:
+                w, h = n.split(".")[0].split("x")
+                return int(w) * int(h)
+            except Exception:
+                return 0
+        imagen = os.path.join(carpeta, max(opciones, key=area)) if opciones else ""
+    print(imagen)
+
+
+if __name__ == "__main__":
+    {"lista": lista, "fondo": fondo}.get(sys.argv[1] if len(sys.argv) > 1 else "lista", lista)()

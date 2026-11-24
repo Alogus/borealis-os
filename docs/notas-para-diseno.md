@@ -290,3 +290,16 @@ Opciones, de menor a mayor esfuerzo:
 - ⚠️ **Firma en Acerca de** y **promesa de la Bienvenida**: Ajustes y Bienvenida aún no están construidos (diseño escribe sus v2); se aplican cuando lleguen. "Acerca de este sistema" de Plasma muestra solo el isotipo.
 - ⚠️ Avatar de Invitado, Preparando y Desbloquear disco con isotipo quieto: llegan con sus fichas (Entrar y salir, Bienvenida).
 - ✅ **Prueba 2026-11-22 (parche de marca y redes):** animación del arranque bien; lista de Wi‑Fi con margen derecho y espacio entre filas: todo bien. **Centro rápido completo** (Bluetooth real y emparejar con código: probar en un equipo real).
+
+## 2026-11-23 · Todas las apps v2, entrega 1 (la pieza y la cuadrícula)
+- **Logo de la Barra:** círculo de 46 (Compacto 38) con el isotipo de 30 (24); abierta: fondo #26212B y anillo de 2 px con el degradado (prototipo). Reemplaza al lanzador de Plasma en el mismo lugar (también en equipos ya instalados, antes de que arranque Plasma). La tecla del logo la abre y la cierra.
+- **Enfoque:** como el escritorio no se puede agrandar desde fuera, Borealis dibuja **su fondo de pantalla** desenfocado (14), a 1.04 y con el velo, y encima el contenido (sube 12 px). ⚠️ Las ventanas abiertas no se ven detrás (quedan tapadas por el fondo en Enfoque). ⚠️ La pieza ocupa la pantalla **menos el espacio de la Barra** (como Aura ampliada): alrededor de la Barra se ve el escritorio normal.
+- **Cuadrícula:** 8 columnas que ocupan todo el ancho (en pantallas más anchas que 1280 las celdas se separan más: **revisar con diseño**). Ficha 64, radio 18, blanco 8 %; ratón encima o foco: #3C3448 y aro con **4 px de aire** (prototipo; la ficha dice 3). "Modo TV · pronto" al final.
+- **Menú:** Fijar en la Barra / Quitar de la Barra · Ocultar · Ver permisos · Desinstalar, con el estilo del prototipo.
+  - ⚠️ **"Ver permisos" y "Desinstalar" solo salen en apps Flatpak**: las apps que vienen con el sistema no se pueden desinstalar y sus permisos no se manejan por app. Por ahora abren los permisos de Plasma y la ficha en Discover.
+  - ⚠️ **Ocultar también la quita de la Barra** (así lo hace el prototipo; la ficha dice que sigue en la Barra). Revisar con diseño.
+  - Fijar y quitar los hace la Barra (una sola fuente); "Deja al menos una app a la mano." también sale al quitar desde aquí.
+- **Apps ocultas:** como el prototipo ("Clic derecho en una para volver a mostrarla.", "‹ Todas las apps", "Esc · Volver", "No tienes apps ocultas.").
+- **Aura baja a la Barra** mientras Todas las apps está abierta.
+- ⚠️ **Búsqueda provisional** hasta la entrega 2: escribir filtra las apps por nombre ("APPS" en Lily). Sin resultados: "No encontramos «…». Prueba con otra palabra." (sin el botón del navegador todavía).
+- ⚠️ "Abrir escribiendo con el escritorio a la vista": Plasma no deja escuchar el teclado sobre el escritorio; queda pendiente.

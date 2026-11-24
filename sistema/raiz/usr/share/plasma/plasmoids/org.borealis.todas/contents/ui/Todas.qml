@@ -1,0 +1,425 @@
+/*
+ * Borealis OS · Todas las apps, entrega 1 (docs/fichas/os-todas-las-apps.md v2; el prototipo
+ * docs/prototipos/todas/prototipo.html manda si algo no cuadra).
+ * Enfoque: el fondo se desenfoca (14), crece a 1.04 y se oscurece (velo rgba(23,21,25,0.66)) en
+ * 380 ms; el contenido sube 12 px (247 ms, 133 ms después). Se cierra en 260 ms.
+ * Cabecera (y 28): título, búsqueda, "Apps ocultas", "Esc" · Cerrar. Cuadrícula de la A a la Z (y 104).
+ */
+import QtQuick
+import QtQuick.Layouts
+import QtQuick.Effects
+
+Item {
+    id: vista
+    property var centro
+    property bool abierto: false
+    property string modo: "todas"             // "todas" · "ocultas"
+    property bool teclado: false              // la pastilla "Esc" solo con el teclado
+    readonly property string busqueda: campo.text
+    signal cerrada()
+
+    readonly property int columnas: 8          // distribución Equilibrada (las otras, en la entrega 3)
+    readonly property int ficha: 64
+    readonly property var curvaEntrada: [0.22, 1, 0.36, 1, 1, 1]
+    readonly property var curvaSalida: [0.4, 0, 0.2, 1, 1, 1]
+
+    function abrir() {
+        modo = "todas"
+        campo.text = ""
+        teclado = false
+        menu.visible = false
+        abierto = true
+        rejilla.currentIndex = 0
+        rejilla.positionViewAtBeginning()
+        rejilla.forceActiveFocus()
+        centro.decir("Todas las apps. Escribe para buscar.")
+    }
+    function cerrar() {
+        if (!abierto)
+            return
+        abierto = false
+        menu.visible = false
+        fin.restart()
+    }
+    Timer { id: fin; interval: 260; onTriggered: vista.cerrada() }
+
+    // --- Lo que se ve en la cuadrícula ---------------------------------------------------
+    function sinTildes(t) { return t.normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase() }
+    readonly property var lista: {
+        const ocultas = centro.ocultas
+        if (modo === "ocultas")
+            return centro.apps.filter(a => ocultas.includes(a.id))
+        // Mientras llega la búsqueda completa (entrega 2), escribir filtra las apps por nombre
+        if (busqueda) {
+            const q = sinTildes(busqueda)
+            return centro.apps.filter(a => sinTildes(a.nombre).includes(q))
+        }
+        return centro.apps.filter(a => !ocultas.includes(a.id)).concat([{ tv: true, id: "modo-tv" }])
+    }
+
+    // --- Teclado ----------------------------------------------------------------------------
+    Keys.onPressed: (e) => vista.tecla(e)
+    function tecla(e) {
+        teclado = true
+        if (e.key === Qt.Key_Escape) {
+            if (menu.visible)
+                menu.visible = false
+            else if (campo.text)
+                campo.text = ""                 // primer "Esc": borra la búsqueda
+            else if (modo === "ocultas")
+                modo = "todas"
+            else
+                cerrar()
+            e.accepted = true
+            return
+        }
+        // Escribir en cualquier momento va directo a la búsqueda (sin perder la primera letra)
+        if (modo === "todas" && e.text && e.text.length === 1 && e.text >= " " && !(e.modifiers & (Qt.ControlModifier | Qt.AltModifier | Qt.MetaModifier))) {
+            campo.text += e.text
+            campo.forceActiveFocus()
+            campo.cursorPosition = campo.text.length
+            e.accepted = true
+        }
+    }
+
+    // --- Menú de una app ------------------------------------------------------------------
+    readonly property var dibujos: ({
+        fijar: "M10 3h4a2 2 0 0 1 2 2v4a2 2 0 0 1-2 2h-4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2zM12 13.5v4.2M9.8 15.6l2.2 2.2 2.2-2.2M5 21h14",
+        quitar: "M10 3h4a2 2 0 0 1 2 2v4a2 2 0 0 1-2 2h-4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2zM12 18v-4.4M9.8 15.8l2.2-2.2 2.2 2.2M5 21h14",
+        ocultar: "M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12zM15 12a3 3 0 1 1-6 0 3 3 0 0 1 6 0zM4 4l16 16",
+        mostrar: "M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12zM15 12a3 3 0 1 1-6 0 3 3 0 0 1 6 0z",
+        permisos: "M12 3l7 2.8v5.4c0 4.4-2.9 8.1-7 9.8-4.1-1.7-7-5.4-7-9.8V5.8zM9 12.2l2.1 2.1 4-4",
+        desinstalar: "M7 4h10a3 3 0 0 1 3 3v10a3 3 0 0 1-3 3H7a3 3 0 0 1-3-3V7a3 3 0 0 1 3-3zM8.5 12h7"
+    })
+    function abrirMenu(app, celda) {
+        if (!app || app.tv)
+            return
+        const o = []
+        if (modo === "ocultas") {
+            o.push({ accion: "mostrar", texto: "Mostrar", icono: [{ d: dibujos.mostrar }] })
+        } else {
+            const fijada = centro.estaFijada(app)
+            o.push(fijada ? { accion: "quitar", texto: "Quitar de la Barra", icono: [{ d: dibujos.quitar }] }
+                          : { accion: "fijar", texto: "Fijar en la Barra", icono: [{ d: dibujos.fijar }] })
+            o.push({ accion: "ocultar", texto: "Ocultar", icono: [{ d: dibujos.ocultar }] })
+            // Por ahora solo las apps Flatpak tienen permisos que ver y se pueden desinstalar
+            if (app.flatpak) {
+                o.push({ accion: "permisos", texto: "Ver permisos", icono: [{ d: dibujos.permisos }] })
+                o.push({ accion: "desinstalar", texto: "Desinstalar", icono: [{ d: dibujos.desinstalar }] })
+            }
+        }
+        menu.app = app
+        menu.opciones = o
+        menu.elegida = 0
+        const p = celda.mapToItem(vista, celda.width / 2 + vista.ficha / 2 + 6, 6)
+        menu.x = Math.min(p.x, vista.width - menu.width - 16)
+        menu.y = Math.min(p.y, vista.height - menu.height - 16)
+        menu.visible = true
+        menu.forceActiveFocus()
+    }
+
+    // --- Fondo en Enfoque ------------------------------------------------------------------
+    Item {
+        id: escena
+        anchors.fill: parent
+        // Clic en un espacio vacío: cerrar
+        MouseArea { anchors.fill: parent; onClicked: vista.cerrar() }
+
+        Image {
+            id: imagenFondo
+            x: 0
+            y: 0
+            width: centro.pantalla.width
+            height: centro.pantalla.height
+            source: centro.fondo ? "file://" + centro.fondo : ""
+            fillMode: Image.PreserveAspectCrop
+            asynchronous: true
+            visible: false
+        }
+        MultiEffect {
+            source: imagenFondo
+            x: imagenFondo.x
+            y: imagenFondo.y
+            width: imagenFondo.width
+            height: imagenFondo.height
+            autoPaddingEnabled: false
+            blurEnabled: true
+            blurMax: 32
+            blur: vista.abierto ? 14 / 32 : 0
+            scale: vista.abierto ? 1.04 : 1
+            opacity: vista.abierto ? 1 : 0
+            Behavior on blur { NumberAnimation { duration: vista.abierto ? 380 : 260; easing.type: Easing.BezierSpline; easing.bezierCurve: vista.abierto ? vista.curvaEntrada : vista.curvaSalida } }
+            Behavior on scale { NumberAnimation { duration: vista.abierto ? 380 : 260; easing.type: Easing.BezierSpline; easing.bezierCurve: vista.abierto ? vista.curvaEntrada : vista.curvaSalida } }
+            Behavior on opacity { NumberAnimation { duration: vista.abierto ? 200 : 260 } }
+        }
+        Rectangle {
+            anchors.fill: parent
+            color: Qt.rgba(23 / 255, 21 / 255, 25 / 255, 0.66)
+            opacity: vista.abierto ? 1 : 0
+            Behavior on opacity { NumberAnimation { duration: vista.abierto ? 380 : 260; easing.type: Easing.BezierSpline; easing.bezierCurve: vista.abierto ? vista.curvaEntrada : vista.curvaSalida } }
+        }
+    }
+
+    // --- Contenido ---------------------------------------------------------------------------
+    Item {
+        id: contenido
+        anchors.fill: parent
+        opacity: vista.abierto ? 1 : 0
+        transform: Translate { id: subir; y: vista.abierto ? 0 : 12
+            Behavior on y { SequentialAnimation { PauseAnimation { duration: vista.abierto ? 133 : 0 } NumberAnimation { duration: vista.abierto ? 247 : 260; easing.type: Easing.BezierSpline; easing.bezierCurve: vista.abierto ? vista.curvaEntrada : vista.curvaSalida } } } }
+        Behavior on opacity { SequentialAnimation { PauseAnimation { duration: vista.abierto ? 133 : 0 } NumberAnimation { duration: vista.abierto ? 247 : 200 } } }
+
+        // Cabecera
+        RowLayout {
+            id: cabecera
+            x: 64
+            y: 28
+            width: parent.width - 128
+            height: 52
+            spacing: 22
+
+            Text {
+                text: vista.modo === "ocultas" ? "Apps ocultas" : "Todas las apps"
+                font.family: "Gloock"
+                font.pixelSize: 34
+                color: "white"
+            }
+            // Campo de búsqueda: alto 52, hasta 560, radio total; con foco, borde de 2 px con el degradado
+            Item {
+                visible: vista.modo === "todas"
+                Layout.fillWidth: true
+                Layout.maximumWidth: 560
+                Layout.preferredHeight: 52
+                Rectangle {
+                    anchors.fill: parent
+                    radius: 26
+                    visible: !campo.activeFocus
+                    color: Qt.rgba(1, 1, 1, 0.12)
+                    border.width: 1
+                    border.color: Qt.rgba(1, 1, 1, 0.14)
+                }
+                Rectangle {
+                    anchors.fill: parent
+                    radius: 26
+                    visible: campo.activeFocus
+                    gradient: Gradient {
+                        orientation: Gradient.Horizontal
+                        GradientStop { position: 0; color: "#b79cfe" }
+                        GradientStop { position: 0.55; color: "#e99794" }
+                        GradientStop { position: 1; color: "#fe9565" }
+                    }
+                    Rectangle { anchors.fill: parent; anchors.margins: 2; radius: 24; color: "#2e2934" }
+                }
+                Icono {
+                    x: 20
+                    anchors.verticalCenter: parent.verticalCenter
+                    caminos: [{ d: "M10.5 17a6.5 6.5 0 1 0 0-13 6.5 6.5 0 0 0 0 13zM15.3 15.3L20 20" }]
+                    color: "#b79cfe"
+                }
+                TextInput {
+                    id: campo
+                    x: 52
+                    width: parent.width - 72
+                    anchors.verticalCenter: parent.verticalCenter
+                    font.family: "Montserrat"
+                    font.pixelSize: 16
+                    font.weight: Font.Medium
+                    color: "white"
+                    selectionColor: Qt.rgba(183 / 255, 156 / 255, 254 / 255, 0.4)
+                    clip: true
+                    Accessible.role: Accessible.EditableText
+                    Accessible.name: "Busca apps, archivos y ajustes"
+                    Text {
+                        visible: !campo.text
+                        anchors.verticalCenter: parent.verticalCenter
+                        text: "Busca apps, archivos y ajustes"
+                        font: campo.font
+                        color: Qt.rgba(1, 1, 1, 0.45)
+                    }
+                    Keys.onPressed: (e) => {
+                        if (e.key === Qt.Key_Down || e.key === Qt.Key_Tab) {
+                            vista.teclado = true
+                            rejilla.forceActiveFocus()
+                            e.accepted = true
+                        } else if (e.key === Qt.Key_Return || e.key === Qt.Key_Enter) {
+                            if (vista.lista.length && !vista.lista[0].tv)
+                                vista.centro.abrirApp(vista.lista[0])
+                            e.accepted = true
+                        } else if (e.key === Qt.Key_Escape) {
+                            vista.tecla(e)
+                        }
+                    }
+                }
+                MouseArea { anchors.fill: parent; cursorShape: Qt.IBeamCursor; onClicked: campo.forceActiveFocus(); z: -1 }
+            }
+            Text {
+                visible: vista.modo === "ocultas"
+                text: "Clic derecho en una para volver a mostrarla."
+                font.family: "Montserrat"
+                font.pixelSize: 15
+                color: Qt.rgba(1, 1, 1, 0.74)
+            }
+            Item { Layout.fillWidth: true }
+            // "Apps ocultas" · "‹ Todas las apps"
+            Item {
+                id: enlace
+                Layout.preferredWidth: textoEnlace.implicitWidth + 16
+                Layout.preferredHeight: 34
+                activeFocusOnTab: true
+                Accessible.role: Accessible.Link
+                Accessible.name: textoEnlace.text
+                readonly property bool resaltado: areaEnlace.containsMouse || activeFocus
+                Text {
+                    id: textoEnlace
+                    anchors.centerIn: parent
+                    text: vista.modo === "ocultas" ? "‹ Todas las apps" : "Apps ocultas"
+                    font.family: "Montserrat"
+                    font.pixelSize: 15
+                    font.weight: Font.DemiBold
+                    color: enlace.resaltado ? "white" : Qt.rgba(1, 1, 1, 0.74)
+                }
+                Aro { visible: enlace.activeFocus; radio: 10 }
+                MouseArea { id: areaEnlace; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: enlace.usar() }
+                Keys.onPressed: (e) => {
+                    if (e.key === Qt.Key_Return || e.key === Qt.Key_Enter || e.key === Qt.Key_Space) {
+                        enlace.usar()
+                        e.accepted = true
+                    } else if (e.key === Qt.Key_Escape) {
+                        vista.tecla(e)
+                    }
+                }
+                function usar() {
+                    vista.modo = vista.modo === "ocultas" ? "todas" : "ocultas"
+                    campo.text = ""
+                    rejilla.currentIndex = 0
+                    rejilla.forceActiveFocus()
+                    vista.centro.decir(vista.modo === "ocultas" ? "Apps ocultas" : "Todas las apps")
+                }
+            }
+            // "Esc" · Cerrar: solo cuando se usa el teclado
+            Rectangle {
+                visible: vista.teclado
+                Layout.preferredWidth: filaEsc.implicitWidth + 28
+                Layout.preferredHeight: 38
+                radius: 19
+                color: Qt.rgba(1, 1, 1, 0.08)
+                Row {
+                    id: filaEsc
+                    anchors.centerIn: parent
+                    spacing: 6
+                    Text { text: "\"Esc\""; font.family: "Montserrat"; font.pixelSize: 14; font.weight: Font.Bold; color: "white" }
+                    Text { text: "· " + (vista.modo === "ocultas" ? "Volver" : "Cerrar"); font.family: "Montserrat"; font.pixelSize: 14; color: Qt.rgba(1, 1, 1, 0.74) }
+                }
+            }
+        }
+
+        // Sección: TODAS · DE LA A A LA Z (13/700, Peach)
+        Text {
+            id: seccion
+            x: 64
+            y: 104
+            height: 24
+            verticalAlignment: Text.AlignVCenter
+            text: (vista.modo === "ocultas" ? "Apps ocultas" : vista.busqueda ? "Apps" : "Todas · de la A a la Z").toUpperCase()
+            font.family: "Montserrat"
+            font.pixelSize: 13
+            font.weight: Font.Bold
+            font.letterSpacing: 13 * 0.08
+            color: vista.busqueda ? "#b79cfe" : "#e99794"
+        }
+        Text {
+            visible: vista.lista.length === 0
+            x: 64
+            y: seccion.y + 40
+            text: vista.modo === "ocultas" ? "No tienes apps ocultas." : "No encontramos «" + vista.busqueda + "». Prueba con otra palabra."
+            font.family: "Montserrat"
+            font.pixelSize: 15
+            color: Qt.rgba(1, 1, 1, 0.6)
+        }
+
+        // La cuadrícula: celdas de 1152 / 8 = 144 de ancho, alto = ficha + 38
+        GridView {
+            id: rejilla
+            x: 64 - 8
+            y: seccion.y + seccion.height + 4
+            width: parent.width - 128 + 16
+            height: parent.height - y - 6
+            leftMargin: 8
+            rightMargin: 8
+            topMargin: 8
+            cellWidth: (width - 16) / vista.columnas
+            cellHeight: vista.ficha + 38
+            clip: true
+            boundsBehavior: Flickable.StopAtBounds
+            keyNavigationEnabled: true
+            highlightFollowsCurrentItem: false
+            model: vista.lista
+            Accessible.role: Accessible.List
+            Accessible.name: vista.modo === "ocultas" ? "Apps ocultas" : "Todas las apps"
+
+            delegate: Celda {
+                id: celdaDelegado
+                width: rejilla.cellWidth
+                height: rejilla.cellHeight
+                app: modelData
+                ficha: vista.ficha
+                atenuada: vista.modo === "ocultas"
+                resaltada: GridView.isCurrentItem && rejilla.activeFocus && vista.teclado
+                Accessible.name: modelData.tv ? "Modo TV, pronto"
+                               : modelData.nombre + (vista.centro.estaFijada(modelData) ? ", en la Barra" : "")
+                                 + (vista.modo === "ocultas" ? ", oculta" : "")
+                onAbrir: {
+                    if (vista.modo === "ocultas")
+                        return
+                    vista.centro.abrirApp(modelData)
+                }
+                onPedirMenu: { rejilla.currentIndex = index; vista.abrirMenu(modelData, celdaDelegado) }
+            }
+
+            Keys.onPressed: (e) => {
+                vista.teclado = true
+                const item = currentItem
+                if (e.key === Qt.Key_Return || e.key === Qt.Key_Enter || e.key === Qt.Key_Space) {
+                    if (item && !item.app.tv && vista.modo === "todas")
+                        vista.centro.abrirApp(item.app)
+                    e.accepted = true
+                } else if (e.key === Qt.Key_Menu || (e.key === Qt.Key_F10 && (e.modifiers & Qt.ShiftModifier))) {
+                    if (item)
+                        vista.abrirMenu(item.app, item)
+                    e.accepted = true
+                } else if (e.key === Qt.Key_PageDown || e.key === Qt.Key_PageUp) {
+                    const filas = Math.max(1, Math.floor(height / cellHeight))
+                    const paso = filas * vista.columnas * (e.key === Qt.Key_PageDown ? 1 : -1)
+                    currentIndex = Math.max(0, Math.min(count - 1, currentIndex + paso))
+                    e.accepted = true
+                } else if (e.key === Qt.Key_Up && currentIndex < vista.columnas && vista.modo === "todas") {
+                    campo.forceActiveFocus()          // de la primera fila, arriba va a la búsqueda
+                    e.accepted = true
+                } else {
+                    vista.tecla(e)
+                }
+            }
+        }
+    }
+
+    // Menú de una app (con un velo invisible que lo cierra al hacer clic fuera)
+    MouseArea {
+        anchors.fill: parent
+        visible: menu.visible
+        acceptedButtons: Qt.LeftButton | Qt.RightButton
+        onClicked: menu.visible = false
+    }
+    Menu {
+        id: menu
+        visible: false
+        onCerrar: { visible = false; rejilla.forceActiveFocus() }
+        onElegir: (accion) => {
+            visible = false
+            vista.centro.accion(accion, app)
+            rejilla.forceActiveFocus()
+        }
+    }
+
+    // Moverse con el ratón quita la pastilla "Esc"
+    HoverHandler { onPointChanged: if (vista.teclado && point.velocity.length() > 0) vista.teclado = false }
+}

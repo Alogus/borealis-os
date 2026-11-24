@@ -1,0 +1,238 @@
+/*
+ * Borealis OS · Todas las apps (docs/fichas/os-todas-las-apps.md v2), entrega 1.
+ * En la Barra: el logo (círculo de 46, isotipo de 30; Compacto 38 y 24). Clic o tecla del logo:
+ * Todas las apps a pantalla completa, encima del escritorio y sin tapar la Barra.
+ * Reemplaza al lanzador provisional de Plasma.
+ * Las apps fijadas viven en la Barra (una sola fuente): aquí solo se leen y se le piden cambios.
+ */
+import QtQuick
+import QtQuick.Layouts
+import QtQuick.Window
+import QtCore
+import org.kde.plasma.plasmoid
+import org.kde.plasma.core as PlasmaCore
+import org.kde.plasma.plasma5support as P5Support
+import org.kde.layershell as LayerShell
+import org.kde.kirigami as Kirigami
+
+PlasmoidItem {
+    id: raiz
+
+    preferredRepresentation: fullRepresentation
+    Plasmoid.backgroundHints: PlasmaCore.Types.NoBackground
+
+    readonly property bool compacto: Plasmoid.configuration.compacto
+    readonly property var ocultas: Plasmoid.configuration.ocultas || []
+    readonly property rect pantalla: Plasmoid.containment.screenGeometry
+
+    property var apps: []
+    property var fijadas: []                  // como las guarda la Barra: "applications:<id>"
+    property string fondo: ""
+
+    function decir(texto) {
+        if (typeof raiz.Accessible.announce === "function")
+            raiz.Accessible.announce(texto)
+    }
+
+    // --- Datos: apps instaladas, apps fijadas y fondo (todo del PC) ----------------------------
+    readonly property string cmdApps: "/usr/libexec/borealis-apps lista"
+    readonly property string cmdFondo: "/usr/libexec/borealis-apps fondo"
+    readonly property string cmdFijadas: "/usr/bin/borealis-barra fijadas"
+    P5Support.DataSource {
+        id: comandos
+        engine: "executable"
+        connectedSources: []
+        onNewData: (fuente, datos) => {
+            disconnectSource(fuente)
+            const salida = (datos["stdout"] || "").trim()
+            if (fuente === raiz.cmdApps) {
+                try { raiz.apps = JSON.parse(salida) } catch (e) {}
+            } else if (fuente === raiz.cmdFondo) {
+                raiz.fondo = salida
+            } else if (fuente === raiz.cmdFijadas) {
+                raiz.fijadas = salida ? salida.split("\n").filter(x => x) : []
+            }
+        }
+    }
+    function correr(cmd) { comandos.connectSource(cmd) }
+    function comillas(t) { return "'" + String(t).replace(/'/g, "'\\''") + "'" }
+    function leer() {
+        correr(cmdApps)
+        correr(cmdFondo)
+        correr(cmdFijadas)
+    }
+    Component.onCompleted: leer()
+
+    function estaFijada(app) {
+        return !!app && !app.tv && fijadas.some(f => f === "applications:" + app.id || f.endsWith("/" + app.id))
+    }
+
+    // --- Lo que se hace con una app ------------------------------------------------------------
+    function abrirApp(app) {
+        correr("kioclient exec " + comillas(app.ruta))
+        cerrar()
+    }
+    // Fijar y quitar los hace la Barra (ella avisa si está llena o si es la última app)
+    function pedirALaBarra(que, app) {
+        correr("/usr/bin/borealis-barra pedir " + que + " " + comillas("applications:" + app.id))
+        volverALeer.restart()
+    }
+    Timer { id: volverALeer; interval: 500; onTriggered: raiz.correr(raiz.cmdFijadas) }
+    function accion(que, app) {
+        if (que === "fijar" || que === "quitar") {
+            pedirALaBarra(que, app)
+            decir(app.nombre + (que === "fijar" ? " fijada en la Barra" : " ya no está en la Barra"))
+        } else if (que === "ocultar") {
+            // Como el prototipo: al ocultarla también deja de estar fijada
+            Plasmoid.configuration.ocultas = ocultas.concat([app.id])
+            if (estaFijada(app))
+                pedirALaBarra("quitar", app)
+            decir(app.nombre + " oculta")
+        } else if (que === "mostrar") {
+            Plasmoid.configuration.ocultas = ocultas.filter(x => x !== app.id)
+            decir(app.nombre + " vuelve a la A a la Z")
+        } else if (que === "permisos") {
+            // Hasta que exista Ajustes › Apps, responde Plasma
+            correr("kstart systemsettings kcm_flatpak")
+            cerrar()
+        } else if (que === "desinstalar") {
+            // Hasta que exista la Tienda, su ficha en Discover (allí se confirma)
+            correr("kstart plasma-discover " + comillas("appstream://" + (app.flatpak || app.id.replace(/\.desktop$/, ""))))
+            cerrar()
+        }
+    }
+
+    // --- Aura baja a la Barra mientras Todas las apps está abierta -------------------------------
+    Settings {
+        id: compartido
+        location: StandardPaths.writableLocation(StandardPaths.GenericConfigLocation) + "/borealis-aura.conf"
+        category: "Aura"
+    }
+    function avisarAura(si) {
+        compartido.setValue("todasAbierta", si)
+        compartido.sync()
+    }
+
+    // --- Abrir y cerrar ---------------------------------------------------------------------
+    readonly property bool abierta: ventana.visible
+    property real cerradaEn: 0
+    function abrir() {
+        leer()
+        ventana.visible = true
+        ventana.requestActivate()
+        contenido.abrir()
+        avisarAura(true)
+    }
+    function cerrar() {
+        if (ventana.visible && contenido.abierto) {
+            cerradaEn = Date.now()
+            contenido.cerrar()
+            avisarAura(false)
+        }
+    }
+    function alternar() {
+        // El clic en el logo que la cerró (al salir de ella) no la vuelve a abrir
+        if (contenido.abierto || Date.now() - cerradaEn < 300)
+            cerrar()
+        else
+            abrir()
+    }
+    // Tecla del logo
+    Plasmoid.onActivated: alternar()
+
+    // A pantalla completa, sin tapar la Barra (respeta su espacio reservado)
+    Window {
+        id: ventana
+        visible: false
+        color: "transparent"
+        flags: Qt.FramelessWindowHint
+        LayerShell.Window.scope: "borealis-todas"
+        LayerShell.Window.layer: LayerShell.Window.LayerTop
+        LayerShell.Window.anchors: LayerShell.Window.AnchorTop | LayerShell.Window.AnchorBottom
+                                   | LayerShell.Window.AnchorLeft | LayerShell.Window.AnchorRight
+        LayerShell.Window.exclusionZone: 0
+        LayerShell.Window.keyboardInteractivity: LayerShell.Window.KeyboardInteractivityOnDemand
+        LayerShell.Window.activateOnShow: true
+        property bool estuvoActiva: false
+        onVisibleChanged: estuvoActiva = false
+        onActiveChanged: {
+            if (active)
+                estuvoActiva = true
+            else if (visible && estuvoActiva)
+                raiz.cerrar()          // abrir otra cosa (o hacer clic en la Barra) la cierra
+        }
+
+        Todas {
+            id: contenido
+            anchors.fill: parent
+            centro: raiz
+            focus: true
+            onCerrada: ventana.visible = false
+        }
+    }
+
+    // --- En la Barra: el logo ------------------------------------------------------------------
+    fullRepresentation: Item {
+        id: pieza
+        readonly property int lado: raiz.compacto ? 38 : 46
+        Layout.preferredWidth: lado
+        Layout.minimumWidth: lado
+        Layout.maximumWidth: lado
+        Layout.fillHeight: true
+
+        Item {
+            id: logo
+            anchors.centerIn: parent
+            width: pieza.lado
+            height: pieza.lado
+            activeFocusOnTab: true
+            Accessible.role: Accessible.Button
+            Accessible.name: "Todas las apps"
+            readonly property bool resaltado: areaLogo.containsMouse || activeFocus
+
+            // Círculo, fondo blanco 8 %; abierta (o ratón encima): #26212B
+            Rectangle {
+                anchors.fill: parent
+                radius: width / 2
+                color: logo.resaltado || raiz.abierta ? "#26212b" : Qt.rgba(1, 1, 1, 0.08)
+            }
+            // Abierta: anillo de 2 px con el degradado (prototipo)
+            Rectangle {
+                visible: raiz.abierta && !logo.resaltado
+                anchors.fill: parent
+                anchors.margins: -5
+                radius: width / 2
+                color: "transparent"
+                gradient: Gradient {
+                    orientation: Gradient.Horizontal
+                    GradientStop { position: 0; color: "#b79cfe" }
+                    GradientStop { position: 0.55; color: "#e99794" }
+                    GradientStop { position: 1; color: "#fe9565" }
+                }
+                Rectangle { anchors.fill: parent; anchors.margins: 2; radius: width / 2; color: "#1c1920" }
+                z: -1
+            }
+            // El isotipo Fusión, a color (nunca dibujado a mano: viene de docs/marca/)
+            Kirigami.Icon {
+                anchors.centerIn: parent
+                width: raiz.compacto ? 24 : 30
+                height: width
+                source: "borealis-logo"
+            }
+            Aro { visible: logo.resaltado; radio: logo.width / 2 }
+
+            MouseArea {
+                id: areaLogo
+                anchors.fill: parent
+                hoverEnabled: true
+                onClicked: raiz.alternar()
+            }
+            Keys.onPressed: (e) => {
+                if (e.key === Qt.Key_Return || e.key === Qt.Key_Enter || e.key === Qt.Key_Space) {
+                    raiz.alternar()
+                    e.accepted = true
+                }
+            }
+        }
+    }
+}

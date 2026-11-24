@@ -15,7 +15,7 @@ alto() {
 tamano() {
     dbus-send --session --print-reply --dest=org.kde.plasmashell /PlasmaShell \
         org.kde.PlasmaShell.evaluateScript \
-        string:"var p = panels(); for (var i = 0; i < p.length; i++) { var w = p[i].widgets('org.borealis.barra'); for (var j = 0; j < w.length; j++) { w[j].currentConfigGroup = ['General']; w[j].writeConfig('compacto', $1); w[j].reloadConfig(); } var a = p[i].widgets('org.borealis.aura').concat(p[i].widgets('org.borealis.centro')); for (var k = 0; k < a.length; k++) { a[k].currentConfigGroup = ['General']; a[k].writeConfig('compacto', $1); a[k].reloadConfig(); } } var d = desktops(); for (var m = 0; m < d.length; m++) { var b = d[m].widgets('org.borealis.aura'); for (var n = 0; n < b.length; n++) { b[n].currentConfigGroup = ['General']; b[n].writeConfig('compacto', $1); b[n].reloadConfig(); } }" > /dev/null
+        string:"var p = panels(); for (var i = 0; i < p.length; i++) { var w = p[i].widgets('org.borealis.barra'); for (var j = 0; j < w.length; j++) { w[j].currentConfigGroup = ['General']; w[j].writeConfig('compacto', $1); w[j].reloadConfig(); } var a = p[i].widgets('org.borealis.aura').concat(p[i].widgets('org.borealis.centro')).concat(p[i].widgets('org.borealis.todas')); for (var k = 0; k < a.length; k++) { a[k].currentConfigGroup = ['General']; a[k].writeConfig('compacto', $1); a[k].reloadConfig(); } } var d = desktops(); for (var m = 0; m < d.length; m++) { var b = d[m].widgets('org.borealis.aura'); for (var n = 0; n < b.length; n++) { b[n].currentConfigGroup = ['General']; b[n].writeConfig('compacto', $1); b[n].reloadConfig(); } }" > /dev/null
 }
 # Comportamiento: Plasma esconde la Barra ("dodgewindows") y la pieza dibuja la línea aurora
 comportamiento() {
@@ -23,7 +23,27 @@ comportamiento() {
         org.kde.PlasmaShell.evaluateScript \
         string:"var p = panels(); for (var i = 0; i < p.length; i++) { p[i].hiding = '$1'; var w = p[i].widgets('org.borealis.barra'); for (var j = 0; j < w.length; j++) { w[j].currentConfigGroup = ['General']; w[j].writeConfig('seEscondeSola', $2); w[j].reloadConfig(); } }" > /dev/null
 }
+# Todas las apps le pide cambios a la Barra (una sola fuente de las apps fijadas)
+pedir() {
+    dbus-send --session --print-reply --dest=org.kde.plasmashell /PlasmaShell \
+        org.kde.PlasmaShell.evaluateScript \
+        string:"var p = panels(); for (var i = 0; i < p.length; i++) { var w = p[i].widgets('org.borealis.barra'); for (var j = 0; j < w.length; j++) { w[j].currentConfigGroup = ['General']; w[j].writeConfig('pedido', '$(date +%s%N) $1 $2'); w[j].reloadConfig(); } }" > /dev/null
+}
 case "${1:-}" in
+    fijadas)
+        # Las apps fijadas, una por línea ("applications:<id>")
+        gdbus call --session --dest org.kde.plasmashell --object-path /PlasmaShell \
+            --method org.kde.PlasmaShell.evaluateScript \
+            "var p = panels(); for (var i = 0; i < p.length; i++) { var w = p[i].widgets('org.borealis.barra'); for (var j = 0; j < w.length; j++) { w[j].currentConfigGroup = ['General']; var a = w[j].readConfig('apps'); if (!Array.isArray(a)) a = String(a).split(','); print(a.join('\\n')); } }" \
+            | sed -e "s/^('//" -e "s/',)\$//" -e 's/\\n/\n/g'
+        exit 0
+        ;;
+    pedir)
+        case "${2:-}" in fijar|quitar) ;; *) exit 1 ;; esac
+        case "${3:-}" in applications:*.desktop) ;; *) exit 1 ;; esac
+        pedir "$2" "$3"
+        exit 0
+        ;;
     sola)
         comportamiento dodgewindows true
         echo "La Barra se esconde sola"

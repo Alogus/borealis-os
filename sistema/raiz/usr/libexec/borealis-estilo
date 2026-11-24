@@ -1,5 +1,6 @@
 #!/usr/bin/bash
-# Borealis OS · Plasma guarda una copia del estilo en ~/.cache y no la renueva cuando la
+# Borealis OS · Antes de que arranque Plasma.
+# 1. Plasma guarda una copia del estilo en ~/.cache y no la renueva cuando la
 # imagen trae un estilo nuevo (en el sistema todos los archivos tienen la misma fecha).
 # Si el estilo de Borealis cambió desde el último inicio, se borra esa copia antes de que
 # arranque la Barra.
@@ -13,5 +14,12 @@ if [ "$(cat "$archivo" 2>/dev/null)" != "$huella" ]; then
     rm -rf "$cache"/ksvg-elements* "$cache"/plasma-svgelements* "$cache"/plasma_theme_*
     mkdir -p "$dir"
     printf '%s\n' "$huella" > "$archivo"
+fi
+
+# Todas las apps reemplaza al lanzador provisional de Plasma en el mismo lugar de la Barra
+# (con su atajo de la tecla del logo). Se cambia antes de que arranque Plasma.
+applets="${XDG_CONFIG_HOME:-$HOME/.config}/plasma-org.kde.plasma.desktop-appletsrc"
+if [ -f "$applets" ] && grep -q '^plugin=org.kde.plasma.kickerdash$' "$applets"; then
+    sed -i 's/^plugin=org\.kde\.plasma\.kickerdash$/plugin=org.borealis.todas/' "$applets"
 fi
 exit 0

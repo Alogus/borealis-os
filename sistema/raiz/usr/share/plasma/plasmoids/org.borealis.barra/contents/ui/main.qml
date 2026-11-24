@@ -122,6 +122,25 @@ PlasmoidItem {
             decir(nombre + " ya no está en la Barra")
     }
 
+    // Pedidos de Todas las apps (fijar o quitar), que llegan por la configuración de la Barra
+    // (borealis-barra pedir): "<hora> fijar|quitar applications:<id>"
+    Connections {
+        target: Plasmoid.configuration
+        function onPedidoChanged() {
+            const p = String(Plasmoid.configuration.pedido || "").split(" ")
+            if (p.length < 3)
+                return
+            if (p[1] === "fijar")
+                raiz.fijar(p[2], "")
+            else if (p[1] === "quitar") {
+                if (tareas.launcherList.length <= 1)
+                    raiz.mostrarAviso("Deja al menos una app a la mano.")
+                else
+                    raiz.quitar(p[2], "")
+            }
+        }
+    }
+
     // Lo usa el panel de apps de Plasma (su menú "fijar") para hablar con la Barra
     function hasLauncher(url) { return tareas.launcherPosition(url) !== -1 }
     function addLauncher(url) { fijar(url, "") }
@@ -374,7 +393,14 @@ PlasmoidItem {
     }
 
     // --- "La Barra está llena…": sobre la Barra, centrado, Melon 15/600, 1,8 s, con fundido ---
+    // Aviso en Melon sobre la Barra (1,8 s): Barra llena o última app
+    property string textoAviso: "La Barra está llena. Quita una app de la Barra para hacerle espacio a otra."
     function mostrarBarraLlena() {
+        mostrarAviso("La Barra está llena. Quita una app de la Barra para hacerle espacio a otra.")
+    }
+    function mostrarAviso(texto) {
+        textoAviso = texto
+        decir(texto)
         ocultarEtiqueta()
         avisoLlena.visible = true
         textoLlena.opacity = 1
@@ -407,7 +433,7 @@ PlasmoidItem {
                 anchors.centerIn: parent
                 opacity: 0
                 Behavior on opacity { NumberAnimation { duration: 200 } }
-                text: "La Barra está llena. Quita una app de la Barra para hacerle espacio a otra."
+                text: raiz.textoAviso
                 font.family: "Montserrat"
                 font.pixelSize: 15
                 font.weight: Font.DemiBold
