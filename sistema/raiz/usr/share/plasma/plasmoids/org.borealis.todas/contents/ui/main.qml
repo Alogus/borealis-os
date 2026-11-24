@@ -26,6 +26,7 @@ PlasmoidItem {
     readonly property rect pantalla: Plasmoid.containment.screenGeometry
 
     property var apps: []
+    readonly property string casa: StandardPaths.writableLocation(StandardPaths.HomeLocation).toString().replace("file://", "")
     property var fijadas: []                  // como las guarda la Barra: "applications:<id>"
     property string fondo: ""
 
@@ -49,6 +50,9 @@ PlasmoidItem {
                 try { raiz.apps = JSON.parse(salida) } catch (e) {}
             } else if (fuente === raiz.cmdFondo) {
                 raiz.fondo = salida
+            } else if (fuente.indexOf("baloosearch6") === 0 && fuente === raiz.cmdArchivos) {
+                raiz.archivos = salida.split("\n").filter(x => x.startsWith("/"))
+                raiz.consulta = raiz.consultaPedida
             } else if (fuente === raiz.cmdFijadas) {
                 raiz.fijadas = salida ? salida.split("\n").filter(x => x) : []
             }
@@ -62,6 +66,43 @@ PlasmoidItem {
         correr(cmdFijadas)
     }
     Component.onCompleted: leer()
+
+    // --- Búsqueda de archivos: el índice local de Plasma (nada sale a internet) -------------------
+    property string consulta: ""             // la búsqueda a la que corresponden "archivos"
+    property string consultaPedida: ""
+    property string cmdArchivos: ""
+    property var archivos: []
+    Timer {
+        id: esperarTecleo
+        interval: 150
+        onTriggered: {
+            if (!raiz.consultaPedida) {
+                raiz.archivos = []
+                raiz.consulta = ""
+                return
+            }
+            raiz.cmdArchivos = "baloosearch6 -l 6 -- " + raiz.comillas(raiz.consultaPedida)
+            raiz.correr(raiz.cmdArchivos)
+        }
+    }
+    function buscarArchivos(q) {
+        consultaPedida = q
+        esperarTecleo.restart()
+    }
+    function abrirArchivo(ruta) {
+        correr("kioclient exec " + comillas(ruta))
+        cerrar()
+    }
+    // Hasta que exista la app Archivos de Borealis: Dolphin con la búsqueda
+    function verTodos(q) {
+        correr("kstart dolphin " + comillas("baloosearch:?json=" + encodeURIComponent(JSON.stringify({ searchString: q }))))
+        cerrar()
+    }
+    // Solo cuando la persona lo pide. Hasta que Ajustes deje elegir el buscador: DuckDuckGo
+    function buscarEnNavegador(q) {
+        correr("xdg-open " + comillas("https://duckduckgo.com/?q=" + encodeURIComponent(q)))
+        cerrar()
+    }
 
     function estaFijada(app) {
         return !!app && !app.tv && fijadas.some(f => f === "applications:" + app.id || f.endsWith("/" + app.id))
@@ -91,6 +132,9 @@ PlasmoidItem {
         } else if (que === "mostrar") {
             Plasmoid.configuration.ocultas = ocultas.filter(x => x !== app.id)
             decir(app.nombre + " vuelve a la A a la Z")
+        } else if (que === "carpeta") {
+            correr("kstart dolphin --select " + comillas(app.ruta))
+            cerrar()
         } else if (que === "permisos") {
             // Hasta que exista Ajustes › Apps, responde Plasma
             correr("kstart systemsettings kcm_flatpak")

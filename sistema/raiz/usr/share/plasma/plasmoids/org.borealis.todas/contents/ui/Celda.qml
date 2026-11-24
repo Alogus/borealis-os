@@ -13,6 +13,7 @@ Item {
     property int ficha: 64
     property bool atenuada: false           // vista de apps ocultas: al 55 %
     property bool resaltada: false          // la pone la cuadrícula (foco de teclado)
+    property bool oculta: false             // en la búsqueda: etiqueta "oculta"
     readonly property bool esTv: !!(app && app.tv)
     readonly property bool encendida: !esTv && (area.containsMouse || resaltada)
     property url imagenArrastre: ""          // la ficha, para llevarla pegada al puntero al arrastrar
@@ -63,6 +64,25 @@ Item {
             fallback: "application-x-executable"
         }
         Aro { visible: celda.encendida; radio: celda.ficha * 0.28; aire: 4 }
+        // Etiqueta "oculta" (búsqueda normal): 10/700, fondo blanco 14 %
+        Rectangle {
+            visible: celda.oculta
+            anchors.horizontalCenter: parent.horizontalCenter
+            y: -8
+            width: textoOculta.implicitWidth + 14
+            height: 16
+            radius: 8
+            color: Qt.rgba(1, 1, 1, 0.14)
+            Text {
+                id: textoOculta
+                anchors.centerIn: parent
+                text: "oculta"
+                font.family: "Montserrat"
+                font.pixelSize: 10
+                font.weight: Font.Bold
+                color: Qt.rgba(1, 1, 1, 0.8)
+            }
+        }
     }
 
     Text {

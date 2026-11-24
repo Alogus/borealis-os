@@ -307,3 +307,11 @@ Opciones, de menor a mayor esfuerzo:
   - El menú decía "Fijar en la Barra" en apps ya fijadas: Todas las apps no lograba leer las fijadas de la Barra. Arreglado.
   - Arrastrar: ahora la ficha va pegada al puntero hasta soltarla; dentro de Todas las apps no sale el símbolo de prohibido y, si se suelta ahí, la app sigue en su lugar.
 - ✅ **Prueba 2026-11-23:** "Quitar de la Barra" en apps fijadas y arrastrar con la ficha pegada al puntero: bien. **Entrega 1 de Todas las apps cerrada.**
+
+## 2026-11-23 · Todas las apps v2, entrega 2 (la búsqueda)
+- **Cómo se buscó:** en vez del buscador de Plasma (que trae módulos que consultan internet), Borealis busca con piezas que solo miran el PC: la lista de apps, el **índice local de archivos** de Plasma y una **calculadora propia** para la Respuesta rápida. Además se apagaron los módulos de internet del buscador de Plasma ("Alt" + "Espacio").
+- Secciones como el prototipo: **APPS** (Lily, fichas, máx. 8, las ocultas con la etiqueta "oculta") · **ARCHIVOS** (Melon, píldoras con nombre y carpeta "Documentos › Borealis", máx. 5 + "Ver todos en Archivos ›"; clic derecho → "Abrir la carpeta") · **RESPUESTA RÁPIDA** (20 px, "Clic para copiar" → "Copiado"). Fundido de 150 ms. El primer resultado lleva el foco; flechas para moverse; "Enter" abre; primer "Esc" borra.
+  - Respuesta rápida entiende: cuentas (+ − × ÷ ^ % y paréntesis) y km↔mi, kg↔lb, cm↔in, °C↔°F. **Revisar con diseño** si se quieren más.
+- ⚠️ **AJUSTES** no sale todavía (llega con los Ajustes de Borealis).
+- ⚠️ "Buscar en el navegador" usa **DuckDuckGo** hasta que Ajustes deje elegir el buscador. "Ver todos en Archivos" abre Dolphin con la búsqueda hasta que exista Archivos.
+- ⚠️ Los archivos aparecen solo cuando el índice de Plasma ya los tiene (los nuevos pueden tardar unos segundos).

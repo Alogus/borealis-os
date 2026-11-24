@@ -1,0 +1,10 @@
+# Borealis OS · Cero telemetría: el buscador de Plasma (lo que se abre con "Alt" + "Espacio")
+# sin ningún módulo que consulte internet. Todas las apps busca solo en el PC.
+[Plugins]
+krunner_webshortcutsEnabled=false
+webshortcutsEnabled=false
+krunner_dictionaryEnabled=false
+unitconverterEnabled=false
+krunner_unitconverterEnabled=false
+krunner_appstreamEnabled=false
+org.kde.datetimeEnabled=true

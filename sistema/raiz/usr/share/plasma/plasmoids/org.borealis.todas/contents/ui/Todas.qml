@@ -15,8 +15,19 @@ Item {
     property bool abierto: false
     property string modo: "todas"             // "todas" · "ocultas"
     property bool teclado: false              // la pastilla "Esc" solo con el teclado
-    readonly property string busqueda: campo.text
+    readonly property string busqueda: modo === "todas" ? campo.text.trim() : ""
     signal cerrada()
+
+    // Búsqueda: archivos (índice local) mientras se escribe; "<n> resultados" al parar 500 ms
+    onBusquedaChanged: {
+        centro.buscarArchivos(busqueda)
+        anunciar.restart()
+    }
+    Timer {
+        id: anunciar
+        interval: 500
+        onTriggered: if (vista.busqueda) vista.centro.decir(resultados.lista.length + " resultados")
+    }
 
     readonly property int columnas: 8          // distribución Equilibrada (las otras, en la entrega 3)
     readonly property int ficha: 64
@@ -49,11 +60,6 @@ Item {
         const ocultas = centro.ocultas
         if (modo === "ocultas")
             return centro.apps.filter(a => ocultas.includes(a.id))
-        // Mientras llega la búsqueda completa (entrega 2), escribir filtra las apps por nombre
-        if (busqueda) {
-            const q = sinTildes(busqueda)
-            return centro.apps.filter(a => sinTildes(a.nombre).includes(q))
-        }
         return centro.apps.filter(a => !ocultas.includes(a.id)).concat([{ tv: true, id: "modo-tv" }])
     }
 
@@ -112,6 +118,18 @@ Item {
         menu.opciones = o
         menu.elegida = 0
         const p = celda.mapToItem(vista, celda.width / 2 + vista.ficha / 2 + 6, 6)
+        menu.x = Math.min(p.x, vista.width - menu.width - 16)
+        menu.y = Math.min(p.y, vista.height - menu.height - 16)
+        menu.visible = true
+        menu.forceActiveFocus()
+    }
+
+    function menuArchivo(ruta, fila) {
+        menu.app = { nombre: ruta.substring(ruta.lastIndexOf("/") + 1), icono: "text-x-generic", ruta: ruta }
+        menu.opciones = [{ accion: "carpeta", texto: "Abrir la carpeta",
+                           icono: [{ d: "M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z" }] }]
+        menu.elegida = 0
+        const p = fila.mapToItem(vista, 60, fila.height)
         menu.x = Math.min(p.x, vista.width - menu.width - 16)
         menu.y = Math.min(p.y, vista.height - menu.height - 16)
         menu.visible = true
@@ -237,13 +255,23 @@ Item {
                         color: Qt.rgba(1, 1, 1, 0.45)
                     }
                     Keys.onPressed: (e) => {
+                        vista.teclado = true
+                        if (vista.busqueda) {
+                            // Con resultados: flechas entre resultados, "Enter" abre el que tiene el foco
+                            if (e.key === Qt.Key_Down || e.key === Qt.Key_Up
+                                || ((e.key === Qt.Key_Left || e.key === Qt.Key_Right) && resultados.lista[resultados.foco] && resultados.lista[resultados.foco].tipo === "app")) {
+                                resultados.mover(e.key)
+                                e.accepted = true
+                                return
+                            }
+                            if (e.key === Qt.Key_Return || e.key === Qt.Key_Enter) {
+                                resultados.activar()
+                                e.accepted = true
+                                return
+                            }
+                        }
                         if (e.key === Qt.Key_Down || e.key === Qt.Key_Tab) {
-                            vista.teclado = true
                             rejilla.forceActiveFocus()
-                            e.accepted = true
-                        } else if (e.key === Qt.Key_Return || e.key === Qt.Key_Enter) {
-                            if (vista.lista.length && !vista.lista[0].tv)
-                                vista.centro.abrirApp(vista.lista[0])
                             e.accepted = true
                         } else if (e.key === Qt.Key_Escape) {
                             vista.tecla(e)
@@ -316,22 +344,23 @@ Item {
         // Sección: TODAS · DE LA A A LA Z (13/700, Peach)
         Text {
             id: seccion
+            visible: !vista.busqueda
             x: 64
             y: 104
             height: 24
             verticalAlignment: Text.AlignVCenter
-            text: (vista.modo === "ocultas" ? "Apps ocultas" : vista.busqueda ? "Apps" : "Todas · de la A a la Z").toUpperCase()
+            text: (vista.modo === "ocultas" ? "Apps ocultas" : "Todas · de la A a la Z").toUpperCase()
             font.family: "Montserrat"
             font.pixelSize: 13
             font.weight: Font.Bold
             font.letterSpacing: 13 * 0.08
-            color: vista.busqueda ? "#b79cfe" : "#e99794"
+            color: "#e99794"
         }
         Text {
-            visible: vista.lista.length === 0
+            visible: vista.modo === "ocultas" && vista.lista.length === 0
             x: 64
             y: seccion.y + 40
-            text: vista.modo === "ocultas" ? "No tienes apps ocultas." : "No encontramos «" + vista.busqueda + "». Prueba con otra palabra."
+            text: "No tienes apps ocultas."
             font.family: "Montserrat"
             font.pixelSize: 15
             color: Qt.rgba(1, 1, 1, 0.6)
@@ -340,6 +369,7 @@ Item {
         // La cuadrícula: celdas de 1152 / 8 = 144 de ancho, alto = ficha + 38
         GridView {
             id: rejilla
+            visible: !vista.busqueda
             x: 64 - 8
             y: seccion.y + seccion.height + 4
             width: parent.width - 128 + 16
@@ -400,6 +430,20 @@ Item {
                 }
             }
         }
+    }
+
+    // Resultados de la búsqueda (reemplazan la cuadrícula al instante, con fundido de 150 ms)
+    Resultados {
+        id: resultados
+        x: 64 - 8
+        y: 104 - 8
+        width: parent.width - 128 + 16
+        height: parent.height - y - 6
+        vista: vista
+        centro: vista.centro
+        q: vista.busqueda
+        columnas: vista.columnas
+        ficha: vista.ficha
     }
 
     // Arrastrar una app: dentro de Todas las apps no hay símbolo de prohibido; si se suelta aquí,
