@@ -456,7 +456,8 @@ Item {
                 ficha: vista.ficha
                 circular: vista.circular
                 // Modo fijar: las ya fijadas al 55 % con check
-                conCheck: vista.fijando && vista.centro.estaFijada(modelData)
+                conCheck: vista.fijando && vista.centro.fijadas.length >= 0 && vista.centro.estaFijada(modelData)
+                arrastrable: !vista.fijando
                 atenuada: vista.modo === "ocultas" || conCheck
                 resaltada: GridView.isCurrentItem && rejilla.activeFocus && vista.teclado
                 Accessible.name: modelData.tv ? "Modo TV, pronto"

@@ -16,6 +16,7 @@ Item {
     property bool oculta: false             // en la búsqueda: etiqueta "oculta"
     property bool circular: false           // forma Circular
     property bool conCheck: false           // modo fijar: ya está en la Barra
+    property bool arrastrable: true         // en el modo fijar el clic ya fija: sin arrastre
     readonly property real radio: circular ? ficha / 2 : ficha * 0.28
     readonly property bool esTv: !!(app && app.tv)
     readonly property bool encendida: !esTv && (area.containsMouse || resaltada)
@@ -141,7 +142,7 @@ Item {
         onPressAndHold: celda.pedirMenu()
         onPressed: if (celda.app && !celda.esTv) caja.grabToImage(r => celda.imagenArrastre = r.url)
         // Arrastrar la app a la Barra la fija ahí
-        drag.target: arrastre
+        drag.target: celda.arrastrable ? arrastre : null
         onReleased: if (arrastre.Drag.active) arrastre.Drag.drop()
     }
     Item {

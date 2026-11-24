@@ -180,7 +180,8 @@ Flickable {
                         app: modelData
                         ficha: res.ficha
                         circular: res.circular
-                        conCheck: res.soloApps && res.centro.estaFijada(modelData)
+                        conCheck: res.soloApps && res.centro.fijadas.length >= 0 && res.centro.estaFijada(modelData)
+                        arrastrable: !res.soloApps
                         atenuada: conCheck
                         oculta: !res.soloApps && res.centro.ocultas.includes(modelData.id)
                         resaltada: res.foco === res.indice("app", index)
