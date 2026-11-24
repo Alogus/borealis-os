@@ -315,3 +315,4 @@ Opciones, de menor a mayor esfuerzo:
 - ⚠️ **AJUSTES** no sale todavía (llega con los Ajustes de Borealis).
 - ⚠️ "Buscar en el navegador" usa **DuckDuckGo** hasta que Ajustes deje elegir el buscador. "Ver todos en Archivos" abre Dolphin con la búsqueda hasta que exista Archivos.
 - ⚠️ Los archivos aparecen solo cuando el índice de Plasma ya los tiene (los nuevos pueden tardar unos segundos).
+- ✅ **Prueba 2026-11-24 (entrega 2):** búsqueda de apps, archivos, respuesta rápida, "No encontramos…" y "Esc": todo bien. **Entrega 2 de Todas las apps cerrada.**
