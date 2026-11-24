@@ -322,3 +322,4 @@ Opciones, de menor a mayor esfuerzo:
 - La app nueva **aparece en su lugar en la Barra con un fundido de 200 ms**. ⚠️ Ese mismo fundido se ve en todas las fichas al arrancar el PC.
 - **Distribución** (Amplia 6 × 72 · Equilibrada 8 × 64 · Compacta 10 × 56) y **forma** (Cuadrada · Circular; la Circular también en la Barra), con `borealis-barra amplia | equilibrada | compacta | cuadrada | circular` mientras no exista Ajustes. El editor con miniaturas llega con Ajustes.
 - Arreglado (2026-11-24): en el modo fijar, quitar una app no la quitaba de la Barra (la Barra atendía cada pedido con un paso de retraso). Ahora Todas las apps y la Barra se hablan por el archivo compartido de Borealis: al instante.
+- ✅ **Prueba 2026-11-24 (entrega 3):** fijar y quitar desde "Tus apps a la mano": el check y la Barra cambian al instante, también con varias apps seguidas. **Entrega 3 de Todas las apps cerrada.**
