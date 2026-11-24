@@ -80,11 +80,15 @@ PlasmoidItem {
 
         onLauncherListChanged: {
             Plasmoid.configuration.apps = launcherList
+            raiz.publicarFijadas()
             raiz.recontar()
         }
         onCountChanged: { raiz.recontar(); refrescarMini.restart() }
         onDataChanged: raiz.recontar()
-        Component.onCompleted: launcherList = Plasmoid.configuration.apps
+        Component.onCompleted: {
+            launcherList = Plasmoid.configuration.apps
+            raiz.publicarFijadas()
+        }
     }
 
     function esFijada(i) {
@@ -125,23 +129,49 @@ PlasmoidItem {
             decir(nombre + " ya no está en la Barra")
     }
 
-    // Pedidos de Todas las apps (fijar o quitar), que llegan por la configuración de la Barra
-    // (borealis-barra pedir): "<hora> fijar|quitar applications:<id>"
+    // Pedidos de Todas las apps (fijar o quitar). Llegan por el archivo compartido de Borealis
+    // (las dos piezas viven en el mismo Plasma): "<hora> fijar|quitar applications:<id>".
+    // También por la configuración de la Barra (borealis-barra pedir), para la terminal.
+    property string ultimoPedido: ""
+    function atenderPedido(texto) {
+        if (!texto || texto === ultimoPedido)
+            return
+        ultimoPedido = texto
+        const p = String(texto).split(" ")
+        if (p.length < 3)
+            return
+        if (p[1] === "fijar")
+            raiz.fijar(p[2], "")
+        else if (p[1] === "quitar") {
+            if (tareas.launcherList.length <= 1)
+                raiz.mostrarAviso("Deja al menos una app a la mano.")
+            else
+                raiz.quitar(p[2], "")
+        }
+    }
+    Timer {
+        interval: 120
+        running: true
+        repeat: true
+        // Al arrancar, el último pedido guardado ya se atendió en la sesión anterior: se anota y no se repite
+        property bool listo: false
+        onTriggered: {
+            const v = String(compartido.value("barraPedido", ""))
+            if (!listo) {
+                raiz.ultimoPedido = v
+                listo = true
+                return
+            }
+            raiz.atenderPedido(v)
+        }
+    }
     Connections {
         target: Plasmoid.configuration
-        function onPedidoChanged() {
-            const p = String(Plasmoid.configuration.pedido || "").split(" ")
-            if (p.length < 3)
-                return
-            if (p[1] === "fijar")
-                raiz.fijar(p[2], "")
-            else if (p[1] === "quitar") {
-                if (tareas.launcherList.length <= 1)
-                    raiz.mostrarAviso("Deja al menos una app a la mano.")
-                else
-                    raiz.quitar(p[2], "")
-            }
-        }
+        function onPedidoChanged() { Qt.callLater(() => raiz.atenderPedido(String(Plasmoid.configuration.pedido || ""))) }
+    }
+    // Todas las apps lee de aquí las apps fijadas (para sus checks y su menú)
+    function publicarFijadas() {
+        compartido.setValue("fijadas", tareas.launcherList.join("\n"))
     }
 
     // Lo usa el panel de apps de Plasma (su menú "fijar") para hablar con la Barra

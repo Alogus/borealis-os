@@ -69,9 +69,9 @@ PlasmoidItem {
     function leer() {
         correr(cmdApps)
         correr(cmdFondo)
-        correr(cmdFijadas)
+        leerFijadas()
     }
-    Component.onCompleted: leer()
+    Component.onCompleted: Qt.callLater(leer)
 
     // --- Búsqueda de archivos: el índice local de Plasma (nada sale a internet) -------------------
     property string consulta: ""             // la búsqueda a la que corresponden "archivos"
@@ -120,11 +120,16 @@ PlasmoidItem {
         cerrar()
     }
     // Fijar y quitar los hace la Barra (ella avisa si está llena o si es la última app)
+    // Por el archivo compartido de Borealis (la Barra vive en el mismo Plasma y lo revisa al instante)
     function pedirALaBarra(que, app) {
-        correr("/usr/bin/borealis-barra pedir " + que + " " + comillas("applications:" + app.id))
+        compartido.setValue("barraPedido", Date.now() + " " + que + " applications:" + app.id)
         volverALeer.restart()
     }
-    Timer { id: volverALeer; interval: 500; onTriggered: raiz.correr(raiz.cmdFijadas) }
+    function leerFijadas() {
+        const v = String(compartido.value("fijadas", ""))
+        fijadas = v ? v.split("\n").filter(x => x) : []
+    }
+    Timer { id: volverALeer; interval: 400; onTriggered: raiz.leerFijadas() }
     // Modo fijar: clic = fijar o quitar (la Barra avisa si está llena o si es la última app).
     // El check cambia al instante y se confirma con la Barra medio segundo después.
     function alternarFijada(app) {
