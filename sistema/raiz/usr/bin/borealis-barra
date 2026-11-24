@@ -15,6 +15,9 @@ alto() {
 }
 # Le dice a la pieza de la Barra en qué tamaño está (fichas de 46 o de 38)
 tamano() {
+    # El marco de las ventanas: barra de título de 44 (Compacto 36)
+    kwriteconfig6 --file borealis-ventanasrc --group Marco --key compacto "$1"
+    dbus-send --session --type=method_call --dest=org.kde.KWin /KWin org.kde.KWin.reconfigure 2>/dev/null
     dbus-send --session --print-reply --dest=org.kde.plasmashell /PlasmaShell \
         org.kde.PlasmaShell.evaluateScript \
         string:"var p = panels(); for (var i = 0; i < p.length; i++) { var w = p[i].widgets('org.borealis.barra'); for (var j = 0; j < w.length; j++) { w[j].currentConfigGroup = ['General']; w[j].writeConfig('compacto', $1); w[j].reloadConfig(); } var a = p[i].widgets('org.borealis.aura').concat(p[i].widgets('org.borealis.centro')).concat(p[i].widgets('org.borealis.todas')); for (var k = 0; k < a.length; k++) { a[k].currentConfigGroup = ['General']; a[k].writeConfig('compacto', $1); a[k].reloadConfig(); } } var d = desktops(); for (var m = 0; m < d.length; m++) { var b = d[m].widgets('org.borealis.aura'); for (var n = 0; n < b.length; n++) { b[n].currentConfigGroup = ['General']; b[n].writeConfig('compacto', $1); b[n].reloadConfig(); } }" > /dev/null

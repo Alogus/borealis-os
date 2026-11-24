@@ -323,3 +323,14 @@ Opciones, de menor a mayor esfuerzo:
 - **Distribución** (Amplia 6 × 72 · Equilibrada 8 × 64 · Compacta 10 × 56) y **forma** (Cuadrada · Circular; la Circular también en la Barra), con `borealis-barra amplia | equilibrada | compacta | cuadrada | circular` mientras no exista Ajustes. El editor con miniaturas llega con Ajustes.
 - Arreglado (2026-11-24): en el modo fijar, quitar una app no la quitaba de la Barra (la Barra atendía cada pedido con un paso de retraso). Ahora Todas las apps y la Barra se hablan por el archivo compartido de Borealis: al instante.
 - ✅ **Prueba 2026-11-24 (entrega 3):** fijar y quitar desde "Tus apps a la mano": el check y la Barra cambian al instante, también con varias apps seguidas. **Entrega 3 de Todas las apps cerrada.**
+
+## 2026-11-24 · Ventanas y escritorio, entrega 1 (el marco)
+- **Marco propio de Borealis** (no es el de Plasma), con las medidas de la ficha y el prototipo: radio 16, borde 1 px blanco 12 % (activa 20 %), sombras `0 18 44 / 45 %` y `0 30 80 / 62 %`, barra de título de 44 (Compacto 36), píldora de controles con Minimizar · Maximizar/Restaurar · Cerrar (Cerrar en Nova con el icono en Night). Inactiva: lo de la barra de título al 50 %. Maximizada: sin radio ni borde.
+- **Color de la barra de título:** el de la paleta de Borealis Oscuro para ventanas (#1B1720, el mismo tono del prototipo #1B181F). Las apps que pintan su contenido claro tendrán la barra oscura igual. Revisar con diseño.
+- **Apps de Borealis** (nombre en Gloock 18): se reconocen porque su nombre técnico lleva "borealis". Todavía no hay ninguna, así que por ahora todas las ventanas se ven como apps de terceros.
+- **Compacto:** píldora de 28 con botones de 32 × 22 (la ficha dice 28 y no da la medida de los botones; el prototipo deja la píldora en 32). Revisar con diseño.
+- **Etiquetas emergentes** de los botones: la píldora de Borealis (no la de Plasma), a los 350 ms, encima del botón.
+- **Menú del clic derecho:** el de Borealis, con el estilo del prototipo (Minimizar · Maximizar o Restaurar · Acomodar a la izquierda "Logo ←" · Acomodar a la derecha "Logo →" · Siempre encima ✓ · Mover a otro Espacio › · Cerrar "Alt F4").
+  - ⚠️ Con un solo Espacio, "Mover a otro Espacio" sale apagado (crear Espacios llega con Ajustes).
+  - ⚠️ El menú no lleva sombra todavía.
+- **Tamaño mínimo 320 × 200** para las ventanas de apps (no para los diálogos).

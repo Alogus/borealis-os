@@ -8,12 +8,19 @@ COPY sistema/arte/generar.py /arte/generar.py
 COPY docs/marca/ /arte/marca/
 RUN python3 /arte/generar.py /arte/marca /salida
 
-# Etapa 2: la imagen de Borealis OS
+# Etapa 2: el marco de las ventanas, compilado sobre la misma base para que encaje con su KWin
+FROM quay.io/fedora/fedora-kinoite:45 AS marco
+RUN dnf5 -y install cmake gcc-c++ extra-cmake-modules kdecoration-devel qt6-qtbase-devel kf6-kcoreaddons-devel && dnf5 clean all
+COPY sistema/marco/ /marco/
+RUN cmake -S /marco -B /marco/obra -DCMAKE_BUILD_TYPE=Release && cmake --build /marco/obra -j"$(nproc)"
+
+# Etapa 3: la imagen de Borealis OS
 FROM quay.io/fedora/fedora-kinoite:45
 ARG VERSION=0.1
 
 COPY sistema/raiz/ /
 COPY --from=arte /salida/ /
+COPY --from=marco /marco/obra/org.borealis.marco.so /usr/lib64/qt6/plugins/org.kde.kdecoration3/org.borealis.marco.so
 COPY sistema/fuentes/Gloock-Regular.ttf /usr/share/fonts/borealis/Gloock-Regular.ttf
 COPY sistema/fuentes/OFL-Gloock.txt /usr/share/licenses/borealis-fuentes/OFL-Gloock.txt
 COPY cosign.pub /etc/pki/containers/borealis-os.pub

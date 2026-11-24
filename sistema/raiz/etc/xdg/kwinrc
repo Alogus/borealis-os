@@ -12,3 +12,16 @@ startupfeedbackEnabled=false
 [Windows]
 # "Se esconde sola": la Barra vuelve al dejar el ratón 250 ms en el borde (vale para todos los bordes)
 ElectricBorderDelay=250
+# Doble clic en la barra de título: maximizar / restaurar
+TitlebarDoubleClickCommand=Maximize
+
+# El marco de las ventanas de Borealis
+[org.kde.kdecoration2]
+library=org.borealis.marco
+theme=
+BorderSize=None
+
+# Clic derecho en la barra de título: KWin solo activa la ventana; el menú lo pone el marco de Borealis
+[MouseBindings]
+CommandActiveTitlebar3=Raise
+CommandInactiveTitlebar3=Activate and raise

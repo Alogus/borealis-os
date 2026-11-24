@@ -1,0 +1,13 @@
+{
+    "KPlugin": {
+        "Id": "org.borealis.marco",
+        "Name": "Borealis",
+        "Description": "El marco de las ventanas de Borealis OS",
+        "License": "GPL-2.0-or-later"
+    },
+    "org.kde.kdecoration3": {
+        "blur": false,
+        "kcmodule": false,
+        "recommendedBorderSize": "None"
+    }
+}

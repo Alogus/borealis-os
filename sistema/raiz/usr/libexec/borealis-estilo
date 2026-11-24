@@ -22,4 +22,13 @@ applets="${XDG_CONFIG_HOME:-$HOME/.config}/plasma-org.kde.plasma.desktop-applets
 if [ -f "$applets" ] && grep -q '^plugin=org.kde.plasma.kickerdash$' "$applets"; then
     sed -i 's/^plugin=org\.kde\.plasma\.kickerdash$/plugin=org.borealis.todas/' "$applets"
 fi
+
+# El marco de las ventanas de Borealis reemplaza al de Plasma (equipos ya instalados)
+kwinrc="${XDG_CONFIG_HOME:-$HOME/.config}/kwinrc"
+actual=$(kreadconfig6 --file kwinrc --group org.kde.kdecoration2 --key library 2>/dev/null)
+if [ "$actual" = "org.kde.breeze" ]; then
+    kwriteconfig6 --file kwinrc --group org.kde.kdecoration2 --key library --delete
+    kwriteconfig6 --file kwinrc --group org.kde.kdecoration2 --key theme --delete
+    dbus-send --session --type=method_call --dest=org.kde.KWin /KWin org.kde.KWin.reconfigure 2>/dev/null
+fi
 exit 0

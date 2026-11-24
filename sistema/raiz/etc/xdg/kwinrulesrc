@@ -1,0 +1,11 @@
+# Borealis OS · reglas de ventanas por defecto
+# Tamaño mínimo de las ventanas de apps: 320 × 200 (cada app puede pedir más). Ficha os-ventanas § 3.
+[General]
+count=1
+rules=borealis-minimo
+
+[borealis-minimo]
+Description=Borealis: tamaño mínimo
+minsize=320,200
+minsizerule=2
+types=1
