@@ -600,12 +600,14 @@ void Boton::paint(QPainter *p, const QRectF &)
     const bool encendido = isHovered() || isPressed();
     p->save();
     p->setRenderHint(QPainter::Antialiasing);
+    // Minimizar y Maximizar: encima blanco 24 %, presionado 32 %; icono blanco 80 % en reposo, pleno encendido.
+    // Cerrar: Nova con el icono en Night.
     if (encendido) {
         p->setPen(Qt::NoPen);
-        p->setBrush(cerrar ? kNova : kEncima);
+        p->setBrush(cerrar ? kNova : QColor(255, 255, 255, isPressed() ? 82 : 61));
         p->drawRoundedRect(g, g.height() / 2, g.height() / 2);
     }
-    const QColor tinta = (cerrar && encendido) ? kNight : QColor(Qt::white);
+    const QColor tinta = cerrar ? (encendido ? kNight : QColor(Qt::white)) : QColor(255, 255, 255, encendido ? 255 : 204);
     const qreal lado = type() == DecorationButtonType::Minimize ? 16 : 15;
     const qreal trazo = type() == DecorationButtonType::Maximize ? 2.0 : 2.2;
     p->translate(g.center().x() - lado / 2, g.center().y() - lado / 2);
