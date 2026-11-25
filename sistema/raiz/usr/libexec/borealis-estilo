@@ -25,10 +25,9 @@ fi
 
 # El marco de las ventanas de Borealis reemplaza al de Plasma (equipos ya instalados)
 kwinrc="${XDG_CONFIG_HOME:-$HOME/.config}/kwinrc"
-actual=$(kreadconfig6 --file kwinrc --group org.kde.kdecoration2 --key library 2>/dev/null)
-if [ "$actual" = "org.kde.breeze" ]; then
-    kwriteconfig6 --file kwinrc --group org.kde.kdecoration2 --key library --delete
-    kwriteconfig6 --file kwinrc --group org.kde.kdecoration2 --key theme --delete
+# (se borran las líneas: "kwriteconfig6 --delete" deja la marca [$d], que tapa también el ajuste de Borealis)
+if [ -f "$kwinrc" ] && grep -qE '^library=org\.kde\.breeze$|^library\[\$d\]$' "$kwinrc"; then
+    sed -i '/^library=org\.kde\.breeze$/d; /^theme=Breeze$/d; /^library\[\$d\]$/d; /^theme\[\$d\]$/d' "$kwinrc"
     dbus-send --session --type=method_call --dest=org.kde.KWin /KWin org.kde.KWin.reconfigure 2>/dev/null
 fi
 exit 0
