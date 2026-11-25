@@ -339,3 +339,4 @@ Opciones, de menor a mayor esfuerzo:
   - Arreglado: la etiqueta emergente salía cuadrada y sin borde; ahora Borealis la dibuja (píldora con borde Lily).
   - Arreglado: el tamaño mínimo 320 × 200 no se aplicaba en equipos que ya tenían su lista de reglas de ventanas.
 - **Decisión de diseño (2026-11-24):** Minimizar y Maximizar: ratón encima blanco 24 %, presionado 32 %; icono blanco 80 % en reposo y pleno encendido. Cerrar igual (Nova). Etiquetas: píldora #2A2430 con borde del color de énfasis al 65 % (por ahora Lily: elegir el color de énfasis llega con Ajustes), debajo del botón si arriba no hay espacio. Aplicado.
+- **Prueba 2026-11-24:** hover, etiquetas y tamaño mínimo bien. Arreglado: al pasar el ratón de derecha a izquierda por los botones, la etiqueta no salía.

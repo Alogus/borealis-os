@@ -438,14 +438,20 @@ public:
     {
         const QRectF g = b->geometry();
         const QPointF cursor = QCursor::pos();
+        m_dueno = b;
         m_texto = b->etiqueta();
         m_anclaX = cursor.x() - (posicion.x() - g.center().x());
         m_anclaArriba = cursor.y() - (posicion.y() - g.top());
         m_anclaAbajo = cursor.y() - (posicion.y() - g.bottom());
         m_reloj.start();
     }
-    void esconderEtiqueta()
+    // Plasma avisa a los botones de izquierda a derecha: al volver hacia la izquierda, el "te fuiste"
+    // del botón anterior llega después del "llegaste" del nuevo. Cada botón solo esconde su etiqueta.
+    void esconderEtiqueta(Boton *quien = nullptr)
     {
+        if (quien && quien != m_dueno)
+            return;
+        m_dueno = nullptr;
         m_reloj.stop();
         if (m_etiqueta)
             m_etiqueta->hide();
@@ -576,6 +582,7 @@ private:
     QPointer<Etiqueta> m_etiqueta;
     QTimer m_reloj;
     QString m_texto;
+    Boton *m_dueno = nullptr;
     qreal m_anclaX = 0, m_anclaArriba = 0, m_anclaAbajo = 0;
 };
 
@@ -653,7 +660,7 @@ void Boton::hoverLeaveEvent(QHoverEvent *e)
 {
     DecorationButton::hoverLeaveEvent(e);
     if (auto *m = qobject_cast<Marco *>(decoration()))
-        m->esconderEtiqueta();
+        m->esconderEtiqueta(this);
 }
 void Boton::mousePressEvent(QMouseEvent *e)
 {
