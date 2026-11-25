@@ -653,6 +653,9 @@ void Boton::paint(QPainter *p, const QRectF &)
 void Boton::hoverEnterEvent(QHoverEvent *e)
 {
     DecorationButton::hoverEnterEvent(e);
+    // Al entrar a la barra, Plasma avisa a todos los botones: solo cuenta el que tiene el ratón encima
+    if (!isHovered())
+        return;
     if (auto *m = qobject_cast<Marco *>(decoration()))
         m->pedirEtiqueta(this, e->position());
 }
