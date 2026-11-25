@@ -31,4 +31,25 @@ if [ "$(kreadconfig6 --file kwinrc --group org.kde.kdecoration2 --key library 2>
     kwriteconfig6 --file kwinrc --group org.kde.kdecoration2 --key library org.borealis.marco
     dbus-send --session --type=method_call --dest=org.kde.KWin /KWin org.kde.KWin.reconfigure 2>/dev/null
 fi
+
+# Tamaño mínimo de las ventanas (regla de KWin): si la persona ya tiene su propia lista de reglas,
+# esa lista tapa la de /etc/xdg; se agrega la de Borealis a su lista, una sola vez.
+if [ ! -f "$dir/reglas" ]; then
+    reglas=$(kreadconfig6 --file kwinrulesrc --group General --key rules 2>/dev/null)
+    case ",$reglas," in
+        *,borealis-minimo,*) ;;
+        *)
+            nuevas="${reglas:+$reglas,}borealis-minimo"
+            kwriteconfig6 --file kwinrulesrc --group borealis-minimo --key Description "Borealis: tamaño mínimo"
+            kwriteconfig6 --file kwinrulesrc --group borealis-minimo --key minsize "320,200"
+            kwriteconfig6 --file kwinrulesrc --group borealis-minimo --key minsizerule 2
+            kwriteconfig6 --file kwinrulesrc --group borealis-minimo --key types 1
+            kwriteconfig6 --file kwinrulesrc --group General --key rules "$nuevas"
+            kwriteconfig6 --file kwinrulesrc --group General --key count "$(printf '%s' "$nuevas" | tr ',' '\n' | grep -c .)"
+            dbus-send --session --type=method_call --dest=org.kde.KWin /KWin org.kde.KWin.reconfigure 2>/dev/null
+            ;;
+    esac
+    mkdir -p "$dir"
+    touch "$dir/reglas"
+fi
 exit 0

@@ -336,3 +336,5 @@ Opciones, de menor a mayor esfuerzo:
 - **Tamaño mínimo 320 × 200** para las ventanas de apps (no para los diálogos).
 - **Prueba 2026-11-24:** el marco de Borealis ya se ve (hubo que escribir el ajuste directo en la configuración de la persona; la imagen ya lo hace sola).
   - ⚠️ **Para diseño:** con el ratón encima, el fondo #3C3448 de Minimizar y Maximizar casi no se distingue de la píldora (blanco 9 %). Cerrar en Nova sí se ve. Andrés lo lleva a diseño.
+  - Arreglado: la etiqueta emergente salía cuadrada y sin borde; ahora Borealis la dibuja (píldora con borde Lily).
+  - Arreglado: el tamaño mínimo 320 × 200 no se aplicaba en equipos que ya tenían su lista de reglas de ventanas.

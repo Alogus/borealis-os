@@ -20,7 +20,6 @@
 #include <QDBusMessage>
 #include <QDBusPendingCall>
 #include <QHoverEvent>
-#include <QLabel>
 #include <QMenu>
 #include <QMouseEvent>
 #include <QPaintEvent>
@@ -262,6 +261,46 @@ protected:
     }
 };
 
+// --- Etiqueta emergente: píldora #2A2430, borde Lily 65 %, Montserrat 13/600 (prototipo) -----------
+class Etiqueta : public QWidget
+{
+public:
+    Etiqueta()
+    {
+        setWindowFlags(Qt::ToolTip | Qt::FramelessWindowHint | Qt::WindowDoesNotAcceptFocus | Qt::NoDropShadowWindowHint);
+        setAttribute(Qt::WA_TranslucentBackground);
+        setAttribute(Qt::WA_ShowWithoutActivating);
+        setAttribute(Qt::WA_TransparentForMouseEvents);
+        setFont(fuente(QStringLiteral("Montserrat"), 13, QFont::DemiBold));
+    }
+    void ponerTexto(const QString &t)
+    {
+        m_texto = t;
+        const QFontMetricsF fm(font());
+        resize(int(std::ceil(fm.horizontalAdvance(t))) + 30 + 2, int(std::ceil(fm.height())) + 16 + 2);
+        update();
+    }
+
+protected:
+    void paintEvent(QPaintEvent *) override
+    {
+        QPainter p(this);
+        p.setRenderHint(QPainter::Antialiasing);
+        const QRectF r = QRectF(rect()).adjusted(0.5, 0.5, -0.5, -0.5);
+        QColor borde = kLily;
+        borde.setAlphaF(0.65);
+        p.setPen(QPen(borde, 1));
+        p.setBrush(kMenu);
+        p.drawRoundedRect(r, r.height() / 2, r.height() / 2);
+        p.setPen(Qt::white);
+        p.setFont(font());
+        p.drawText(rect(), Qt::AlignCenter, m_texto);
+    }
+
+private:
+    QString m_texto;
+};
+
 class Marco;
 
 // --- Botones de la píldora ---------------------------------------------------------------------
@@ -473,21 +512,10 @@ private:
 
     void mostrarEtiqueta()
     {
-        if (!m_etiqueta) {
-            m_etiqueta = new QLabel;
-            m_etiqueta->setWindowFlags(Qt::ToolTip | Qt::FramelessWindowHint | Qt::WindowDoesNotAcceptFocus);
-            m_etiqueta->setAttribute(Qt::WA_TranslucentBackground);
-            m_etiqueta->setAttribute(Qt::WA_ShowWithoutActivating);
-            m_etiqueta->setAttribute(Qt::WA_TransparentForMouseEvents);
-            m_etiqueta->setFont(fuente(QStringLiteral("Montserrat"), 13, QFont::DemiBold));
-        }
-        const int alto = int(std::ceil(QFontMetricsF(m_etiqueta->font()).height())) + 16 + 2;
-        m_etiqueta->setStyleSheet(QStringLiteral("QLabel { background: #2A2430; color: white; border: 1px solid rgba(183,156,254,166);"
-                                                 " border-radius: %1px; padding: 0 15px; }")
-                                      .arg(alto / 2));
-        m_etiqueta->setText(m_texto);
-        m_etiqueta->adjustSize();
-        m_etiqueta->resize(m_etiqueta->width(), alto);
+        if (!m_etiqueta)
+            m_etiqueta = new Etiqueta;
+        m_etiqueta->ponerTexto(m_texto);
+        const int alto = m_etiqueta->height();
         qreal y = m_anclaArriba - alto - 8;
         if (y < 6)
             y = m_anclaAbajo + 8;
@@ -545,7 +573,7 @@ private:
     bool m_compacto = false;
     QList<Boton *> m_botones;
     QRectF m_pastilla;
-    QPointer<QLabel> m_etiqueta;
+    QPointer<Etiqueta> m_etiqueta;
     QTimer m_reloj;
     QString m_texto;
     qreal m_anclaX = 0, m_anclaArriba = 0, m_anclaAbajo = 0;
