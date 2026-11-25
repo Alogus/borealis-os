@@ -23,11 +23,12 @@ if [ -f "$applets" ] && grep -q '^plugin=org.kde.plasma.kickerdash$' "$applets";
     sed -i 's/^plugin=org\.kde\.plasma\.kickerdash$/plugin=org.borealis.todas/' "$applets"
 fi
 
-# El marco de las ventanas de Borealis reemplaza al de Plasma (equipos ya instalados)
+# El marco de las ventanas de Borealis reemplaza al de Plasma (equipos ya instalados).
+# Se escribe directo en la configuración de la persona: en la prueba, el valor de /etc/xdg no llegó a KWin.
 kwinrc="${XDG_CONFIG_HOME:-$HOME/.config}/kwinrc"
-# (se borran las líneas: "kwriteconfig6 --delete" deja la marca [$d], que tapa también el ajuste de Borealis)
-if [ -f "$kwinrc" ] && grep -qE '^library=org\.kde\.breeze$|^library\[\$d\]$' "$kwinrc"; then
-    sed -i '/^library=org\.kde\.breeze$/d; /^theme=Breeze$/d; /^library\[\$d\]$/d; /^theme\[\$d\]$/d' "$kwinrc"
+if [ "$(kreadconfig6 --file kwinrc --group org.kde.kdecoration2 --key library 2>/dev/null)" != "org.borealis.marco" ]; then
+    [ -f "$kwinrc" ] && sed -i '/^library\[\$d\]$/d; /^theme\[\$d\]$/d; /^theme=Breeze$/d' "$kwinrc"
+    kwriteconfig6 --file kwinrc --group org.kde.kdecoration2 --key library org.borealis.marco
     dbus-send --session --type=method_call --dest=org.kde.KWin /KWin org.kde.KWin.reconfigure 2>/dev/null
 fi
 exit 0

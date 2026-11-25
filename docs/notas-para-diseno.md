@@ -334,3 +334,5 @@ Opciones, de menor a mayor esfuerzo:
   - ⚠️ Con un solo Espacio, "Mover a otro Espacio" sale apagado (crear Espacios llega con Ajustes).
   - ⚠️ El menú no lleva sombra todavía.
 - **Tamaño mínimo 320 × 200** para las ventanas de apps (no para los diálogos).
+- **Prueba 2026-11-24:** el marco de Borealis ya se ve (hubo que escribir el ajuste directo en la configuración de la persona; la imagen ya lo hace sola).
+  - ⚠️ **Para diseño:** con el ratón encima, el fondo #3C3448 de Minimizar y Maximizar casi no se distingue de la píldora (blanco 9 %). Cerrar en Nova sí se ve. Andrés lo lleva a diseño.
