@@ -341,3 +341,4 @@ Opciones, de menor a mayor esfuerzo:
 - **Decisión de diseño (2026-11-24):** Minimizar y Maximizar: ratón encima blanco 24 %, presionado 32 %; icono blanco 80 % en reposo y pleno encendido. Cerrar igual (Nova). Etiquetas: píldora #2A2430 con borde del color de énfasis al 65 % (por ahora Lily: elegir el color de énfasis llega con Ajustes), debajo del botón si arriba no hay espacio. Aplicado.
 - **Prueba 2026-11-24:** hover, etiquetas y tamaño mínimo bien. Arreglado: al pasar el ratón de derecha a izquierda por los botones, la etiqueta no salía.
 - Arreglado: al subir el ratón a la barra de título salía la etiqueta "Cerrar" aunque el ratón no estuviera sobre ningún botón.
+- ✅ **Prueba 2026-11-26:** etiquetas solo sobre su botón y en los dos sentidos. **Entrega 1 de Ventanas cerrada.**
