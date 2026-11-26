@@ -42,10 +42,19 @@ Item {
         if (c.onAllDesktops)
             return true
         const actual = Workspace.currentDesktop
-        return c.desktops.some(d => d.id === actual.id)
+        const lista = c.desktops
+        if (!lista || !actual)
+            return true
+        for (let i = 0; i < lista.length; i++) {
+            if (lista[i] && lista[i].id === actual.id)
+                return true
+        }
+        return false
     }
     function mismaPantalla(a, b) {
-        return a.output && b.output && a.output.name === b.output.name
+        if (!a.output || !b.output)
+            return true
+        return a.output === b.output || a.output.name === b.output.name
     }
 
     // Margen de 8: KWin acomoda sin margen; se lo pone a todo el acomodo de esa pantalla
@@ -58,7 +67,31 @@ Item {
     }
 
     // Avisos en el registro mientras se prueba (journalctl … | grep borealis-acomodar)
-    function aviso(texto) { console.warn("borealis-acomodar: " + texto) }
+    function aviso(texto) {
+        console.warn("borealis-acomodar: " + texto)
+        avisos.texto = (avisos.texto + "\n" + texto).split("\n").slice(-14).join("\n")
+        avisos.visible = true
+        finAvisos.restart()
+    }
+    Timer { id: finAvisos; interval: 20000; onTriggered: avisos.visible = false }
+    // Recuadro de avisos (solo mientras se prueba)
+    QW.Window {
+        id: avisos
+        property string texto: ""
+        flags: Qt.BypassWindowManagerHint | Qt.FramelessWindowHint | Qt.WindowTransparentForInput
+        color: "#e0171519"
+        x: 20; y: 100
+        width: 720; height: 300
+        visible: false
+        Text {
+            anchors.fill: parent
+            anchors.margins: 10
+            text: avisos.texto
+            color: "white"
+            font.pixelSize: 13
+            wrapMode: Text.Wrap
+        }
+    }
 
     function revisar(w) {
         const t = w.tile
@@ -140,10 +173,19 @@ Item {
         interval: 60
         property var cual: null
         function pedir(w) { cual = w; restart() }
-        onTriggered: if (cual) raiz.revisar(cual)
+        onTriggered: {
+            if (!cual)
+                return
+            try {
+                raiz.revisar(cual)
+            } catch (e) {
+                raiz.aviso("ERROR: " + e)
+            }
+        }
     }
 
     Component.onCompleted: {
+        aviso("arrancó")
         const orden = Workspace.stackingOrder
         for (let i = 0; i < orden.length; i++)
             vigilar(orden[i])
