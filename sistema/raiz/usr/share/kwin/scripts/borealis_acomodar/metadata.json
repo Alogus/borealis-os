@@ -1,0 +1,13 @@
+{
+    "KPackageStructure": "KWin/Script",
+    "KPlugin": {
+        "Authors": [ { "Name": "Borealis OS" } ],
+        "Description": "Acomodar ventanas: margen de 8 y la ayuda «¿Qué ventana va aquí?» para llenar el otro lado.",
+        "EnabledByDefault": true,
+        "Id": "borealis_acomodar",
+        "License": "GPL",
+        "Name": "Borealis: acomodar ventanas"
+    },
+    "X-Plasma-API": "declarativescript",
+    "X-Plasma-MainScript": "ui/main.qml"
+}

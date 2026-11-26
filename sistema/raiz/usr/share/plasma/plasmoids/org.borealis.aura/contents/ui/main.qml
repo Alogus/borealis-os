@@ -697,6 +697,9 @@ PlasmoidItem {
                     continue
                 if (r.x < zx + zw && r.x + r.width > zx && r.y < zy + zh && r.y + r.height > zy)
                     t = true
+                // Una ventana acomodada a media pantalla (de arriba hasta la Barra), también a la derecha
+                if (r.y <= g.y + 40 && r.height >= g.height - 200)
+                    t = true
             }
             raiz.tapada = t || completa || raiz.todasAbierta
             raiz.pantallaCompleta = completa

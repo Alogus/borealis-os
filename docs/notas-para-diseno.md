@@ -342,3 +342,11 @@ Opciones, de menor a mayor esfuerzo:
 - **Prueba 2026-11-24:** hover, etiquetas y tamaño mínimo bien. Arreglado: al pasar el ratón de derecha a izquierda por los botones, la etiqueta no salía.
 - Arreglado: al subir el ratón a la barra de título salía la etiqueta "Cerrar" aunque el ratón no estuviera sobre ningún botón.
 - ✅ **Prueba 2026-11-26:** etiquetas solo sobre su botón y en los dos sentidos. **Entrega 1 de Ventanas cerrada.**
+
+## 2026-11-26 · Ventanas y escritorio, entrega 2 (acomodar ventanas)
+- Arrastrar al borde izquierdo o derecho (o "Logo" + "←" / "→", o el menú) → media pantalla con **margen 8** a todos los lados y 8 entre las dos. Arriba → maximizar (sin margen).
+- **Vista previa:** recuadro radio 16, borde 2 px del color de énfasis, relleno al 18 %; sale desde la ventana (160 ms, curva de entrada). ⚠️ **Sin desenfoque** detrás: la vista previa de KWin no lo permite.
+- **"¿Qué ventana va aquí?"** en la otra mitad, con las demás ventanas del Espacio (también las minimizadas, "· minimizada"), tarjetas de 190 como el prototipo, aro al pasar el ratón o con el teclado. Clic → llena esa mitad; clic afuera o "Esc" → lado libre.
+  - ⚠️ El nombre de cada tarjeta es el **título de la ventana** (el prototipo muestra el nombre de la app). ⚠️ Fondo Night 55 % **sin desenfoque** (igual que la vista previa).
+  - No sale si el otro lado ya tiene una ventana, ni si no hay otras ventanas.
+- **Aura baja a la Barra** también con una ventana acomodada a la derecha (antes solo bajaba si una ventana tapaba su lugar).

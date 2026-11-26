@@ -1,0 +1,346 @@
+/*
+ * Borealis OS · Acomodar ventanas (ficha os-ventanas v1 § 4 y § 8; el prototipo manda).
+ * - Media pantalla con margen de 8 a todos los lados (8 entre las dos).
+ * - Ayuda para llenar el otro lado: al acomodar una ventana, la otra mitad muestra las demás
+ *   ventanas abiertas (también las minimizadas) con el título "¿Qué ventana va aquí?".
+ *   Clic en una → llena esa mitad. Clic afuera o "Esc" → el lado queda libre.
+ *   Las no elegidas quedan exactamente como estaban.
+ * - Teclado: flechas entre miniaturas, "Enter" elige, "Esc" deja el lado libre.
+ */
+import QtQuick
+import QtQuick.Window
+import QtQuick.Shapes
+import org.kde.kwin
+import org.kde.kirigami as Kirigami
+
+Item {
+    id: raiz
+
+    property var ventana: null      // la que se acaba de acomodar
+    property string lado: ""        // "l" o "r": dónde quedó esa ventana
+    property var lista: []          // las que pueden ir al otro lado
+    property bool ocupado: false    // Borealis está acomodando la elegida: no abrir la ayuda otra vez
+    property var area: ({ x: 0, y: 0, width: 0, height: 0 })
+
+    readonly property real margen: 8
+
+    // --- De qué lado quedó una ventana (media pantalla de alto completo) ----------------------
+    function ladoDe(t) {
+        if (!t)
+            return ""
+        const g = t.relativeGeometry
+        if (!g || g.height < 0.99)
+            return ""
+        if (g.x < 0.01 && g.width < 0.99)
+            return "l"
+        if (g.x > 0.01 && g.x + g.width > 0.99)
+            return "r"
+        return ""
+    }
+
+    function mismoEspacio(c) {
+        if (c.onAllDesktops)
+            return true
+        const actual = Workspace.currentDesktop
+        return c.desktops.some(d => d.id === actual.id)
+    }
+    function mismaPantalla(a, b) {
+        return a.output && b.output && a.output.name === b.output.name
+    }
+
+    // Margen de 8: KWin acomoda sin margen; se lo pone a todo el acomodo de esa pantalla
+    function ponerMargen(t) {
+        let r = t
+        while (r.parent)
+            r = r.parent
+        if (r.padding !== raiz.margen)
+            r.padding = raiz.margen
+    }
+
+    function revisar(w) {
+        const t = w.tile
+        if (t)
+            ponerMargen(t)
+        const l = ladoDe(t)
+        if (ayuda.visible && w === raiz.ventana && l !== raiz.lado) {
+            cerrar(false)
+            return
+        }
+        if (!l || raiz.ocupado || ayuda.visible || Workspace.activeWindow !== w)
+            return
+
+        // Si el otro lado ya tiene una ventana a la vista, no hace falta ayuda
+        const otro = l === "l" ? "r" : "l"
+        const candidatas = []
+        const orden = Workspace.stackingOrder
+        for (let i = orden.length - 1; i >= 0; i--) {
+            const c = orden[i]
+            if (c === w || !c.normalWindow || c.skipTaskbar || !mismoEspacio(c) || !mismaPantalla(c, w))
+                continue
+            if (!c.minimized && ladoDe(c.tile) === otro)
+                return
+            candidatas.push(c)
+        }
+        if (!candidatas.length)
+            return
+
+        raiz.ventana = w
+        raiz.lado = l
+        raiz.lista = candidatas
+        raiz.area = Workspace.clientArea(Workspace.MaximizeArea, w.output, Workspace.currentDesktop)
+        cuadricula.foco = 0
+        ayuda.visible = true
+        ayuda.requestActivate()
+        contenido.forceActiveFocus()
+    }
+
+    function cerrar(volver) {
+        if (!ayuda.visible)
+            return
+        ayuda.visible = false
+        const w = raiz.ventana
+        raiz.lista = []
+        if (volver && w)
+            Workspace.activeWindow = w
+    }
+
+    function elegir(c) {
+        const l = raiz.lado
+        cerrar(false)
+        raiz.ocupado = true
+        if (c.minimized)
+            c.minimized = false
+        Workspace.activeWindow = c
+        if (l === "l")
+            Workspace.slotWindowQuickTileRight()
+        else
+            Workspace.slotWindowQuickTileLeft()
+        libre.restart()
+    }
+    Timer { id: libre; interval: 600; onTriggered: raiz.ocupado = false }
+
+    function vigilar(w) {
+        if (!w || !w.normalWindow)
+            return
+        try { w.tileChanged.connect(() => espera.pedir(w)) } catch (e) {}
+        try { w.quickTileModeChanged.connect(() => espera.pedir(w)) } catch (e) {}
+    }
+    // Un momento para que KWin termine de acomodar antes de mirar
+    Timer {
+        id: espera
+        interval: 60
+        property var cual: null
+        function pedir(w) { cual = w; restart() }
+        onTriggered: if (cual) raiz.revisar(cual)
+    }
+
+    Component.onCompleted: {
+        const orden = Workspace.stackingOrder
+        for (let i = 0; i < orden.length; i++)
+            vigilar(orden[i])
+    }
+    Connections {
+        target: Workspace
+        function onWindowAdded(w) { raiz.vigilar(w) }
+        function onWindowRemoved(w) {
+            if (!ayuda.visible)
+                return
+            if (w === raiz.ventana)
+                raiz.cerrar(false)
+            else
+                raiz.lista = raiz.lista.filter(c => c !== w)
+        }
+        function onCurrentDesktopChanged() { raiz.cerrar(false) }
+    }
+
+    // --- La ayuda ------------------------------------------------------------------------------
+    Window {
+        id: ayuda
+        flags: Qt.FramelessWindowHint
+        color: "transparent"
+        visible: false
+        x: raiz.area.x
+        y: raiz.area.y
+        width: raiz.area.width
+        height: raiz.area.height
+        title: "¿Qué ventana va aquí?"
+
+        // Clic afuera: el lado queda libre
+        MouseArea {
+            anchors.fill: parent
+            onClicked: raiz.cerrar(true)
+        }
+
+        Item {
+            id: contenido
+            focus: true
+            readonly property real mitad: raiz.area.width / 2
+            x: raiz.lado === "l" ? mitad + raiz.margen / 2 : raiz.margen
+            y: raiz.margen
+            width: mitad - raiz.margen * 1.5
+            height: raiz.area.height - 2 * raiz.margen
+            opacity: ayuda.visible ? 1 : 0
+            Behavior on opacity { NumberAnimation { duration: 150 } }
+
+            Accessible.role: Accessible.Dialog
+            Accessible.name: "¿Qué ventana va aquí? " + raiz.lista.length + (raiz.lista.length === 1 ? " ventana" : " ventanas")
+
+            Keys.onEscapePressed: raiz.cerrar(true)
+            Keys.onReturnPressed: cuadricula.elegirFoco()
+            Keys.onEnterPressed: cuadricula.elegirFoco()
+            Keys.onLeftPressed: cuadricula.mover(-1)
+            Keys.onRightPressed: cuadricula.mover(1)
+            Keys.onUpPressed: cuadricula.mover(-cuadricula.porFila)
+            Keys.onDownPressed: cuadricula.mover(cuadricula.porFila)
+
+            // El clic dentro de la mitad (fuera de las miniaturas) no cierra
+            MouseArea { anchors.fill: parent }
+
+            // Fondo: Night 55 %, borde punteado blanco 25 %, radio 16
+            Rectangle {
+                anchors.fill: parent
+                radius: 16
+                color: Qt.rgba(23 / 255, 21 / 255, 25 / 255, 0.55)
+            }
+            Shape {
+                anchors.fill: parent
+                preferredRendererType: Shape.CurveRenderer
+                ShapePath {
+                    strokeColor: Qt.rgba(1, 1, 1, 0.25)
+                    strokeWidth: 1
+                    strokeStyle: ShapePath.DashLine
+                    dashPattern: [4, 3]
+                    fillColor: "transparent"
+                    PathRectangle {
+                        x: 0.5; y: 0.5
+                        width: contenido.width - 1
+                        height: contenido.height - 1
+                        radius: 16
+                    }
+                }
+            }
+
+            Column {
+                anchors.centerIn: parent
+                width: parent.width - 40
+                spacing: 16
+
+                Text {
+                    anchors.horizontalCenter: parent.horizontalCenter
+                    text: "¿Qué ventana va aquí?"
+                    font.family: "Gloock"
+                    font.pixelSize: 24
+                    color: "white"
+                }
+
+                Flow {
+                    id: cuadricula
+                    property int foco: 0
+                    readonly property int porFila: Math.max(1, Math.floor((width + spacing) / (190 + spacing)))
+                    function mover(d) {
+                        if (!raiz.lista.length)
+                            return
+                        foco = Math.max(0, Math.min(raiz.lista.length - 1, foco + d))
+                    }
+                    function elegirFoco() {
+                        if (raiz.lista[foco])
+                            raiz.elegir(raiz.lista[foco])
+                    }
+                    // Centrado: el ancho justo de las tarjetas que caben por fila
+                    width: Math.min(parent.width, Math.min(raiz.lista.length, Math.max(1, Math.floor((parent.width + 14) / 204))) * 204 - 14)
+                    anchors.horizontalCenter: parent.horizontalCenter
+                    spacing: 14
+
+                    Repeater {
+                        model: raiz.lista
+                        Item {
+                            id: tarjeta
+                            required property var modelData
+                            required property int index
+                            readonly property bool encendida: area.containsMouse || cuadricula.foco === index
+                            width: 190
+                            height: 30 + 96 + 8
+
+                            Accessible.role: Accessible.Button
+                            Accessible.name: modelData.caption + (modelData.minimized ? ", minimizada" : "")
+
+                            Rectangle {
+                                anchors.fill: parent
+                                radius: 14
+                                color: "#1b181f"
+                                border.width: 1
+                                border.color: Qt.rgba(1, 1, 1, 0.16)
+                            }
+                            Row {
+                                x: 10
+                                width: parent.width - 20
+                                height: 30
+                                spacing: 8
+                                Kirigami.Icon {
+                                    anchors.verticalCenter: parent.verticalCenter
+                                    width: 16
+                                    height: 16
+                                    source: tarjeta.modelData.icon
+                                }
+                                Text {
+                                    anchors.verticalCenter: parent.verticalCenter
+                                    width: parent.width - 24 - (minimizada.visible ? minimizada.width + 8 : 0)
+                                    text: tarjeta.modelData.caption
+                                    elide: Text.ElideRight
+                                    font.family: "Montserrat"
+                                    font.pixelSize: 12
+                                    font.weight: Font.Bold
+                                    color: "white"
+                                }
+                                Text {
+                                    id: minimizada
+                                    anchors.verticalCenter: parent.verticalCenter
+                                    visible: tarjeta.modelData.minimized
+                                    text: "· minimizada"
+                                    font.family: "Montserrat"
+                                    font.pixelSize: 11
+                                    font.weight: Font.DemiBold
+                                    color: Qt.rgba(1, 1, 1, 0.6)
+                                }
+                            }
+                            Rectangle {
+                                x: 8
+                                y: 30
+                                width: parent.width - 16
+                                height: 96
+                                radius: 8
+                                color: Qt.rgba(1, 1, 1, 0.06)
+                                WindowThumbnail {
+                                    anchors.fill: parent
+                                    anchors.margins: 6
+                                    client: tarjeta.modelData
+                                }
+                            }
+                            Aro {
+                                visible: tarjeta.encendida
+                                radio: 14
+                            }
+                            MouseArea {
+                                id: area
+                                anchors.fill: parent
+                                hoverEnabled: true
+                                cursorShape: Qt.PointingHandCursor
+                                onEntered: cuadricula.foco = tarjeta.index
+                                onClicked: raiz.elegir(tarjeta.modelData)
+                            }
+                        }
+                    }
+                }
+
+                Text {
+                    anchors.horizontalCenter: parent.horizontalCenter
+                    text: "Clic afuera o \"Esc\" deja este lado libre"
+                    font.family: "Montserrat"
+                    font.pixelSize: 13
+                    font.weight: Font.Medium
+                    color: Qt.rgba(1, 1, 1, 0.65)
+                }
+            }
+        }
+    }
+}

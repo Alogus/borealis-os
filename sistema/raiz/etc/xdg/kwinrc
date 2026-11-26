@@ -25,3 +25,7 @@ BorderSize=None
 [MouseBindings]
 CommandActiveTitlebar3=Raise
 CommandInactiveTitlebar3=Activate and raise
+
+# Vista previa al acomodar ventanas: la de Borealis
+[Outline]
+QmlPath=kwin/outline/borealis/outline.qml
