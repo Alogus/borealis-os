@@ -164,8 +164,8 @@ Item {
     function vigilar(w) {
         if (!w || !w.normalWindow)
             return
-        try { w.tileChanged.connect(() => espera.pedir(w)) } catch (e) {}
-        try { w.quickTileModeChanged.connect(() => espera.pedir(w)) } catch (e) {}
+        try { w.tileChanged.connect(() => espera.pedir(w)) } catch (e) { aviso("sin tileChanged: " + e) }
+        try { w.quickTileModeChanged.connect(() => espera.pedir(w)) } catch (e) { aviso("sin quickTileModeChanged: " + e) }
     }
     // Un momento para que KWin termine de acomodar antes de mirar
     Timer {
@@ -180,6 +180,34 @@ Item {
                 raiz.revisar(cual)
             } catch (e) {
                 raiz.aviso("ERROR: " + e)
+            }
+        }
+    }
+
+    // Respaldo: mirar de qué lado está la ventana activa (por si KWin no avisa)
+    property var ultima: null
+    property string ultimoLado: ""
+    Timer {
+        interval: 250
+        running: true
+        repeat: true
+        onTriggered: {
+            const w = Workspace.activeWindow
+            if (!w || !w.normalWindow) {
+                raiz.ultima = w
+                return
+            }
+            let l = ""
+            try { l = raiz.ladoDe(w.tile) } catch (e) {}
+            if (w !== raiz.ultima) {
+                raiz.ultima = w
+                raiz.ultimoLado = l
+                return
+            }
+            if (l !== raiz.ultimoLado) {
+                raiz.ultimoLado = l
+                raiz.aviso("respaldo: " + w.caption + " lado=" + l)
+                espera.pedir(w)
             }
         }
     }
