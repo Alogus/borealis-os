@@ -25,15 +25,35 @@ Item {
     readonly property real margen: 8
 
     // --- De qué lado quedó una ventana (media pantalla de alto completo) ----------------------
-    function ladoDe(t) {
-        if (!t)
+    // Un rectángulo de KWin como objeto simple {x, y, width, height}
+    function rect(r) {
+        if (!r)
+            return { x: 0, y: 0, width: 0, height: 0 }
+        if (r.width !== undefined && r.x !== undefined)
+            return { x: r.x, y: r.y, width: r.width, height: r.height }
+        const n = String(r).match(/-?\d+(\.\d+)?/g)
+        if (n && n.length >= 4)
+            return { x: +n[0], y: +n[1], width: +n[2], height: +n[3] }
+        return { x: 0, y: 0, width: 0, height: 0 }
+    }
+    function areaDe(w) {
+        return rect(Workspace.clientArea(Workspace.MaximizeArea, w))
+    }
+
+    // De qué lado quedó una ventana: media pantalla de alto completo, pegada a un lado
+    function ladoDe(w) {
+        if (!w || w.minimized)
             return ""
-        const g = t.relativeGeometry
-        if (!g || g.height < 0.99)
+        const a = areaDe(w)
+        if (a.width <= 0)
             return ""
-        if (g.x < 0.01 && g.width < 0.99)
+        if (w.height < a.height - 40 || w.y > a.y + 24)
+            return ""
+        if (w.width < a.width * 0.3 || w.width > a.width * 0.7)
+            return ""
+        if (Math.abs(w.x - a.x) < 24)
             return "l"
-        if (g.x > 0.01 && g.x + g.width > 0.99)
+        if (Math.abs(w.x + w.width - (a.x + a.width)) < 24)
             return "r"
         return ""
     }
@@ -95,10 +115,10 @@ Item {
 
     function revisar(w) {
         const t = w.tile
-        aviso("revisar " + w.caption + " tile=" + (t ? JSON.stringify(t.relativeGeometry) : "ninguno") + " activa=" + (Workspace.activeWindow === w) + " ocupado=" + raiz.ocupado + " visible=" + ayuda.visible)
+        aviso("revisar " + w.caption + " tile=" + (t ? "sí" : "ninguno") + " activa=" + (Workspace.activeWindow === w) + " ocupado=" + raiz.ocupado + " visible=" + ayuda.visible)
         if (t)
             ponerMargen(t)
-        const l = ladoDe(t)
+        const l = ladoDe(w)
         if (ayuda.visible && w === raiz.ventana && l !== raiz.lado) {
             cerrar(false)
             return
@@ -115,7 +135,7 @@ Item {
             aviso("  " + c.caption + " normal=" + c.normalWindow + " skip=" + c.skipTaskbar + " espacio=" + mismoEspacio(c) + " pantalla=" + mismaPantalla(c, w))
             if (c === w || !c.normalWindow || c.skipTaskbar || !mismoEspacio(c) || !mismaPantalla(c, w))
                 continue
-            if (!c.minimized && ladoDe(c.tile) === otro) {
+            if (!c.minimized && ladoDe(c) === otro) {
                 aviso("el otro lado ya tiene " + c.caption)
                 return
             }
@@ -128,7 +148,7 @@ Item {
         raiz.ventana = w
         raiz.lado = l
         raiz.lista = candidatas
-        raiz.area = Workspace.clientArea(Workspace.MaximizeArea, w.output, Workspace.currentDesktop)
+        raiz.area = areaDe(w)
         cuadricula.foco = 0
         ayuda.visible = true
         ayuda.requestActivate()
@@ -187,6 +207,7 @@ Item {
     // Respaldo: mirar de qué lado está la ventana activa (por si KWin no avisa)
     property var ultima: null
     property string ultimoLado: ""
+    property string ultimaFirma: ""
     Timer {
         interval: 250
         running: true
@@ -198,7 +219,14 @@ Item {
                 return
             }
             let l = ""
-            try { l = raiz.ladoDe(w.tile) } catch (e) {}
+            try { l = raiz.ladoDe(w) } catch (e) { raiz.aviso("ERROR lado: " + e) }
+            const firma = w.caption + " " + Math.round(w.x) + "," + Math.round(w.y) + " " + Math.round(w.width) + "x" + Math.round(w.height)
+            if (firma !== raiz.ultimaFirma) {
+                raiz.ultimaFirma = firma
+                let area = ""
+                try { area = JSON.stringify(raiz.areaDe(w)) + " crudo=" + String(Workspace.clientArea(Workspace.MaximizeArea, w)) } catch (e) { area = "ERROR " + e }
+                raiz.aviso("ve " + firma + " lado=" + l + " tile=" + (w.tile ? "sí" : "no") + " area=" + area)
+            }
             if (w !== raiz.ultima) {
                 raiz.ultima = w
                 raiz.ultimoLado = l
