@@ -351,3 +351,4 @@ Opciones, de menor a mayor esfuerzo:
   - No sale si el otro lado ya tiene una ventana, ni si no hay otras ventanas.
 - **Aura baja a la Barra** también con una ventana acomodada a la derecha (antes solo bajaba si una ventana tapaba su lugar).
 - Arreglado (prueba 2026-11-26): la ayuda "¿Qué ventana va aquí?" no salía (error al crearla dentro de KWin).
+- **Apps que dibujan su propia barra (ficha § 10), para diseño:** **Firefox** pone sus pestañas en la barra de título y dibuja sus propios botones (no la píldora). Se puede forzar a usar el marco de Borealis (ajuste de Firefox "barra de título del sistema"), pero entonces la ventana pierde ~44 px de alto: queda nuestra barra de título **y debajo** la fila de pestañas. Decidir: (a) dejar a Firefox con su barra, (b) forzar nuestro marco en todo el sistema.
