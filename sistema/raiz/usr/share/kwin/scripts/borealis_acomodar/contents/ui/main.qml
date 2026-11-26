@@ -57,8 +57,12 @@ Item {
             r.padding = raiz.margen
     }
 
+    // Avisos en el registro mientras se prueba (journalctl … | grep borealis-acomodar)
+    function aviso(texto) { console.warn("borealis-acomodar: " + texto) }
+
     function revisar(w) {
         const t = w.tile
+        aviso("revisar " + w.caption + " tile=" + (t ? JSON.stringify(t.relativeGeometry) : "ninguno") + " activa=" + (Workspace.activeWindow === w) + " ocupado=" + raiz.ocupado + " visible=" + ayuda.visible)
         if (t)
             ponerMargen(t)
         const l = ladoDe(t)
@@ -75,12 +79,16 @@ Item {
         const orden = Workspace.stackingOrder
         for (let i = orden.length - 1; i >= 0; i--) {
             const c = orden[i]
+            aviso("  " + c.caption + " normal=" + c.normalWindow + " skip=" + c.skipTaskbar + " espacio=" + mismoEspacio(c) + " pantalla=" + mismaPantalla(c, w))
             if (c === w || !c.normalWindow || c.skipTaskbar || !mismoEspacio(c) || !mismaPantalla(c, w))
                 continue
-            if (!c.minimized && ladoDe(c.tile) === otro)
+            if (!c.minimized && ladoDe(c.tile) === otro) {
+                aviso("el otro lado ya tiene " + c.caption)
                 return
+            }
             candidatas.push(c)
         }
+        aviso("candidatas " + candidatas.length + " de " + orden.length)
         if (!candidatas.length)
             return
 
@@ -92,6 +100,7 @@ Item {
         ayuda.visible = true
         ayuda.requestActivate()
         contenido.forceActiveFocus()
+        aviso("ayuda en " + ayuda.x + "," + ayuda.y + " " + ayuda.width + "x" + ayuda.height + " lado " + l)
     }
 
     function cerrar(volver) {
@@ -326,7 +335,7 @@ Item {
                                 hoverEnabled: true
                                 cursorShape: Qt.PointingHandCursor
                                 onEntered: cuadricula.foco = tarjeta.index
-                                onClicked: raiz.elegir(tarjeta.modelData)
+                                onClicked: { raiz.aviso("clic en " + tarjeta.modelData.caption); raiz.elegir(tarjeta.modelData) }
                             }
                         }
                     }
