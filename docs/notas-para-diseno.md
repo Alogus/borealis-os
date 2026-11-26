@@ -350,3 +350,4 @@ Opciones, de menor a mayor esfuerzo:
   - ⚠️ El nombre de cada tarjeta es el **título de la ventana** (el prototipo muestra el nombre de la app). ⚠️ Fondo Night 55 % **sin desenfoque** (igual que la vista previa).
   - No sale si el otro lado ya tiene una ventana, ni si no hay otras ventanas.
 - **Aura baja a la Barra** también con una ventana acomodada a la derecha (antes solo bajaba si una ventana tapaba su lugar).
+- Arreglado (prueba 2026-11-26): la ayuda "¿Qué ventana va aquí?" no salía (error al crearla dentro de KWin).

@@ -8,7 +8,7 @@
  * - Teclado: flechas entre miniaturas, "Enter" elige, "Esc" deja el lado libre.
  */
 import QtQuick
-import QtQuick.Window
+import QtQuick.Window as QW
 import QtQuick.Shapes
 import org.kde.kwin
 import org.kde.kirigami as Kirigami
@@ -154,7 +154,7 @@ Item {
     }
 
     // --- La ayuda ------------------------------------------------------------------------------
-    Window {
+    QW.Window {
         id: ayuda
         flags: Qt.FramelessWindowHint
         color: "transparent"
