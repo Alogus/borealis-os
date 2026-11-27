@@ -305,9 +305,6 @@ Item {
             Keys.onUpPressed: cuadricula.mover(-cuadricula.porFila)
             Keys.onDownPressed: cuadricula.mover(cuadricula.porFila)
 
-            // El clic dentro de la mitad (fuera de las miniaturas) no cierra
-            MouseArea { anchors.fill: parent }
-
             // Fondo: Night 55 %, borde punteado blanco 25 %, radio 16
             Rectangle {
                 anchors.fill: parent
@@ -340,7 +337,8 @@ Item {
                 Text {
                     anchors.horizontalCenter: parent.horizontalCenter
                     text: "¿Qué ventana va aquí?"
-                    font.family: "Gloock"
+                    font.family: "Montserrat"
+                    font.weight: Font.Bold
                     font.pixelSize: 24
                     color: "white"
                 }

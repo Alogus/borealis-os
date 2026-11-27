@@ -360,3 +360,7 @@ Opciones, de menor a mayor esfuerzo:
   - **Desenfoque** detrás de la ayuda y de la vista previa: "es básico". Dev busca la forma (KWin no lo da directo en estas piezas).
   - Segundo intento (2026-11-27): "Esc" y clic afuera seguían sin cerrar. Causa: KWin no da el teclado a sus ventanas internas y la ventana recién acomodada quedaba encima de la ayuda. Ahora la ayuda va encima de todo y "Esc", "Enter" y las flechas son atajos solo mientras está abierta.
   - Clic afuera (2026-11-27): ahora también cierra la ayuda un clic en la Barra o en el escritorio. ⚠️ Ese clic solo cierra la ayuda (no abre lo que estaba debajo en la Barra); hay que hacer un segundo clic. Dentro de la mitad punteada, el clic fuera de las tarjetas no cierra (como el prototipo).
+- **Decisiones de Andrés (2026-11-27) sobre "¿Qué ventana va aquí?":**
+  - Un clic en **cualquier lugar** que no sea una tarjeta cierra la ayuda, también dentro de la mitad punteada (el prototipo no cerraba ahí). Aplicado.
+  - El título pasa de Gloock 24 a **Montserrat Bold 24** (Gloock se lee difícil ahí). Aplicado. ¿Revisar con diseño si aplica a otros títulos sobre fondos oscuros translúcidos?
+- **Miniaturas en vivo de la Barra:** Andrés nota que la ayuda sí muestra las ventanas en vivo y la Barra no. Son caminos distintos: la ayuda vive dentro de KWin; la Barra pide la imagen por transmisión y la máquina virtual no manda cuadros (pendiente desde el 2026-11-16). Se comprueba en hardware real con la USB.
