@@ -355,3 +355,6 @@ Opciones, de menor a mayor esfuerzo:
 - **Prueba 2026-11-27:** la ayuda ya sale (la ventana de la ayuda esperaba a otra que nunca se mostraba). Clic en una tarjeta: bien.
   - **Decisión de Andrés:** la ayuda pregunta **siempre** que se acomoda una ventana a un lado, aunque el otro lado ya esté ocupado o haya ventanas maximizadas; las ofrece todas (la ficha decía "las demás ventanas abiertas", sin esa excepción).
   - Arreglado: "Esc" y el clic afuera no cerraban la ayuda.
+- **Pedido de Andrés (2026-11-27), para el próximo parche:**
+  - Miniaturas de "¿Qué ventana va aquí?" **más grandes** (como en Windows: ocupan buena parte de la mitad). Las tarjetas de 190 del prototipo se sienten pequeñas. Llevar a diseño la medida; dev propone llenar la mitad con 2 columnas.
+  - **Desenfoque** detrás de la ayuda y de la vista previa: "es básico". Dev busca la forma (KWin no lo da directo en estas piezas).
