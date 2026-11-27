@@ -97,6 +97,7 @@ Item {
     // Recuadro de avisos (solo mientras se prueba)
     QW.Window {
         id: avisos
+        transientParent: null
         property string texto: ""
         flags: Qt.BypassWindowManagerHint | Qt.FramelessWindowHint | Qt.WindowTransparentForInput
         color: "#e0171519"
@@ -133,7 +134,7 @@ Item {
         for (let i = orden.length - 1; i >= 0; i--) {
             const c = orden[i]
             aviso("  " + c.caption + " normal=" + c.normalWindow + " skip=" + c.skipTaskbar + " espacio=" + mismoEspacio(c) + " pantalla=" + mismaPantalla(c, w))
-            if (c === w || !c.normalWindow || c.skipTaskbar || !mismoEspacio(c) || !mismaPantalla(c, w))
+            if (c === w || !c.normalWindow || c.skipTaskbar || !c.caption || c === ayuda || !mismoEspacio(c) || !mismaPantalla(c, w))
                 continue
             if (!c.minimized && ladoDe(c) === otro) {
                 aviso("el otro lado ya tiene " + c.caption)
@@ -263,6 +264,8 @@ Item {
     // --- La ayuda ------------------------------------------------------------------------------
     QW.Window {
         id: ayuda
+        // Sin esto, Qt espera a que se muestre la pieza de afuera (que nunca se muestra)
+        transientParent: null
         flags: Qt.FramelessWindowHint
         color: "transparent"
         visible: false
