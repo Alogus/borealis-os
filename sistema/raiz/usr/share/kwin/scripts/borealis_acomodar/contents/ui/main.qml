@@ -122,8 +122,6 @@ Item {
         raiz.area = areaDe(w)
         cuadricula.foco = 0
         ayuda.visible = true
-        ayuda.requestActivate()
-        contenido.forceActiveFocus()
         aviso("ayuda en " + ayuda.x + "," + ayuda.y + " " + ayuda.width + "x" + ayuda.height + " lado " + l)
     }
 
@@ -220,12 +218,8 @@ Item {
     Connections {
         target: Workspace
         function onWindowAdded(w) {
-            // La ayuda: KWin la hace la ventana activa para que reciba el teclado ("Esc", flechas)
-            if (ayuda.visible && w.caption === ayuda.title) {
-                Workspace.activeWindow = w
-                contenido.forceActiveFocus()
+            if (w.caption === ayuda.title)
                 return
-            }
             raiz.vigilar(w)
         }
         function onWindowRemoved(w) {
@@ -239,12 +233,28 @@ Item {
         function onCurrentDesktopChanged() { raiz.cerrar(false) }
     }
 
+    // --- Teclado: KWin no da el teclado a sus ventanas internas; mientras la ayuda está abierta,
+    // "Esc", "Enter" y las flechas son atajos de KWin. Al cerrarla se sueltan.
+    Loader {
+        active: ayuda.visible
+        sourceComponent: Item {
+            ShortcutHandler { name: "Borealis acomodar: dejar libre"; text: "Acomodar: dejar este lado libre"; sequence: "Esc"; onActivated: raiz.cerrar(true) }
+            ShortcutHandler { name: "Borealis acomodar: elegir"; text: "Acomodar: elegir la ventana"; sequence: "Return"; onActivated: cuadricula.elegirFoco() }
+            ShortcutHandler { name: "Borealis acomodar: elegir 2"; text: "Acomodar: elegir la ventana (teclado numérico)"; sequence: "Enter"; onActivated: cuadricula.elegirFoco() }
+            ShortcutHandler { name: "Borealis acomodar: izquierda"; text: "Acomodar: anterior"; sequence: "Left"; onActivated: cuadricula.mover(-1) }
+            ShortcutHandler { name: "Borealis acomodar: derecha"; text: "Acomodar: siguiente"; sequence: "Right"; onActivated: cuadricula.mover(1) }
+            ShortcutHandler { name: "Borealis acomodar: arriba"; text: "Acomodar: fila de arriba"; sequence: "Up"; onActivated: cuadricula.mover(-cuadricula.porFila) }
+            ShortcutHandler { name: "Borealis acomodar: abajo"; text: "Acomodar: fila de abajo"; sequence: "Down"; onActivated: cuadricula.mover(cuadricula.porFila) }
+        }
+    }
+
     // --- La ayuda ------------------------------------------------------------------------------
     QW.Window {
         id: ayuda
         // Sin esto, Qt espera a que se muestre la pieza de afuera (que nunca se muestra)
         transientParent: null
-        flags: Qt.FramelessWindowHint
+        // Encima de todo (como la vista previa): si no, la ventana recién acomodada queda encima
+        flags: Qt.BypassWindowManagerHint | Qt.FramelessWindowHint
         // Casi invisible: así el clic afuera llega a la ayuda y no a la ventana de abajo
         color: Qt.rgba(0, 0, 0, 0.01)
         visible: false

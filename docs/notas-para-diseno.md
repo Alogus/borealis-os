@@ -358,3 +358,4 @@ Opciones, de menor a mayor esfuerzo:
 - **Pedido de Andrés (2026-11-27), para el próximo parche:**
   - Miniaturas de "¿Qué ventana va aquí?" **más grandes** (como en Windows: ocupan buena parte de la mitad). Las tarjetas de 190 del prototipo se sienten pequeñas. Llevar a diseño la medida; dev propone llenar la mitad con 2 columnas.
   - **Desenfoque** detrás de la ayuda y de la vista previa: "es básico". Dev busca la forma (KWin no lo da directo en estas piezas).
+  - Segundo intento (2026-11-27): "Esc" y clic afuera seguían sin cerrar. Causa: KWin no da el teclado a sus ventanas internas y la ventana recién acomodada quedaba encima de la ayuda. Ahora la ayuda va encima de todo y "Esc", "Enter" y las flechas son atajos solo mientras está abierta.
