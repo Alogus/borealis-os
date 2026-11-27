@@ -20,7 +20,8 @@ Item {
     property string lado: ""        // "l" o "r": dónde quedó esa ventana
     property var lista: []          // las que pueden ir al otro lado
     property bool ocupado: false    // Borealis está acomodando la elegida: no abrir la ayuda otra vez
-    property var area: ({ x: 0, y: 0, width: 0, height: 0 })
+    property var area: ({ x: 0, y: 0, width: 0, height: 0 })      // espacio de las ventanas (sin la Barra)
+    property var pantalla: ({ x: 0, y: 0, width: 0, height: 0 })  // la pantalla entera (con la Barra)
 
     readonly property real margen: 8
 
@@ -120,6 +121,9 @@ Item {
         raiz.lado = l
         raiz.lista = candidatas
         raiz.area = areaDe(w)
+        raiz.pantalla = rect(Workspace.clientArea(Workspace.FullScreenArea, w))
+        if (raiz.pantalla.width <= 0)
+            raiz.pantalla = raiz.area
         cuadricula.foco = 0
         ayuda.visible = true
         aviso("ayuda en " + ayuda.x + "," + ayuda.y + " " + ayuda.width + "x" + ayuda.height + " lado " + l)
@@ -265,10 +269,11 @@ Item {
         // Casi invisible: así el clic afuera llega a la ayuda y no a la ventana de abajo
         color: Qt.rgba(0, 0, 0, 0.01)
         visible: false
-        x: raiz.area.x
-        y: raiz.area.y
-        width: raiz.area.width
-        height: raiz.area.height
+        // Toda la pantalla, también la Barra: un clic en cualquier lugar fuera de la mitad cierra la ayuda
+        x: raiz.pantalla.x
+        y: raiz.pantalla.y
+        width: raiz.pantalla.width
+        height: raiz.pantalla.height
         title: "¿Qué ventana va aquí?"
 
         // Clic afuera: el lado queda libre
@@ -282,8 +287,8 @@ Item {
             id: contenido
             focus: true
             readonly property real mitad: raiz.area.width / 2
-            x: raiz.lado === "l" ? mitad + raiz.margen / 2 : raiz.margen
-            y: raiz.margen
+            x: raiz.area.x - raiz.pantalla.x + (raiz.lado === "l" ? mitad + raiz.margen / 2 : raiz.margen)
+            y: raiz.area.y - raiz.pantalla.y + raiz.margen
             width: mitad - raiz.margen * 1.5
             height: raiz.area.height - 2 * raiz.margen
             opacity: ayuda.visible ? 1 : 0
