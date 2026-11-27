@@ -1,0 +1,57 @@
+name: Imagen para USB
+# Tarea manual: convierte la imagen publicada de Borealis OS en un disco para copiar a una USB
+# (balenaEtcher o Rufus). Borealis corre desde la USB sin tocar el disco del equipo.
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  packages: read
+
+env:
+  IMAGEN: ghcr.io/alogus/borealis-os:latest
+
+jobs:
+  usb:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 120
+    steps:
+      - name: Hacer espacio en el disco
+        run: |
+          sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc /opt/hostedtoolcache/CodeQL /usr/local/share/boost
+          df -h / /mnt
+
+      - uses: actions/checkout@v4
+
+      - name: Bajar la imagen de Borealis
+        env:
+          TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          echo "$TOKEN" | sudo podman login ghcr.io -u "${{ github.actor }}" --password-stdin
+          sudo podman pull "$IMAGEN"
+
+      - name: Armar el disco
+        run: |
+          sudo mkdir -p /mnt/salida
+          sudo podman run --rm --privileged --pull=newer \
+            --security-opt label=type:unconfined_t \
+            -v "$PWD/sistema/usb/config.toml:/config.toml:ro" \
+            -v /mnt/salida:/output \
+            -v /var/lib/containers/storage:/var/lib/containers/storage \
+            quay.io/centos-bootc/bootc-image-builder:latest \
+            --type raw --rootfs btrfs \
+            "$IMAGEN"
+          sudo find /mnt/salida -type f -exec ls -lh {} \;
+
+      - name: Comprimir
+        run: |
+          crudo=$(sudo find /mnt/salida -name '*.raw' | head -1)
+          sudo xz -T0 -3 -c "$crudo" | sudo tee /mnt/borealis-os-usb.raw.xz > /dev/null
+          ls -lh /mnt/borealis-os-usb.raw.xz
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: borealis-os-usb
+          path: /mnt/borealis-os-usb.raw.xz
+          compression-level: 0
+          retention-days: 7

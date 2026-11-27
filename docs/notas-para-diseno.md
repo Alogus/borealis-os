@@ -364,3 +364,8 @@ Opciones, de menor a mayor esfuerzo:
   - Un clic en **cualquier lugar** que no sea una tarjeta cierra la ayuda, también dentro de la mitad punteada (el prototipo no cerraba ahí). Aplicado.
   - El título pasa de Gloock 24 a **Montserrat Bold 24** (Gloock se lee difícil ahí). Aplicado. ¿Revisar con diseño si aplica a otros títulos sobre fondos oscuros translúcidos?
 - **Miniaturas en vivo de la Barra:** Andrés nota que la ayuda sí muestra las ventanas en vivo y la Barra no. Son caminos distintos: la ayuda vive dentro de KWin; la Barra pide la imagen por transmisión y la máquina virtual no manda cuadros (pendiente desde el 2026-11-16). Se comprueba en hardware real con la USB.
+- ✅ **Prueba 2026-11-27:** "Esc", flechas, "Enter", clic afuera (también en la Barra, el escritorio y dentro de la mitad) y título en Montserrat Bold: bien. **Entrega 2 de Ventanas cerrada.** Pendiente para el próximo parche: miniaturas más grandes y desenfoque.
+
+## 2026-11-27 · Imagen para USB (prueba en equipos reales)
+- Tarea manual "Imagen para USB": convierte la imagen de Borealis en un disco que se copia a una USB con balenaEtcher o Rufus. Borealis corre desde la USB sin tocar el disco del equipo.
+- Usuario de prueba **borealis** con contraseña **borealis** (cambiarla al primer arranque). No pasa por una pantalla de bienvenida: eso llega con Bienvenida v2 y el instalador.

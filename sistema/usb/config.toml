@@ -1,0 +1,11 @@
+# Borealis OS · imagen para USB (prueba en equipos reales)
+# Usuario de prueba: cambiar la contraseña al primer arranque (Ajustes del sistema › Usuarios, o "passwd").
+[[customizations.user]]
+name = "borealis"
+password = "borealis"
+groups = ["wheel"]
+
+# Espacio para el sistema, una actualización y algunas apps (la USB es de 64 GB)
+[[customizations.filesystem]]
+mountpoint = "/"
+minsize = "30 GiB"

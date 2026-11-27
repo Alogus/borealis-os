@@ -92,7 +92,6 @@ Item {
 
     function revisar(w) {
         const t = w.tile
-        aviso("revisar " + w.caption + " tile=" + (t ? "sí" : "ninguno") + " activa=" + (Workspace.activeWindow === w) + " ocupado=" + raiz.ocupado + " visible=" + ayuda.visible)
         if (t)
             ponerMargen(t)
         const l = ladoDe(w)
@@ -108,7 +107,6 @@ Item {
         const orden = Workspace.stackingOrder
         for (let i = orden.length - 1; i >= 0; i--) {
             const c = orden[i]
-            aviso("  " + c.caption + " normal=" + c.normalWindow + " skip=" + c.skipTaskbar + " espacio=" + mismoEspacio(c) + " pantalla=" + mismaPantalla(c, w))
             if (c === w || !c.normalWindow || c.skipTaskbar || !c.caption || c.caption === ayuda.title || !mismoEspacio(c) || !mismaPantalla(c, w))
                 continue
             candidatas.push(c)
@@ -126,7 +124,6 @@ Item {
             raiz.pantalla = raiz.area
         cuadricula.foco = 0
         ayuda.visible = true
-        aviso("ayuda en " + ayuda.x + "," + ayuda.y + " " + ayuda.width + "x" + ayuda.height + " lado " + l)
     }
 
     function cerrar(volver) {
@@ -180,7 +177,6 @@ Item {
     // Respaldo: mirar de qué lado está la ventana activa (por si KWin no avisa)
     property var ultima: null
     property string ultimoLado: ""
-    property string ultimaFirma: ""
     Timer {
         interval: 250
         running: true
@@ -193,13 +189,6 @@ Item {
             }
             let l = ""
             try { l = raiz.ladoDe(w) } catch (e) { raiz.aviso("ERROR lado: " + e) }
-            const firma = w.caption + " " + Math.round(w.x) + "," + Math.round(w.y) + " " + Math.round(w.width) + "x" + Math.round(w.height)
-            if (firma !== raiz.ultimaFirma) {
-                raiz.ultimaFirma = firma
-                let area = ""
-                try { area = JSON.stringify(raiz.areaDe(w)) + " crudo=" + String(Workspace.clientArea(Workspace.MaximizeArea, w)) } catch (e) { area = "ERROR " + e }
-                raiz.aviso("ve " + firma + " lado=" + l + " tile=" + (w.tile ? "sí" : "no") + " area=" + area)
-            }
             if (w !== raiz.ultima) {
                 raiz.ultima = w
                 raiz.ultimoLado = l
