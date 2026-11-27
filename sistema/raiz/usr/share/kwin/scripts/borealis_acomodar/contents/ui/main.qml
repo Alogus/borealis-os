@@ -231,6 +231,13 @@ Item {
                 raiz.lista = raiz.lista.filter(c => c !== w)
         }
         function onCurrentDesktopChanged() { raiz.cerrar(false) }
+        // Respaldo del clic afuera: si otra ventana (o el escritorio) pasa a ser la activa, la ayuda se cierra
+        function onWindowActivated(w) {
+            if (!ayuda.visible || raiz.ocupado || w === raiz.ventana)
+                return
+            raiz.aviso("otra ventana activa: " + (w ? w.caption : "ninguna"))
+            raiz.cerrar(false)
+        }
     }
 
     // --- Teclado: KWin no da el teclado a sus ventanas internas; mientras la ayuda está abierta,
@@ -267,6 +274,7 @@ Item {
         // Clic afuera: el lado queda libre
         MouseArea {
             anchors.fill: parent
+            onPressed: raiz.aviso("clic afuera recibido")
             onClicked: raiz.cerrar(true)
         }
 
