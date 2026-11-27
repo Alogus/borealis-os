@@ -352,3 +352,6 @@ Opciones, de menor a mayor esfuerzo:
 - **Aura baja a la Barra** también con una ventana acomodada a la derecha (antes solo bajaba si una ventana tapaba su lugar).
 - Arreglado (prueba 2026-11-26): la ayuda "¿Qué ventana va aquí?" no salía (error al crearla dentro de KWin).
 - **Apps que dibujan su propia barra (ficha § 10), para diseño:** **Firefox** pone sus pestañas en la barra de título y dibuja sus propios botones (no la píldora). Se puede forzar a usar el marco de Borealis (ajuste de Firefox "barra de título del sistema"), pero entonces la ventana pierde ~44 px de alto: queda nuestra barra de título **y debajo** la fila de pestañas. Decidir: (a) dejar a Firefox con su barra, (b) forzar nuestro marco en todo el sistema.
+- **Prueba 2026-11-27:** la ayuda ya sale (la ventana de la ayuda esperaba a otra que nunca se mostraba). Clic en una tarjeta: bien.
+  - **Decisión de Andrés:** la ayuda pregunta **siempre** que se acomoda una ventana a un lado, aunque el otro lado ya esté ocupado o haya ventanas maximizadas; las ofrece todas (la ficha decía "las demás ventanas abiertas", sin esa excepción).
+  - Arreglado: "Esc" y el clic afuera no cerraban la ayuda.

@@ -87,32 +87,7 @@ Item {
     }
 
     // Avisos en el registro mientras se prueba (journalctl … | grep borealis-acomodar)
-    function aviso(texto) {
-        console.warn("borealis-acomodar: " + texto)
-        avisos.texto = (avisos.texto + "\n" + texto).split("\n").slice(-14).join("\n")
-        avisos.visible = true
-        finAvisos.restart()
-    }
-    Timer { id: finAvisos; interval: 20000; onTriggered: avisos.visible = false }
-    // Recuadro de avisos (solo mientras se prueba)
-    QW.Window {
-        id: avisos
-        transientParent: null
-        property string texto: ""
-        flags: Qt.BypassWindowManagerHint | Qt.FramelessWindowHint | Qt.WindowTransparentForInput
-        color: "#e0171519"
-        x: 20; y: 100
-        width: 720; height: 300
-        visible: false
-        Text {
-            anchors.fill: parent
-            anchors.margins: 10
-            text: avisos.texto
-            color: "white"
-            font.pixelSize: 13
-            wrapMode: Text.Wrap
-        }
-    }
+    function aviso(texto) { console.warn("borealis-acomodar: " + texto) }
 
     function revisar(w) {
         const t = w.tile
@@ -127,19 +102,14 @@ Item {
         if (!l || raiz.ocupado || ayuda.visible || Workspace.activeWindow !== w)
             return
 
-        // Si el otro lado ya tiene una ventana a la vista, no hace falta ayuda
-        const otro = l === "l" ? "r" : "l"
+        // Siempre pregunta: también ofrece las maximizadas y las que ya ocupan el otro lado
         const candidatas = []
         const orden = Workspace.stackingOrder
         for (let i = orden.length - 1; i >= 0; i--) {
             const c = orden[i]
             aviso("  " + c.caption + " normal=" + c.normalWindow + " skip=" + c.skipTaskbar + " espacio=" + mismoEspacio(c) + " pantalla=" + mismaPantalla(c, w))
-            if (c === w || !c.normalWindow || c.skipTaskbar || !c.caption || c === ayuda || !mismoEspacio(c) || !mismaPantalla(c, w))
+            if (c === w || !c.normalWindow || c.skipTaskbar || !c.caption || c.caption === ayuda.title || !mismoEspacio(c) || !mismaPantalla(c, w))
                 continue
-            if (!c.minimized && ladoDe(c) === otro) {
-                aviso("el otro lado ya tiene " + c.caption)
-                return
-            }
             candidatas.push(c)
         }
         aviso("candidatas " + candidatas.length + " de " + orden.length)
@@ -180,7 +150,7 @@ Item {
             Workspace.slotWindowQuickTileLeft()
         libre.restart()
     }
-    Timer { id: libre; interval: 600; onTriggered: raiz.ocupado = false }
+    Timer { id: libre; interval: 1500; onTriggered: raiz.ocupado = false }
 
     function vigilar(w) {
         if (!w || !w.normalWindow)
@@ -249,7 +219,15 @@ Item {
     }
     Connections {
         target: Workspace
-        function onWindowAdded(w) { raiz.vigilar(w) }
+        function onWindowAdded(w) {
+            // La ayuda: KWin la hace la ventana activa para que reciba el teclado ("Esc", flechas)
+            if (ayuda.visible && w.caption === ayuda.title) {
+                Workspace.activeWindow = w
+                contenido.forceActiveFocus()
+                return
+            }
+            raiz.vigilar(w)
+        }
         function onWindowRemoved(w) {
             if (!ayuda.visible)
                 return
@@ -267,7 +245,8 @@ Item {
         // Sin esto, Qt espera a que se muestre la pieza de afuera (que nunca se muestra)
         transientParent: null
         flags: Qt.FramelessWindowHint
-        color: "transparent"
+        // Casi invisible: así el clic afuera llega a la ayuda y no a la ventana de abajo
+        color: Qt.rgba(0, 0, 0, 0.01)
         visible: false
         x: raiz.area.x
         y: raiz.area.y
