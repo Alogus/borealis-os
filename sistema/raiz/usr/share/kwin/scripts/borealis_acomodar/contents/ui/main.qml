@@ -106,6 +106,12 @@ Item {
             cerrar(false)
             return
         }
+        // La ayuda sale solo cuando la ventana LLEGA a un lado (no al cambiarle el tamaño con la línea)
+        const id = String(w.internalId)
+        const antes = raiz.ladosPrevios[id] || ""
+        raiz.ladosPrevios[id] = l
+        if (linea.arrastrando || pasos.running || l === antes)
+            return
         if (!l || raiz.ocupado || ayuda.visible || Workspace.activeWindow !== w)
             return
 
@@ -270,6 +276,7 @@ Item {
     // --- Grupos de dos ventanas (ficha § 5) ---------------------------------------------------
     // Dos ventanas acomodadas lado a lado forman un grupo. Se deshace si una se arrastra,
     // se maximiza o se cierra (deja de estar en su lado).
+    property var ladosPrevios: ({})
     property var grupoL: null
     property var grupoR: null
     function deshacerGrupo() {
@@ -314,17 +321,35 @@ Item {
     readonly property bool lineaVisible: !!grupoL && !!grupoR && !grupoL.minimized && !grupoR.minimized
         && (Workspace.activeWindow === grupoL || Workspace.activeWindow === grupoR || linea.arrastrando)
 
-    // Mover la división: la de la izquierda crece o se achica y la de la derecha se ajusta (cada una ≥ 320)
-    function moverDivision(destino) {
+    // Mover la división: la de la izquierda crece o se achica y la de la derecha se ajusta (cada una ≥ 320).
+    // Se lleva la cuenta de lo pedido (las ventanas tardan un poco en redimensionarse) y se pide a KWin
+    // a un ritmo parejo, sin acumular pedidos.
+    property real divisionPedida: 0
+    property real destino: 0
+    function moverDivision(d0) {
         if (!grupoL || !grupoR || !grupoL.tile)
             return
         const a = areaGrupo
         const minimo = a.x + margen + 320 + margen / 2
         const maximo = a.x + a.width - margen - 320 - margen / 2
-        const d = Math.max(minimo, Math.min(maximo, destino))
-        const delta = d - division
-        if (Math.abs(delta) >= 1)
-            grupoL.tile.resizeByPixels(delta, Qt.RightEdge)
+        destino = Math.max(minimo, Math.min(maximo, d0))
+        if (!pasos.running)
+            pasos.start()
+    }
+    Timer {
+        id: pasos
+        interval: 40
+        repeat: true
+        onTriggered: {
+            const delta = raiz.destino - raiz.divisionPedida
+            if (Math.abs(delta) < 1 || !raiz.grupoL || !raiz.grupoL.tile) {
+                if (!linea.arrastrando)
+                    stop()
+                return
+            }
+            raiz.grupoL.tile.resizeByPixels(delta, Qt.RightEdge)
+            raiz.divisionPedida = raiz.destino
+        }
     }
 
     // La línea del medio: zona de 16 px; al pasar el ratón, una línea de 4 px del color de énfasis que se alarga
@@ -336,7 +361,8 @@ Item {
         color: Qt.rgba(0, 0, 0, 0.01)
         title: "Borealis: línea del medio"
         visible: raiz.lineaVisible && !ayuda.visible
-        x: Math.round(raiz.division - 8)
+        // Mientras se arrastra, la línea sigue al ratón (las ventanas la alcanzan)
+        x: Math.round((linea.arrastrando || pasos.running ? raiz.destino : raiz.division) - 8)
         y: raiz.areaGrupo.y + raiz.margen
         width: 16
         height: Math.max(1, raiz.areaGrupo.height - 2 * raiz.margen)
@@ -358,12 +384,14 @@ Item {
             id: zona
             anchors.fill: parent
             hoverEnabled: true
-            cursorShape: Qt.SplitHCursor
+            cursorShape: Qt.SizeHorCursor
             property real inicioGlobal: 0
             property real inicioDivision: 0
             onPressed: (m) => {
                 inicioGlobal = linea.x + m.x
                 inicioDivision = raiz.division
+                raiz.divisionPedida = raiz.division
+                raiz.destino = raiz.division
                 linea.arrastrando = true
             }
             onPositionChanged: (m) => {
@@ -373,7 +401,10 @@ Item {
             onReleased: linea.arrastrando = false
             onCanceled: linea.arrastrando = false
             // Doble clic: mitad y mitad
-            onDoubleClicked: raiz.moverDivision(raiz.areaGrupo.x + raiz.areaGrupo.width / 2)
+            onDoubleClicked: {
+                raiz.divisionPedida = raiz.division
+                raiz.moverDivision(raiz.areaGrupo.x + raiz.areaGrupo.width / 2)
+            }
         }
     }
 
