@@ -384,3 +384,10 @@ Opciones, de menor a mayor esfuerzo:
 - ✅ Las miniaturas en vivo de "¿Qué ventana va aquí?" funcionan en hardware real. Las de la **Barra**: por mirar en la próxima prueba con la USB.
 - Modo de GPU del portátil: **Ultimate** (la NVIDIA maneja la pantalla): explica que el brillo no se controle con el controlador libre. Probar en modo Estándar.
 - **Prueba 2026-11-28 (modo GPU Estándar):** ✅ el **brillo funciona**. ⚠️ La **iluminación del teclado** se apagó (los ROG necesitan una pieza aparte para manejar las luces del teclado; por decidir si se incluye). ⚠️ Las **miniaturas en vivo de la Barra no aparecen** tampoco en hardware real: hay que diagnosticarlo en el portátil.
+
+## 2026-11-28 · Ventanas, entrega 3a (grupos de dos ventanas)
+- Dos ventanas acomodadas lado a lado (con la ayuda o a mano) forman un **grupo**.
+- **Línea del medio:** zona de 16 px; al pasar el ratón, línea de 4 px Lily que se alarga (del 30 % al 8 % de alto). Arrastrar cambia el tamaño de las dos a la vez (cada una ≥ 320). Doble clic → mitad y mitad. Sale solo cuando una del grupo está activa (como el prototipo).
+- **Clic en una del grupo → la otra sube con ella.**
+- **Se deshace** si una se arrastra, se maximiza o se cierra. Minimizar una no lo deshace.
+- ⚠️ **La parte de la Barra** (al pasar el ratón por una ventana agrupada: "el grupo" o "la ventana sola") va en la **entrega 3b**: la Barra vive en otra pieza de Plasma y hay que pasarle qué ventanas forman el grupo.

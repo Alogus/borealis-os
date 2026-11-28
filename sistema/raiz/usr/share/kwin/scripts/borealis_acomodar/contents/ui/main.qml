@@ -45,12 +45,19 @@ Item {
     function ladoDe(w) {
         if (!w || w.minimized)
             return ""
+        return ladoGeom(w)
+    }
+    // Lo mismo sin mirar si está minimizada (el grupo se conserva al minimizar)
+    function ladoGeom(w) {
+        if (!w)
+            return ""
         const a = areaDe(w)
         if (a.width <= 0)
             return ""
         if (w.height < a.height - 40 || w.y > a.y + 24)
             return ""
-        if (w.width < a.width * 0.3 || w.width > a.width * 0.7)
+        // Media pantalla, o lo que deje la línea del medio (cada una al menos 320)
+        if (w.width < 300 || w.width > a.width - 300)
             return ""
         if (Math.abs(w.x - a.x) < 24)
             return "l"
@@ -107,7 +114,7 @@ Item {
         const orden = Workspace.stackingOrder
         for (let i = orden.length - 1; i >= 0; i--) {
             const c = orden[i]
-            if (c === w || !c.normalWindow || c.skipTaskbar || !c.caption || c.caption === ayuda.title || c.caption === mitad.title || !mismoEspacio(c) || !mismaPantalla(c, w))
+            if (c === w || !c.normalWindow || c.skipTaskbar || !c.caption || c.caption === ayuda.title || c.caption === mitad.title || c.caption === linea.title || !mismoEspacio(c) || !mismaPantalla(c, w))
                 continue
             candidatas.push(c)
         }
@@ -213,11 +220,13 @@ Item {
     Connections {
         target: Workspace
         function onWindowAdded(w) {
-            if (w.caption === ayuda.title || w.caption === mitad.title)
+            if (w.caption === ayuda.title || w.caption === mitad.title || w.caption === linea.title)
                 return
             raiz.vigilar(w)
         }
         function onWindowRemoved(w) {
+            if (w === raiz.grupoL || w === raiz.grupoR)
+                raiz.deshacerGrupo()
             if (!ayuda.visible)
                 return
             if (w === raiz.ventana)
@@ -228,6 +237,14 @@ Item {
         function onCurrentDesktopChanged() { raiz.cerrar(false) }
         // Respaldo del clic afuera: si otra ventana (o el escritorio) pasa a ser la activa, la ayuda se cierra
         function onWindowActivated(w) {
+            // Grupo: al hacer clic en una, la otra sube con ella
+            if (w && raiz.grupoL && raiz.grupoR && (w === raiz.grupoL || w === raiz.grupoR)) {
+                const otra = w === raiz.grupoL ? raiz.grupoR : raiz.grupoL
+                if (!otra.minimized) {
+                    Workspace.raiseWindow(otra)
+                    Workspace.raiseWindow(w)
+                }
+            }
             if (!ayuda.visible || raiz.ocupado || w === raiz.ventana)
                 return
             raiz.aviso("otra ventana activa: " + (w ? w.caption : "ninguna"))
@@ -247,6 +264,116 @@ Item {
             ShortcutHandler { name: "Borealis acomodar: derecha"; text: "Acomodar: siguiente"; sequence: "Right"; onActivated: cuadricula.mover(1) }
             ShortcutHandler { name: "Borealis acomodar: arriba"; text: "Acomodar: fila de arriba"; sequence: "Up"; onActivated: cuadricula.mover(-cuadricula.porFila) }
             ShortcutHandler { name: "Borealis acomodar: abajo"; text: "Acomodar: fila de abajo"; sequence: "Down"; onActivated: cuadricula.mover(cuadricula.porFila) }
+        }
+    }
+
+    // --- Grupos de dos ventanas (ficha § 5) ---------------------------------------------------
+    // Dos ventanas acomodadas lado a lado forman un grupo. Se deshace si una se arrastra,
+    // se maximiza o se cierra (deja de estar en su lado).
+    property var grupoL: null
+    property var grupoR: null
+    function deshacerGrupo() {
+        if (grupoL || grupoR)
+            aviso("grupo deshecho")
+        grupoL = null
+        grupoR = null
+    }
+    function revisarGrupo() {
+        // ¿Sigue el grupo?
+        if (grupoL && grupoR) {
+            if (ladoGeom(grupoL) !== "l" || ladoGeom(grupoR) !== "r"
+                    || grupoL.maximizeMode !== 0 || grupoR.maximizeMode !== 0)
+                deshacerGrupo()
+            else
+                return
+        }
+        // ¿Hay uno nuevo? La de más arriba de cada lado, en el mismo Espacio y pantalla
+        let l = null, r = null
+        const orden = Workspace.stackingOrder
+        for (let i = orden.length - 1; i >= 0; i--) {
+            const c = orden[i]
+            if (!c.normalWindow || c.skipTaskbar || c.minimized || !c.caption || !mismoEspacio(c))
+                continue
+            const lado = ladoGeom(c)
+            if (lado === "l" && !l)
+                l = c
+            else if (lado === "r" && !r)
+                r = c
+        }
+        if (l && r && mismaPantalla(l, r)) {
+            grupoL = l
+            grupoR = r
+            aviso("grupo: " + l.caption + " + " + r.caption)
+        }
+    }
+    Timer { interval: 300; running: true; repeat: true; onTriggered: { try { raiz.revisarGrupo() } catch (e) { raiz.aviso("ERROR grupo: " + e) } } }
+
+    // Dónde está la división entre las dos (en píxeles de la pantalla)
+    readonly property real division: grupoL ? grupoL.x + grupoL.width + margen / 2 : 0
+    readonly property var areaGrupo: grupoL ? areaDe(grupoL) : ({ x: 0, y: 0, width: 0, height: 0 })
+    readonly property bool lineaVisible: !!grupoL && !!grupoR && !grupoL.minimized && !grupoR.minimized
+        && (Workspace.activeWindow === grupoL || Workspace.activeWindow === grupoR || linea.arrastrando)
+
+    // Mover la división: la de la izquierda crece o se achica y la de la derecha se ajusta (cada una ≥ 320)
+    function moverDivision(destino) {
+        if (!grupoL || !grupoR || !grupoL.tile)
+            return
+        const a = areaGrupo
+        const minimo = a.x + margen + 320 + margen / 2
+        const maximo = a.x + a.width - margen - 320 - margen / 2
+        const d = Math.max(minimo, Math.min(maximo, destino))
+        const delta = d - division
+        if (Math.abs(delta) >= 1)
+            grupoL.tile.resizeByPixels(delta, Qt.RightEdge)
+    }
+
+    // La línea del medio: zona de 16 px; al pasar el ratón, una línea de 4 px del color de énfasis que se alarga
+    QW.Window {
+        id: linea
+        property bool arrastrando: false
+        transientParent: null
+        flags: Qt.BypassWindowManagerHint | Qt.FramelessWindowHint
+        color: Qt.rgba(0, 0, 0, 0.01)
+        title: "Borealis: línea del medio"
+        visible: raiz.lineaVisible && !ayuda.visible
+        x: Math.round(raiz.division - 8)
+        y: raiz.areaGrupo.y + raiz.margen
+        width: 16
+        height: Math.max(1, raiz.areaGrupo.height - 2 * raiz.margen)
+
+        Rectangle {
+            id: trazo
+            readonly property bool encendida: zona.containsMouse || linea.arrastrando
+            x: 6
+            width: 4
+            radius: 2
+            color: "#b79cfe"
+            opacity: encendida ? 1 : 0
+            y: encendida ? parent.height * 0.08 : parent.height * 0.3
+            height: parent.height - 2 * y
+            Behavior on opacity { NumberAnimation { duration: 150 } }
+            Behavior on y { NumberAnimation { duration: 200; easing.type: Easing.BezierSpline; easing.bezierCurve: [0.22, 1, 0.36, 1, 1, 1] } }
+        }
+        MouseArea {
+            id: zona
+            anchors.fill: parent
+            hoverEnabled: true
+            cursorShape: Qt.SplitHCursor
+            property real inicioGlobal: 0
+            property real inicioDivision: 0
+            onPressed: (m) => {
+                inicioGlobal = linea.x + m.x
+                inicioDivision = raiz.division
+                linea.arrastrando = true
+            }
+            onPositionChanged: (m) => {
+                if (linea.arrastrando)
+                    raiz.moverDivision(inicioDivision + (linea.x + m.x - inicioGlobal))
+            }
+            onReleased: linea.arrastrando = false
+            onCanceled: linea.arrastrando = false
+            // Doble clic: mitad y mitad
+            onDoubleClicked: raiz.moverDivision(raiz.areaGrupo.x + raiz.areaGrupo.width / 2)
         }
     }
 
