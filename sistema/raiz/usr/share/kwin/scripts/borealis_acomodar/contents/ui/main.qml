@@ -282,17 +282,64 @@ Item {
     function deshacerGrupo() {
         if (grupoL || grupoR)
             aviso("grupo deshecho")
+        restaurarMinimo()
         grupoL = null
         grupoR = null
+    }
+
+    // Ancho mínimo del grupo: KWin corre la división sin mirar el mínimo de cada app (Spotify, por
+    // ejemplo, no se achica de cierto ancho y se salía de la pantalla). Mientras hay grupo, el acomodo
+    // de esa pantalla usa como mínimo el de la más exigente de las dos (al menos 320).
+    property var raizTiles: null
+    property var minimoOriginal: null
+    function raizDe(t) {
+        let r = t
+        while (r && r.parent)
+            r = r.parent
+        return r
+    }
+    function ajustarMinimo() {
+        if (!grupoL || !grupoR || !grupoL.tile)
+            return
+        const r = raizDe(grupoL.tile)
+        if (!r)
+            return
+        const pantalla = rect(Workspace.clientArea(Workspace.FullScreenArea, grupoL))
+        if (pantalla.width <= 0)
+            return
+        const minL = grupoL.minSize ? grupoL.minSize.width : 0
+        const minR = grupoR.minSize ? grupoR.minSize.width : 0
+        const ancho = Math.max(320, minL, minR) + margen * 1.5 + 2
+        const relativo = Math.min(0.49, ancho / pantalla.width)
+        const actual = r.minimumSize
+        if (raizTiles !== r) {
+            raizTiles = r
+            minimoOriginal = actual ? { width: actual.width, height: actual.height } : null
+        }
+        if (actual && Math.abs(actual.width - relativo) < 0.0005)
+            return
+        r.minimumSize = Qt.size(relativo, actual ? actual.height : 0)
+        // Volver a repartir con el nuevo mínimo (si ya estaba desfasada, se corrige)
+        grupoL.tile.resizeByPixels(-1, Qt.RightEdge)
+        grupoL.tile.resizeByPixels(1, Qt.RightEdge)
+        aviso("mínimo del grupo: " + Math.round(ancho) + " px")
+    }
+    function restaurarMinimo() {
+        if (raizTiles && minimoOriginal)
+            raizTiles.minimumSize = Qt.size(minimoOriginal.width, minimoOriginal.height)
+        raizTiles = null
+        minimoOriginal = null
     }
     function revisarGrupo() {
         // ¿Sigue el grupo?
         if (grupoL && grupoR) {
             if (ladoGeom(grupoL) !== "l" || ladoGeom(grupoR) !== "r"
-                    || grupoL.maximizeMode !== 0 || grupoR.maximizeMode !== 0)
+                    || grupoL.maximizeMode !== 0 || grupoR.maximizeMode !== 0) {
                 deshacerGrupo()
-            else
+            } else {
+                ajustarMinimo()
                 return
+            }
         }
         // ¿Hay uno nuevo? La de más arriba de cada lado, en el mismo Espacio y pantalla
         let l = null, r = null
@@ -311,6 +358,7 @@ Item {
             grupoL = l
             grupoR = r
             aviso("grupo: " + l.caption + " + " + r.caption)
+            ajustarMinimo()
         }
     }
     Timer { interval: 300; running: true; repeat: true; onTriggered: { try { raiz.revisarGrupo() } catch (e) { raiz.aviso("ERROR grupo: " + e) } } }
