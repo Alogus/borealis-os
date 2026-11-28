@@ -28,6 +28,8 @@ env:
 jobs:
   construir:
     runs-on: ubuntu-24.04
+    # Si un servidor de Fedora no responde, se corta a la hora (en vez de esperar 6 horas)
+    timeout-minutes: 75
     steps:
       - name: Hacer espacio en el disco
         run: |
