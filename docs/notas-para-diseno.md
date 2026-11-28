@@ -381,3 +381,4 @@ Opciones, de menor a mayor esfuerzo:
 - Arreglado: al prender y apagar salían líneas de texto y no la animación del logo (la imagen de la USB no traía las instrucciones de arranque "rhgb quiet"; ahora van dentro de la imagen).
 - ⚠️ **Brillo no se controla.** Por revisar el modo de GPU del portátil (si la NVIDIA maneja la pantalla, el controlador libre no controla el brillo). **Decisión pendiente:** incluir o no el controlador oficial de NVIDIA (pesa más y hay que firmarlo para el arranque seguro).
 - **Pedido de Andrés para diseño:** el **flujo de primer uso** (crear cuenta, Wi‑Fi, idioma, configuración inicial). Hoy la USB entra con un usuario de prueba. Encaja con Bienvenida v2 y el instalador.
+- ✅ **Miniaturas en vivo de la Barra: funcionan en hardware real** (pendiente desde el 2026-11-16 cerrado; en la máquina virtual no llegan por falta de tarjeta gráfica).
