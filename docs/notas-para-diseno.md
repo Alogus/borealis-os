@@ -404,3 +404,5 @@ Opciones, de menor a mayor esfuerzo:
 - Al pasar el ratón por una app agrupada: tarjeta **"<app> + <app>"** (las dos miniaturas lado a lado, etiqueta "Grupo") y **"Solo <app>"**. Clic en el grupo → vuelven las dos, cada una en su lado. Clic en "Solo" → vuelve solo esa (su compañera no sube); el grupo sigue disponible.
 - Los nombres son los de la app (como el prototipo), no el título de la ventana.
 - ⚠️ En la máquina virtual las miniaturas salen como icono (sin imagen en vivo).
+- ✅ **Prueba 2026-11-28 (3b):** tarjeta del grupo, clic en el grupo, la ventana sola y apps sin grupo: bien. **Entrega 3b de Ventanas cerrada.**
+  - **Decisión de Andrés:** la tarjeta de la ventana sola dice **solo el nombre de la app** (no "Solo <app>" como el prototipo). Aplicado; sale en el próximo parche.

@@ -405,7 +405,7 @@ PlasmoidItem {
                             required property var modelData
                             readonly property bool agrupada: !!raiz.miniGrupo && raiz.miniGrupo.esta.id === modelData.id
                             uuid: modelData.uuid
-                            titulo: agrupada ? "Solo " + (modelData.app || modelData.titulo) : modelData.titulo
+                            titulo: agrupada ? (modelData.app || modelData.titulo) : modelData.titulo
                             icono: modelData.icono
                             alFrente: modelData.alFrente
                             onElegida: {
