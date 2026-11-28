@@ -406,3 +406,11 @@ Opciones, de menor a mayor esfuerzo:
 - ⚠️ En la máquina virtual las miniaturas salen como icono (sin imagen en vivo).
 - ✅ **Prueba 2026-11-28 (3b):** tarjeta del grupo, clic en el grupo, la ventana sola y apps sin grupo: bien. **Entrega 3b de Ventanas cerrada.**
   - **Decisión de Andrés:** la tarjeta de la ventana sola dice **solo el nombre de la app** (no "Solo <app>" como el prototipo). Aplicado; sale en el próximo parche.
+
+## 2026-11-28 · Ventanas y escritorio, entrega 4 (iconos del escritorio)
+- **Papelera** (encendida) · **Este PC** · **Mi carpeta** (apagados) en una columna arriba a la derecha (20 px del borde, cada 104), en una capa propia sobre el fondo y debajo de las ventanas. Mientras no exista Ajustes: `borealis-escritorio papelera|este-pc|mi-carpeta si|no`.
+- Zona 92 radio 16; cuadro 56 Night 62 % con icono de línea 30 en el color de énfasis; nombre 13/600 con sombra. Ratón encima: blanco 14 % + aro. Clic: elegido con tinte del color de énfasis; clic en otro lugar lo quita; doble clic (o "Enter") abre.
+- **Papelera:** con cosas, el icono lleva sus dos líneas adentro; vacía, sin ellas (el prototipo solo tenía un icono: revisar con diseño).
+- ⚠️ Abren en **Dolphin** mientras no exista Archivos. **Este PC** abre la raíz del sistema ("/") por ahora: definir con diseño qué debe mostrar (discos y dispositivos).
+- ⚠️ El cuadro de vidrio va **sin desenfoque** por ahora (la capa no lo pide todavía).
+- Animaciones de abrir, minimizar y cerrar: las de la Barra (ya hechas), con las medidas de esta ficha.

@@ -9,6 +9,8 @@ for (var j = 0; j < escritorios.length; j++) {
     var aura = escritorios[j].addWidget("org.borealis.aura", 64, 28, 600, 60);
     if (j === 0)
         aura.globalShortcut = "Meta+N";
+    // Iconos del escritorio (columna a la derecha; la pieza no ocupa lugar propio)
+    escritorios[j].addWidget("org.borealis.escritorio", 0, 0, 1, 1);
 }
 
 // La Barra: abajo, flotante, 64 de alto, siempre visible

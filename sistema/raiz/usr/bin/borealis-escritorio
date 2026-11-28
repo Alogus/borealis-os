@@ -1,0 +1,21 @@
+#!/usr/bin/bash
+# Borealis OS · Iconos del escritorio (mientras no exista Ajustes › Escritorio y Barra › ICONOS DEL ESCRITORIO)
+#   borealis-escritorio papelera si|no
+#   borealis-escritorio este-pc si|no
+#   borealis-escritorio mi-carpeta si|no
+set -u
+uso="Uso: borealis-escritorio papelera|este-pc|mi-carpeta si|no"
+case "${1:-}" in
+    papelera) clave=papelera ;;
+    este-pc) clave=estePC ;;
+    mi-carpeta) clave=miCarpeta ;;
+    *) echo "$uso"; exit 1 ;;
+esac
+case "${2:-}" in
+    si) valor=true ;;
+    no) valor=false ;;
+    *) echo "$uso"; exit 1 ;;
+esac
+dbus-send --session --print-reply --dest=org.kde.plasmashell /PlasmaShell org.kde.PlasmaShell.evaluateScript \
+    string:"var d = desktops(); for (var i = 0; i < d.length; i++) { var w = d[i].widgets('org.borealis.escritorio'); for (var j = 0; j < w.length; j++) { w[j].currentConfigGroup = ['General']; w[j].writeConfig('$clave', $valor); w[j].reloadConfig(); } }" > /dev/null
+echo "Listo: $1 $2"
