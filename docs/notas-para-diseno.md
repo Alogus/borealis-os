@@ -375,3 +375,9 @@ Opciones, de menor a mayor esfuerzo:
 - **Desenfoque** detrás de la mitad punteada y de la vista previa (KWin desenfoca toda la ventana que lleva su marca).
   - ⚠️ El desenfoque es rectangular: en las esquinas de radio 16 puede verse un poco por fuera de la curva. Revisar en hardware real.
   - ⚠️ La vista previa ya no "crece desde la ventana": aparece en su lugar con un fundido de 160 ms (si creciera, el desenfoque iría por delante del recuadro).
+
+## 2026-11-28 · Primera prueba en hardware real (ROG Strix G16, desde la USB)
+- ✅ Arranca y corre **fluido**; se ajusta bien a la pantalla. Momentos de congelamiento: atribuibles a la USB.
+- Arreglado: al prender y apagar salían líneas de texto y no la animación del logo (la imagen de la USB no traía las instrucciones de arranque "rhgb quiet"; ahora van dentro de la imagen).
+- ⚠️ **Brillo no se controla.** Por revisar el modo de GPU del portátil (si la NVIDIA maneja la pantalla, el controlador libre no controla el brillo). **Decisión pendiente:** incluir o no el controlador oficial de NVIDIA (pesa más y hay que firmarlo para el arranque seguro).
+- **Pedido de Andrés para diseño:** el **flujo de primer uso** (crear cuenta, Wi‑Fi, idioma, configuración inicial). Hoy la USB entra con un usuario de prueba. Encaja con Bienvenida v2 y el instalador.
