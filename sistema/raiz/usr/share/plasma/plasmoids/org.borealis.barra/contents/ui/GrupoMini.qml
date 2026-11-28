@@ -35,13 +35,14 @@ Item {
     component Mitad: Rectangle {
         id: mitad
         property var ventana
+        property bool conImagen: true
         radius: 8
         color: "#171519"
         clip: true
         Loader {
             id: enVivo
             anchors.fill: parent
-            active: grupo.conImagen && !!mitad.ventana && mitad.ventana.uuid !== ""
+            active: mitad.conImagen && !!mitad.ventana && mitad.ventana.uuid !== ""
             readonly property bool lista: status === Loader.Ready && item.lista
             sourceComponent: Item {
                 readonly property bool lista: imagen.ready
@@ -80,8 +81,8 @@ Item {
         x: 8
         y: 8
         spacing: 4
-        Mitad { width: 90; height: 112; ventana: grupo.izquierda }
-        Mitad { width: 90; height: 112; ventana: grupo.derecha }
+        Mitad { width: 90; height: 112; ventana: grupo.izquierda; conImagen: grupo.conImagen }
+        Mitad { width: 90; height: 112; ventana: grupo.derecha; conImagen: grupo.conImagen }
     }
 
     Text {
