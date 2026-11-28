@@ -369,3 +369,9 @@ Opciones, de menor a mayor esfuerzo:
 ## 2026-11-27 · Imagen para USB (prueba en equipos reales)
 - Tarea manual "Imagen para USB": convierte la imagen de Borealis en un disco que se copia a una USB con balenaEtcher o Rufus. Borealis corre desde la USB sin tocar el disco del equipo.
 - Usuario de prueba **borealis** con contraseña **borealis** (cambiarla al primer arranque). No pasa por una pantalla de bienvenida: eso llega con Bienvenida v2 y el instalador.
+
+## 2026-11-27 · Ventanas, parche 2b (miniaturas grandes y desenfoque)
+- **Miniaturas grandes** en "¿Qué ventana va aquí?": 2 columnas que llenan la mitad (máx. 560 de ancho por tarjeta; con más ventanas se achican para caber). Icono 20, título 14 Bold, miniatura con proporción 5:3, tarjeta radio 16.
+- **Desenfoque** detrás de la mitad punteada y de la vista previa (KWin desenfoca toda la ventana que lleva su marca).
+  - ⚠️ El desenfoque es rectangular: en las esquinas de radio 16 puede verse un poco por fuera de la curva. Revisar en hardware real.
+  - ⚠️ La vista previa ya no "crece desde la ventana": aparece en su lugar con un fundido de 160 ms (si creciera, el desenfoque iría por delante del recuadro).

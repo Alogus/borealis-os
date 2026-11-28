@@ -107,7 +107,7 @@ Item {
         const orden = Workspace.stackingOrder
         for (let i = orden.length - 1; i >= 0; i--) {
             const c = orden[i]
-            if (c === w || !c.normalWindow || c.skipTaskbar || !c.caption || c.caption === ayuda.title || !mismoEspacio(c) || !mismaPantalla(c, w))
+            if (c === w || !c.normalWindow || c.skipTaskbar || !c.caption || c.caption === ayuda.title || c.caption === mitad.title || !mismoEspacio(c) || !mismaPantalla(c, w))
                 continue
             candidatas.push(c)
         }
@@ -124,11 +124,13 @@ Item {
             raiz.pantalla = raiz.area
         cuadricula.foco = 0
         ayuda.visible = true
+        Qt.callLater(() => { if (ayuda.visible) mitad.visible = true })
     }
 
     function cerrar(volver) {
         if (!ayuda.visible)
             return
+        mitad.visible = false
         ayuda.visible = false
         const w = raiz.ventana
         raiz.lista = []
@@ -211,7 +213,7 @@ Item {
     Connections {
         target: Workspace
         function onWindowAdded(w) {
-            if (w.caption === ayuda.title)
+            if (w.caption === ayuda.title || w.caption === mitad.title)
                 return
             raiz.vigilar(w)
         }
@@ -271,16 +273,29 @@ Item {
             onPressed: raiz.aviso("clic afuera recibido")
             onClicked: raiz.cerrar(true)
         }
+    }
+
+    // La mitad libre, en su propia ventana para que KWin la desenfoque por detrás
+    // (KWin desenfoca toda una ventana interna que lleva la marca "kwin_blur").
+    QW.Window {
+        id: mitad
+        property bool kwin_blur: true
+        transientParent: null
+        flags: Qt.BypassWindowManagerHint | Qt.FramelessWindowHint
+        color: "transparent"
+        visible: false
+        title: "Borealis: la otra mitad"
+        readonly property real ancho: raiz.area.width / 2
+        x: raiz.area.x + (raiz.lado === "l" ? ancho + raiz.margen / 2 : raiz.margen)
+        y: raiz.area.y + raiz.margen
+        width: ancho - raiz.margen * 1.5
+        height: raiz.area.height - 2 * raiz.margen
 
         Item {
             id: contenido
             focus: true
-            readonly property real mitad: raiz.area.width / 2
-            x: raiz.area.x - raiz.pantalla.x + (raiz.lado === "l" ? mitad + raiz.margen / 2 : raiz.margen)
-            y: raiz.area.y - raiz.pantalla.y + raiz.margen
-            width: mitad - raiz.margen * 1.5
-            height: raiz.area.height - 2 * raiz.margen
-            opacity: ayuda.visible ? 1 : 0
+            anchors.fill: parent
+            opacity: mitad.visible ? 1 : 0
             Behavior on opacity { NumberAnimation { duration: 150 } }
 
             Accessible.role: Accessible.Dialog
@@ -293,6 +308,12 @@ Item {
             Keys.onRightPressed: cuadricula.mover(1)
             Keys.onUpPressed: cuadricula.mover(-cuadricula.porFila)
             Keys.onDownPressed: cuadricula.mover(cuadricula.porFila)
+
+            // Clic dentro de la mitad pero fuera de las tarjetas: también deja el lado libre
+            MouseArea {
+                anchors.fill: parent
+                onClicked: raiz.cerrar(true)
+            }
 
             // Fondo: Night 55 %, borde punteado blanco 25 %, radio 16
             Rectangle {
@@ -318,9 +339,17 @@ Item {
                 }
             }
 
+            // Tarjetas grandes en 2 columnas (pedido de Andrés): tan anchas como quepan, máx. 560
+            readonly property int columnas: Math.min(2, Math.max(1, raiz.lista.length))
+            readonly property int filas: Math.max(1, Math.ceil(raiz.lista.length / 2))
+            readonly property real altoLibre: height - 48 - 30 - 20 - 32
+            readonly property real anchoTarjeta: Math.max(160, Math.min(560,
+                columnas === 1 ? width - 48 : (width - 48 - 16) / 2,
+                ((altoLibre - (filas - 1) * 16) / filas - 50) / 0.6))
+
             Column {
                 anchors.centerIn: parent
-                width: parent.width - 40
+                width: parent.width - 48
                 spacing: 16
 
                 Text {
@@ -335,7 +364,7 @@ Item {
                 Flow {
                     id: cuadricula
                     property int foco: 0
-                    readonly property int porFila: Math.max(1, Math.floor((width + spacing) / (190 + spacing)))
+                    readonly property int porFila: contenido.columnas
                     function mover(d) {
                         if (!raiz.lista.length)
                             return
@@ -345,10 +374,9 @@ Item {
                         if (raiz.lista[foco])
                             raiz.elegir(raiz.lista[foco])
                     }
-                    // Centrado: el ancho justo de las tarjetas que caben por fila
-                    width: Math.min(parent.width, Math.min(raiz.lista.length, Math.max(1, Math.floor((parent.width + 14) / 204))) * 204 - 14)
+                    width: contenido.columnas * contenido.anchoTarjeta + (contenido.columnas - 1) * spacing
                     anchors.horizontalCenter: parent.horizontalCenter
-                    spacing: 14
+                    spacing: 16
 
                     Repeater {
                         model: raiz.lista
@@ -357,37 +385,37 @@ Item {
                             required property var modelData
                             required property int index
                             readonly property bool encendida: area.containsMouse || cuadricula.foco === index
-                            width: 190
-                            height: 30 + 96 + 8
+                            width: contenido.anchoTarjeta
+                            height: 40 + Math.round(contenido.anchoTarjeta * 0.6) + 10
 
                             Accessible.role: Accessible.Button
                             Accessible.name: modelData.caption + (modelData.minimized ? ", minimizada" : "")
 
                             Rectangle {
                                 anchors.fill: parent
-                                radius: 14
+                                radius: 16
                                 color: "#1b181f"
                                 border.width: 1
                                 border.color: Qt.rgba(1, 1, 1, 0.16)
                             }
                             Row {
-                                x: 10
-                                width: parent.width - 20
-                                height: 30
-                                spacing: 8
+                                x: 12
+                                width: parent.width - 24
+                                height: 40
+                                spacing: 10
                                 Kirigami.Icon {
                                     anchors.verticalCenter: parent.verticalCenter
-                                    width: 16
-                                    height: 16
+                                    width: 20
+                                    height: 20
                                     source: tarjeta.modelData.icon
                                 }
                                 Text {
                                     anchors.verticalCenter: parent.verticalCenter
-                                    width: parent.width - 24 - (minimizada.visible ? minimizada.width + 8 : 0)
+                                    width: parent.width - 30 - (minimizada.visible ? minimizada.width + 10 : 0)
                                     text: tarjeta.modelData.caption
                                     elide: Text.ElideRight
                                     font.family: "Montserrat"
-                                    font.pixelSize: 12
+                                    font.pixelSize: 14
                                     font.weight: Font.Bold
                                     color: "white"
                                 }
@@ -397,17 +425,17 @@ Item {
                                     visible: tarjeta.modelData.minimized
                                     text: "· minimizada"
                                     font.family: "Montserrat"
-                                    font.pixelSize: 11
+                                    font.pixelSize: 12
                                     font.weight: Font.DemiBold
                                     color: Qt.rgba(1, 1, 1, 0.6)
                                 }
                             }
                             Rectangle {
-                                x: 8
-                                y: 30
-                                width: parent.width - 16
-                                height: 96
-                                radius: 8
+                                x: 10
+                                y: 40
+                                width: parent.width - 20
+                                height: parent.height - 50
+                                radius: 10
                                 color: Qt.rgba(1, 1, 1, 0.06)
                                 WindowThumbnail {
                                     anchors.fill: parent
@@ -417,7 +445,7 @@ Item {
                             }
                             Aro {
                                 visible: tarjeta.encendida
-                                radio: 14
+                                radio: 16
                             }
                             MouseArea {
                                 id: area
