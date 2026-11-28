@@ -110,7 +110,7 @@ Item {
         const id = String(w.internalId)
         const antes = raiz.ladosPrevios[id] || ""
         raiz.ladosPrevios[id] = l
-        if (linea.arrastrando || pasos.running || l === antes)
+        if (l === antes)
             return
         if (!l || raiz.ocupado || ayuda.visible || Workspace.activeWindow !== w)
             return
@@ -319,58 +319,33 @@ Item {
     readonly property real division: grupoL ? grupoL.x + grupoL.width + margen / 2 : 0
     readonly property var areaGrupo: grupoL ? areaDe(grupoL) : ({ x: 0, y: 0, width: 0, height: 0 })
     readonly property bool lineaVisible: !!grupoL && !!grupoR && !grupoL.minimized && !grupoR.minimized
-        && (Workspace.activeWindow === grupoL || Workspace.activeWindow === grupoR || linea.arrastrando)
+        && (Workspace.activeWindow === grupoL || Workspace.activeWindow === grupoR)
 
-    // Mover la división: la de la izquierda crece o se achica y la de la derecha se ajusta (cada una ≥ 320).
-    // Se lleva la cuenta de lo pedido (las ventanas tardan un poco en redimensionarse) y se pide a KWin
-    // a un ritmo parejo, sin acumular pedidos.
-    property real divisionPedida: 0
-    property real destino: 0
-    function moverDivision(d0) {
-        if (!grupoL || !grupoR || !grupoL.tile)
-            return
+    // La línea del medio: guía visual de 4 px del color de énfasis que se alarga al acercar el ratón
+    // al borde compartido. El arrastre lo hace KWin con el borde de las ventanas (puntero de
+    // redimensionar incluido): al estirar una ventana acomodada, la otra se ajusta sola.
+    // (KWin no muestra punteros propios sobre sus ventanas internas: por eso la línea no recibe el ratón.)
+    readonly property bool cercaDeLaLinea: {
+        if (!lineaVisible)
+            return false
+        const p = Workspace.cursorPos
         const a = areaGrupo
-        const minimo = a.x + margen + 320 + margen / 2
-        const maximo = a.x + a.width - margen - 320 - margen / 2
-        destino = Math.max(minimo, Math.min(maximo, d0))
-        if (!pasos.running)
-            pasos.start()
+        return Math.abs(p.x - division) <= 12 && p.y >= a.y && p.y <= a.y + a.height
     }
-    Timer {
-        id: pasos
-        interval: 40
-        repeat: true
-        onTriggered: {
-            const delta = raiz.destino - raiz.divisionPedida
-            if (Math.abs(delta) < 1 || !raiz.grupoL || !raiz.grupoL.tile) {
-                if (!linea.arrastrando)
-                    stop()
-                return
-            }
-            raiz.grupoL.tile.resizeByPixels(delta, Qt.RightEdge)
-            raiz.divisionPedida = raiz.destino
-        }
-    }
-
-    // La línea del medio: zona de 16 px; al pasar el ratón, una línea de 4 px del color de énfasis que se alarga
     QW.Window {
         id: linea
-        property bool arrastrando: false
         transientParent: null
-        flags: Qt.BypassWindowManagerHint | Qt.FramelessWindowHint
-        color: Qt.rgba(0, 0, 0, 0.01)
+        flags: Qt.BypassWindowManagerHint | Qt.FramelessWindowHint | Qt.WindowTransparentForInput
+        color: "transparent"
         title: "Borealis: línea del medio"
         visible: raiz.lineaVisible && !ayuda.visible
-        // Mientras se arrastra, la línea sigue al ratón (las ventanas la alcanzan)
-        x: Math.round((linea.arrastrando || pasos.running ? raiz.destino : raiz.division) - 8)
+        x: Math.round(raiz.division - 2)
         y: raiz.areaGrupo.y + raiz.margen
-        width: 16
+        width: 4
         height: Math.max(1, raiz.areaGrupo.height - 2 * raiz.margen)
 
         Rectangle {
-            id: trazo
-            readonly property bool encendida: zona.containsMouse || linea.arrastrando
-            x: 6
+            readonly property bool encendida: raiz.cercaDeLaLinea
             width: 4
             radius: 2
             color: "#b79cfe"
@@ -379,32 +354,6 @@ Item {
             height: parent.height - 2 * y
             Behavior on opacity { NumberAnimation { duration: 150 } }
             Behavior on y { NumberAnimation { duration: 200; easing.type: Easing.BezierSpline; easing.bezierCurve: [0.22, 1, 0.36, 1, 1, 1] } }
-        }
-        MouseArea {
-            id: zona
-            anchors.fill: parent
-            hoverEnabled: true
-            cursorShape: Qt.SizeHorCursor
-            property real inicioGlobal: 0
-            property real inicioDivision: 0
-            onPressed: (m) => {
-                inicioGlobal = linea.x + m.x
-                inicioDivision = raiz.division
-                raiz.divisionPedida = raiz.division
-                raiz.destino = raiz.division
-                linea.arrastrando = true
-            }
-            onPositionChanged: (m) => {
-                if (linea.arrastrando)
-                    raiz.moverDivision(inicioDivision + (linea.x + m.x - inicioGlobal))
-            }
-            onReleased: linea.arrastrando = false
-            onCanceled: linea.arrastrando = false
-            // Doble clic: mitad y mitad
-            onDoubleClicked: {
-                raiz.divisionPedida = raiz.division
-                raiz.moverDivision(raiz.areaGrupo.x + raiz.areaGrupo.width / 2)
-            }
         }
     }
 
