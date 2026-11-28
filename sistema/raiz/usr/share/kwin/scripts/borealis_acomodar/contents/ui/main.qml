@@ -370,30 +370,18 @@ Item {
         minimoOriginal = null
     }
     function revisarGrupo() {
-        // ¿Sigue el grupo? Mientras se arrastra el borde no se toca nada; al soltar se corrige
-        if (grupoL && grupoR && (grupoL.resize || grupoR.resize))
-            return
-        // (si tras 4 intentos seguidos no calza, se deja como está: nunca un bucle de correcciones)
-        if (grupoL && grupoR && correcciones < 4 && corregirGrupo()) {
-            correcciones++
-            return
-        }
-        correcciones = 0
-        if (grupoL && grupoR) {
-            if (ladoGeom(grupoL) !== "l" || ladoGeom(grupoR) !== "r"
-                    || grupoL.maximizeMode !== 0 || grupoR.maximizeMode !== 0) {
-                deshacerGrupo()
-            } else {
-                ajustarMinimo()
-                return
-            }
-        }
-        // ¿Hay uno nuevo? La de más arriba de cada lado, en el mismo Espacio y pantalla
-        let l = null, r = null
+        // Mientras se arrastra un borde no se toca nada; al soltar se revisa
         const orden = Workspace.stackingOrder
+        for (let i = 0; i < orden.length; i++) {
+            if (orden[i].resize && orden[i].normalWindow)
+                return
+        }
+        // El grupo que manda: la ventana de más arriba de cada lado (en el Espacio actual)
+        let l = null, r = null
         for (let i = orden.length - 1; i >= 0; i--) {
             const c = orden[i]
-            if (!c.normalWindow || c.skipTaskbar || c.minimized || !c.caption || !mismoEspacio(c))
+            if (!c.normalWindow || c.skipTaskbar || c.minimized || !c.caption || !mismoEspacio(c)
+                    || c.caption === ayuda.title || c.caption === mitad.title || c.caption === linea.title)
                 continue
             const lado = ladoGeom(c)
             if (lado === "l" && !l)
@@ -402,11 +390,34 @@ Item {
                 r = c
         }
         if (l && r && mismaPantalla(l, r)) {
-            grupoL = l
-            grupoR = r
-            aviso("grupo: " + l.caption + " + " + r.caption)
-            ajustarMinimo()
+            if (l !== grupoL || r !== grupoR) {
+                restaurarMinimo()
+                grupoL = l
+                grupoR = r
+                correcciones = 0
+                aviso("grupo: " + l.caption + " + " + r.caption)
+            }
+        } else if (grupoL && grupoR) {
+            // Falta un lado: si es porque una del grupo está minimizada, el grupo se conserva
+            const sigue = ladoGeom(grupoL) === "l" && ladoGeom(grupoR) === "r"
+                && grupoL.maximizeMode === 0 && grupoR.maximizeMode === 0
+                && (grupoL.minimized || grupoR.minimized)
+            if (!sigue)
+                deshacerGrupo()
+            return
+        } else {
+            return
         }
+        // Al soltar el borde: si se pasó del límite, se corrige (máx. 4 intentos seguidos)
+        // (si tras 4 intentos no calza, se deja así hasta que cambie el grupo: nunca un bucle)
+        if (correcciones < 4) {
+            if (corregirGrupo()) {
+                correcciones++
+                return
+            }
+            correcciones = 0
+        }
+        ajustarMinimo()
     }
     Timer { interval: 300; running: true; repeat: true; onTriggered: { try { raiz.revisarGrupo() } catch (e) { raiz.aviso("ERROR grupo: " + e) } } }
 
