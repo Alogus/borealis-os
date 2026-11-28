@@ -398,3 +398,9 @@ Opciones, de menor a mayor esfuerzo:
 - **Decisión de Andrés (2026-11-28):** en un grupo, cada ventana tiene un **ancho mínimo de 1/3 de la pantalla** (o el mínimo de la app, si es mayor). Mientras se arrastra el borde, KWin deja moverlo libre; **al soltar**, si se pasó del límite o una quedó encima de la otra, las dos vuelven al límite. El grupo ya no se rompe a mitad del arrastre. (Arreglo del caso Spotify: la otra ventana quedaba por delante.)
 - Arreglado (2026-11-28): al armar un grupo nuevo encima de otro, la pieza seguía con el grupo de abajo (sin línea Lily y con saltos al redimensionar). Ahora manda siempre el grupo de las ventanas de más arriba en cada lado; minimizar una del grupo lo conserva.
 - ✅ **Prueba 2026-11-28:** grupos nuevos encima de otros, línea Lily, límites al soltar y minimizar/volver: todo bien. **Entrega 3a de Ventanas cerrada.**
+
+## 2026-11-28 · Ventanas, entrega 3b (el grupo en la Barra)
+- La pieza de las ventanas le dice a la Barra qué dos ventanas forman el grupo (se actualiza al armarse, cambiar o deshacerse).
+- Al pasar el ratón por una app agrupada: tarjeta **"<app> + <app>"** (las dos miniaturas lado a lado, etiqueta "Grupo") y **"Solo <app>"**. Clic en el grupo → vuelven las dos, cada una en su lado. Clic en "Solo" → vuelve solo esa (su compañera no sube); el grupo sigue disponible.
+- Los nombres son los de la app (como el prototipo), no el título de la ventana.
+- ⚠️ En la máquina virtual las miniaturas salen como icono (sin imagen en vivo).

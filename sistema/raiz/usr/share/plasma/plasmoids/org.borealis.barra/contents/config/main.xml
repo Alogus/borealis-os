@@ -19,5 +19,7 @@
     <entry name="forma" type="String"><default>cuadrada</default></entry>
     <!-- Pedido de Todas las apps: "<hora> fijar|quitar applications:<id>" (borealis-barra pedir) -->
     <entry name="pedido" type="String"><default></default></entry>
+    <!-- Grupo de dos ventanas (lo escribe la pieza de las ventanas): "<id izquierda> <id derecha>" -->
+    <entry name="grupo" type="String"><default></default></entry>
   </group>
 </kcfg>

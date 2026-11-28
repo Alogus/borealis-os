@@ -217,16 +217,7 @@ PlasmoidItem {
         if (tareas.data(padre, TaskManager.AbstractTasksModel.IsWindow) !== true)
             return lista
         const hijos = tareas.data(padre, TaskManager.AbstractTasksModel.ChildCount) || 0
-        const una = (idx) => {
-            const ids = tareas.data(idx, TaskManager.AbstractTasksModel.WinIdList) || []
-            lista.push({
-                indice: idx,
-                titulo: tareas.data(idx, Qt.DisplayRole) || "",
-                uuid: ids.length > 0 ? String(ids[0]) : "",
-                alFrente: tareas.data(idx, TaskManager.AbstractTasksModel.IsActive) === true,
-                icono: tareas.data(idx, Qt.DecorationRole)
-            })
-        }
+        const una = (idx) => lista.push(datosDe(idx))
         if (hijos > 1) {
             for (let k = 0; k < hijos; k++)
                 una(tareas.makeModelIndex(fila, k))
@@ -234,6 +225,81 @@ PlasmoidItem {
             una(padre)
         }
         return lista
+    }
+
+    function datosDe(idx) {
+        const ids = tareas.data(idx, TaskManager.AbstractTasksModel.WinIdList) || []
+        return {
+            indice: idx,
+            titulo: tareas.data(idx, Qt.DisplayRole) || "",
+            app: tareas.data(idx, TaskManager.AbstractTasksModel.AppName) || "",
+            uuid: ids.length > 0 ? String(ids[0]) : "",
+            id: ids.length > 0 ? String(ids[0]).replace(/[{}]/g, "").toLowerCase() : "",
+            alFrente: tareas.data(idx, TaskManager.AbstractTasksModel.IsActive) === true,
+            icono: tareas.data(idx, Qt.DecorationRole)
+        }
+    }
+    // Una ventana abierta por su identificador (en cualquier app de la Barra)
+    function buscarVentana(id) {
+        for (let f = 0; f < tareas.count; f++) {
+            const padre = tareas.makeModelIndex(f)
+            if (tareas.data(padre, TaskManager.AbstractTasksModel.IsWindow) !== true)
+                continue
+            const hijos = tareas.data(padre, TaskManager.AbstractTasksModel.ChildCount) || 0
+            const indices = []
+            if (hijos > 1) {
+                for (let k = 0; k < hijos; k++)
+                    indices.push(tareas.makeModelIndex(f, k))
+            } else {
+                indices.push(padre)
+            }
+            for (const idx of indices) {
+                const d = datosDe(idx)
+                if (d.id === id)
+                    return d
+            }
+        }
+        return null
+    }
+
+    // --- Grupo de dos ventanas (ficha os-ventanas § 5): la pieza de las ventanas escribe en
+    // "grupo" qué dos ventanas lo forman. Al pasar el ratón por una de ellas, la tarjeta muestra
+    // "<app> + <app>" (el grupo) y "Solo <app>".
+    property var miniGrupo: null        // {izquierda, derecha, esta} o null
+    function grupoPara(lista) {
+        const partes = String(Plasmoid.configuration.grupo || "").split(" ").filter(x => x)
+        if (partes.length !== 2)
+            return null
+        for (const v of lista) {
+            const lado = partes.indexOf(v.id)
+            if (lado < 0)
+                continue
+            const otra = buscarVentana(partes[1 - lado])
+            if (!otra)
+                return null
+            return { izquierda: lado === 0 ? v : otra, derecha: lado === 0 ? otra : v, esta: v, otra: otra }
+        }
+        return null
+    }
+    // Clic en el grupo: primero la compañera y luego esta (las dos quedan arriba, cada una en su lado)
+    function elegirGrupo(g) {
+        tareas.requestActivate(g.otra.indice)
+        traerDespues.indice = g.esta.indice
+        traerDespues.restart()
+        cerrarMiniaturas()
+    }
+    // "Solo <app>": la pieza de las ventanas no sube a la compañera esta vez
+    function elegirSola(v) {
+        ejecutar.connectSource("dbus-send --session --type=method_call --dest=org.kde.kglobalaccel /component/kwin org.kde.kglobalaccel.Component.invokeShortcut 'string:Borealis acomodar: solo una'")
+        traerDespues.indice = v.indice
+        traerDespues.restart()
+        cerrarMiniaturas()
+    }
+    Timer {
+        id: traerDespues
+        property var indice
+        interval: 150
+        onTriggered: tareas.requestActivate(indice)
     }
 
     function pedirMiniaturas(pieza, fila, yaMismo) {
@@ -251,7 +317,9 @@ PlasmoidItem {
     function abrirMiniaturas() {
         if (!miniDe || miniFila < 0)
             return
-        miniVentanas = ventanasDe(miniFila)
+        const lista = ventanasDe(miniFila)
+        miniGrupo = grupoPara(lista)
+        miniVentanas = lista
         miniaturas.visible = miniVentanas.length > 0
     }
     // Se van 300 ms después de que el ratón sale (si entra a la miniatura, se quedan)
@@ -267,6 +335,7 @@ PlasmoidItem {
         finMini.stop()
         miniaturas.visible = false
         miniVentanas = []
+        miniGrupo = null
     }
     Timer { id: esperaMini; interval: 500; onTriggered: raiz.abrirMiniaturas() }
     Timer {
@@ -324,15 +393,26 @@ PlasmoidItem {
                     x: 10
                     y: 10
                     spacing: 10
+                    GrupoMini {
+                        visible: !!raiz.miniGrupo
+                        izquierda: raiz.miniGrupo ? raiz.miniGrupo.izquierda : null
+                        derecha: raiz.miniGrupo ? raiz.miniGrupo.derecha : null
+                        onElegido: raiz.elegirGrupo(raiz.miniGrupo)
+                    }
                     Repeater {
                         model: raiz.miniVentanas
                         delegate: VentanaMini {
                             required property var modelData
+                            readonly property bool agrupada: !!raiz.miniGrupo && raiz.miniGrupo.esta.id === modelData.id
                             uuid: modelData.uuid
-                            titulo: modelData.titulo
+                            titulo: agrupada ? "Solo " + (modelData.app || modelData.titulo) : modelData.titulo
                             icono: modelData.icono
                             alFrente: modelData.alFrente
                             onElegida: {
+                                if (agrupada) {
+                                    raiz.elegirSola(modelData)
+                                    return
+                                }
                                 tareas.requestActivate(modelData.indice)
                                 raiz.cerrarMiniaturas()
                             }

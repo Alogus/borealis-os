@@ -244,7 +244,7 @@ Item {
         // Respaldo del clic afuera: si otra ventana (o el escritorio) pasa a ser la activa, la ayuda se cierra
         function onWindowActivated(w) {
             // Grupo: al hacer clic en una, la otra sube con ella
-            if (w && raiz.grupoL && raiz.grupoR && (w === raiz.grupoL || w === raiz.grupoR)) {
+            if (w && !raiz.soloUna && raiz.grupoL && raiz.grupoR && (w === raiz.grupoL || w === raiz.grupoR)) {
                 const otra = w === raiz.grupoL ? raiz.grupoR : raiz.grupoL
                 if (!otra.minimized) {
                     Workspace.raiseWindow(otra)
@@ -419,7 +419,42 @@ Item {
         }
         ajustarMinimo()
     }
-    Timer { interval: 300; running: true; repeat: true; onTriggered: { try { raiz.revisarGrupo() } catch (e) { raiz.aviso("ERROR grupo: " + e) } } }
+    Timer {
+        interval: 300; running: true; repeat: true
+        onTriggered: {
+            try { raiz.revisarGrupo() } catch (e) { raiz.aviso("ERROR grupo: " + e) }
+            try { raiz.publicarGrupo() } catch (e) { raiz.aviso("ERROR al avisar a la Barra: " + e) }
+        }
+    }
+
+    // La Barra muestra el grupo al pasar el ratón por una ventana agrupada (ficha § 5): se le dice
+    // qué dos ventanas lo forman (sus identificadores) en su configuración, a través de Plasma.
+    property string grupoPublicado: "-"
+    function limpio(id) { return String(id).replace(/[{}]/g, "").toLowerCase() }
+    function publicarGrupo() {
+        const v = grupoL && grupoR ? limpio(grupoL.internalId) + " " + limpio(grupoR.internalId) : ""
+        if (v === grupoPublicado)
+            return
+        grupoPublicado = v
+        avisarBarra.arguments = ["var p = panels(); for (var i = 0; i < p.length; i++) { var w = p[i].widgets('org.borealis.barra'); for (var j = 0; j < w.length; j++) { w[j].currentConfigGroup = ['General']; w[j].writeConfig('grupo', '" + v + "'); w[j].reloadConfig(); } }"]
+        avisarBarra.call()
+    }
+    DBusCall {
+        id: avisarBarra
+        service: "org.kde.plasmashell"
+        path: "/PlasmaShell"
+        dbusInterface: "org.kde.PlasmaShell"
+        method: "evaluateScript"
+    }
+    // "Solo <app>" en la Barra: la próxima ventana del grupo que se active sube sola
+    property bool soloUna: false
+    ShortcutHandler {
+        name: "Borealis acomodar: solo una"
+        text: "Grupos: traer una ventana sin su compañera"
+        sequence: ""
+        onActivated: { raiz.soloUna = true; finSolo.restart() }
+    }
+    Timer { id: finSolo; interval: 1500; onTriggered: raiz.soloUna = false }
 
     // Dónde está la división entre las dos (en píxeles de la pantalla)
     readonly property real division: grupoL ? grupoL.x + grupoL.width + margen / 2 : 0
