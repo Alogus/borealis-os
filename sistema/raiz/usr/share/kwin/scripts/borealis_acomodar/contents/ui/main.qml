@@ -277,6 +277,7 @@ Item {
     // Dos ventanas acomodadas lado a lado forman un grupo. Se deshace si una se arrastra,
     // se maximiza o se cierra (deja de estar en su lado).
     property var ladosPrevios: ({})
+    property int correcciones: 0
     property var grupoL: null
     property var grupoR: null
     function deshacerGrupo() {
@@ -309,7 +310,8 @@ Item {
             return
         const minL = grupoL.minSize ? grupoL.minSize.width : 0
         const minR = grupoR.minSize ? grupoR.minSize.width : 0
-        const ancho = Math.max(320, minL, minR) + margen * 1.5 + 2
+        const area = areaDe(grupoL)
+        const ancho = Math.max(320, area.width / 3, minL, minR) + margen * 1.5 + 2
         const relativo = Math.min(0.49, ancho / pantalla.width)
         const actual = r.minimumSize
         if (raizTiles !== r) {
@@ -324,6 +326,43 @@ Item {
         grupoL.tile.resizeByPixels(1, Qt.RightEdge)
         aviso("mínimo del grupo: " + Math.round(ancho) + " px")
     }
+    // Ancho mínimo de cada ventana del grupo (decisión de Andrés): 1/3 de la pantalla, o el mínimo
+    // de la app si es mayor. Al soltar el borde, si se pasó del límite o una quedó encima de la otra,
+    // las dos vuelven al límite. Devuelve true si corrigió (se revisa de nuevo en la próxima vuelta).
+    function corregirGrupo() {
+        if (!grupoL.tile)
+            return false
+        const a = areaDe(grupoL)
+        const pantalla = rect(Workspace.clientArea(Workspace.FullScreenArea, grupoL))
+        if (a.width <= 0 || pantalla.width <= 0)
+            return false
+        const minL = Math.max(a.width / 3, grupoL.minSize ? grupoL.minSize.width : 0)
+        const minR = Math.max(a.width / 3, grupoR.minSize ? grupoR.minSize.width : 0)
+        const desde = a.x + margen + minL + margen / 2
+        const hasta = a.x + a.width - margen - minR - margen / 2
+        // Dónde está la división según KWin (el acomodo) y según las ventanas
+        const rg = rect(grupoL.tile.relativeGeometry)
+        const divisionTile = pantalla.x + (rg.x + rg.width) * pantalla.width
+        const divisionVentanas = grupoL.x + grupoL.width + margen / 2
+        const encima = grupoL.x + grupoL.width + margen > grupoR.x + 2
+        const afuera = grupoR.x + grupoR.width > a.x + a.width - margen + 2
+        let destino = Math.max(desde, Math.min(hasta, divisionVentanas))
+        if (afuera)
+            destino = Math.min(destino, a.x + a.width - margen - grupoR.width - margen / 2)
+        destino = Math.max(desde, Math.min(hasta, destino))
+        const fuera = Math.abs(destino - divisionTile) > 2 || Math.abs(destino - divisionVentanas) > 2
+        if (!fuera && !encima && !afuera)
+            return false
+        const delta = destino - divisionTile
+        if (Math.abs(delta) >= 1)
+            grupoL.tile.resizeByPixels(delta, Qt.RightEdge)
+        // Que las dos ventanas vuelvan a calzar en su lado
+        grupoL.tile.resizeByPixels(-1, Qt.RightEdge)
+        grupoL.tile.resizeByPixels(1, Qt.RightEdge)
+        aviso("grupo corregido: división en " + Math.round(destino))
+        return true
+    }
+
     function restaurarMinimo() {
         if (raizTiles && minimoOriginal)
             raizTiles.minimumSize = Qt.size(minimoOriginal.width, minimoOriginal.height)
@@ -331,7 +370,15 @@ Item {
         minimoOriginal = null
     }
     function revisarGrupo() {
-        // ¿Sigue el grupo?
+        // ¿Sigue el grupo? Mientras se arrastra el borde no se toca nada; al soltar se corrige
+        if (grupoL && grupoR && (grupoL.resize || grupoR.resize))
+            return
+        // (si tras 4 intentos seguidos no calza, se deja como está: nunca un bucle de correcciones)
+        if (grupoL && grupoR && correcciones < 4 && corregirGrupo()) {
+            correcciones++
+            return
+        }
+        correcciones = 0
         if (grupoL && grupoR) {
             if (ladoGeom(grupoL) !== "l" || ladoGeom(grupoR) !== "r"
                     || grupoL.maximizeMode !== 0 || grupoR.maximizeMode !== 0) {
