@@ -417,3 +417,16 @@ Opciones, de menor a mayor esfuerzo:
 - **Prueba 2026-11-28 (4):** la pieza no se agregó sola en el equipo ya instalado (arreglado: se busca el escritorio como al instalar). Agregada a mano: la Papelera se ve bien. Arreglado: el aro del ratón encima salía cortado abajo.
 - Arreglado: la elección (tinte Lily) no se quitaba al hacer clic en otro lugar. Ahora se quita con un clic en el escritorio vacío o al pasar a otra ventana o app.
 - ✅ **Prueba 2026-11-28 (4):** aro completo, quitar la elección con clic en el escritorio o en una ventana, una sola Papelera: bien. **Entrega 4 de Ventanas cerrada.** Pendiente para el próximo parche: un clic en la Barra también quita la elección (hecho, sale con el próximo parche).
+
+## 2026-11-29 · Ajustes v2, entrega 1 (estructura, patrones, Conexiones, Pantalla y sonido)
+- **App propia** (no la de KDE) a pantalla completa con **Enfoque**: el fondo desenfocado (14), a 1.04 y con el velo Night 74 % (380 ms). Va por encima de la Barra y de Aura (las tapa mientras está abierta).
+- Título "Ajustes" (Gloock 44) + tu avatar y nombre (pastilla 44). Columna de 12 tarjetas (36, radio 14, 12 entre ellas; la elegida con icono y título en su color + aro). Panel 736 × 664 radio 28 con "Esc · Cerrar". Cambio de panel con fundido; subpanel que crece (320 ms) con "Volver" y "Esc · Volver".
+- Patrones: secciones, filas píldora con aro (igual con ratón y teclado), interruptor 52 × 30, selector con el check reservado, lista desplegable (check + "Recomendada"), deslizador (con teclado de a 5), botones.
+- **Conexiones:** Wi‑Fi (interruptor, red conectada en tarjeta Lily "✓ Conectada · Señal …", guardadas "se conecta sola", abiertas en Melon), subpanel **"Conectarse a <red>"** con contraseña; Bluetooth (interruptor, conectados con batería, emparejados, **Agregar un dispositivo** que busca y empareja); Red: Cable y VPN.
+  - ⚠️ Cable y VPN abren las herramientas avanzadas (sus subpaneles no están en el prototipo).
+- **Pantalla y sonido:** Brillo, Resolución (con "Recomendada"), Escala (100–200 %), **Luz cálida** (subpanel: ahora, sola al atardecer de 19:00 a 6:00 sin ubicación, intensidad), Varias pantallas (solo con 2 o más), Volumen, Salida, Entrada.
+  - ⚠️ **Varias pantallas:** sin arrastrar las pantallas todavía (solo Extender · Duplicar · Solo la principal y Pantalla principal). Revisar en hardware real con 2 pantallas.
+  - ⚠️ Al cambiar la resolución no hay "¿Mantener este cambio?" con cuenta atrás (Plasma lo tiene). Proponer a diseño.
+- Se abre desde el **engrane del Centro rápido**, desde **"Más ajustes"** de Wi‑Fi/Bluetooth y desde **Todas las apps** ("Ajustes"). ⚠️ Clic derecho en el escritorio › Ajustes y la búsqueda de filas: más adelante.
+- Las demás tarjetas muestran "Esta sección llega en una próxima versión…" + "Abrir herramientas avanzadas" hasta su entrega.
+- ⚠️ Icono de Ajustes en Todas las apps: el de sistema de Plasma por ahora (no hay icono de sistema de Borealis todavía). ⚠️ "Preferencias del sistema" de Plasma sigue apareciendo en Todas las apps.

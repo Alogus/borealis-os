@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=Ajustes
+Comment=Conexiones, apariencia, pantalla, sonido y todo lo de tu PC
+Exec=borealis-ajustes
+Icon=preferences-system
+Categories=Settings;
+Keywords=ajustes;configuración;wifi;bluetooth;pantalla;sonido;brillo;
+StartupNotify=false

@@ -1,0 +1,13 @@
+# Borealis OS · Ajustes (ficha os-ajustes v2): el arranque de la app (la interfaz es QML)
+cmake_minimum_required(VERSION 3.20)
+project(borealis-ajustes CXX)
+
+set(CMAKE_CXX_STANDARD 20)
+set(CMAKE_CXX_STANDARD_REQUIRED ON)
+set(CMAKE_AUTOMOC ON)
+
+find_package(Qt6 REQUIRED COMPONENTS Core Gui Qml Network)
+find_package(KF6Config REQUIRED)
+
+add_executable(borealis-ajustes main.cpp)
+target_link_libraries(borealis-ajustes PRIVATE Qt6::Core Qt6::Gui Qt6::Qml Qt6::Network KF6::ConfigCore)

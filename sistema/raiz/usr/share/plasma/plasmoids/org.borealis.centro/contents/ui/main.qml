@@ -178,9 +178,10 @@ PlasmoidItem {
             listo()
         })
     }
+    // "Más ajustes" de Wi‑Fi y Bluetooth: Ajustes de Borealis › Conexiones
     function masAjustes(tipo) {
         cerrar()
-        correr("kstart systemsettings " + (tipo === "wifi" ? "kcm_networkmanagement" : "kcm_bluetooth"))
+        correr("borealis-ajustes conexiones")
     }
 
     // --- Apps en segundo plano (los iconos que ponen algunas apps de chat, música…) ------------
@@ -445,10 +446,10 @@ PlasmoidItem {
              + (si ? " && kwriteconfig6 --file kwinrc --group NightColor --key Mode Constant" : "")
              + " && gdbus call --session --dest org.kde.KWin --object-path /KWin --method org.kde.KWin.reconfigure")
     }
-    // Mientras Ajustes no exista, responde Plasma
+    // El engrane: Ajustes de Borealis
     function abrirAjustes() {
         cerrar()
-        correr("kstart systemsettings")
+        correr("borealis-ajustes")
     }
 
     // --- Brillo (servicio de energía de Plasma) ----------------------------------------------

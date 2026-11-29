@@ -1,0 +1,166 @@
+/*
+ * Borealis OS · Ajustes (ficha os-ajustes v2). Arranque de la app.
+ * - Una sola Ajustes a la vez: si ya está abierta, se le pasa el panel pedido y se va al frente.
+ * - "sistema" para el QML: correr programas, leer su salida sin trabar la pantalla, leer y escribir
+ *   ajustes (archivos de configuración de Plasma y de Borealis), tu nombre y tu avatar.
+ * La interfaz vive en /usr/share/borealis/ajustes/main.qml.
+ * Uso: borealis-ajustes [panel]   (conexiones, pantalla-y-sonido, …)
+ */
+#include <KConfig>
+#include <KConfigGroup>
+
+#include <QDir>
+#include <QFile>
+#include <QGuiApplication>
+#include <QLocalServer>
+#include <QLocalSocket>
+#include <QProcess>
+#include <QQmlApplicationEngine>
+#include <QQmlContext>
+#include <QStandardPaths>
+#include <QUrl>
+
+#include <pwd.h>
+#include <unistd.h>
+
+class Sistema : public QObject
+{
+    Q_OBJECT
+    Q_PROPERTY(QString usuario READ usuario CONSTANT)
+    Q_PROPERTY(QString nombre READ nombre CONSTANT)
+    Q_PROPERTY(QString avatar READ avatar CONSTANT)
+    Q_PROPERTY(QString casa READ casa CONSTANT)
+    Q_PROPERTY(QString panelInicial READ panelInicial CONSTANT)
+
+public:
+    explicit Sistema(const QString &panel, QObject *padre = nullptr)
+        : QObject(padre)
+        , m_panel(panel)
+    {
+    }
+
+    QString usuario() const
+    {
+        const passwd *pw = getpwuid(getuid());
+        return pw ? QString::fromLocal8Bit(pw->pw_name) : QString();
+    }
+    // El nombre que la persona puso (o el de usuario si no hay)
+    QString nombre() const
+    {
+        const passwd *pw = getpwuid(getuid());
+        if (pw && pw->pw_gecos) {
+            const QString g = QString::fromLocal8Bit(pw->pw_gecos).section(QLatin1Char(','), 0, 0).trimmed();
+            if (!g.isEmpty())
+                return g;
+        }
+        return usuario();
+    }
+    QString avatar() const
+    {
+        const QStringList candidatos = {QStringLiteral("/var/lib/AccountsService/icons/") + usuario(),
+                                        casa() + QStringLiteral("/.face.icon"),
+                                        casa() + QStringLiteral("/.face")};
+        for (const QString &c : candidatos) {
+            if (QFile::exists(c))
+                return QUrl::fromLocalFile(c).toString();
+        }
+        return QString();
+    }
+    QString casa() const
+    {
+        return QDir::homePath();
+    }
+    QString panelInicial() const
+    {
+        return m_panel;
+    }
+
+    // Correr un programa sin esperar
+    Q_INVOKABLE void ejecutar(const QString &programa, const QStringList &argumentos)
+    {
+        QProcess::startDetached(programa, argumentos);
+    }
+    // Correr un programa y devolver lo que escribe (por la señal "respuesta", sin trabar la pantalla)
+    Q_INVOKABLE void preguntar(const QString &id, const QString &programa, const QStringList &argumentos)
+    {
+        auto *p = new QProcess(this);
+        connect(p, &QProcess::finished, this, [this, p, id] {
+            Q_EMIT respuesta(id, QString::fromUtf8(p->readAllStandardOutput()));
+            p->deleteLater();
+        });
+        connect(p, &QProcess::errorOccurred, this, [this, p, id](QProcess::ProcessError) {
+            Q_EMIT respuesta(id, QString());
+            p->deleteLater();
+        });
+        p->start(programa, argumentos);
+    }
+    // Ajustes en archivos de configuración (kwinrc, borealis-ventanasrc, …)
+    Q_INVOKABLE QString leer(const QString &archivo, const QString &grupo, const QString &clave, const QString &porDefecto = QString()) const
+    {
+        KConfig c(archivo);
+        return c.group(grupo).readEntry(clave, porDefecto);
+    }
+    Q_INVOKABLE void escribir(const QString &archivo, const QString &grupo, const QString &clave, const QString &valor)
+    {
+        KConfig c(archivo);
+        c.group(grupo).writeEntry(clave, valor);
+        c.sync();
+    }
+
+    void pedir(const QString &panel)
+    {
+        Q_EMIT pedido(panel);
+    }
+
+Q_SIGNALS:
+    void respuesta(const QString &id, const QString &texto);
+    void pedido(const QString &panel);
+
+private:
+    QString m_panel;
+};
+
+int main(int argc, char *argv[])
+{
+    QGuiApplication app(argc, argv);
+    app.setApplicationName(QStringLiteral("borealis-ajustes"));
+    app.setApplicationDisplayName(QStringLiteral("Ajustes"));
+    app.setDesktopFileName(QStringLiteral("org.borealis.ajustes"));
+
+    const QStringList args = app.arguments();
+    const QString panel = args.size() > 1 ? args.at(1) : QString();
+
+    // Una sola Ajustes: si ya está abierta, se le pasa el panel y esta se va
+    const QString nombreServidor = QStringLiteral("borealis-ajustes-") + QString::number(getuid());
+    {
+        QLocalSocket otra;
+        otra.connectToServer(nombreServidor);
+        if (otra.waitForConnected(300)) {
+            otra.write((panel.isEmpty() ? QStringLiteral("-") : panel).toUtf8());
+            otra.waitForBytesWritten(300);
+            return 0;
+        }
+    }
+    QLocalServer::removeServer(nombreServidor);
+    QLocalServer servidor;
+    servidor.listen(nombreServidor);
+
+    Sistema sistema(panel);
+    QObject::connect(&servidor, &QLocalServer::newConnection, &sistema, [&servidor, &sistema] {
+        QLocalSocket *s = servidor.nextPendingConnection();
+        QObject::connect(s, &QLocalSocket::readyRead, &sistema, [s, &sistema] {
+            const QString p = QString::fromUtf8(s->readAll()).trimmed();
+            sistema.pedir(p == QStringLiteral("-") ? QString() : p);
+            s->deleteLater();
+        });
+    });
+
+    QQmlApplicationEngine motor;
+    motor.rootContext()->setContextProperty(QStringLiteral("sistema"), &sistema);
+    motor.load(QUrl::fromLocalFile(QStringLiteral("/usr/share/borealis/ajustes/main.qml")));
+    if (motor.rootObjects().isEmpty())
+        return 1;
+    return app.exec();
+}
+
+#include "main.moc"
