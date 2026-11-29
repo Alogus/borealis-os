@@ -1,13 +1,16 @@
 /*
  * Borealis OS · Ajustes v2.1 (ficha os-ajustes v2.1; el prototipo manda).
  * 🆕 v2.1: Ajustes es una ventana más de Borealis (se mueve, se acomoda, se maximiza, se minimiza a la
- * Barra). El marco no le pone barra de título: la cabecera propia (alto 64) hace de barra de título,
- * con "Ajustes" (Gloock 34), tu avatar y nombre, el espacio para arrastrar y la píldora de controles.
+ * Barra). El marco no le pone barra de título: Ajustes dibuja una igual (44; Compacto 36) con el icono,
+ * "Ajustes" en Montserrat 13/600, "Busca un ajuste" al centro y la píldora de controles. Mi perfil es la
+ * primera tarjeta; columna 300 + 32 + panel hasta 880 en un bloque centrado (revisión del 2026-11-29).
  * Fondo al 92 % con desenfoque detrás. Columna de 12 tarjetas (se desplaza si no cabe) y panel.
  * Tamaño al abrir: 90 % del ancho libre; mínimo 960 × 560 (si no cabe, abre maximizada); recuerda su tamaño.
  */
 import QtQuick
 import "iconos.js" as Iconos
+import "indice.js" as Indice
+import org.kde.kirigami as Kirigami
 
 Window {
     id: ventana
@@ -77,6 +80,19 @@ Window {
         property var filaActual: null                 // la fila con el foco del teclado en el panel
 
         readonly property var tarjetaActual: tarjetas.find(t => t.id === seccion) || null
+        readonly property string subtituloPanel: seccion === "perfil" ? "Tu nombre, tu avatar y cómo entras" : (tarjetaActual ? tarjetaActual.sub : "")
+        property bool porTeclado: false               // el último gesto fue del teclado (el aro de la columna)
+        property var filaDestello: null               // fila a la que se llegó desde la búsqueda (brillo del aro)
+
+        // Barra de título de 44 (Compacto 36), igual que el marco de las ventanas
+        readonly property bool compacto: sistema.leer("borealis-ventanasrc", "Marco", "compacto", "false") === "true"
+        readonly property int altoBarra: compacto ? 36 : 44
+        // Distribución según el espacio (ficha § 3): columna 300 + 32 + panel hasta 880, en bloque centrado
+        readonly property bool ancha: width >= 1400
+        readonly property int margen: ancha ? 32 : 24
+        readonly property int arriba: altoBarra + (ancha ? 32 : 16)
+        readonly property int anchoPanel: Math.max(320, Math.min(880, width - 2 * margen - 300 - 32))
+        readonly property int xBloque: Math.max(margen, Math.round((width - (300 + 32 + anchoPanel)) / 2))
 
         Component.onCompleted: {
             if (sistema.panelInicial)
@@ -180,6 +196,29 @@ Window {
             i = i < 0 ? 0 : Math.max(0, Math.min(l.length - 1, i + paso))
             enfocarFila(l[i])
         }
+        // Resultado de la búsqueda: abre la tarjeta, lleva la fila a la vista, le da el foco y un brillo
+        function irAResultado(r) {
+            busqueda.cerrar(true)
+            region = "panel"
+            seleccionar(r.seccion)
+            if (!r.fila)
+                return
+            buscarFila.titulo = r.fila
+            buscarFila.restart()
+        }
+        Timer {
+            id: buscarFila
+            property string titulo: ""
+            interval: 260
+            onTriggered: {
+                const f = ajustes.filasDelPanel().find(x => x.titulo === titulo)
+                if (!f)
+                    return
+                ajustes.enfocarFila(f)
+                ajustes.filaDestello = null
+                ajustes.filaDestello = f
+            }
+        }
         function entrarAlPanel() {
             const l = filasDelPanel()
             if (l.length)
@@ -211,6 +250,12 @@ Window {
 
         // --- Teclado (ficha § 7). 🆕 "Esc" en la columna ya no cierra (es una ventana) -------------
         Keys.onPressed: (e) => {
+            porTeclado = true
+            if (e.key === Qt.Key_F && (e.modifiers & Qt.ControlModifier)) {
+                busqueda.enfocar("")
+                e.accepted = true
+                return
+            }
             if (menu.visible) {
                 if (e.key === Qt.Key_Escape) cerrarMenu()
                 else if (e.key === Qt.Key_Down) menuFoco = Math.min(menuOpciones.length - 1, menuFoco + 1)
@@ -225,6 +270,7 @@ Window {
                 if (e.key === Qt.Key_Down) seleccionar(ids[Math.min(ids.length - 1, i + 1)])
                 else if (e.key === Qt.Key_Up) seleccionar(ids[Math.max(0, i - 1)])
                 else if (e.key === Qt.Key_Right || e.key === Qt.Key_Return || e.key === Qt.Key_Enter) entrarAlPanel()
+                else if (e.text && e.text.trim() !== "" && !(e.modifiers & (Qt.ControlModifier | Qt.AltModifier))) busqueda.enfocar(e.text)
                 else return
                 e.accepted = true
                 return
@@ -249,20 +295,23 @@ Window {
             e.accepted = true
         }
 
-        // --- La ventana: fondo al 92 % (el desenfoque detrás lo pone KWin) -----------------------
+        // --- La ventana: fondo al 92 % con desenfoque detrás (lo pone KWin); maximizada, 97 % -----
         Rectangle {
             anchors.fill: parent
-            color: Qt.rgba(23 / 255, 21 / 255, 25 / 255, 0.92)
+            color: Qt.rgba(23 / 255, 21 / 255, 25 / 255, ventana.visibility === Window.Maximized ? 0.97 : 0.92)
         }
-        // Clic fuera de todo: cierra la lista desplegable
-        MouseArea { anchors.fill: parent; onClicked: ajustes.cerrarMenu() }
+        // El ratón vuelve a mandar: el aro de la columna sale solo con el teclado o el ratón encima
+        HoverHandler { onPointChanged: ajustes.porTeclado = false }
+        // Clic fuera de todo: cierra la lista desplegable y los resultados de búsqueda
+        MouseArea { anchors.fill: parent; onClicked: { ajustes.cerrarMenu(); busqueda.cerrar() } }
 
-        // --- Cabecera integrada (alto 64): es la barra de título --------------------------------
+        // --- Barra de título (44; Compacto 36), igual a la del marco de las ventanas ------------
+        // Icono de Ajustes (22) + "Ajustes" Montserrat 13/600 a 14 · búsqueda al centro · píldora a 10.
+        // El resto se arrastra para mover la ventana; doble clic maximiza o restaura.
         Item {
-            id: cabecera
+            id: barraTitulo
             width: parent.width
-            height: 64
-            // Espacio libre: se arrastra para mover la ventana; doble clic maximiza o restaura
+            height: ajustes.altoBarra
             DragHandler {
                 target: null
                 onActiveChanged: if (active) ventana.startSystemMove()
@@ -271,57 +320,36 @@ Window {
                 onDoubleTapped: ventana.visibility === Window.Maximized ? ventana.showNormal() : ventana.showMaximized()
             }
             Row {
-                x: 24
+                x: 14
                 anchors.verticalCenter: parent.verticalCenter
-                spacing: 20
+                spacing: 10
+                opacity: ventana.active ? 1 : 0.5
+                Kirigami.Icon {
+                    anchors.verticalCenter: parent.verticalCenter
+                    width: 22
+                    height: 22
+                    source: "preferences-system"
+                }
                 Text {
                     anchors.verticalCenter: parent.verticalCenter
                     text: "Ajustes"
-                    font.family: "Gloock"
-                    font.pixelSize: 34
+                    font.family: "Montserrat"
+                    font.pixelSize: 13
+                    font.weight: Font.DemiBold
                     color: "white"
                 }
-                // Tu avatar + nombre (pastilla 44) → Mi perfil
-                Rectangle {
-                    id: perfil
-                    readonly property bool elegido: ajustes.seccion === "perfil"
-                    anchors.verticalCenter: parent.verticalCenter
-                    width: filaPerfil.implicitWidth + 22
-                    height: 44
-                    radius: 22
-                    color: elegido || zonaPerfil.containsMouse ? "#26212b" : Qt.rgba(1, 1, 1, 0.07)
-                    Accessible.role: Accessible.Button
-                    Accessible.name: "Mi perfil, " + sistema.nombre
-                    Aro { visible: perfil.elegido && ajustes.region === "columna"; radio: 22 }
-                    Row {
-                        id: filaPerfil
-                        x: 6
-                        anchors.verticalCenter: parent.verticalCenter
-                        spacing: 10
-                        Avatar { lado: 32; anchors.verticalCenter: parent.verticalCenter }
-                        Text {
-                            anchors.verticalCenter: parent.verticalCenter
-                            text: sistema.nombre
-                            font.family: "Montserrat"
-                            font.pixelSize: 15
-                            font.weight: perfil.elegido ? Font.Bold : Font.DemiBold
-                            color: perfil.elegido ? ajustes.melon : "white"
-                        }
-                    }
-                    MouseArea {
-                        id: zonaPerfil
-                        anchors.fill: parent
-                        hoverEnabled: true
-                        cursorShape: Qt.PointingHandCursor
-                        onClicked: { ajustes.region = "columna"; ajustes.seleccionar("perfil") }
-                    }
-                }
+            }
+            Busqueda {
+                id: busqueda
+                anchors.centerIn: parent
+                width: Math.max(240, Math.min(420, ventana.width * 0.3))
+                opacity: ventana.active ? 1 : 0.5
             }
             ControlesVentana {
                 id: controles
                 ventana: ventana
                 anchors.right: parent.right
-                anchors.rightMargin: 12
+                anchors.rightMargin: 10
                 anchors.verticalCenter: parent.verticalCenter
                 onEtiqueta: (texto, desde) => {
                     etiquetaControl.texto = texto
@@ -334,42 +362,88 @@ Window {
             }
         }
 
-        // --- Columna (x 24, y 72, ancho 340, con 8 de aire adentro); se desplaza si no cabe -------
+        // --- Columna (300, con 8 de aire adentro): Mi perfil arriba y las 12 tarjetas ------------
+        // Lo elegido: su color al 16 % y texto en su color, sin aro. El aro: ratón encima o teclado.
         Flickable {
             id: columna
-            x: 24 - 8
-            y: 72 - 8
-            width: 340 + 16
-            height: parent.height - y - 8
+            x: ajustes.xBloque - 8
+            y: ajustes.arriba - 8
+            width: 300 + 16
+            height: parent.height - y - ajustes.margen + 8
             contentHeight: listaTarjetas.height + 16
             clip: true
             boundsBehavior: Flickable.StopAtBounds
-            // Desplazamiento suave cuando el teclado lleva el foco fuera de la vista
             NumberAnimation { id: suave; target: columna; property: "contentY"; duration: 220; easing.type: Easing.BezierSpline; easing.bezierCurve: ajustes.curvaEntrada }
-            function irA(y) { suave.stop(); suave.to = y; suave.start() }
+            function irA(y) { suave.stop(); suave.to = Math.max(0, Math.min(contentHeight - height, y)); suave.start() }
             // La tarjeta con el foco siempre queda a la vista
             function verTarjeta(id) {
                 for (let i = 0; i < listaTarjetas.children.length; i++) {
                     const h = listaTarjetas.children[i]
                     if (h.idTarjeta !== id)
                         continue
-                    const y = h.y + h.height - 36 + 8
+                    const y = h.y + 8
+                    const alto = h.height
                     if (y < contentY + 8)
-                        irA(Math.max(0, y - 16))
-                    else if (y + 36 + 8 > contentY + height)
-                        irA(Math.min(contentHeight - height, y + 36 + 16 - height))
+                        irA(y - 16)
+                    else if (y + alto + 8 > contentY + height)
+                        irA(y + alto + 16 - height)
                     return
                 }
-                if (id === "perfil")
-                    irA(0)
             }
 
             Column {
                 id: listaTarjetas
                 x: 8
                 y: 8
-                width: 340
+                width: 300
                 spacing: 12
+
+                // Mi perfil: tarjeta de 52, radio 18, avatar 36, nombre 15/600 y "Mi perfil" 12/500
+                Rectangle {
+                    id: perfil
+                    readonly property string idTarjeta: "perfil"
+                    readonly property bool elegido: ajustes.seccion === "perfil"
+                    readonly property bool aro: zonaPerfil.containsMouse || (elegido && ajustes.porTeclado && ajustes.region === "columna")
+                    width: 300
+                    height: 52
+                    radius: 18
+                    color: elegido ? Qt.rgba(183 / 255, 156 / 255, 254 / 255, 0.16) : (zonaPerfil.containsMouse ? Qt.rgba(1, 1, 1, 0.06) : "transparent")
+                    Accessible.role: Accessible.Button
+                    Accessible.name: "Mi perfil, " + sistema.nombre
+                    Aro { visible: perfil.aro; radio: 18 }
+                    Row {
+                        x: 8
+                        anchors.verticalCenter: parent.verticalCenter
+                        spacing: 12
+                        Avatar { lado: 36; anchors.verticalCenter: parent.verticalCenter }
+                        Column {
+                            anchors.verticalCenter: parent.verticalCenter
+                            spacing: 1
+                            Text {
+                                text: sistema.nombre
+                                font.family: "Montserrat"
+                                font.pixelSize: 15
+                                font.weight: Font.DemiBold
+                                color: perfil.elegido ? ajustes.lily : "white"
+                            }
+                            Text {
+                                text: "Mi perfil"
+                                font.family: "Montserrat"
+                                font.pixelSize: 12
+                                font.weight: Font.Medium
+                                color: Qt.rgba(1, 1, 1, 0.6)
+                            }
+                        }
+                    }
+                    MouseArea {
+                        id: zonaPerfil
+                        anchors.fill: parent
+                        hoverEnabled: true
+                        cursorShape: Qt.PointingHandCursor
+                        onClicked: { ajustes.region = "columna"; ajustes.seleccionar("perfil") }
+                    }
+                }
+
                 Repeater {
                     model: ajustes.tarjetas
                     delegate: Column {
@@ -377,7 +451,7 @@ Window {
                         required property var modelData
                         required property int index
                         readonly property string idTarjeta: modelData.id
-                        width: 340
+                        width: 300
                         spacing: 12
                         Rectangle {
                             visible: hueco.modelData.id === "apoya"
@@ -389,16 +463,17 @@ Window {
                         Rectangle {
                             id: tarjeta
                             readonly property bool elegida: ajustes.seccion === hueco.modelData.id
-                            width: 340
+                            readonly property bool aro: zonaTarjeta.containsMouse || (elegida && ajustes.porTeclado && ajustes.region === "columna")
+                            width: 300
                             height: 36
                             radius: 14
-                            color: elegida || zonaTarjeta.containsMouse ? "#26212b" : Qt.rgba(1, 1, 1, 0.07)
+                            color: elegida ? Qt.rgba(hueco.modelData.tinta.r, hueco.modelData.tinta.g, hueco.modelData.tinta.b, 0.16)
+                                           : (zonaTarjeta.containsMouse ? Qt.rgba(1, 1, 1, 0.06) : "transparent")
                             Accessible.role: Accessible.Button
                             Accessible.name: "Ajustes. " + hueco.modelData.titulo + ", " + (hueco.index + 1) + " de 12."
-                            Aro { visible: tarjeta.elegida; radio: 14 }
+                            Aro { visible: tarjeta.aro; radio: 14 }
                             Row {
                                 x: 16
-                                width: parent.width - 32
                                 anchors.verticalCenter: parent.verticalCenter
                                 spacing: 12
                                 Icono {
@@ -408,23 +483,12 @@ Window {
                                     tinta: tarjeta.elegida ? hueco.modelData.tinta : "white"
                                 }
                                 Text {
-                                    id: tituloTarjeta
                                     anchors.verticalCenter: parent.verticalCenter
                                     text: hueco.modelData.titulo
                                     font.family: "Montserrat"
                                     font.pixelSize: 15
                                     font.weight: tarjeta.elegida ? Font.Bold : Font.DemiBold
                                     color: tarjeta.elegida ? hueco.modelData.tinta : "white"
-                                }
-                                Text {
-                                    anchors.verticalCenter: parent.verticalCenter
-                                    width: parent.width - 20 - tituloTarjeta.width - 24
-                                    text: hueco.modelData.sub
-                                    elide: Text.ElideRight
-                                    font.family: "Montserrat"
-                                    font.pixelSize: 12
-                                    font.weight: Font.Medium
-                                    color: Qt.rgba(1, 1, 1, 0.74)
                                 }
                             }
                             MouseArea {
@@ -463,33 +527,45 @@ Window {
             }
         }
 
-        // --- Panel (x 388, y 64, el resto con 16 de margen): radio 22, blanco 4 %, borde 8 %, sin sombra
+        // --- Panel: 32 a la derecha de la columna, hasta 880; alto según su contenido (mín. 420),
+        // hasta el margen de abajo. Blanco 4 %, sin borde ni sombra.
         Rectangle {
             id: panel
-            x: 388
-            y: 64
-            width: parent.width - x - 16
-            height: parent.height - y - 16
+            x: ajustes.xBloque + 300 + 32
+            y: ajustes.arriba
+            width: ajustes.anchoPanel
+            height: Math.max(420, Math.min(parent.height - y - ajustes.margen, desplazable.y + cuerpo.height + 22 + 14))
             radius: 22
             color: Qt.rgba(1, 1, 1, 0.04)
-            border.width: 1
-            border.color: Qt.rgba(1, 1, 1, 0.08)
 
-            // Cabecera del panel: título Gloock 30; en un subpanel, "Volver" y el título 24 centrado
+            // Cabecera del panel: título Montserrat 700, 24 + subtítulo 14/500 (blanco 70 %);
+            // en un subpanel, "Volver" y el título 700, 19 centrado
             Item {
                 id: cabeceraPanel
                 x: 18
                 y: 14
                 width: parent.width - 36
-                height: 54
-                Text {
+                height: 62
+                Column {
                     visible: ajustes.sub === ""
                     x: 20
                     anchors.verticalCenter: parent.verticalCenter
-                    text: ajustes.seccion === "perfil" ? "Mi perfil" : (ajustes.tarjetaActual && ajustes.seccion !== "apoya" ? ajustes.tarjetaActual.titulo : "")
-                    font.family: "Gloock"
-                    font.pixelSize: 30
-                    color: "white"
+                    spacing: 4
+                    Text {
+                        text: ajustes.seccion === "perfil" ? "Mi perfil" : (ajustes.tarjetaActual && ajustes.seccion !== "apoya" ? ajustes.tarjetaActual.titulo : "")
+                        font.family: "Montserrat"
+                        font.pixelSize: 24
+                        font.weight: Font.Bold
+                        color: "white"
+                    }
+                    Text {
+                        visible: ajustes.seccion !== "apoya"
+                        text: ajustes.subtituloPanel
+                        font.family: "Montserrat"
+                        font.pixelSize: 14
+                        font.weight: Font.Medium
+                        color: Qt.rgba(1, 1, 1, 0.7)
+                    }
                 }
                 Pildora {
                     visible: ajustes.sub !== ""
@@ -506,8 +582,9 @@ Window {
                     horizontalAlignment: Text.AlignHCenter
                     elide: Text.ElideRight
                     text: ajustes.tituloSub
-                    font.family: "Gloock"
-                    font.pixelSize: 24
+                    font.family: "Montserrat"
+                    font.pixelSize: 19
+                    font.weight: Font.Bold
                     color: "white"
                 }
             }
@@ -515,7 +592,7 @@ Window {
             Flickable {
                 id: desplazable
                 x: 18
-                y: 14 + 54 + 6
+                y: 14 + 62 + 6
                 width: parent.width - 36
                 height: parent.height - y - 14
                 clip: true
@@ -539,6 +616,82 @@ Window {
                         id: contenidoPanel
                         width: parent.width
                         source: ajustes.tarjetaActual && ajustes.tarjetaActual.panel ? ajustes.tarjetaActual.panel : "Pronto.qml"
+                    }
+                }
+            }
+        }
+
+        // Resultados de "Busca un ajuste" (a 8 del campo; radio 22, #2A2430, hasta 6 en píldoras de 44)
+        Rectangle {
+            id: resultados
+            visible: busqueda.abierta
+            z: 15
+            x: busqueda.mapToItem(ajustes, 0, 0).x + busqueda.width / 2 - width / 2
+            y: barraTitulo.height + 8
+            width: Math.max(busqueda.width, 380)
+            height: columnaResultados.implicitHeight + 16
+            radius: 22
+            color: "#2a2430"
+            border.width: 1
+            border.color: Qt.rgba(1, 1, 1, 0.14)
+            Column {
+                id: columnaResultados
+                x: 8
+                y: 8
+                width: parent.width - 16
+                spacing: 2
+                Text {
+                    visible: busqueda.lista.length === 0
+                    width: parent.width
+                    height: 44
+                    leftPadding: 16
+                    verticalAlignment: Text.AlignVCenter
+                    elide: Text.ElideRight
+                    text: "No encontramos «" + busqueda.texto + "». Prueba con otra palabra."
+                    font.family: "Montserrat"
+                    font.pixelSize: 14
+                    font.weight: Font.Medium
+                    color: Qt.rgba(1, 1, 1, 0.74)
+                }
+                Repeater {
+                    model: busqueda.lista
+                    delegate: Rectangle {
+                        id: resultado
+                        required property var modelData
+                        required property int index
+                        readonly property bool encendido: zonaResultado.containsMouse || busqueda.foco === index
+                        width: columnaResultados.width
+                        height: 44
+                        radius: 22
+                        color: encendido ? "#3c3448" : "transparent"
+                        Row {
+                            x: 16
+                            anchors.verticalCenter: parent.verticalCenter
+                            spacing: 10
+                            Text {
+                                anchors.verticalCenter: parent.verticalCenter
+                                text: resultado.modelData.nombre
+                                font.family: "Montserrat"
+                                font.pixelSize: 14
+                                font.weight: Font.DemiBold
+                                color: "white"
+                            }
+                            Text {
+                                anchors.verticalCenter: parent.verticalCenter
+                                text: resultado.modelData.ruta
+                                font.family: "Montserrat"
+                                font.pixelSize: 12
+                                font.weight: Font.Medium
+                                color: Qt.rgba(1, 1, 1, 0.6)
+                            }
+                        }
+                        MouseArea {
+                            id: zonaResultado
+                            anchors.fill: parent
+                            hoverEnabled: true
+                            cursorShape: Qt.PointingHandCursor
+                            onClicked: ajustes.irAResultado(resultado.modelData)
+                        }
                     }
                 }
             }

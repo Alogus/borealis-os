@@ -58,6 +58,38 @@ Item {
         sistema.ejecutar("kscreen-doctor", args)
         relectura.restart()
     }
+    // Revisión UX § 3.1-1: Escala y Resolución piden confirmación; si nadie responde, vuelven solas
+    property var confirmar: null          // {texto, deshacer: [args], quedan}
+    function cambiarConConfirmacion(texto, args, deshacer) {
+        if (confirmar)
+            pantalla(confirmar.deshacer)
+        pantalla(args)
+        confirmar = { texto: texto, deshacer: deshacer }
+        quedan = 15
+        cuenta.restart()
+        Qt.callLater(() => ajustes.enfocarFila(mantener))
+    }
+    property int quedan: 15
+    Timer {
+        id: cuenta
+        interval: 1000
+        repeat: true
+        onTriggered: {
+            ps.quedan--
+            if (ps.quedan <= 0)
+                ps.volverAtras()
+        }
+    }
+    function volverAtras() {
+        cuenta.stop()
+        if (confirmar)
+            pantalla(confirmar.deshacer)
+        confirmar = null
+    }
+    function mantenerCambio() {
+        cuenta.stop()
+        confirmar = null
+    }
     Timer { id: relectura; interval: 1200; onTriggered: ps.leerPantallas() }
 
     readonly property var resoluciones: {
@@ -71,6 +103,20 @@ Item {
                 porTamano[k] = m
         }
         const preferida = (o.modes || []).find(m => (o.preferredModes || []).indexOf(m.id) >= 0)
+        const actual = (o.modes || []).find(m => String(m.id) === String(o.currentModeId))
+        // Revisión UX § 3.1-5: nada de modos raros (como "2559 × 1251"): las estándar que caben,
+        // la nativa (Recomendada) y la que está puesta
+        const normales = ["3840x2160", "3440x1440", "2560x1600", "2560x1440", "2560x1080", "1920x1200", "1920x1080",
+                          "1680x1050", "1600x900", "1440x900", "1366x768", "1280x800", "1280x720", "1024x768"]
+        const ancho = preferida ? preferida.size.width : 1e9
+        const alto = preferida ? preferida.size.height : 1e9
+        for (const k of Object.keys(porTamano)) {
+            const m = porTamano[k]
+            const esNativa = preferida && m.size.width === preferida.size.width && m.size.height === preferida.size.height
+            const esActual = actual && m.size.width === actual.size.width && m.size.height === actual.size.height
+            if (!esNativa && !esActual && (normales.indexOf(k) < 0 || m.size.width > ancho || m.size.height > alto))
+                delete porTamano[k]
+        }
         return Object.values(porTamano)
             .sort((a, b) => b.size.width * b.size.height - a.size.width * a.size.height)
             .map(m => ({
@@ -138,18 +184,43 @@ Item {
     }
     property int pulso: 0
     Timer { interval: 1500; repeat: true; running: true; onTriggered: ps.pulso++ }
-    function opcionesDe(lista) {
+    // Revisión UX § 3.1-5: nombres para personas ("Parlantes del PC", "Audífonos", "Monitor (HDMI)"…),
+    // nunca el nombre técnico ("Audio Interno Estéreo analógico")
+    function nombreAmable(o, entrada) {
+        const n = String(o.name || "").toLowerCase()
+        let puerto = ""
+        try {
+            const p = o.ports && o.ports[o.activePortIndex]
+            puerto = String(p ? (p.name || "") + " " + (p.description || "") : "").toLowerCase()
+        } catch (e) {}
+        if (n.indexOf("bluez") >= 0)
+            return o.description || (entrada ? "Micrófono Bluetooth" : "Audífonos Bluetooth")
+        if (n.indexOf("hdmi") >= 0 || puerto.indexOf("hdmi") >= 0 || n.indexOf("displayport") >= 0)
+            return entrada ? "Micrófono del monitor" : "Monitor (HDMI)"
+        if (puerto.indexOf("headphone") >= 0 || puerto.indexOf("headset") >= 0 || puerto.indexOf("auricular") >= 0)
+            return entrada ? "Micrófono de los audífonos" : "Audífonos"
+        if (n.indexOf("usb") >= 0)
+            return entrada ? "Micrófono USB" : "Audífonos USB"
+        return entrada ? "Micrófono del PC" : "Parlantes del PC"
+    }
+    function opcionesDe(lista, entrada) {
         pulso
         const l = []
+        const vistos = {}
         for (let i = 0; i < lista.count; i++) {
             const o = lista.objectAt(i)
-            if (o && o.objeto)
-                l.push({ valor: String(i), texto: o.objeto.description, nota: "", objeto: o.objeto })
+            if (!o || !o.objeto)
+                continue
+            let nombre = nombreAmable(o.objeto, entrada)
+            vistos[nombre] = (vistos[nombre] || 0) + 1
+            if (vistos[nombre] > 1)
+                nombre += " " + vistos[nombre]
+            l.push({ valor: String(i), texto: nombre, nota: "", objeto: o.objeto })
         }
         return l
     }
-    readonly property var opcionesSalida: opcionesDe(listaSalidas)
-    readonly property var opcionesEntrada: opcionesDe(listaEntradas)
+    readonly property var opcionesSalida: opcionesDe(listaSalidas, false)
+    readonly property var opcionesEntrada: opcionesDe(listaEntradas, true)
     function actualDe(opciones, objeto) {
         const o = opciones.find(x => x.objeto === objeto)
         return o ? o.valor : ""
@@ -161,21 +232,83 @@ Item {
         visible: ajustes.sub === ""
         width: parent.width
 
+        // "¿Mantener este tamaño?" (Melon 14 %, borde Melon 45 %, radio 20) con cuenta atrás de 15 s
+        Item {
+            visible: !!ps.confirmar
+            width: parent.width
+            height: visible ? franja.height + 12 : 0
+            Rectangle {
+                id: franja
+                x: 0
+                width: parent.width
+                height: textosFranja.implicitHeight + 32
+                radius: 20
+                color: Qt.rgba(254 / 255, 149 / 255, 101 / 255, 0.14)
+                border.width: 1
+                border.color: Qt.rgba(254 / 255, 149 / 255, 101 / 255, 0.45)
+                Column {
+                    id: textosFranja
+                    x: 20
+                    anchors.verticalCenter: parent.verticalCenter
+                    width: parent.width - botonesFranja.width - 56
+                    spacing: 3
+                    Text {
+                        width: parent.width
+                        wrapMode: Text.Wrap
+                        text: ps.confirmar ? ps.confirmar.texto : ""
+                        font.family: "Montserrat"
+                        font.pixelSize: 16
+                        font.weight: Font.Bold
+                        color: "white"
+                    }
+                    Text {
+                        width: parent.width
+                        wrapMode: Text.Wrap
+                        text: "Si no eliges, vuelve a la anterior en " + ps.quedan + " s."
+                        font.family: "Montserrat"
+                        font.pixelSize: 13
+                        font.weight: Font.Medium
+                        color: Qt.rgba(1, 1, 1, 0.74)
+                    }
+                }
+                Row {
+                    id: botonesFranja
+                    anchors.right: parent.right
+                    anchors.rightMargin: 16
+                    anchors.verticalCenter: parent.verticalCenter
+                    spacing: 10
+                    Boton { texto: "Volver"; onActivar: ps.volverAtras() }
+                    Boton { id: mantener; texto: "Mantener"; principal: true; onActivar: ps.mantenerCambio() }
+                }
+            }
+        }
+
         Seccion { titulo: "Pantalla"; tinta: ajustes.lily; separador: false }
         FilaDeslizador {
             titulo: "Brillo"
+            visible: ps.hayBrillo
             icono: Iconos.sol
-            disponible: ps.hayBrillo
-            detalle: ps.hayBrillo ? "" : "Esta pantalla no deja cambiar el brillo"
             valor100: ps.brillo
             onMover: (v) => ps.ponerBrillo(v)
+        }
+        // Revisión UX § 3.1-6: brillo honesto (nunca un control que no hace nada)
+        Fila {
+            visible: !ps.hayBrillo
+            fija: true
+            titulo: "Brillo"
+            valor: "Este monitor se ajusta desde sus propios botones"
         }
         FilaDesplegable {
             titulo: "Resolución"
             visible: ps.resoluciones.length > 0
             opciones: ps.resoluciones
             actual: ps.resolucionActual
-            onElegir: (v) => ps.pantalla(["output." + ps.principalSalida.name + ".mode." + v])
+            onElegir: (v) => {
+                if (v === ps.resolucionActual)
+                    return
+                const n = ps.principalSalida.name
+                ps.cambiarConConfirmacion("¿Mantener esta resolución?", ["output." + n + ".mode." + v], ["output." + n + ".mode." + ps.resolucionActual])
+            }
         }
         FilaDesplegable {
             titulo: "Escala"
@@ -183,7 +316,12 @@ Item {
             visible: !!ps.principalSalida
             opciones: ps.escalas
             actual: ps.escalaActual
-            onElegir: (v) => ps.pantalla(["output." + ps.principalSalida.name + ".scale." + (parseInt(v) / 100)])
+            onElegir: (v) => {
+                if (v === ps.escalaActual)
+                    return
+                const n = ps.principalSalida.name
+                ps.cambiarConConfirmacion("¿Mantener este tamaño?", ["output." + n + ".scale." + (parseInt(v) / 100)], ["output." + n + ".scale." + (parseInt(ps.escalaActual) / 100)])
+            }
         }
         Fila {
             titulo: "Luz cálida"

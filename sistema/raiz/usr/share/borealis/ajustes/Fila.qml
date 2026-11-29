@@ -28,6 +28,8 @@ Item {
     function izquierda() { return false }
     function derecha() { return false }
 
+    readonly property bool destello: ajustes.filaDestello === fila
+    onDestelloChanged: if (destello) apagarBrillo.restart()
     readonly property bool enfocada: !fija && ajustes.filaActual === fila && ajustes.region === "panel"
     readonly property bool encendida: enfocada || (!fija && !sinFondoConRaton && raton.containsMouse)
 
@@ -43,6 +45,13 @@ Item {
         radius: 24
         color: fila.encendida ? "#26212b" : fila.fondo
         Aro { visible: fila.encendida; radio: 24 }
+        // Al llegar desde la búsqueda: un brillo del aro que se apaga en 1,2 s
+        Aro {
+            id: brillo
+            radio: 24
+            opacity: 0
+            NumberAnimation on opacity { id: apagarBrillo; running: false; from: 1; to: 0; duration: 1200; easing.type: Easing.InQuad }
+        }
     }
     MouseArea {
         id: raton

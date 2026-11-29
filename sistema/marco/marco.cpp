@@ -378,10 +378,10 @@ public:
         return window()->windowClass().contains(QLatin1String("org.borealis.ajustes"), Qt::CaseInsensitive);
     }
 
-    // Apps de Borealis: su nombre en Gloock
+    // 🆕 (2026-11-29) Todas las ventanas, nuestras y de terceros, igual: icono + título en Montserrat 13/600
     bool propia() const
     {
-        return window()->windowClass().contains(QLatin1String("borealis"), Qt::CaseInsensitive);
+        return false;
     }
 
     void paint(QPainter *p, const QRectF &) override

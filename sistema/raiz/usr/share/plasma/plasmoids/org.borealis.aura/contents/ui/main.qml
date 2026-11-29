@@ -1253,7 +1253,7 @@ PlasmoidItem {
         anchors.verticalCenter: raiz.enBarra ? parent.verticalCenter : undefined
         anchors.top: raiz.enBarra ? undefined : parent.top
         visible: !raiz.enBarra || raiz.tapada || raiz.anchoEnBarra > 1
-        opacity: raiz.enBarra ? (raiz.tapada ? 1 : 0) : (ventanaAmpliada.visible ? 0 : 1)
+        opacity: raiz.enBarra ? (raiz.tapada ? 1 : 0) : (ventanaAmpliada.visible || raiz.tapada ? 0 : 1)
         Behavior on opacity { NumberAnimation { duration: 200 } }
         onClic: raiz.alClic(pildora.capa)
     }
