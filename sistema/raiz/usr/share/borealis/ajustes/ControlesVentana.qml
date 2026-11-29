@@ -34,6 +34,11 @@ Rectangle {
         Accessible.name: nombre
         Icono {
             anchors.centerIn: parent
+            // Líneas muy delgadas: suavizado multimuestra para que no se vean pixeladas
+            layer.enabled: true
+            layer.samples: 8
+            layer.smooth: true
+            antialiasing: true
             lado: b.tipo === "minimizar" ? 16 : 15
             trazo: b.tipo === "maximizar" || b.tipo === "restaurar" ? 2 : 2.2
             tinta: b.cerrar && b.encendido ? "#171519" : Qt.rgba(1, 1, 1, b.encendido ? 1 : 0.8)

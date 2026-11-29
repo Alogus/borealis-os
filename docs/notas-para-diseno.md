@@ -441,3 +441,4 @@ Opciones, de menor a mayor esfuerzo:
   - ⚠️ **El lugar no se recuerda:** en Wayland las apps no eligen dónde aparece su ventana (lo decide KWin, que la centra).
   - ⚠️ Abrirla cuando ya está abierta: KWin puede marcarla en la Barra en vez de traerla al frente (protección contra ventanas que roban el foco). Por probar.
 - Queda sin efecto el "lienzo que crece con la pantalla" (ahora es una ventana a su tamaño).
+- ✅ **Prueba 2026-11-29 (v2.1):** ventana, cabecera, arrastrar, estirar, acomodar, columna que se desplaza y tamaño recordado: bien. Arreglado: los iconos de Minimizar · Maximizar · Cerrar de la cabecera se veían pixelados. Andrés revisa con diseño la distribución del espacio.
