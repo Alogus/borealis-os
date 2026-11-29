@@ -133,7 +133,7 @@ const R={
   $('oc').focus(); $('oc').onclick=()=>go('desk'); $('oy').onclick=()=>{ st.from='desk'; go(w==='Apagar'?'bye':'login'); }; sc.querySelectorAll('[data-see]').forEach(b=>b.onclick=()=>log('"Ver" cancela y trae esa app al frente para que guardes.'));
   log('Solo aparece si hay cambios sin guardar; si no, se apaga de una. El foco empieza en "Cancelar". Si hay una actualización lista, el botón dice "Actualizar y apagar" y no hay que esperar: se aplica al prender.'); },
  bye(){ bg.className=st.from==='desk'?'blur':'off'; sc.innerHTML=`<div class="in" style="display:flex;flex-direction:column;align-items:center">${ISO(130,'lz loop')}${st.from==='desk'?`<div style="font:400 40px Gloock,serif;margin-top:14px">Hasta pronto, ${USERS[st.u][0]}</div>`:''}</div>`;
-  later(()=>{ bg.className='off'; sc.innerHTML=`<button class="btn ring" id="on" style="opacity:.7">Prender el PC</button>`; $('on').onclick=()=>go('boot'); log('Apagado. Un clic lo prende de nuevo.'); },2400); log('Apagando: el logo respira y se despide por tu nombre; luego, negro.'); }
+  later(()=>{ bg.className='off'; sc.innerHTML=`<button class="btn ring" id="on" style="opacity:.7">Prender el PC</button>`; $('on').onclick=()=>go('boot'); log('Apagado. Un clic lo prende de nuevo.'); },2400); log('Apagando: las luces suben y Polaris brilla, y se despide por tu nombre; luego, negro.'); }
 };
 function enter(back){ st.back=!!back; go('desk'); }
 function render(){ sc.onclick=null; $('jump').innerHTML=Object.keys(NAMES).map(k=>`<button data-j="${k}" class="${k===cur?'on':''}">${NAMES[k]}</button>`).join(''); $('jump').querySelectorAll('button').forEach(b=>b.onclick=()=>{ if(b.dataset.j==='off') st.what='Apagar'; if(b.dataset.j==='bye') st.from='desk'; go(b.dataset.j); }); R[cur](); }
