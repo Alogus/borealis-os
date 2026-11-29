@@ -1,30 +1,47 @@
 /*
- * Borealis OS · Ajustes v2, entrega 1 (ficha os-ajustes v2; el prototipo manda).
- * App propia a pantalla completa con Enfoque: el fondo se desenfoca (14), escala a 1.04 y se
- * oscurece (Night 74 %) en 380 ms. Va por encima de la Barra y de Aura.
- * Columna de 12 tarjetas a la izquierda + panel a la derecha. "Esc" vuelve; desde la columna, cierra.
- * Entrega 1: estructura, patrones, Conexiones y Pantalla y sonido. Las demás tarjetas muestran
- * "Esta sección llega en una próxima versión…" hasta su entrega.
+ * Borealis OS · Ajustes v2.1 (ficha os-ajustes v2.1; el prototipo manda).
+ * 🆕 v2.1: Ajustes es una ventana más de Borealis (se mueve, se acomoda, se maximiza, se minimiza a la
+ * Barra). El marco no le pone barra de título: la cabecera propia (alto 64) hace de barra de título,
+ * con "Ajustes" (Gloock 34), tu avatar y nombre, el espacio para arrastrar y la píldora de controles.
+ * Fondo al 92 % con desenfoque detrás. Columna de 12 tarjetas (se desplaza si no cabe) y panel.
+ * Tamaño al abrir: 90 % del ancho libre; mínimo 960 × 560 (si no cabe, abre maximizada); recuerda su tamaño.
  */
 import QtQuick
-import QtQuick.Effects
-import org.kde.layershell as LayerShell
 import "iconos.js" as Iconos
 
 Window {
     id: ventana
-    visible: true
-    color: "transparent"
     title: "Ajustes"
-    flags: Qt.FramelessWindowHint
+    color: "transparent"
+    minimumWidth: 960
+    minimumHeight: 560
 
-    LayerShell.Window.scope: "borealis-ajustes"
-    LayerShell.Window.layer: LayerShell.Window.LayerOverlay
-    LayerShell.Window.anchors: LayerShell.Window.AnchorTop | LayerShell.Window.AnchorBottom
-                               | LayerShell.Window.AnchorLeft | LayerShell.Window.AnchorRight
-    LayerShell.Window.exclusionZone: -1
-    LayerShell.Window.keyboardInteractivity: LayerShell.Window.KeyboardInteractivityExclusive
-    LayerShell.Window.activateOnShow: true
+    // Tamaño al abrir: el que tenía, o 90 % del ancho libre con la proporción del prototipo (1152 × 608)
+    readonly property int libreAncho: Screen.desktopAvailableWidth
+    readonly property int libreAlto: Screen.desktopAvailableHeight
+    Component.onCompleted: {
+        const w = parseInt(sistema.leer("borealis-ajustesrc", "Ventana", "ancho", "0"))
+        const h = parseInt(sistema.leer("borealis-ajustesrc", "Ventana", "alto", "0"))
+        const maxi = sistema.leer("borealis-ajustesrc", "Ventana", "maximizada", "false") === "true"
+        if (libreAncho < 960 || libreAlto < 560 || maxi) {
+            width = Math.max(960, Math.round(libreAncho * 0.9))
+            height = Math.max(560, Math.round(libreAlto * 0.8))
+            showMaximized()
+            return
+        }
+        width = w >= 960 ? Math.min(w, libreAncho) : Math.max(960, Math.round(libreAncho * 0.9))
+        height = h >= 560 ? Math.min(h, libreAlto) : Math.max(560, Math.min(Math.round(libreAlto * 0.86), Math.round(width * 608 / 1152)))
+        show()
+    }
+    // Recuerda su tamaño al cerrar
+    onClosing: {
+        const maxi = visibility === Window.Maximized
+        sistema.escribir("borealis-ajustesrc", "Ventana", "maximizada", maxi ? "true" : "false")
+        if (!maxi) {
+            sistema.escribir("borealis-ajustesrc", "Ventana", "ancho", String(width))
+            sistema.escribir("borealis-ajustesrc", "Ventana", "alto", String(height))
+        }
+    }
 
     Item {
         id: ajustes
@@ -32,7 +49,6 @@ Window {
         focus: true
 
         readonly property var curvaEntrada: [0.22, 1, 0.36, 1, 1, 1]
-        readonly property var curvaSalida: [0.4, 0, 0.2, 1, 1, 1]
         readonly property color lily: "#b79cfe"
         readonly property color peach: "#e99794"
         readonly property color melon: "#fe9565"
@@ -53,7 +69,6 @@ Window {
             { id: "apoya", titulo: "Apoya a Borealis", sub: "Patrocinar, aportar o donar", tinta: peach, icono: "apoya", panel: "" }
         ]
 
-        property bool abierto: false
         property string seccion: "conexiones"         // la tarjeta elegida (o "perfil")
         property string sub: ""                       // subpanel abierto
         property string tituloSub: ""
@@ -63,34 +78,25 @@ Window {
 
         readonly property var tarjetaActual: tarjetas.find(t => t.id === seccion) || null
 
-        // --- Abrir y cerrar ------------------------------------------------------------------------
         Component.onCompleted: {
             if (sistema.panelInicial)
                 seleccionar(sistema.panelInicial)
-            sistema.preguntar("fondo", "/usr/libexec/borealis-apps", ["fondo"])
-            abierto = true
         }
         Connections {
             target: sistema
-            function onRespuesta(id, texto) {
-                if (id === "fondo" && texto.trim())
-                    imagenFondo.source = "file://" + texto.trim()
-            }
+            // Abrir Ajustes con la ventana ya abierta: la trae al frente (en el panel pedido)
             function onPedido(panel) {
                 if (panel)
                     ajustes.seleccionar(panel)
+                if (ventana.visibility === Window.Minimized)
+                    ventana.showNormal()
+                ventana.raise()
                 ventana.requestActivate()
             }
         }
-        function cerrar() {
-            abierto = false
-            salir.start()
-        }
-        Timer { id: salir; interval: 270; onTriggered: Qt.quit() }
-        // "Abrir herramientas avanzadas": los Ajustes de KDE (Ajustes se cierra para dejarlos ver)
+        // "Abrir herramientas avanzadas": los Ajustes de KDE
         function herramientasAvanzadas(modulo) {
             sistema.ejecutar("systemsettings", modulo ? [modulo] : [])
-            cerrar()
         }
 
         // --- Elegir tarjeta, subpanel y fila ------------------------------------------------------
@@ -104,6 +110,7 @@ Window {
             filaActual = null
             cambio.siguiente = id
             cambio.restart()
+            columna.verTarjeta(id)
         }
         // Cambio de panel: se apaga 110 ms y vuelve con el nuevo (160 ms)
         Timer {
@@ -113,10 +120,10 @@ Window {
             onTriggered: {
                 ajustes.seccion = siguiente
                 desplazable.contentY = 0
+                cuerpo.opacity = 1
             }
             onRunningChanged: if (running) cuerpo.opacity = 0
         }
-        onSeccionChanged: cuerpo.opacity = 1
         function abrirSub(id, titulo, desde) {
             cerrarMenu()
             filaOrigen = desde || filaActual
@@ -189,9 +196,9 @@ Window {
             menuActual = actual
             menuElegir = alElegir
             menuFoco = Math.max(0, opciones.findIndex(o => o.valor === actual))
-            const p = desde.mapToItem(escenario, desde.width, desde.height)
-            menu.x = Math.max(480, p.x - menu.width - 20)
-            menu.y = Math.min(escenario.height - menu.height - 16, p.y - 6)
+            const p = desde.mapToItem(ajustes, desde.width, desde.height)
+            menu.x = Math.max(panel.x + 16, p.x - menu.width - 20)
+            menu.y = Math.max(16, Math.min(ajustes.height - menu.height - 16, p.y - 6))
             menu.visible = true
         }
         function cerrarMenu() { menu.visible = false }
@@ -202,7 +209,7 @@ Window {
                 menuElegir(o.valor)
         }
 
-        // --- Teclado (ficha § 7) -------------------------------------------------------------------
+        // --- Teclado (ficha § 7). 🆕 "Esc" en la columna ya no cierra (es una ventana) -------------
         Keys.onPressed: (e) => {
             if (menu.visible) {
                 if (e.key === Qt.Key_Escape) cerrarMenu()
@@ -218,7 +225,6 @@ Window {
                 if (e.key === Qt.Key_Down) seleccionar(ids[Math.min(ids.length - 1, i + 1)])
                 else if (e.key === Qt.Key_Up) seleccionar(ids[Math.max(0, i - 1)])
                 else if (e.key === Qt.Key_Right || e.key === Qt.Key_Return || e.key === Qt.Key_Enter) entrarAlPanel()
-                else if (e.key === Qt.Key_Escape) cerrar()
                 else return
                 e.accepted = true
                 return
@@ -243,72 +249,42 @@ Window {
             e.accepted = true
         }
 
-        // --- Enfoque: el fondo desenfocado detrás de Ajustes -------------------------------------
+        // --- La ventana: fondo al 92 % (el desenfoque detrás lo pone KWin) -----------------------
         Rectangle {
             anchors.fill: parent
-            color: "#171519"
-            opacity: ajustes.abierto ? 1 : 0
-            Behavior on opacity { NumberAnimation { duration: ajustes.abierto ? 200 : 260 } }
-        }
-        Image {
-            id: imagenFondo
-            anchors.fill: parent
-            fillMode: Image.PreserveAspectCrop
-            asynchronous: true
-            visible: false
-        }
-        MultiEffect {
-            source: imagenFondo
-            anchors.fill: parent
-            autoPaddingEnabled: false
-            blurEnabled: true
-            blurMax: 32
-            blur: ajustes.abierto ? 14 / 32 : 0
-            scale: ajustes.abierto ? 1.04 : 1
-            opacity: ajustes.abierto ? 1 : 0
-            Behavior on blur { NumberAnimation { duration: ajustes.abierto ? 380 : 260; easing.type: Easing.BezierSpline; easing.bezierCurve: ajustes.abierto ? ajustes.curvaEntrada : ajustes.curvaSalida } }
-            Behavior on scale { NumberAnimation { duration: ajustes.abierto ? 380 : 260; easing.type: Easing.BezierSpline; easing.bezierCurve: ajustes.abierto ? ajustes.curvaEntrada : ajustes.curvaSalida } }
-            Behavior on opacity { NumberAnimation { duration: ajustes.abierto ? 200 : 260 } }
-        }
-        Rectangle {
-            anchors.fill: parent
-            color: Qt.rgba(23 / 255, 21 / 255, 25 / 255, 0.74)
-            opacity: ajustes.abierto ? 1 : 0
-            Behavior on opacity { NumberAnimation { duration: ajustes.abierto ? 380 : 260 } }
+            color: Qt.rgba(23 / 255, 21 / 255, 25 / 255, 0.92)
         }
         // Clic fuera de todo: cierra la lista desplegable
         MouseArea { anchors.fill: parent; onClicked: ajustes.cerrarMenu() }
 
-        // --- El lienzo de 1280 × 720: crece con la pantalla conservando sus proporciones
-        // (decisión de Andrés: en pantallas grandes se veía pequeño; nunca se achica del diseño)
-        readonly property real tamano: Math.max(1, Math.min(width / 1280, height / 720))
+        // --- Cabecera integrada (alto 64): es la barra de título --------------------------------
         Item {
-            id: escenario
-            width: 1280
-            height: 720
-            anchors.centerIn: parent
-            opacity: ajustes.abierto ? 1 : 0
-            scale: (ajustes.abierto ? 1 : 0.98) * ajustes.tamano
-            Behavior on opacity { NumberAnimation { duration: ajustes.abierto ? 300 : 220 } }
-            Behavior on scale { NumberAnimation { duration: ajustes.abierto ? 380 : 260; easing.type: Easing.BezierSpline; easing.bezierCurve: ajustes.abierto ? ajustes.curvaEntrada : ajustes.curvaSalida } }
-
-            // Cabecera: "Ajustes" (Gloock 44) y tu avatar + nombre (pastilla 44) → Mi perfil
-            Item {
-                x: 64
-                y: 24
-                width: 380
-                height: 60
+            id: cabecera
+            width: parent.width
+            height: 64
+            // Espacio libre: se arrastra para mover la ventana; doble clic maximiza o restaura
+            DragHandler {
+                target: null
+                onActiveChanged: if (active) ventana.startSystemMove()
+            }
+            TapHandler {
+                onDoubleTapped: ventana.visibility === Window.Maximized ? ventana.showNormal() : ventana.showMaximized()
+            }
+            Row {
+                x: 24
+                anchors.verticalCenter: parent.verticalCenter
+                spacing: 20
                 Text {
                     anchors.verticalCenter: parent.verticalCenter
                     text: "Ajustes"
                     font.family: "Gloock"
-                    font.pixelSize: 44
+                    font.pixelSize: 34
                     color: "white"
                 }
+                // Tu avatar + nombre (pastilla 44) → Mi perfil
                 Rectangle {
                     id: perfil
                     readonly property bool elegido: ajustes.seccion === "perfil"
-                    anchors.right: parent.right
                     anchors.verticalCenter: parent.verticalCenter
                     width: filaPerfil.implicitWidth + 22
                     height: 44
@@ -341,12 +317,58 @@ Window {
                     }
                 }
             }
+            ControlesVentana {
+                id: controles
+                ventana: ventana
+                anchors.right: parent.right
+                anchors.rightMargin: 12
+                anchors.verticalCenter: parent.verticalCenter
+                onEtiqueta: (texto, desde) => {
+                    etiquetaControl.texto = texto
+                    const p = desde.mapToItem(ajustes, desde.width / 2, desde.height)
+                    etiquetaControl.x = Math.min(ajustes.width - etiquetaControl.width - 8, p.x - etiquetaControl.width / 2)
+                    etiquetaControl.y = p.y + 8
+                    etiquetaControl.visible = true
+                }
+                onSinEtiqueta: etiquetaControl.visible = false
+            }
+        }
 
-            // Columna de tarjetas (x 64, y 100, ancho 380; 36 de alto, radio 14, 12 entre ellas)
+        // --- Columna (x 24, y 72, ancho 340, con 8 de aire adentro); se desplaza si no cabe -------
+        Flickable {
+            id: columna
+            x: 24 - 8
+            y: 72 - 8
+            width: 340 + 16
+            height: parent.height - y - 8
+            contentHeight: listaTarjetas.height + 16
+            clip: true
+            boundsBehavior: Flickable.StopAtBounds
+            // Desplazamiento suave cuando el teclado lleva el foco fuera de la vista
+            NumberAnimation { id: suave; target: columna; property: "contentY"; duration: 220; easing.type: Easing.BezierSpline; easing.bezierCurve: ajustes.curvaEntrada }
+            function irA(y) { suave.stop(); suave.to = y; suave.start() }
+            // La tarjeta con el foco siempre queda a la vista
+            function verTarjeta(id) {
+                for (let i = 0; i < listaTarjetas.children.length; i++) {
+                    const h = listaTarjetas.children[i]
+                    if (h.idTarjeta !== id)
+                        continue
+                    const y = h.y + h.height - 36 + 8
+                    if (y < contentY + 8)
+                        irA(Math.max(0, y - 16))
+                    else if (y + 36 + 8 > contentY + height)
+                        irA(Math.min(contentHeight - height, y + 36 + 16 - height))
+                    return
+                }
+                if (id === "perfil")
+                    irA(0)
+            }
+
             Column {
-                x: 64
-                y: 100
-                width: 380
+                id: listaTarjetas
+                x: 8
+                y: 8
+                width: 340
                 spacing: 12
                 Repeater {
                     model: ajustes.tarjetas
@@ -354,7 +376,8 @@ Window {
                         id: hueco
                         required property var modelData
                         required property int index
-                        width: 380
+                        readonly property string idTarjeta: modelData.id
+                        width: 340
                         spacing: 12
                         Rectangle {
                             visible: hueco.modelData.id === "apoya"
@@ -366,7 +389,7 @@ Window {
                         Rectangle {
                             id: tarjeta
                             readonly property bool elegida: ajustes.seccion === hueco.modelData.id
-                            width: 380
+                            width: 340
                             height: 36
                             radius: 14
                             color: elegida || zonaTarjeta.containsMouse ? "#26212b" : Qt.rgba(1, 1, 1, 0.07)
@@ -415,196 +438,211 @@ Window {
                     }
                 }
             }
+        }
+        // Degradados de 28 px: avisan que hay más arriba o abajo (sin barra de desplazamiento)
+        Rectangle {
+            x: columna.x
+            y: columna.y
+            width: columna.width
+            height: 28
+            visible: columna.contentY > 2
+            gradient: Gradient {
+                GradientStop { position: 0; color: Qt.rgba(23 / 255, 21 / 255, 25 / 255, 0.95) }
+                GradientStop { position: 1; color: Qt.rgba(23 / 255, 21 / 255, 25 / 255, 0) }
+            }
+        }
+        Rectangle {
+            x: columna.x
+            y: columna.y + columna.height - 28
+            width: columna.width
+            height: 28
+            visible: columna.contentY + columna.height < columna.contentHeight - 2
+            gradient: Gradient {
+                GradientStop { position: 0; color: Qt.rgba(23 / 255, 21 / 255, 25 / 255, 0) }
+                GradientStop { position: 1; color: Qt.rgba(23 / 255, 21 / 255, 25 / 255, 0.95) }
+            }
+        }
 
-            // Sombra del panel en su propia capa (así el panel se dibuja nítido al crecer con la
-            // pantalla). Pedido de Andrés: más difuminada, hacia los lados y sin caer hacia abajo.
-            Rectangle {
-                x: 480
-                y: 28
-                width: 736
-                height: 664
-                radius: 28
-                color: Qt.rgba(23 / 255, 21 / 255, 25 / 255, 0.9)
-                layer.enabled: true
-                layer.effect: MultiEffect {
-                    shadowEnabled: true
-                    shadowColor: Qt.rgba(0, 0, 0, 0.42)
-                    blurMax: 64
-                    shadowBlur: 1
-                    shadowScale: 1.04
-                    shadowVerticalOffset: 0
-                    shadowHorizontalOffset: 0
+        // --- Panel (x 388, y 64, el resto con 16 de margen): radio 22, blanco 4 %, borde 8 %, sin sombra
+        Rectangle {
+            id: panel
+            x: 388
+            y: 64
+            width: parent.width - x - 16
+            height: parent.height - y - 16
+            radius: 22
+            color: Qt.rgba(1, 1, 1, 0.04)
+            border.width: 1
+            border.color: Qt.rgba(1, 1, 1, 0.08)
+
+            // Cabecera del panel: título Gloock 30; en un subpanel, "Volver" y el título 24 centrado
+            Item {
+                id: cabeceraPanel
+                x: 18
+                y: 14
+                width: parent.width - 36
+                height: 54
+                Text {
+                    visible: ajustes.sub === ""
+                    x: 20
+                    anchors.verticalCenter: parent.verticalCenter
+                    text: ajustes.seccion === "perfil" ? "Mi perfil" : (ajustes.tarjetaActual && ajustes.seccion !== "apoya" ? ajustes.tarjetaActual.titulo : "")
+                    font.family: "Gloock"
+                    font.pixelSize: 30
+                    color: "white"
+                }
+                Pildora {
+                    visible: ajustes.sub !== ""
+                    x: 20
+                    anchors.verticalCenter: parent.verticalCenter
+                    icono: Iconos.atras
+                    texto: "Volver"
+                    onActivar: ajustes.volverDeSub()
+                }
+                Text {
+                    visible: ajustes.sub !== ""
+                    anchors.centerIn: parent
+                    width: Math.min(400, parent.width - 240)
+                    horizontalAlignment: Text.AlignHCenter
+                    elide: Text.ElideRight
+                    text: ajustes.tituloSub
+                    font.family: "Gloock"
+                    font.pixelSize: 24
+                    color: "white"
                 }
             }
 
-            // Panel (x 480, y 28, 736 × 664, radio 28)
-            Rectangle {
-                id: panel
-                x: 480
-                y: 28
-                width: 736
-                height: 664
-                radius: 28
-                color: "transparent"
-                border.width: 1
-                border.color: Qt.rgba(1, 1, 1, 0.14)
+            Flickable {
+                id: desplazable
+                x: 18
+                y: 14 + 54 + 6
+                width: parent.width - 36
+                height: parent.height - y - 14
+                clip: true
+                contentWidth: width
+                contentHeight: cuerpo.height + 22
+                boundsBehavior: Flickable.StopAtBounds
+                Behavior on contentY { NumberAnimation { duration: 160 } }
 
-                // Cabecera del panel: título Gloock 30 + "Esc · Cerrar"; en un subpanel, "Volver",
-                // título 24 centrado y "Esc · Volver"
                 Item {
-                    id: cabeceraPanel
-                    x: 18
-                    y: 18
-                    width: parent.width - 36
-                    height: 54
-                    Text {
-                        visible: ajustes.sub === ""
-                        x: 20
-                        anchors.verticalCenter: parent.verticalCenter
-                        text: ajustes.seccion === "perfil" ? "Mi perfil" : (ajustes.tarjetaActual && ajustes.seccion !== "apoya" ? ajustes.tarjetaActual.titulo : "")
-                        font.family: "Gloock"
-                        font.pixelSize: 30
-                        color: "white"
-                    }
-                    Pildora {
-                        visible: ajustes.sub !== ""
-                        x: 20
-                        anchors.verticalCenter: parent.verticalCenter
-                        icono: Iconos.atras
-                        texto: "Volver"
-                        onActivar: ajustes.volverDeSub()
-                    }
-                    Text {
-                        visible: ajustes.sub !== ""
-                        anchors.centerIn: parent
-                        width: 400
-                        horizontalAlignment: Text.AlignHCenter
-                        elide: Text.ElideRight
-                        text: ajustes.tituloSub
-                        font.family: "Gloock"
-                        font.pixelSize: 24
-                        color: "white"
-                    }
-                    Pildora {
-                        anchors.right: parent.right
-                        anchors.rightMargin: 20
-                        anchors.verticalCenter: parent.verticalCenter
-                        tecla: "\"Esc\""
-                        texto: ajustes.sub !== "" ? "Volver" : "Cerrar"
-                        onActivar: ajustes.sub !== "" ? ajustes.volverDeSub() : ajustes.cerrar()
-                    }
-                }
+                    id: cuerpo
+                    x: 8
+                    y: 8
+                    width: desplazable.width - 16
+                    height: contenidoPanel.item ? contenidoPanel.item.height : 0
+                    Behavior on opacity { NumberAnimation { duration: 160 } }
+                    // Entrada del subpanel: crece desde la fila (320 ms, curva de entrada)
+                    transformOrigin: Item.Top
+                    NumberAnimation on scale { id: entradaSub; running: false; from: 0.92; to: 1; duration: 320; easing.type: Easing.BezierSpline; easing.bezierCurve: ajustes.curvaEntrada }
 
-                Flickable {
-                    id: desplazable
-                    x: 18
-                    y: 18 + 54 + 8
-                    width: parent.width - 36
-                    height: parent.height - y - 20
-                    clip: true
-                    contentWidth: width
-                    contentHeight: cuerpo.height + 22
-                    boundsBehavior: Flickable.StopAtBounds
-                    Behavior on contentY { NumberAnimation { duration: 160 } }
-
-                    Item {
-                        id: cuerpo
-                        x: 8
-                        y: 8
-                        width: desplazable.width - 16
-                        height: contenidoPanel.item ? contenidoPanel.item.height : 0
-                        opacity: 1
-                        Behavior on opacity { NumberAnimation { duration: 160 } }
-                        // Entrada del subpanel: crece desde la fila (320 ms, curva de entrada)
-                        transformOrigin: Item.Top
-                        NumberAnimation on scale { id: entradaSub; running: false; from: 0.92; to: 1; duration: 320; easing.type: Easing.BezierSpline; easing.bezierCurve: ajustes.curvaEntrada }
-
-                        Loader {
-                            id: contenidoPanel
-                            width: parent.width
-                            source: ajustes.tarjetaActual && ajustes.tarjetaActual.panel ? ajustes.tarjetaActual.panel : "Pronto.qml"
-                        }
+                    Loader {
+                        id: contenidoPanel
+                        width: parent.width
+                        source: ajustes.tarjetaActual && ajustes.tarjetaActual.panel ? ajustes.tarjetaActual.panel : "Pronto.qml"
                     }
                 }
             }
+        }
 
-            // Lista desplegable abierta (ficha § 4)
-            Rectangle {
-                id: menu
-                visible: false
-                width: 280
-                height: Math.min(300, columnaMenu.implicitHeight + 16)
-                radius: 22
-                color: "#2a2430"
-                border.width: 1
-                border.color: Qt.rgba(1, 1, 1, 0.14)
-                z: 10
-                onVisibleChanged: if (visible) { aparecer.restart() }
-                NumberAnimation on opacity { id: aparecer; running: false; from: 0; to: 1; duration: 200 }
-                Flickable {
-                    anchors.fill: parent
-                    anchors.margins: 8
-                    contentHeight: columnaMenu.implicitHeight
-                    clip: true
-                    boundsBehavior: Flickable.StopAtBounds
-                    Column {
-                        id: columnaMenu
-                        width: parent.width
-                        spacing: 2
-                        Repeater {
-                            model: ajustes.menuOpciones
-                            delegate: Rectangle {
-                                id: opcionMenu
-                                required property var modelData
-                                required property int index
-                                readonly property bool encendida: zonaOpcion.containsMouse || ajustes.menuFoco === index
-                                width: columnaMenu.width
-                                height: 42
-                                radius: 21
-                                color: encendida ? "#3c3448" : "transparent"
-                                Row {
-                                    x: 16
+        // Lista desplegable abierta (ficha § 4)
+        Rectangle {
+            id: menu
+            visible: false
+            width: 280
+            height: Math.min(300, columnaMenu.implicitHeight + 16)
+            radius: 22
+            color: "#2a2430"
+            border.width: 1
+            border.color: Qt.rgba(1, 1, 1, 0.14)
+            z: 10
+            onVisibleChanged: if (visible) aparecer.restart()
+            NumberAnimation on opacity { id: aparecer; running: false; from: 0; to: 1; duration: 200 }
+            Flickable {
+                anchors.fill: parent
+                anchors.margins: 8
+                contentHeight: columnaMenu.implicitHeight
+                clip: true
+                boundsBehavior: Flickable.StopAtBounds
+                Column {
+                    id: columnaMenu
+                    width: parent.width
+                    spacing: 2
+                    Repeater {
+                        model: ajustes.menuOpciones
+                        delegate: Rectangle {
+                            id: opcionMenu
+                            required property var modelData
+                            required property int index
+                            readonly property bool encendida: zonaOpcion.containsMouse || ajustes.menuFoco === index
+                            width: columnaMenu.width
+                            height: 42
+                            radius: 21
+                            color: encendida ? "#3c3448" : "transparent"
+                            Row {
+                                x: 16
+                                anchors.verticalCenter: parent.verticalCenter
+                                spacing: 10
+                                Icono {
                                     anchors.verticalCenter: parent.verticalCenter
-                                    spacing: 10
-                                    Icono {
-                                        anchors.verticalCenter: parent.verticalCenter
-                                        camino: Iconos.check
-                                        lado: 18
-                                        trazo: 2.4
-                                        tinta: ajustes.lily
-                                        opacity: opcionMenu.modelData.valor === ajustes.menuActual ? 1 : 0
-                                    }
-                                    Text {
-                                        anchors.verticalCenter: parent.verticalCenter
-                                        text: opcionMenu.modelData.texto
-                                        font.family: "Montserrat"
-                                        font.pixelSize: 15
-                                        font.weight: Font.DemiBold
-                                        color: "white"
-                                    }
+                                    camino: Iconos.check
+                                    lado: 18
+                                    trazo: 2.4
+                                    tinta: ajustes.lily
+                                    opacity: opcionMenu.modelData.valor === ajustes.menuActual ? 1 : 0
                                 }
                                 Text {
-                                    visible: !!opcionMenu.modelData.nota
-                                    anchors.right: parent.right
-                                    anchors.rightMargin: 16
                                     anchors.verticalCenter: parent.verticalCenter
-                                    text: opcionMenu.modelData.nota || ""
+                                    text: opcionMenu.modelData.texto
                                     font.family: "Montserrat"
-                                    font.pixelSize: 12
-                                    font.weight: Font.Medium
-                                    color: Qt.rgba(1, 1, 1, 0.6)
+                                    font.pixelSize: 15
+                                    font.weight: Font.DemiBold
+                                    color: "white"
                                 }
-                                MouseArea {
-                                    id: zonaOpcion
-                                    anchors.fill: parent
-                                    hoverEnabled: true
-                                    cursorShape: Qt.PointingHandCursor
-                                    onClicked: ajustes.elegirDelMenu(opcionMenu.index)
-                                }
+                            }
+                            Text {
+                                visible: !!opcionMenu.modelData.nota
+                                anchors.right: parent.right
+                                anchors.rightMargin: 16
+                                anchors.verticalCenter: parent.verticalCenter
+                                text: opcionMenu.modelData.nota || ""
+                                font.family: "Montserrat"
+                                font.pixelSize: 12
+                                font.weight: Font.Medium
+                                color: Qt.rgba(1, 1, 1, 0.6)
+                            }
+                            MouseArea {
+                                id: zonaOpcion
+                                anchors.fill: parent
+                                hoverEnabled: true
+                                cursorShape: Qt.PointingHandCursor
+                                onClicked: ajustes.elegirDelMenu(opcionMenu.index)
                             }
                         }
                     }
                 }
+            }
+        }
+
+        // Etiqueta emergente Borealis de los controles de la ventana (debajo del botón)
+        Rectangle {
+            id: etiquetaControl
+            property string texto: ""
+            visible: false
+            z: 20
+            width: textoEtiqueta.implicitWidth + 30
+            height: textoEtiqueta.implicitHeight + 16
+            radius: height / 2
+            color: "#2a2430"
+            border.width: 1
+            border.color: Qt.rgba(183 / 255, 156 / 255, 254 / 255, 0.65)
+            Text {
+                id: textoEtiqueta
+                anchors.centerIn: parent
+                text: etiquetaControl.texto
+                font.family: "Montserrat"
+                font.pixelSize: 13
+                font.weight: Font.DemiBold
+                color: "white"
             }
         }
     }

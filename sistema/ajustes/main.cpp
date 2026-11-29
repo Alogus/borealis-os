@@ -4,10 +4,12 @@
  * - "sistema" para el QML: correr programas, leer su salida sin trabar la pantalla, leer y escribir
  *   ajustes (archivos de configuración de Plasma y de Borealis), tu nombre y tu avatar.
  * La interfaz vive en /usr/share/borealis/ajustes/main.qml.
+ * Ajustes v2.1 es una ventana de Borealis con su propia cabecera (el marco no le pone barra de título).
  * Uso: borealis-ajustes [panel]   (conexiones, pantalla-y-sonido, …)
  */
 #include <KConfig>
 #include <KConfigGroup>
+#include <KWindowEffects>
 
 #include <QDir>
 #include <QFile>
@@ -18,7 +20,9 @@
 #include <QQmlApplicationEngine>
 #include <QQmlContext>
 #include <QStandardPaths>
+#include <QTimer>
 #include <QUrl>
+#include <QWindow>
 
 #include <pwd.h>
 #include <unistd.h>
@@ -160,6 +164,17 @@ int main(int argc, char *argv[])
     motor.load(QUrl::fromLocalFile(QStringLiteral("/usr/share/borealis/ajustes/main.qml")));
     if (motor.rootObjects().isEmpty())
         return 1;
+    // Ajustes v2.1 es una ventana: fondo al 92 % con desenfoque detrás (lo hace KWin)
+    if (auto *ventana = qobject_cast<QWindow *>(motor.rootObjects().constFirst())) {
+        const auto desenfocar = [ventana] {
+            KWindowEffects::enableBlurBehind(ventana, true);
+        };
+        QObject::connect(ventana, &QWindow::visibleChanged, ventana, [desenfocar](bool visible) {
+            if (visible)
+                QTimer::singleShot(0, desenfocar);
+        });
+        QTimer::singleShot(0, desenfocar);
+    }
     return app.exec();
 }
 

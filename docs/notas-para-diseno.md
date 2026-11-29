@@ -432,3 +432,12 @@ Opciones, de menor a mayor esfuerzo:
 - ⚠️ Icono de Ajustes en Todas las apps: el de sistema de Plasma por ahora (no hay icono de sistema de Borealis todavía). ⚠️ "Preferencias del sistema" de Plasma sigue apareciendo en Todas las apps.
 - ✅ **Prueba 2026-11-29 (entrega 1):** todo funciona. **Decisión de Andrés:** en pantallas grandes (o con escala baja) Ajustes se veía pequeño en el centro; ahora **el lienzo de 1280 × 720 crece con la pantalla** conservando sus proporciones (nunca se achica). La ficha decía "columna y panel quedan centrados". Revisar con diseño si aplica también a Todas las apps y otras piezas a pantalla completa.
 - Arreglado (2026-11-29): los textos del panel se veían borrosos al crecer con la pantalla (la sombra hacía que el panel se pintara a tamaño original y luego se agrandara). **Pedido de Andrés sobre la sombra del panel:** más difuminada, sin caer hacia abajo (Y 0), repartida a los lados. Andrés revisa con diseño una **versión tipo ventana** de Ajustes.
+
+## 2026-11-29 · Ajustes v2.1 (Ajustes pasa a ser ventana)
+- **Ventana de Borealis:** se mueve, se acomoda, se maximiza, se minimiza a la Barra y se cierra; aparece en la Barra como app abierta y crece desde su icono. Ya no tapa la Barra ni Aura.
+- El marco de Borealis **no le pone barra de título** a Ajustes (conserva radio 16, borde, sombra y bordes para estirar). **Cabecera propia de 64:** "Ajustes" Gloock 34 · avatar + nombre · espacio para arrastrar (doble clic maximiza) · píldora de controles igual a la del marco, con etiquetas debajo.
+- Fondo al 92 % con **desenfoque** detrás (en la máquina virtual no se ve). Columna x 24 / ancho 340, **se desplaza** si no cabe con degradados de 28 px y sin barra. Panel x 388, radio 22, blanco 4 %, borde 8 %, sin sombra y sin "Esc · Cerrar". "Esc" en la columna ya no cierra.
+- Tamaño al abrir: 90 % del ancho libre con la proporción del prototipo; mínimo 960 × 560 (si no cabe, abre maximizada). **Recuerda su tamaño** (y si estaba maximizada).
+  - ⚠️ **El lugar no se recuerda:** en Wayland las apps no eligen dónde aparece su ventana (lo decide KWin, que la centra).
+  - ⚠️ Abrirla cuando ya está abierta: KWin puede marcarla en la Barra en vez de traerla al frente (protección contra ventanas que roban el foco). Por probar.
+- Queda sin efecto el "lienzo que crece con la pantalla" (ahora es una ventana a su tamaño).

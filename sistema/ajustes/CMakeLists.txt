@@ -8,6 +8,7 @@ set(CMAKE_AUTOMOC ON)
 
 find_package(Qt6 REQUIRED COMPONENTS Core Gui Qml Network)
 find_package(KF6Config REQUIRED)
+find_package(KF6WindowSystem REQUIRED)
 
 add_executable(borealis-ajustes main.cpp)
-target_link_libraries(borealis-ajustes PRIVATE Qt6::Core Qt6::Gui Qt6::Qml Qt6::Network KF6::ConfigCore)
+target_link_libraries(borealis-ajustes PRIVATE Qt6::Core Qt6::Gui Qt6::Qml Qt6::Network KF6::ConfigCore KF6::WindowSystem)

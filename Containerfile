@@ -16,7 +16,7 @@ RUN cmake -S /marco -B /marco/obra -DCMAKE_BUILD_TYPE=Release && cmake --build /
 
 # Etapa 3: Ajustes (el arranque de la app; la interfaz es QML)
 FROM quay.io/fedora/fedora-kinoite:45 AS ajustes
-RUN dnf5 -y install cmake gcc-c++ qt6-qtbase-devel qt6-qtdeclarative-devel kf6-kconfig-devel && dnf5 clean all
+RUN dnf5 -y install cmake gcc-c++ qt6-qtbase-devel qt6-qtdeclarative-devel kf6-kconfig-devel kf6-kwindowsystem-devel && dnf5 clean all
 COPY sistema/ajustes/ /ajustes/
 RUN cmake -S /ajustes -B /ajustes/obra -DCMAKE_BUILD_TYPE=Release && cmake --build /ajustes/obra -j"$(nproc)"
 

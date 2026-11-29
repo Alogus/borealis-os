@@ -371,6 +371,13 @@ public:
         return true;
     }
 
+    // Apps de Borealis con su propia cabecera (Ajustes v2.1): el marco no pone barra de título;
+    // conserva el radio, el borde, la sombra y los bordes para estirar
+    bool sinBarra() const
+    {
+        return window()->windowClass().contains(QLatin1String("org.borealis.ajustes"), Qt::CaseInsensitive);
+    }
+
     // Apps de Borealis: su nombre en Gloock
     bool propia() const
     {
@@ -379,6 +386,8 @@ public:
 
     void paint(QPainter *p, const QRectF &) override
     {
+        if (sinBarra())
+            return;
         auto *w = window();
         const bool max = w->isMaximized();
         const Medidas md = medidas(m_compacto);
@@ -491,16 +500,18 @@ private:
         auto *w = window();
         const Medidas md = medidas(m_compacto);
         const bool max = w->isMaximized();
-        setBorders(QMarginsF(0, md.barra, 0, 0));
+        const bool sin = sinBarra();
+        const qreal alto = sin ? 0 : md.barra;
+        setBorders(QMarginsF(0, alto, 0, 0));
         setResizeOnlyBorders(max ? QMarginsF() : QMarginsF(6, 6, 6, 6));
-        setTitleBar(QRectF(0, 0, w->width(), md.barra));
+        setTitleBar(QRectF(0, 0, w->width(), alto));
         setBorderRadius(max ? BorderRadius() : BorderRadius(kRadio));
         setBorderOutline(max ? BorderOutline()
                              : BorderOutline(1, QColor(255, 255, 255, w->isActive() ? 51 : 31), BorderRadius(kRadio)));
 
-        m_botones[0]->setVisible(w->isMinimizeable());
-        m_botones[1]->setVisible(w->isMaximizeable());
-        m_botones[2]->setVisible(w->isCloseable());
+        m_botones[0]->setVisible(!sin && w->isMinimizeable());
+        m_botones[1]->setVisible(!sin && w->isMaximizeable());
+        m_botones[2]->setVisible(!sin && w->isCloseable());
         int visibles = 0;
         for (Boton *b : std::as_const(m_botones))
             visibles += b->isVisible() ? 1 : 0;
