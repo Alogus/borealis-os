@@ -416,6 +416,27 @@ Window {
                 }
             }
 
+            // Sombra del panel en su propia capa (así el panel se dibuja nítido al crecer con la
+            // pantalla). Pedido de Andrés: más difuminada, hacia los lados y sin caer hacia abajo.
+            Rectangle {
+                x: 480
+                y: 28
+                width: 736
+                height: 664
+                radius: 28
+                color: Qt.rgba(23 / 255, 21 / 255, 25 / 255, 0.9)
+                layer.enabled: true
+                layer.effect: MultiEffect {
+                    shadowEnabled: true
+                    shadowColor: Qt.rgba(0, 0, 0, 0.42)
+                    blurMax: 64
+                    shadowBlur: 1
+                    shadowScale: 1.04
+                    shadowVerticalOffset: 0
+                    shadowHorizontalOffset: 0
+                }
+            }
+
             // Panel (x 480, y 28, 736 × 664, radio 28)
             Rectangle {
                 id: panel
@@ -424,16 +445,9 @@ Window {
                 width: 736
                 height: 664
                 radius: 28
-                color: Qt.rgba(23 / 255, 21 / 255, 25 / 255, 0.9)
+                color: "transparent"
                 border.width: 1
                 border.color: Qt.rgba(1, 1, 1, 0.14)
-                layer.enabled: true
-                layer.effect: MultiEffect {
-                    shadowEnabled: true
-                    shadowColor: Qt.rgba(0, 0, 0, 0.55)
-                    shadowBlur: 1
-                    shadowVerticalOffset: 28
-                }
 
                 // Cabecera del panel: título Gloock 30 + "Esc · Cerrar"; en un subpanel, "Volver",
                 // título 24 centrado y "Esc · Volver"
