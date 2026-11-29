@@ -279,14 +279,16 @@ Window {
         // Clic fuera de todo: cierra la lista desplegable
         MouseArea { anchors.fill: parent; onClicked: ajustes.cerrarMenu() }
 
-        // --- El lienzo de 1280 × 720 (centrado en pantallas más grandes) -------------------------
+        // --- El lienzo de 1280 × 720: crece con la pantalla conservando sus proporciones
+        // (decisión de Andrés: en pantallas grandes se veía pequeño; nunca se achica del diseño)
+        readonly property real tamano: Math.max(1, Math.min(width / 1280, height / 720))
         Item {
             id: escenario
             width: 1280
             height: 720
             anchors.centerIn: parent
             opacity: ajustes.abierto ? 1 : 0
-            scale: ajustes.abierto ? 1 : 0.98
+            scale: (ajustes.abierto ? 1 : 0.98) * ajustes.tamano
             Behavior on opacity { NumberAnimation { duration: ajustes.abierto ? 300 : 220 } }
             Behavior on scale { NumberAnimation { duration: ajustes.abierto ? 380 : 260; easing.type: Easing.BezierSpline; easing.bezierCurve: ajustes.abierto ? ajustes.curvaEntrada : ajustes.curvaSalida } }
 
