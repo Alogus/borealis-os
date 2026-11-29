@@ -80,7 +80,8 @@ PlasmoidItem {
         color: "transparent"
         flags: Qt.FramelessWindowHint
         width: 20 + 92 + 20
-        height: 20 + raiz.iconos.length * 104 - 12
+        // 20 arriba, 104 por icono y aire abajo para el aro (va 6 px por fuera del icono)
+        height: 20 + raiz.iconos.length * 104
         LayerShell.Window.scope: "borealis-escritorio"
         // Sobre el fondo y debajo de las ventanas
         LayerShell.Window.layer: LayerShell.Window.LayerBottom

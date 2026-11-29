@@ -414,3 +414,4 @@ Opciones, de menor a mayor esfuerzo:
 - ⚠️ Abren en **Dolphin** mientras no exista Archivos. **Este PC** abre la raíz del sistema ("/") por ahora: definir con diseño qué debe mostrar (discos y dispositivos).
 - ⚠️ El cuadro de vidrio va **sin desenfoque** por ahora (la capa no lo pide todavía).
 - Animaciones de abrir, minimizar y cerrar: las de la Barra (ya hechas), con las medidas de esta ficha.
+- **Prueba 2026-11-28 (4):** la pieza no se agregó sola en el equipo ya instalado (arreglado: se busca el escritorio como al instalar). Agregada a mano: la Papelera se ve bien. Arreglado: el aro del ratón encima salía cortado abajo.
