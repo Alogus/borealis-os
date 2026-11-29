@@ -415,3 +415,4 @@ Opciones, de menor a mayor esfuerzo:
 - ⚠️ El cuadro de vidrio va **sin desenfoque** por ahora (la capa no lo pide todavía).
 - Animaciones de abrir, minimizar y cerrar: las de la Barra (ya hechas), con las medidas de esta ficha.
 - **Prueba 2026-11-28 (4):** la pieza no se agregó sola en el equipo ya instalado (arreglado: se busca el escritorio como al instalar). Agregada a mano: la Papelera se ve bien. Arreglado: el aro del ratón encima salía cortado abajo.
+- Arreglado: la elección (tinte Lily) no se quitaba al hacer clic en otro lugar. Ahora se quita con un clic en el escritorio vacío o al pasar a otra ventana o app.

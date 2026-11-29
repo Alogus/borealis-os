@@ -17,6 +17,7 @@ import org.kde.plasma.plasmoid
 import org.kde.plasma.core as PlasmaCore
 import org.kde.plasma.plasma5support as P5Support
 import org.kde.layershell as LayerShell
+import org.kde.taskmanager as TaskManager
 
 PlasmoidItem {
     id: raiz
@@ -61,6 +62,11 @@ PlasmoidItem {
         return l
     }
     property string elegido: ""
+    // Clic en una ventana o cambio de app: se quita la elección
+    TaskManager.TasksModel {
+        id: tareas
+        onActiveTaskChanged: raiz.elegido = ""
+    }
 
     P5Support.DataSource {
         id: ejecutar
@@ -79,9 +85,11 @@ PlasmoidItem {
         visible: raiz.iconos.length > 0
         color: "transparent"
         flags: Qt.FramelessWindowHint
-        width: 20 + 92 + 20
-        // 20 arriba, 104 por icono y aire abajo para el aro (va 6 px por fuera del icono)
-        height: 20 + raiz.iconos.length * 104
+        // Columna: 20 arriba, 104 por icono y aire abajo para el aro (va 6 px por fuera del icono).
+        // Con un icono elegido, la capa cubre todo el escritorio (debajo de las ventanas): así un
+        // clic en el escritorio vacío llega aquí y quita la elección.
+        width: raiz.elegido ? Screen.width : 20 + 92 + 20
+        height: raiz.elegido ? Screen.height : 20 + raiz.iconos.length * 104
         LayerShell.Window.scope: "borealis-escritorio"
         // Sobre el fondo y debajo de las ventanas
         LayerShell.Window.layer: LayerShell.Window.LayerBottom
@@ -89,12 +97,17 @@ PlasmoidItem {
         LayerShell.Window.exclusionZone: -1
         LayerShell.Window.keyboardInteractivity: LayerShell.Window.KeyboardInteractivityOnDemand
         LayerShell.Window.activateOnShow: false
-        // Clic en otro lugar: se quita la elección
-        onActiveChanged: if (!active) raiz.elegido = ""
+        // Clic en el escritorio vacío: se quita la elección
+        MouseArea {
+            anchors.fill: parent
+            enabled: raiz.elegido !== ""
+            acceptedButtons: Qt.LeftButton | Qt.RightButton
+            onPressed: raiz.elegido = ""
+        }
 
         Item {
             id: lista
-            x: 20
+            x: parent.width - 20 - 92
             y: 20
             width: 92
             height: parent.height - 20
