@@ -9,7 +9,6 @@
  */
 import QtQuick
 import "iconos.js" as Iconos
-import "indice.js" as Indice
 import org.kde.kirigami as Kirigami
 
 Window {
@@ -119,6 +118,7 @@ Window {
         function seleccionar(id) {
             if (id !== "perfil" && !tarjetas.find(t => t.id === id))
                 return
+            busqueda.cerrar()
             if (seccion === id && sub === "")
                 return
             cerrarMenu()
@@ -158,6 +158,7 @@ Window {
             Qt.callLater(() => { if (origen) enfocarFila(origen) })
         }
         function enfocarFila(f) {
+            busqueda.cerrar()
             filaActual = f
             region = "panel"
             asegurarVisible(f)
@@ -343,11 +344,13 @@ Window {
                 id: busqueda
                 anchors.centerIn: parent
                 width: Math.max(240, Math.min(420, ventana.width * 0.3))
+                height: ajustes.compacto ? 28 : 32
                 opacity: ventana.active ? 1 : 0.5
             }
             ControlesVentana {
                 id: controles
                 ventana: ventana
+                compacto: ajustes.compacto
                 anchors.right: parent.right
                 anchors.rightMargin: 10
                 anchors.verticalCenter: parent.verticalCenter
@@ -626,7 +629,8 @@ Window {
             id: resultados
             visible: busqueda.abierta
             z: 15
-            x: busqueda.mapToItem(ajustes, 0, 0).x + busqueda.width / 2 - width / 2
+            // El campo está centrado en la barra de título: la lista también
+            x: Math.round((ajustes.width - width) / 2)
             y: barraTitulo.height + 8
             width: Math.max(busqueda.width, 380)
             height: columnaResultados.implicitHeight + 16
@@ -694,6 +698,24 @@ Window {
                         }
                     }
                 }
+            }
+        }
+
+        // Clic afuera de la lista desplegable o de los resultados: se cierran (capa invisible detrás)
+        MouseArea {
+            visible: menu.visible || busqueda.abierta
+            anchors.fill: parent
+            z: 9
+            acceptedButtons: Qt.LeftButton | Qt.RightButton
+            onPressed: (m) => {
+                // Un clic dentro del propio campo de búsqueda sigue siendo del campo
+                const p = busqueda.mapToItem(ajustes, 0, 0)
+                if (!menu.visible && m.x >= p.x && m.x <= p.x + busqueda.width && m.y >= p.y && m.y <= p.y + busqueda.height) {
+                    m.accepted = false
+                    return
+                }
+                ajustes.cerrarMenu()
+                busqueda.cerrar()
             }
         }
 

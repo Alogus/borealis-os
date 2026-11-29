@@ -27,13 +27,13 @@ Rectangle {
     onListaChanged: foco = 0
 
     height: 32
-    radius: 16
+    radius: height / 2
     color: Qt.rgba(1, 1, 1, 0.08)
     border.width: 1
     border.color: Qt.rgba(1, 1, 1, 0.14)
     Accessible.role: Accessible.EditableText
     Accessible.name: "Busca un ajuste"
-    Aro { visible: entrada.activeFocus || zona.containsMouse; radio: 16; aire: 0 }
+    Aro { visible: entrada.activeFocus || zona.containsMouse; radio: busqueda.height / 2; aire: 0 }
 
     Icono {
         id: lupa
