@@ -10,7 +10,7 @@
 - **"Archivos"** (nunca "Explorador" ni "Finder"), **"Papelera"**, **"Este PC"**, **"Carpeta nueva"**, **"Vista rápida"**, **"Mover a la Papelera"**.
 
 ## 1. Estructura de la ventana
-- Marco de Borealis (`os-ventanas.md`). Barra de arriba (alto 58): **Atrás · Adelante** (círculos de 36) · **ruta en pastillas** (la carpeta actual en Gloock 22, las anteriores en 15/600; clic en una va ahí; el aro no se corta) · **"Buscar aquí"** (busca dentro de la carpeta actual) · **Carpeta nueva** · **Cuadrícula / Lista** · **Detalles** · píldora de controles de la ventana.
+- Marco de Borealis (`os-ventanas.md`). Barra de arriba (alto 58): **Atrás · Adelante** (círculos de 36) · **ruta en pastillas** (la carpeta actual en **Montserrat 700, 18** 🆕 (tipografía, 2026-11-29), las anteriores en 15/600; clic en una va ahí; el aro no se corta) · **"Buscar aquí"** (busca dentro de la carpeta actual) · **Carpeta nueva** · **Cuadrícula / Lista** · **Detalles** · píldora de controles de la ventana.
 - **Panel izquierdo** (ancho 206):
   - **TUS CARPETAS:** Inicio, Documentos, Descargas, Imágenes, Música, Videos, Escritorio.
   - **DISCOS:** Este PC (con barra de espacio libre), memorias USB (con botón **Expulsar**) y las **carpetas de nube detectadas** (§ 7).

@@ -120,7 +120,7 @@ Se abre con **clic en Aura** o **tecla del logo + N**. Se cierra con **"Esc"**, 
 
 ## 12. Saludo
 - Aparece **cada vez que se desbloquea** el equipo e inicia sesión, donde esté Aura, según la hora: **Buenos días / Buenas tardes / Buenas noches, <primer nombre>**. Al desbloquear (no al iniciar sesión): **"Hola de nuevo, <nombre>"**.
-- 🆕 Respuesta a dev (el saludo pasaba muy rápido): **sale cuando el escritorio terminó de cargar** y dura **4,5 s**; luego rueda a reposo. Texto Gloock 22 (Compacto 16).
+- 🆕 Respuesta a dev (el saludo pasaba muy rápido): **sale cuando el escritorio terminó de cargar** y dura **4,5 s**; luego rueda a reposo. Texto en **Montserrat 700, 18 (Compacto 14)** 🆕 (tipografía, 2026-11-29).
 
 ## 13. Borde de toda la pantalla
 - Solo para lo que pide atención: **personas, alarmas y lo crítico**. **Una sola pasada** del degradado por el borde de la pantalla, **1,2 s**. Con "Reducir movimiento": un brillo quieto.

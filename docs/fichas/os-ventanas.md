@@ -13,8 +13,7 @@ El marco de las ventanas (decoración de KWin), acomodar ventanas, grupos de dos
 - **Radio 16** en las cuatro esquinas. Fondo de la app; borde 1 px blanco 12 %; sombra `0 18px 44px rgba(0,0,0,.45)`.
 - **Ventana activa:** sombra `0 30px 80px rgba(0,0,0,.62)` y borde blanco 20 %. **Inactiva:** el contenido de la barra de título al 50 %.
 - **Barra de título:** alto **44** (Compacto: **36**), relleno 0 10 0 14.
-  - **Apps de Borealis:** su nombre en **Gloock 18**.
-  - **Apps de terceros:** **su propio icono** (22) + título de la ventana en Montserrat 13/600, con "…" si no cabe.
+  - 🆕 (2026-11-29) **Todas las apps, nuestras y de terceros, igual:** **su icono** (22) + título de la ventana en **Montserrat 13/600**, con "…" si no cabe. Ya no se usa Gloock en la barra de título (Andrés: "el título de la ventana usa fuentes normales, como las otras ventanas del sistema").
 - **Controles: una píldora** a la derecha (alto 32, radio 16, fondo blanco 9 %, relleno 0 3) con **Minimizar · Maximizar · Cerrar** (cada botón 34 × 26, radio 13; iconos 15–16, trazo 2). 🆕 (2026-11-29) Iconos en reposo en blanco 80 %. **Ratón encima: fondo blanco 24 % e icono en blanco pleno**; presionado, blanco 32 % (el `#3C3448` de antes casi no se veía). **"Cerrar" en Nova (#FF6F6F)** con su icono en Night. Maximizada: el segundo botón pasa a **Restaurar**. Cada botón tiene su **etiqueta emergente Borealis** (píldora, ver `os-barra.md` v2 § 5).
 - **Maximizada:** sin radio y sin borde; llega hasta el borde de la Barra; Aura baja a la Barra.
 
@@ -28,7 +27,7 @@ El marco de las ventanas (decoración de KWin), acomodar ventanas, grupos de dos
 ## 4. Acomodar ventanas
 - Arrastrar al **borde izquierdo o derecho** → media pantalla; al **borde de arriba** → maximizar. Antes de soltar, **vista previa**: recuadro con radio 16, borde 2 px del color de énfasis, relleno del color de énfasis al 18 % con desenfoque.
 - Media pantalla: margen **8** a todos los lados, hasta el borde de la Barra. Aura baja a la Barra.
-- **Ayuda para llenar el otro lado:** al acomodar una ventana, la otra mitad muestra **las demás ventanas abiertas, también las minimizadas**, en miniatura (tarjeta 190 de ancho: icono propio de la app + nombre arriba, contenido abajo; "· minimizada" si lo está), con el título **"¿Qué ventana va aquí?"** (Gloock 24) y "Clic afuera o "Esc" deja este lado libre". Fondo de esa mitad: Night 55 % + desenfoque, borde punteado blanco 25 %, radio 16.
+- **Ayuda para llenar el otro lado:** al acomodar una ventana, la otra mitad muestra **las demás ventanas abiertas, también las minimizadas**, en miniatura (tarjeta 190 de ancho: icono propio de la app + nombre arriba, contenido abajo; "· minimizada" si lo está), con el título **"¿Qué ventana va aquí?"** (**Montserrat 700, 20** 🆕 (tipografía, 2026-11-29)) y "Clic afuera o "Esc" deja este lado libre". Fondo de esa mitad: Night 55 % + desenfoque, borde punteado blanco 25 %, radio 16.
   - Clic en una → llena esa mitad. Clic afuera o "Esc" → el lado queda libre. **Las no elegidas quedan exactamente como estaban.**
 
 ## 5. Grupos de dos ventanas

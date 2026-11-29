@@ -178,7 +178,7 @@ const POS=[[180,120],[320,150],[460,110],[260,200],[520,170],[380,90]];
 function addWin(k,title,minimized){
  const a=apps[k]; const p=POS[winSeq++%POS.length]; const w=document.createElement('div');
  w.className='win'+(minimized?'':''); w.style.left=p[0]+'px'; w.style.top=p[1]+'px'; w.style.width='560px'; w.style.height='340px';
- w.innerHTML=`<div class="tb" style="background:${a.color}22">${a.mark.replace('class="ap"','class="ap" style="width:20px;height:20px;border-radius:6px;font-size:11px"').replace('style="width:20px;height:20px;border-radius:6px;font-size:11px" style="','style="width:20px;height:20px;border-radius:6px;font-size:11px;')}<span>${a.name} — ${title}</span></div><div class="bd"><b style="font-family:Gloock,serif;font-weight:400;font-size:22px">${title}</b><i style="width:80%"></i><i style="width:64%"></i><i style="width:72%"></i></div>`;
+ w.innerHTML=`<div class="tb" style="background:${a.color}22">${a.mark.replace('class="ap"','class="ap" style="width:20px;height:20px;border-radius:6px;font-size:11px"').replace('style="width:20px;height:20px;border-radius:6px;font-size:11px" style="','style="width:20px;height:20px;border-radius:6px;font-size:11px;')}<span>${a.name} — ${title}</span></div><div class="bd"><b style="font-family:Montserrat,system-ui,sans-serif;font-weight:700;font-weight:400;font-size:22px">${title}</b><i style="width:80%"></i><i style="width:64%"></i><i style="width:72%"></i></div>`;
  w.dataset.app=k; w.dataset.title=title; w.addEventListener('mousedown',()=>raise(w));
  document.getElementById('wins').appendChild(w); a.els.push(w); raise(w); return w;
 }

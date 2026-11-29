@@ -41,7 +41,7 @@ h1.t{margin:0;font-family:"Gloock",Georgia,serif;font-weight:400;font-size:28px}
 .w.gone{transform:scale(.94);opacity:0;pointer-events:none}
 .tb{height:44px;display:flex;align-items:center;gap:10px;padding:0 10px 0 14px;flex-shrink:0;cursor:default;position:relative}
 .w:not(.act) .tb>*{opacity:.5}
-.tb .ttl{font:400 18px Gloock,serif;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tb .ttl{font:700 14px Montserrat,system-ui,sans-serif;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .tb .ttl.s{font:600 13px Montserrat,system-ui,sans-serif}
 .tb .sp{flex:1;align-self:stretch}
 .ct{flex:1;min-height:0;position:relative;font-size:14px;color:rgba(255,255,255,.7)}
@@ -50,7 +50,7 @@ h1.t{margin:0;font-family:"Gloock",Georgia,serif;font-weight:400;font-size:28px}
 .wc button{border:none;color:#fff;cursor:pointer;display:flex;align-items:center;justify-content:center;background:none;position:relative}
 body[data-o="A"] .wc{gap:8px}body[data-o="A"] .wc button{width:32px;height:32px;border-radius:16px;background:rgba(255,255,255,.09)}body[data-o="A"] .wc button:hover{background:#3c3448}body[data-o="A"] .wc button.cl:hover{background:#FF6F6F}
 body[data-o="B"] .wc{gap:2px}body[data-o="B"] .wc button{width:34px;height:34px;border-radius:17px}body[data-o="B"] .wc button:hover{background:rgba(255,255,255,.12)}body[data-o="B"] .wc button.cl:hover{background:#FF6F6F}
-body[data-o="C"] .wc{height:32px;border-radius:16px;background:rgba(255,255,255,.09);padding:0 3px}body[data-o="C"] .wc button{width:34px;height:26px;border-radius:13px}body[data-o="C"] .wc button:hover{background:#3c3448}body[data-o="C"] .wc button.cl:hover{background:#FF6F6F}
+body[data-o="C"] .wc{height:32px;border-radius:16px;background:rgba(255,255,255,.09);padding:0 3px}body[data-o="C"] .wc button{width:34px;height:26px;border-radius:13px}body[data-o="C"] .wc button{color:rgba(255,255,255,.8)}body[data-o="C"] .wc button:hover{background:rgba(255,255,255,.24);color:#fff}body[data-o="C"] .wc button:active{background:rgba(255,255,255,.32)}body[data-o="C"] .wc button.cl:hover{background:#FF6F6F}
 .wc button.cl:hover svg{stroke:#171519}
 .rs{position:absolute;z-index:3}.rs.e{right:-3px;top:10px;bottom:10px;width:8px;cursor:ew-resize}.rs.s{bottom:-3px;left:10px;right:10px;height:8px;cursor:ns-resize}.rs.se{right:-3px;bottom:-3px;width:16px;height:16px;cursor:nwse-resize}
 #snap{position:absolute;border-radius:16px;border:2px solid var(--acc);background:color-mix(in srgb,var(--acc) 18%,transparent);backdrop-filter:blur(6px);display:none;z-index:400;transition:all .16s var(--in)}
@@ -135,7 +135,7 @@ function bindWin(el){ const id=el.dataset.w, a=APPS[id], tb=el.querySelector('.t
 const H=()=>barTop()-8-16;
 function snapTo(id,z,keepPrev,quiet){ const a=APPS[id], el=$('w_'+id); if(inGrp(id)&&!quiet) breakGroup(); if(!a.max&&!a.snapd) a.prev={x:keepPrev&&a.prev?a.prev.x:el.offsetLeft,y:el.offsetTop,w:el.offsetWidth,h:el.offsetHeight}; el.classList.add('anim'); el.classList.remove('max'); a.max=false; a.snapd=z; place(el,z==='r'?644:8,8,628,H()); aura(); if(!quiet) assist(id,z); }
 function assist(id,z){ const others=Object.keys(APPS).filter(o=>o!==id&&!APPS[o].closed), as=$('assist'); if(!others.length){ log('Acomodada en media pantalla. No hay más ventanas abiertas para el otro lado.'); return; }
- as.innerHTML=`<div style="font:400 24px Gloock,serif">¿Qué ventana va aquí?</div><div class="cards">${others.map(o=>card([o],APPS[o].n+(APPS[o].min?' · minimizada':''),`data-as="${o}"`)).join('')}</div><div style="font-size:13px;color:rgba(255,255,255,.65)">Clic afuera o "Esc" deja este lado libre</div>`; as.style.display='flex'; place(as,z==='l'?644:8,8,628,H()); as.style.zIndex=++st.z+400;
+ as.innerHTML=`<div style="font:700 19px Montserrat,system-ui,sans-serif">¿Qué ventana va aquí?</div><div class="cards">${others.map(o=>card([o],APPS[o].n+(APPS[o].min?' · minimizada':''),`data-as="${o}"`)).join('')}</div><div style="font-size:13px;color:rgba(255,255,255,.65)">Clic afuera o "Esc" deja este lado libre</div>`; as.style.display='flex'; place(as,z==='l'?644:8,8,628,H()); as.style.zIndex=++st.z+400;
  as.querySelectorAll('[data-as]').forEach(c=>c.onclick=e=>{ e.stopPropagation(); const o=c.dataset.as, oz=z==='l'?'r':'l'; closeAssist(); if(APPS[o].min){ APPS[o].min=false; $('w_'+o).classList.remove('min'); } snapTo(o,oz,false,true); st.grp={l:z==='l'?id:o,r:z==='l'?o:id,s:640}; focus(o); applyGroup(); log('Las dos ventanas forman un grupo. Arrastra la línea del medio para darle más espacio a una. Las demás ventanas quedaron como estaban.'); });
  log('Al acomodar una ventana, el otro lado te muestra las demás ventanas abiertas (también las minimizadas) para llenar la otra mitad.'); }
 function closeAssist(){ $('assist').style.display='none'; }

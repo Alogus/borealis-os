@@ -22,10 +22,10 @@ h1.t{margin:0;font-family:"Gloock",Georgia,serif;font-weight:400;font-size:28px}
 .ring:hover::before,.ring:focus-visible::before,.ring.sel::before{content:"";position:absolute;inset:-6px;border-radius:var(--rr,22px);border:3px solid transparent;background:linear-gradient(#1c1920,#1c1920) padding-box,var(--grad) border-box;z-index:-1}
 /* cabecera */
 #head{position:absolute;z-index:1;left:64px;top:24px;width:380px;height:60px;display:flex;align-items:center;justify-content:space-between}
-#head h2{margin:0;font:400 44px Gloock,serif}
+#head h2{margin:0;font:700 35px Montserrat,system-ui,sans-serif}
 #me{height:44px;border-radius:22px;border:none;background:rgba(255,255,255,.07);color:#fff;display:flex;align-items:center;gap:10px;padding:0 16px 0 6px;font:600 15px Montserrat,system-ui,sans-serif;cursor:pointer;--rr:28px}
 #me:hover,#me.sel{background:#26212b}#me.sel span.nm{color:var(--melon);font-weight:700}
-.av{width:32px;height:32px;border-radius:16px;padding:2px;background:linear-gradient(135deg,#B79CFE,#E99794);flex-shrink:0;display:inline-block}.av span{display:flex;width:100%;height:100%;border-radius:50%;background:#171519;align-items:center;justify-content:center;font:400 14px Gloock,serif}
+.av{width:32px;height:32px;border-radius:16px;padding:2px;background:linear-gradient(135deg,#B79CFE,#E99794);flex-shrink:0;display:inline-block}.av span{display:flex;width:100%;height:100%;border-radius:50%;background:#171519;align-items:center;justify-content:center;font:700 11px Montserrat,system-ui,sans-serif}
 /* columna */
 #col{position:absolute;z-index:1;left:64px;top:100px;width:380px;display:flex;flex-direction:column;gap:12px}
 .card{height:36px;border-radius:14px;background:rgba(255,255,255,.07);border:none;color:#fff;display:flex;align-items:center;gap:12px;padding:0 16px;cursor:pointer;text-align:left;font:inherit;width:100%}
@@ -36,7 +36,7 @@ h1.t{margin:0;font-family:"Gloock",Georgia,serif;font-weight:400;font-size:28px}
 /* panel */
 #panel{position:absolute;z-index:1;left:480px;top:28px;width:736px;height:664px;border-radius:28px;background:rgba(23,21,25,.9);border:1px solid rgba(255,255,255,.14);box-shadow:0 28px 70px rgba(0,0,0,.55);padding:18px 18px 20px;display:flex;flex-direction:column}
 .ph{display:flex;align-items:center;justify-content:space-between;padding:6px 20px 8px;flex-shrink:0;position:relative;min-height:48px}
-.ph h3{margin:0;font:400 30px Gloock,serif}
+.ph h3{margin:0;font:700 24px Montserrat,system-ui,sans-serif}
 .ph h3.s{position:absolute;left:50%;transform:translateX(-50%);font-size:24px;max-width:400px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-align:center}
 .esc{height:34px;border-radius:17px;background:rgba(255,255,255,.08);padding:0 14px;display:flex;align-items:center;gap:6px;font-size:13px;color:rgba(255,255,255,.74);border:none;cursor:pointer;font-family:inherit;--rr:23px}
 .esc b{color:#fff}
@@ -152,13 +152,71 @@ h1.t{margin:0;font-family:"Gloock",Georgia,serif;font-weight:400;font-size:28px}
 #barra .ap i{position:absolute;bottom:-9px;left:50%;transform:translateX(-50%);width:4px;height:4px;border-radius:2px;background:#fff;transition:width .2s}
 #barra .ap.front i{width:16px}
 #barra .pl{height:46px;border-radius:23px;background:rgba(255,255,255,.08);display:flex;align-items:center;gap:10px;padding:0 16px;font:600 15px Montserrat,system-ui,sans-serif;white-space:nowrap}
+
+/* === Pantallas grandes (2026-11-29) === */
+.wc{position:absolute;top:16px;right:12px;margin:0;z-index:5}
+#head{right:180px}
+#bigt{margin:6px auto 0;display:flex;gap:8px;justify-content:center}
+#bigt button{height:34px;border-radius:17px;border:1px solid rgba(255,255,255,.2);background:rgba(255,255,255,.06);color:#fff;font:600 13px Montserrat,system-ui,sans-serif;padding:0 14px;cursor:pointer}
+#bigt button.on{background:#B79CFE;color:#171519;border-color:#B79CFE}
+
+/* === Distribución adaptable (2026-11-29, ronda 2) === */
+#win.max{border-radius:0;border-color:transparent}
+#head h2{font-size:34px}
+#srch{position:absolute;z-index:4;height:40px;border-radius:20px;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.14);display:flex;align-items:center;gap:10px;padding:0 16px;box-sizing:border-box}
+#srch:focus-within{border:2px solid transparent;background:linear-gradient(#2a2430,#2a2430) padding-box,var(--grad) border-box}
+#srch input{flex:1;min-width:0;background:none;border:none;outline:none;color:#fff;font:500 15px Montserrat,system-ui,sans-serif}
+#srch input::placeholder{color:rgba(255,255,255,.5)}
+#sres{position:absolute;left:0;right:0;top:48px;border-radius:22px;background:#2a2430;border:1px solid rgba(255,255,255,.14);box-shadow:0 18px 40px rgba(0,0,0,.5);padding:6px;display:none}
+#sres.show{display:block}
+#sres button{width:100%;height:44px;border-radius:22px;border:none;background:none;color:#fff;text-align:left;padding:0 14px;font:600 14px Montserrat,system-ui,sans-serif;cursor:pointer;display:flex;flex-direction:column;justify-content:center}
+#sres button small{font-weight:500;font-size:12px;color:rgba(255,255,255,.6)}
+#sres button.on,#sres button:hover{background:#3c3448}
+#sres .nada{padding:12px 14px;font-size:14px;color:rgba(255,255,255,.65)}
+.row.flash{box-shadow:0 0 0 3px rgba(183,156,254,.9);transition:box-shadow 1.2s}
+.row.flash.off{box-shadow:0 0 0 3px rgba(183,156,254,0)}
+
+/* === Ronda 3: barra de título normal, bloque centrado (2026-11-29) === */
+#head{height:44px!important}
+#head h2{font:600 13px Montserrat,system-ui,sans-serif!important;display:flex;align-items:center;gap:10px;letter-spacing:0}
+#me{position:absolute;z-index:2;height:52px;border-radius:18px;padding:0 14px 0 10px;gap:12px;justify-content:flex-start;--rr:24px;background:rgba(255,255,255,.07)}
+#me .av{width:36px;height:36px;border-radius:18px}
+#me .nm{color:#fff;display:flex;flex-direction:column;align-items:flex-start;line-height:1.2;font-weight:600;font-size:15px}
+#me .nm small{font-size:12px;font-weight:500;color:rgba(255,255,255,.7)}
+#me.sel .nm{color:var(--lily)}
+#srch{height:32px;border-radius:16px;padding:0 12px;gap:8px}
+#srch input{font-size:14px}
+#sres{top:40px}
+.wc{top:6px!important;right:10px!important}
+
+/* === Revisión UX (2026-11-29) === */
+/* 2. elegido ≠ foco: lo elegido lleva tinte y color, sin aro; el aro es solo para ratón encima y teclado */
+.ring.sel::before{content:none}
+.ring.sel:hover::before,.ring.sel:focus-visible::before{content:"";position:absolute;inset:-6px;border-radius:var(--rr,22px);border:3px solid transparent;background:linear-gradient(#1c1920,#1c1920) padding-box,var(--grad) border-box;z-index:-1}
+/* 3 y 4. columna sin subtítulos y sin cajas en reposo */
+.card{background:transparent}
+.card .st{display:none}
+.card:hover{background:rgba(255,255,255,.06)}
+.card.sel{background:color-mix(in srgb,var(--c) 16%,transparent)}
+.card.sel .ti{color:var(--c)}
+#me{background:transparent}
+#me:hover{background:rgba(255,255,255,.06)}
+#me.sel{background:rgba(183,156,254,.16)}
+#panel{border:none!important}
+.psub{margin:-4px 20px 8px;font-size:14px;font-weight:500;color:rgba(255,255,255,.7)}
+/* 1. confirmar escala o resolución */
+#keep{margin:4px 8px 10px;border-radius:20px;background:rgba(254,149,101,.14);border:1px solid rgba(254,149,101,.45);display:flex;align-items:center;gap:12px;padding:12px 14px 12px 18px}
+#keep b{font-size:15px}#keep span{flex:1;font-size:13px;color:rgba(255,255,255,.75)}
+#keep button{height:36px;border-radius:18px;border:none;padding:0 16px;font:700 14px Montserrat,system-ui,sans-serif;cursor:pointer}
+#keep .k1{background:rgba(255,255,255,.1);color:#fff}#keep .k2{background:#fff;color:#171519}
 </style>
 </head>
 <body>
 <h1 class="t">Prototipo · Ajustes v2 (ventana)</h1>
 <p class="sub">Ajustes es una ventana de Borealis: la Barra sigue a la vista y la píldora de arriba minimiza, maximiza y cierra. Tu perfil va junto al título. Si la pantalla no alcanza, la columna se desplaza (rueda o teclado). Clic en una tarjeta cambia el panel. Con teclado: "Arriba"/"Abajo" en la columna (enfocar = ver), "Derecha" entra al panel, "Izquierda"/"Derecha" mueven brillo, volumen y selectores, "Esc" vuelve.</p>
+<div id="bigt"><button data-sz="0" class="on">1280 × 720 · la más chica</button><button data-sz="1">2560 al 150 % · 1706 × 834</button><button data-sz="2">2560 al 125 % · 2048 × 1001</button><button data-sz="3">2560 al 100 % · 2560 × 1251</button></div>
 <div class="wrap" id="wrap"><div id="stage"><div id="veil"></div>
- <div id="win"><div id="head"><h2>Ajustes</h2><button id="me" class="ring"><span class="av"><span>A</span></span><span class="nm">Andrés</span></button><span class="fx" id="drag"></span><div class="wc"><button id="wmin" aria-label="Minimizar"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 12h12"/></svg><span class="tip">Minimizar</span></button><button id="wmax" aria-label="Maximizar"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="5" y="5" width="14" height="14" rx="3"/></svg><span class="tip" id="wmaxt">Maximizar</span></button><button id="wcl" class="x" aria-label="Cerrar"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M7 7l10 10M17 7L7 17"/></svg><span class="tip">Cerrar</span></button></div></div>
+ <div id="win"><div id="srch"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#B79CFE" stroke-width="2" stroke-linecap="round"><path d="M11 4a7 7 0 1 1 0 14 7 7 0 0 1 0-14zM16.5 16.5L20 20"/></svg><input placeholder="Busca un ajuste" aria-label="Busca un ajuste"><div id="sres"></div></div><div id="head"><h2><span style="width:22px;height:22px;border-radius:6px;background:#B79CFE;display:flex;align-items:center;justify-content:center"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round"><path d="M4 6h8.6M17.4 6h2.6M4 12h1.6M10.4 12h9.6M4 18h6.6M15.4 18h4.6"/><circle cx="15" cy="6" r="2.4"/><circle cx="8" cy="12" r="2.4"/><circle cx="13" cy="18" r="2.4"/></svg></span>Ajustes</h2><button id="me" class="ring"><span class="av"><span>A</span></span><span class="nm">Andrés<small>Mi perfil</small></span></button><span class="fx" id="drag"></span><div class="wc"><button id="wmin" aria-label="Minimizar"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 12h12"/></svg><span class="tip">Minimizar</span></button><button id="wmax" aria-label="Maximizar"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="5" y="5" width="14" height="14" rx="3"/></svg><span class="tip" id="wmaxt">Maximizar</span></button><button id="wcl" class="x" aria-label="Cerrar"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M7 7l10 10M17 7L7 17"/></svg><span class="tip">Cerrar</span></button></div></div>
  <div id="col"></div>
  <div id="panel"><div class="ph" id="ph"></div><div id="pb"></div></div></div>
  <div id="barra"><span class="lg">${ISO}</span><span class="sp"></span><button class="ap"><span style="width:34px;height:34px;border-radius:9px;background:#E99794;display:flex;align-items:center;justify-content:center"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 7a2 2 0 0 1 2-2h3.8l2 2h7.2a2 2 0 0 1 2 2v8.5a2 2 0 0 1-2 2h-13a2 2 0 0 1-2-2z"/></svg></span></button><button class="ap"><span style="width:34px;height:34px;border-radius:50%;background:#378ADD;display:flex;align-items:center;justify-content:center"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.8"><circle cx="12" cy="12" r="8.5"/><path d="M3.5 12h17M12 3.5c2.5 2.6 2.5 14.4 0 17M12 3.5c-2.5 2.6-2.5 14.4 0 17"/></svg></span><i></i></button><button class="ap"><span style="width:34px;height:34px;border-radius:9px;background:#E99794;display:flex;align-items:center;justify-content:center"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10.6 3.4a2 2 0 0 1 2.8 0l7.2 7.2a2 2 0 0 1 0 2.8l-7.2 7.2a2 2 0 0 1-2.8 0l-7.2-7.2a2 2 0 0 1 0-2.8z"/></svg></span></button><button class="ap front" id="bAj"><span style="width:34px;height:34px;border-radius:9px;background:#B79CFE;display:flex;align-items:center;justify-content:center"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6h8.6M17.4 6h2.6M4 12h1.6M10.4 12h9.6M4 18h6.6M15.4 18h4.6"/><circle cx="15" cy="6" r="2.4"/><circle cx="8" cy="12" r="2.4"/><circle cx="13" cy="18" r="2.4"/></svg></span><i></i></button><span style="flex:1"></span><span class="pl" id="aurab"><b style="font-size:17px">9:40 a. m.</b><span style="opacity:.8;font-weight:500">Dom 29 Nov</span></span><span class="pl" style="gap:12px"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.7" stroke-linecap="round"><path d="M3.5 10.2a12 12 0 0 1 17 0M6.4 13.6a7.6 7.6 0 0 1 11.2 0M9.4 16.9a3.6 3.6 0 0 1 5.2 0M11.99 19.9h.02"/></svg><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4zM15.5 9a4 4 0 0 1 0 6M18 6.5a7.5 7.5 0 0 1 0 11"/></svg><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.7"><rect x="3" y="7" width="16" height="10" rx="3"/><path d="M21.5 10.5v3" stroke-linecap="round"/><rect x="5.5" y="9.5" width="9" height="5" rx="1" fill="#fff" stroke="none"/></svg></span></div>
@@ -169,7 +227,7 @@ const ISO_P=['M45.51 94.91C45.10 93.38 44.11 91.32 43.50 89.59C42.89 87.86 42.33
 
 (function(){
 const stage=document.getElementById('stage'),wrap=document.getElementById('wrap');
-function fit(){stage.style.transform='scale('+(wrap.clientWidth/1280)+')';} addEventListener('resize',fit); fit();
+function fit(){stage.style.transform='scale('+(wrap.clientWidth/stage.offsetWidth)+')';} addEventListener('resize',fit); fit();
 const $=id=>document.getElementById(id), log=t=>$('log').textContent=t;
 const S=(d,c='currentColor',sz=20,w=1.7)=>`<svg width="${sz}" height="${sz}" viewBox="0 0 24 24" fill="none" stroke="${c}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round">${d}</svg>`;
 const CK=(c='#B79CFE',sz=14,w=2.6)=>S('<path d="M5 12.5l4.5 4.5L19 7.5"/>',c,sz,w);
@@ -255,7 +313,7 @@ const PANELS={
   +sep+sec('Fecha y hora',P)+sw('Fecha y hora automáticas','autoTime','Se toman de internet; sin ubicación')+dd('Zona horaria','tz')
   +sep+sec('Actualizaciones',M)+`<div class="row static"><span class="n"><b>Borealis OS 0.7</b><small>Al día · revisado hace 2 h</small></span><button class="btn ring" data-act="check" style="height:38px">Buscar actualizaciones</button></div>`+sw('Actualizar solo','auto','Se descarga en segundo plano y se aplica al reiniciar')+nav('Volver a la versión anterior','0.6','rollback','Si algo dejó de funcionar tras actualizar, vuelve a como estaba')
   +sep+sec('Borealis',L)+nav('Acerca de Borealis OS','Créditos y versión','about')+nav('Repetir la bienvenida','','x'),
- he:()=>`<div style="text-align:center;padding:2px 20px 0"><div style="font:400 30px Gloock,serif;display:flex;align-items:center;justify-content:center;gap:10px"><span class="heart" style="color:${P};display:inline-flex">${S(IC.he,P,26)}</span>Apoya a Borealis</div><div style="font-size:14px;color:rgba(255,255,255,.74);margin:8px auto 0;max-width:520px;line-height:1.5">Apunta la cámara de tu celular al código. Donar es voluntario y no desbloquea nada: solo ayuda a que Borealis siga.</div></div>
+ he:()=>`<div style="text-align:center;padding:2px 20px 0"><div style="font:700 24px Montserrat,system-ui,sans-serif;display:flex;align-items:center;justify-content:center;gap:10px"><span class="heart" style="color:${P};display:inline-flex">${S(IC.he,P,26)}</span>Apoya a Borealis</div><div style="font-size:14px;color:rgba(255,255,255,.74);margin:8px auto 0;max-width:520px;line-height:1.5">Apunta la cámara de tu celular al código. Donar es voluntario y no desbloquea nada: solo ayuda a que Borealis siga.</div></div>
   <div style="position:relative;margin:30px auto 0;width:206px"><div class="qrw"><span class="glow"></span><span class="rg"></span><span class="pl"><img src="img/qr.svg" alt="Código QR"></span>${[-36,-18,222,240,-28,230].map((x,i)=>`<span class="hrt" style="left:${x}px;animation-delay:${i*0.55}s">♥</span>`).join('')}</div></div>
   <div style="text-align:center;margin-top:18px"><div style="font-size:12px;font-weight:700;letter-spacing:.14em;color:rgba(255,255,255,.6)">GITHUB SPONSORS</div><div style="font-size:16px;font-weight:600;color:${L};margin-top:4px">github.com/sponsors/Alogus</div></div>
   <div style="display:flex;gap:12px;padding:20px 20px 0;justify-content:center">${[['Es voluntario','Tú decides si apoyar y cuánto.'],['No desbloquea nada','Borealis es igual para todos.'],['Ayuda a que siga','Tiempo y mejoras para Borealis.']].map(([t,d],i)=>`<div style="width:196px;border-radius:18px;background:rgba(255,255,255,.06);padding:14px 16px;text-align:center"><div style="color:${[L,P,M][i]};font-weight:700;font-size:15px">${t}</div><div style="font-size:13px;color:rgba(255,255,255,.72);margin-top:5px;line-height:1.4">${d}</div></div>`).join('')}</div>`
@@ -298,15 +356,25 @@ function back(){ const from=st.sub; st.sub=null; renderPanel(); const r=document
 /* menús desplegables */
 let menu=null;
 function closeMenu(){ if(menu){ menu.el.remove(); const r=menu.row; menu=null; return r; } }
-function openMenu(row){ const k=row.dataset.dd; closeMenu(); const p=$('panel'), pr=p.getBoundingClientRect(), vr=row.querySelector('.v').getBoundingClientRect(), sc=pr.width/736;
+function openMenu(row){ const k=row.dataset.dd; closeMenu(); const p=$('panel'), pr=p.getBoundingClientRect(), vr=row.querySelector('.v').getBoundingClientRect(), sc=stage.getBoundingClientRect().width/stage.offsetWidth;
  const el=document.createElement('div'); el.className='menu';
  el.innerHTML=DD[k].map(v=>`<button class="${st[k]===v?'on':''}" data-v="${v}"><span class="ck">${CK(L,16,2.6)}</span>${ddLabel(k,v)}${REC[k]===v?'<small>Recomendada</small>':''}</button>`).join('');
- p.appendChild(el); const w=el.offsetWidth, h=el.offsetHeight; let top=(vr.bottom-pr.top)/sc+6; if(top+h>650) top=(vr.top-pr.top)/sc-h-6;
+ p.appendChild(el); const w=el.offsetWidth, h=el.offsetHeight; let top=(vr.bottom-pr.top)/sc+6; if(top+h>p.offsetHeight-14) top=(vr.top-pr.top)/sc-h-6;
  el.style.left=Math.max(20,(vr.right-pr.left)/sc-w)+'px'; el.style.top=top+'px';
- menu={el,row,k};
- el.querySelectorAll('button').forEach(b=>b.onclick=()=>{ st[k]=b.dataset.v; row.querySelector('.dv').textContent=ddLabel(k,b.dataset.v); closeMenu(); row.focus({preventScroll:true}); afterChange(k); log(`${row.querySelector('b').textContent}: ${ddLabel(k,b.dataset.v)}. Se guarda al instante.`); });
+ menu={el,row,k,prevV:st[k]};
+ el.querySelectorAll('button').forEach(b=>b.onclick=()=>{ st[k]=b.dataset.v; row.querySelector('.dv').textContent=ddLabel(k,b.dataset.v); const prevV=menu.prevV; closeMenu(); row.focus({preventScroll:true}); afterChange(k); if(k==='res'||k==='scale') askKeep(k,prevV,row); log(`${row.querySelector('b').textContent}: ${ddLabel(k,b.dataset.v)}. Se guarda al instante.`); });
  const on=el.querySelector('button.on')||el.querySelector('button'); if(kbd) on.focus(); }
 document.addEventListener('pointerdown',e=>{ if(menu&&!menu.el.contains(e.target)&&!menu.row.contains(e.target)) closeMenu(); });
+function addSub(){ const ph=$('ph'); const nx=ph.nextElementSibling; if(nx&&nx.classList&&nx.classList.contains('psub')) nx.remove(); if(st.sub||st.sel==='he') return; const c=CARDS.find(c=>c[0]===st.sel); const t=st.sel==='perfil'?'Tu nombre, tu avatar y cómo entras':c&&c[2]; if(!t) return; const d=document.createElement('div'); d.className='psub'; d.textContent=t; ph.after(d); }
+const _rp0=renderPanel; renderPanel=function(){ _rp0.apply(this,arguments); addSub(); };
+let keepT=null;
+function askKeep(k,prevV,row){ clearInterval(keepT); const old=$('keep'); old&&old.remove(); let n=15; const box=document.createElement('div'); box.id='keep';
+ box.innerHTML=`<b>¿Mantener ${k==='scale'?'este tamaño':'esta resolución'}?</b><span id="kn">Si no eliges, vuelve a la anterior en ${n} s.</span><button class="k1 ring" id="kb">Volver</button><button class="k2 ring" id="ko">Mantener</button>`;
+ $('pb').prepend(box); $('ko').focus();
+ const back=()=>{ clearInterval(keepT); st[k]=prevV; row.querySelector('.dv').textContent=ddLabel(k,prevV); box.remove(); log('Volvió a la anterior. Así nadie queda con una pantalla que no puede usar.'); };
+ $('kb').onclick=back; $('ko').onclick=()=>{ clearInterval(keepT); box.remove(); log('Se mantiene el cambio.'); };
+ keepT=setInterval(()=>{ n--; const e=$('kn'); if(e) e.textContent=`Si no eliges, vuelve a la anterior en ${n} s.`; if(n<=0) back(); },1000);
+ log('Escala y resolución piden confirmación: si la pantalla queda inservible, vuelve sola en 15 s.'); }
 function afterChange(k){ const pv=$('prev'); if(pv) pv.innerHTML=fmtPrev(); if(k==='main'&&$('mons')){ $('mons').innerHTML=monHTML(); bindMons(); } }
 /* pantallas */
 function bindMons(){ const mons=$('mons'); if(!mons) return; mons.className='mons '+st.multiMode;
@@ -372,7 +440,46 @@ renderCol(); renderPanel();
 
 const colF=()=>{ const c=$('col'); c.classList.toggle('fin',c.scrollTop+c.clientHeight>=c.scrollHeight-2); c.classList.toggle('top',c.scrollTop>2); }; $('col').addEventListener('scroll',colF); setTimeout(colF,50); new ResizeObserver(colF).observe($('col'));
 $('col').addEventListener('focusin',e=>e.target.scrollIntoView({block:'nearest',behavior:'smooth'}));
-const W=$('win'); document.querySelector('#barra .lg').innerHTML=ISO(30,'');
+const W=$('win');
+$('win').appendChild(document.querySelector('.wc')); $('win').appendChild($('me'));
+
+/* búsqueda */
+const SR=$('srch'); 
+const IDX=[['con','Wi-Fi'],['con','Bluetooth'],['con','VPN'],['con','Cable'],['ap','Fondo del escritorio'],['ap','Fondo de bloqueo'],['ap','Protector de pantalla'],['ap','Sonido de inicio'],['ap','Clics'],['ap','Color de énfasis'],['ap','Desenfoque'],['ap','Animaciones'],['eb','Tamaño'],['eb','Comportamiento'],['eb','Borde de la pantalla'],['eb','Posición de las apps'],['eb','La hora se muestra en'],['eb','Mostrar el clima'],['eb','Iconos y distribución'],['eb','Papelera'],['ps','Brillo'],['ps','Resolución'],['ps','Escala'],['ps','Luz cálida'],['ps','Varias pantallas'],['ps','Volumen'],['ps','Salida'],['ps','Entrada (micrófono)'],['cu','Agregar una persona'],['cu','Modo invitado'],['pr','Color de los sensores en uso'],['pr','Buscar en tus archivos'],['pr','Avisos en la pantalla de bloqueo'],['ac','Tiempo de los avisos'],['ac','Reducir movimiento'],['si','Idioma'],['si','Región'],['si','Formato de hora'],['si','Zona horaria'],['si','Distribución del teclado'],['si','Buscar actualizaciones'],['si','Volver a la versión anterior'],['si','Acerca de'],['si','Repetir la bienvenida'],['perfil','Contraseña'],['perfil','Entrar con PIN']];
+const NAMEC=id=>id==='perfil'?'Mi perfil':CARDS.find(c=>c[0]===id)[1];
+const norm=t=>t.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'');
+let sres=[],si=0;
+function drawRes(){ const q=norm(SR.querySelector('input').value.trim()); const box=$('sres'); if(!q){ box.classList.remove('show'); return; }
+ sres=IDX.filter(([c,t])=>norm(t).includes(q)||norm(NAMEC(c)).includes(q)).slice(0,6); si=0;
+ box.innerHTML=sres.length?sres.map(([c,t],i)=>`<button data-i="${i}" class="${i===si?'on':''}">${t}<small>${NAMEC(c)} › ${t}</small></button>`).join(''):`<div class="nada">No encontramos «${SR.querySelector('input').value.trim()}». Prueba con otra palabra.</div>`;
+ box.classList.add('show'); box.querySelectorAll('button').forEach(b=>b.onmousedown=e=>{ e.preventDefault(); goRes(+b.dataset.i); }); }
+function goRes(i){ const r=sres[i]; if(!r) return; $('sres').classList.remove('show'); SR.querySelector('input').value=''; if(r[0]==='perfil') $('me').click(); else select(r[0]);
+ setTimeout(()=>{ const row=[...document.querySelectorAll('#pb .row')].find(x=>norm(x.textContent).includes(norm(r[1]))); if(row){ row.scrollIntoView({block:'center',behavior:'smooth'}); row.focus&&row.focus(); row.classList.add('flash'); setTimeout(()=>row.classList.add('off'),50); setTimeout(()=>row.classList.remove('flash','off'),1400); } },260);
+ log(`Abre ${NAMEC(r[0])} en la fila «${r[1]}», con un brillo del aro que se apaga en 1,2 s. La búsqueda es local y solo trae ajustes.`); }
+SR.querySelector('input').oninput=drawRes;
+SR.querySelector('input').onkeydown=e=>{ e.stopPropagation(); const b=$('sres'); if(e.key==='ArrowDown'||e.key==='ArrowUp'){ e.preventDefault(); if(!sres.length) return; si=(si+(e.key==='ArrowDown'?1:-1)+sres.length)%sres.length; b.querySelectorAll('button').forEach((x,i)=>x.classList.toggle('on',i===si)); } else if(e.key==='Enter'){ goRes(si); } else if(e.key==='Escape'){ if(e.target.value){ e.target.value=''; drawRes(); } else e.target.blur(); } };
+document.addEventListener('keydown',e=>{ if(e.ctrlKey&&(e.key==='f'||e.key==='F')){ e.preventDefault(); SR.querySelector('input').focus(); } },true);
+SR.querySelector('input').onblur=()=>setTimeout(()=>$('sres').classList.remove('show'),120);
+/* distribución adaptable */
+const SZ=[[1280,720],[1706,834],[2048,1001],[2560,1251]]; let sz=0;
+function layout(){ const [SW,SH]=SZ[sz]; stage.style.width=SW+'px'; stage.style.height=SH+'px'; $('wrap').style.aspectRatio=SW+'/'+SH;
+ const max=W.classList.contains('max'); let wx,wy,ww,wh;
+ if(max){ wx=0; wy=0; ww=SW; wh=SH-90; } else if(sz===0){ wx=64; wy=20; ww=1152; wh=608; } else { ww=Math.round(SW*.8); wh=Math.round((SH-90)*.86); wx=Math.round((SW-ww)/2); wy=Math.round((SH-90-wh)/2); }
+ Object.assign(W.style,{left:wx+'px',top:wy+'px',width:ww+'px',height:wh+'px'});
+ const pad=ww<1400?24:32, TB=44, colW=300, colTop=TB+(ww<1400?16:32);
+ Object.assign($('head').style,{left:'14px',right:'auto',width:'auto',top:'0px'});
+ const sw=Math.max(240,Math.min(420,Math.round(ww*.3))); Object.assign(SR.style,{width:sw+'px',left:Math.round((ww-sw)/2)+'px',top:'6px'});
+ const avail=ww-2*pad, pw=Math.max(320,Math.min(880,avail-colW-32)), bw=colW+32+pw, bx=pad+Math.max(0,Math.round((avail-bw)/2));
+ Object.assign($('me').style,{left:bx+'px',top:colTop+'px',width:colW+'px'});
+ Object.assign($('col').style,{left:(bx-8)+'px',top:(colTop+64-8)+'px',width:(colW+16)+'px',bottom:'8px'});
+ Object.assign($('panel').style,{left:(bx+colW+32)+'px',top:colTop+'px',width:pw+'px',height:'auto',bottom:'auto',maxHeight:(wh-colTop-pad)+'px',minHeight:Math.min(420,wh-colTop-pad)+'px'});
+ fit(); }
+document.querySelectorAll('#bigt [data-sz]').forEach(b=>b.onclick=()=>{ sz=+b.dataset.sz; document.querySelectorAll('#bigt [data-sz]').forEach(x=>x.classList.toggle('on',x===b)); if(sz>0&&!W.classList.contains('max')) W.classList.add('max'); if(sz===0) W.classList.remove('max'); $('wmaxt').textContent=W.classList.contains('max')?'Restaurar':'Maximizar'; layout();
+ log(sz?'Pantalla grande, maximizada: columna (300) y panel (880) pegados, como un solo bloque centrado. Barra de título normal con la búsqueda al centro.':'La pantalla más chica: columna de 340 con "…" en los subtítulos.'); });
+new MutationObserver(layout).observe(W,{attributes:true,attributeFilter:['class']});
+layout();
+
+ document.querySelector('#barra .lg').innerHTML=ISO(30,'');
 const bAj=$('bAj');
 $('wmin').onclick=()=>{ W.classList.add('min'); bAj.classList.remove('front'); log('Minimizar: la ventana viaja a su icono en la Barra. Clic en el icono la trae de vuelta.'); };
 $('wmax').onclick=()=>{ const m=W.classList.toggle('max'); $('wmaxt').textContent=m?'Restaurar':'Maximizar'; log(m?'Maximizada: llega al borde de la Barra, sin esquinas ni borde.':'Restaurada a su tamaño.'); };

@@ -28,7 +28,7 @@ La pantalla con todas las apps del PC y, a la vez, **la búsqueda del sistema**:
 
 ## 3. Cabecera (y 28)
 De izquierda a derecha, desde x 64 hasta x 1216, centrados en el alto:
-- Título **"Todas las apps"**: Gloock 34, blanco.
+- Título **"Todas las apps"**: **Montserrat 700, 28**, blanco 🆕 (tipografía, 2026-11-29).
 - **Campo de búsqueda:** alto 52, ancho flexible hasta 560, radio total; fondo `fill-field` (blanco 12 %), borde 1 px `line`, relleno 0 20, lupa de 20 en Lily; texto 16/500; placeholder en `ink-faint`. Con foco: borde de 2 px con el degradado.
 - Espacio flexible.
 - **"Apps ocultas"**: enlace 15/600 en `ink-muted` → abre la vista de apps ocultas (como el launcher).
@@ -86,7 +86,7 @@ De izquierda a derecha, desde x 64 hasta x 1216, centrados en el alto:
 - Buscar dentro de los archivos usa un índice local. Ajustes › Privacidad y seguridad › **"Buscar en tus archivos"** (encendido; se eligen las carpetas). En Lite solo se busca por nombre de archivo (el índice de contenido pesa demasiado).
 
 ## 7. 🆕 Modo fijar ("Tus apps a la mano")
-- **Se entra solo desde el "+" de la Barra.** Todas las apps se abre con la cabecera cambiada: título **"Tus apps a la mano"** (Gloock 34) e instrucción **"Elige las apps que quieres tener en la Barra."** (15/500, blanco 74 %).
+- **Se entra solo desde el "+" de la Barra.** Todas las apps se abre con la cabecera cambiada: título **"Tus apps a la mano"** (Montserrat 700, 28) e instrucción **"Elige las apps que quieres tener en la Barra."** (15/500, blanco 74 %).
 - **Búsqueda solo de apps:** placeholder **"Busca apps"**; trae todas las coincidencias, **sin las ocultas**. No busca ajustes ni archivos.
 - Las apps ya fijadas llevan **insignia de check** (color de énfasis).
 - **Clic en una app sin check** → se fija: **aparece en su lugar en la Barra, sin vuelo** (fundido de 200 ms) y gana su check.
