@@ -122,15 +122,46 @@ h1.t{margin:0;font-family:"Gloock",Georgia,serif;font-weight:400;font-size:28px}
 .wm{font:400 1em/1 Gloock,Georgia,serif;letter-spacing:-.01em}
 .lk{display:inline-flex;align-items:center;gap:.32em}.lk .lsep{width:1px;height:.75em;background:#fff;opacity:.28}.lk .ds{font:700 .36em/1 Montserrat,sans-serif;letter-spacing:.14em;color:#E99794}
 @media (prefers-reduced-motion:reduce){.lz path,.lz.loop path{clip-path:none!important;animation:lzFade .4s both!important}.lz circle,.lz.loop circle{animation:lzFade .4s both!important;transform:none!important}@keyframes lzFade{from{opacity:0}to{opacity:1}}}
+
+/* === Ajustes como ventana (2026-11-29) === */
+#veil{display:none}
+#win{position:absolute;z-index:2;left:64px;top:20px;width:1152px;height:608px;border-radius:16px;background:rgba(23,21,25,.92);backdrop-filter:blur(14px);border:1px solid rgba(255,255,255,.2);box-shadow:0 30px 80px rgba(0,0,0,.62);overflow:hidden;transform-origin:50% 100%;transition:left .32s var(--in),top .32s var(--in),width .32s var(--in),height .32s var(--in),border-radius .32s var(--in),transform .36s var(--out),opacity .3s var(--out)}
+#win.max{left:0;top:0;width:1280px;height:630px;border-radius:0;border-color:transparent}
+#win.min{transform:translate(-206px,330px) scale(.05);opacity:0;pointer-events:none}
+#win.closed{transform:scale(.94);opacity:0;pointer-events:none}
+#head{left:24px;right:12px;top:0;width:auto;height:64px;justify-content:flex-start;gap:14px;cursor:default}
+#head h2{font-size:34px}
+#head .fx{flex:1;align-self:stretch}
+#apoya{height:36px;border-radius:18px;border:none;background:rgba(255,255,255,.07);color:#fff;display:flex;align-items:center;gap:8px;padding:0 14px 0 12px;font:600 14px Montserrat,system-ui,sans-serif;cursor:pointer;--rr:24px}
+#apoya:hover,#apoya.sel{background:#26212b}#apoya.sel{color:var(--peach)}
+.wc{display:flex;gap:3px;height:32px;border-radius:16px;background:rgba(255,255,255,.09);padding:3px;margin-left:8px}
+.wc button{width:34px;height:26px;border-radius:13px;border:none;background:none;color:rgba(255,255,255,.8);display:flex;align-items:center;justify-content:center;cursor:pointer;position:relative;transition:background .12s,color .12s}
+.wc button:hover{background:rgba(255,255,255,.24);color:#fff}.wc button:active{background:rgba(255,255,255,.32)}
+.wc button.x:hover{background:#FF6F6F;color:#171519}
+.wc button .tip{position:absolute;top:34px;left:50%;transform:translateX(-50%);white-space:nowrap;background:#2A2430;border:1px solid rgba(183,156,254,.65);border-radius:999px;padding:6px 13px;font:600 13px Montserrat,system-ui,sans-serif;color:#fff;box-shadow:0 12px 32px rgba(0,0,0,.65);opacity:0;pointer-events:none;transition:opacity .15s .35s;z-index:9}
+.wc button:hover .tip{opacity:1}
+#col{left:16px;top:64px;width:356px;bottom:8px;padding:8px 8px 16px;overflow-y:auto;scrollbar-width:none;-webkit-mask-image:linear-gradient(#000 calc(100% - 28px),transparent);mask-image:linear-gradient(#000 calc(100% - 28px),transparent)}#col::-webkit-scrollbar{display:none}#col>*{flex-shrink:0}#col.top{-webkit-mask-image:linear-gradient(transparent,#000 28px,#000 calc(100% - 28px),transparent);mask-image:linear-gradient(transparent,#000 28px,#000 calc(100% - 28px),transparent)}#col.fin{-webkit-mask-image:none;mask-image:none}#col.top.fin{-webkit-mask-image:linear-gradient(transparent,#000 28px);mask-image:linear-gradient(transparent,#000 28px)}
+#panel{left:388px;top:64px;width:748px;height:528px;border-radius:22px;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.08);box-shadow:none;transition:width .32s var(--in),height .32s var(--in)}
+#win.max #panel{width:876px;height:550px}
+.esc{display:none!important}
+/* Barra */
+#barra{position:absolute;z-index:3;left:16px;right:16px;bottom:14px;height:64px;border-radius:32px;background:rgba(23,21,25,.72);backdrop-filter:blur(14px);border:1px solid rgba(255,255,255,.14);box-shadow:0 20px 50px rgba(0,0,0,.45);display:flex;align-items:center;gap:10px;padding:0 9px}
+#barra .lg{width:46px;height:46px;border-radius:23px;background:rgba(255,255,255,.08);display:flex;align-items:center;justify-content:center}
+#barra .sp{width:1px;height:28px;background:rgba(255,255,255,.16)}
+#barra .ap{width:46px;height:46px;border-radius:14px;background:rgba(255,255,255,.09);display:flex;align-items:center;justify-content:center;position:relative;cursor:pointer;border:none;padding:0}
+#barra .ap i{position:absolute;bottom:-9px;left:50%;transform:translateX(-50%);width:4px;height:4px;border-radius:2px;background:#fff;transition:width .2s}
+#barra .ap.front i{width:16px}
+#barra .pl{height:46px;border-radius:23px;background:rgba(255,255,255,.08);display:flex;align-items:center;gap:10px;padding:0 16px;font:600 15px Montserrat,system-ui,sans-serif;white-space:nowrap}
 </style>
 </head>
 <body>
-<h1 class="t">Prototipo · Ajustes v1</h1>
-<p class="sub">Tu perfil junto al título; 11 tarjetas + Apoya. Clic en una tarjeta cambia el panel. Con teclado: "Arriba"/"Abajo" en la columna (enfocar = ver), "Derecha" entra al panel, "Izquierda"/"Derecha" mueven brillo, volumen y selectores, "Esc" vuelve.</p>
+<h1 class="t">Prototipo · Ajustes v2 (ventana)</h1>
+<p class="sub">Ajustes es una ventana de Borealis: la Barra sigue a la vista y la píldora de arriba minimiza, maximiza y cierra. Tu perfil va junto al título. Si la pantalla no alcanza, la columna se desplaza (rueda o teclado). Clic en una tarjeta cambia el panel. Con teclado: "Arriba"/"Abajo" en la columna (enfocar = ver), "Derecha" entra al panel, "Izquierda"/"Derecha" mueven brillo, volumen y selectores, "Esc" vuelve.</p>
 <div class="wrap" id="wrap"><div id="stage"><div id="veil"></div>
- <div id="head"><h2>Ajustes</h2><button id="me" class="ring"><span class="av"><span>A</span></span><span class="nm">Andrés</span></button></div>
+ <div id="win"><div id="head"><h2>Ajustes</h2><button id="me" class="ring"><span class="av"><span>A</span></span><span class="nm">Andrés</span></button><span class="fx" id="drag"></span><div class="wc"><button id="wmin" aria-label="Minimizar"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 12h12"/></svg><span class="tip">Minimizar</span></button><button id="wmax" aria-label="Maximizar"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="5" y="5" width="14" height="14" rx="3"/></svg><span class="tip" id="wmaxt">Maximizar</span></button><button id="wcl" class="x" aria-label="Cerrar"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M7 7l10 10M17 7L7 17"/></svg><span class="tip">Cerrar</span></button></div></div>
  <div id="col"></div>
- <div id="panel"><div class="ph" id="ph"></div><div id="pb"></div></div>
+ <div id="panel"><div class="ph" id="ph"></div><div id="pb"></div></div></div>
+ <div id="barra"><span class="lg">${ISO}</span><span class="sp"></span><button class="ap"><span style="width:34px;height:34px;border-radius:9px;background:#E99794;display:flex;align-items:center;justify-content:center"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 7a2 2 0 0 1 2-2h3.8l2 2h7.2a2 2 0 0 1 2 2v8.5a2 2 0 0 1-2 2h-13a2 2 0 0 1-2-2z"/></svg></span></button><button class="ap"><span style="width:34px;height:34px;border-radius:50%;background:#378ADD;display:flex;align-items:center;justify-content:center"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.8"><circle cx="12" cy="12" r="8.5"/><path d="M3.5 12h17M12 3.5c2.5 2.6 2.5 14.4 0 17M12 3.5c-2.5 2.6-2.5 14.4 0 17"/></svg></span><i></i></button><button class="ap"><span style="width:34px;height:34px;border-radius:9px;background:#E99794;display:flex;align-items:center;justify-content:center"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10.6 3.4a2 2 0 0 1 2.8 0l7.2 7.2a2 2 0 0 1 0 2.8l-7.2 7.2a2 2 0 0 1-2.8 0l-7.2-7.2a2 2 0 0 1 0-2.8z"/></svg></span></button><button class="ap front" id="bAj"><span style="width:34px;height:34px;border-radius:9px;background:#B79CFE;display:flex;align-items:center;justify-content:center"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6h8.6M17.4 6h2.6M4 12h1.6M10.4 12h9.6M4 18h6.6M15.4 18h4.6"/><circle cx="15" cy="6" r="2.4"/><circle cx="8" cy="12" r="2.4"/><circle cx="13" cy="18" r="2.4"/></svg></span><i></i></button><span style="flex:1"></span><span class="pl" id="aurab"><b style="font-size:17px">9:40 a. m.</b><span style="opacity:.8;font-weight:500">Dom 29 Nov</span></span><span class="pl" style="gap:12px"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.7" stroke-linecap="round"><path d="M3.5 10.2a12 12 0 0 1 17 0M6.4 13.6a7.6 7.6 0 0 1 11.2 0M9.4 16.9a3.6 3.6 0 0 1 5.2 0M11.99 19.9h.02"/></svg><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4zM15.5 9a4 4 0 0 1 0 6M18 6.5a7.5 7.5 0 0 1 0 11"/></svg><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.7"><rect x="3" y="7" width="16" height="10" rx="3"/><path d="M21.5 10.5v3" stroke-linecap="round"/><rect x="5.5" y="9.5" width="9" height="5" rx="1" fill="#fff" stroke="none"/></svg></span></div>
 </div></div>
 <div id="log">Ajustes abre en la primera tarjeta.</div>
 <script>
@@ -257,11 +288,11 @@ function mhint(){ return {ext:'Arrastra las pantallas para que queden como en tu
 let enteringSub=false;
 function renderPanel(){ closeMenu(); const c=CARDS.find(x=>x[0]===st.sel), sub=st.sub&&SUBS[st.sub];
  const title=st.sel==='perfil'?'Mi perfil':c[1];
- $('ph').innerHTML=sub?`<button class="back ring" id="bk">${S('<path d="M15 6l-6 6 6 6"/>','#fff',18,2)}Volver</button><h3 class="s">${sub.t}</h3><button class="esc ring" id="cl"><b>"Esc"</b> · Volver</button>`:(st.sel==='he'?`<span></span><button class="esc ring" id="cl"><b>"Esc"</b> · Cerrar</button>`:`<h3>${title}</h3><button class="esc ring" id="cl"><b>"Esc"</b> · Cerrar</button>`);
+ $('ph').innerHTML=sub?`<button class="back ring" id="bk">${S('<path d="M15 6l-6 6 6 6"/>','#fff',18,2)}Volver</button><h3 class="s">${sub.t}</h3><button class="esc ring" id="cl"><b>"Esc"</b> · Volver</button>`:(st.sel==='he'?`<span></span>`:`<h3>${title}</h3><button class="esc ring" id="cl"><b>"Esc"</b> · Cerrar</button>`);
  if(sub&&st.sub==='multi') layoutMons();
  $('pb').innerHTML=sub?sub.h():PANELS[st.sel]();
  if(sub&&enteringSub){ $('pb').classList.remove('sub-in'); void $('pb').offsetWidth; $('pb').classList.add('sub-in'); } enteringSub=false;
- $('bk')&&($('bk').onclick=back); $('cl').onclick=()=>{ if(st.sub) back(); else log('Cerrar: Ajustes se cierra (260 ms) y vuelve el escritorio.'); };
+ $('bk')&&($('bk').onclick=back); $('cl')&&($('cl').onclick=()=>{ if(st.sub) back(); else log('Cerrar: Ajustes se cierra (260 ms) y vuelve el escritorio.'); });
  bindPanel(); }
 function back(){ const from=st.sub; st.sub=null; renderPanel(); const r=document.querySelector(`[data-sub="${from}"]`); if(r){ r.focus({preventScroll:true}); r.scrollIntoView({block:'nearest'}); } setStageBg(st.wall); log('Volviste al panel; el foco queda en la fila de donde saliste.'); }
 /* menús desplegables */
@@ -323,7 +354,7 @@ document.addEventListener('keydown',e=>{ if(['ArrowUp','ArrowDown','ArrowLeft','
   if(e.key==='Escape'){ e.preventDefault(); const r=closeMenu(); r&&r.focus(); return; }
   if(e.key==='ArrowDown'||e.key==='ArrowUp'){ e.preventDefault(); const j=i<0?0:Math.max(0,Math.min(bs.length-1,i+(e.key==='ArrowDown'?1:-1))); bs[j].focus(); return; }
   if((e.key==='Enter'||e.key===' ')&&i>=0){ e.preventDefault(); a.click(); return; } }
- if(e.key==='Escape'){ if(st.sub){ back(); return; } if(inPanel){ const b=st.sel==='perfil'?$('me'):document.querySelector('.card.sel'); b.focus(); log('"Esc" vuelve a la columna.'); return; } log('"Esc" desde la columna cierra Ajustes.'); return; }
+ if(e.key==='Escape'){ if(st.sub){ back(); return; } if(inPanel){ const b=st.sel==='perfil'?$('me'):document.querySelector('.card.sel'); b.focus(); log('"Esc" vuelve a la columna.'); return; } log('Ajustes ahora es una ventana: "Esc" solo vuelve de subpaneles y listas. Para cerrar, el botón Cerrar de la ventana o "Alt" + "F4".'); return; }
  if(inCol&&(e.key==='ArrowDown'||e.key==='ArrowUp')){ e.preventDefault(); const cs=[$('me'),...document.querySelectorAll('.card')]; let i=cs.indexOf(a)+(e.key==='ArrowDown'?1:-1); i=Math.max(0,Math.min(cs.length-1,i)); cs[i].focus(); return; }
  if(inCol&&(e.key==='ArrowRight'||e.key==='Enter')){ e.preventDefault(); const f=$('pb').querySelector(FOC); f?f.focus():log('Este panel no tiene filas para recorrer.'); return; }
  if(!inPanel) return;
@@ -338,6 +369,16 @@ document.addEventListener('keydown',e=>{ if(['ArrowUp','ArrowDown','ArrowLeft','
  if((e.key==='Enter'||e.key===' ')&&(a.classList.contains('row')||a.classList.contains('thumb'))){ e.preventDefault(); a.click(); if(a.dataset.dd&&menu){ const on=menu.el.querySelector('button.on')||menu.el.querySelector('button'); on.focus(); } }
 });
 renderCol(); renderPanel();
+
+const colF=()=>{ const c=$('col'); c.classList.toggle('fin',c.scrollTop+c.clientHeight>=c.scrollHeight-2); c.classList.toggle('top',c.scrollTop>2); }; $('col').addEventListener('scroll',colF); setTimeout(colF,50); new ResizeObserver(colF).observe($('col'));
+$('col').addEventListener('focusin',e=>e.target.scrollIntoView({block:'nearest',behavior:'smooth'}));
+const W=$('win'); document.querySelector('#barra .lg').innerHTML=ISO(30,'');
+const bAj=$('bAj');
+$('wmin').onclick=()=>{ W.classList.add('min'); bAj.classList.remove('front'); log('Minimizar: la ventana viaja a su icono en la Barra. Clic en el icono la trae de vuelta.'); };
+$('wmax').onclick=()=>{ const m=W.classList.toggle('max'); $('wmaxt').textContent=m?'Restaurar':'Maximizar'; log(m?'Maximizada: llega al borde de la Barra, sin esquinas ni borde.':'Restaurada a su tamaño.'); };
+$('drag').ondblclick=()=>$('wmax').click();
+$('wcl').onclick=()=>{ W.classList.add('closed'); bAj.classList.remove('front'); bAj.querySelector('i').style.display='none'; log('Cerrar: se encoge y se desvanece. Clic en Ajustes de la Barra la abre de nuevo (crece desde su icono).'); };
+bAj.onclick=()=>{ const was=W.classList.contains('min')||W.classList.contains('closed'); W.classList.remove('min','closed'); bAj.classList.add('front'); bAj.querySelector('i').style.display=''; if(!was){ W.classList.add('min'); bAj.classList.remove('front'); } log(was?'Ajustes vuelve al frente.':'Clic en su icono con la ventana al frente: la minimiza.'); };
 })();
 </script>
 </body>

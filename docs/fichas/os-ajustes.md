@@ -1,6 +1,6 @@
-# Entrega a dev (Borealis OS): Ajustes · v2 (2026-11-21)
+# Entrega a dev (Borealis OS): Ajustes · v2.1 (2026-11-29)
 
-**Estado:** lista para dev. **Reemplaza a la v1 del 2026-11-11** (cambió la arquitectura).
+**Estado:** lista para dev. **Reemplaza a la v2 del 2026-11-21.** 🆕 **v2.1 (pedido de Andrés, 2026-11-29): Ajustes deja de ser pantalla completa y pasa a ser una ventana de Borealis**, con la Barra a la vista y la píldora de controles. El panel ya no lleva sombra. Lo que cambió está marcado con 🆕; el contenido de los paneles no cambia.
 **Prototipo (manda sobre el texto, sobre todo en el contenido de cada panel):** `docs/prototipos/ajustes/prototipo.html` · https://claude.ai/artifact/F51UufArqxaFyDaTJp8L3U
 **Decisiones:** `claude/os-decisiones-diseno.md` › "Ajustes · paneles" y "Parte 5 · Ajustes v1".
 **🆕 Marca (2026-11-22):** Glaciar → **Neptune** y Brasa → **Nova** (nombres de color y de fondo); **Acerca de** lleva la firma nueva (ver § 5 y `claude/entregas/os-parche-marca.md`).
@@ -10,20 +10,27 @@
 - **"Ajustes"**, nunca "Configuración". "Mi perfil", "Cuentas", "Color de énfasis".
 
 ## 1. Qué es
-App **propia**, a pantalla completa con la **transición Enfoque** (como el launcher): columna de tarjetas a la izquierda + panel a la derecha. "Esc" vuelve; desde la columna, cierra.
+App **propia**. 🆕 **Es una ventana más**, con el marco de Borealis (`os-ventanas.md`): se mueve, se acomoda a media pantalla, se maximiza, se minimiza a la Barra y se cierra como cualquier ventana. Adentro: columna de tarjetas a la izquierda y panel a la derecha.
 
 ## 2. Cómo se abre
 - Engrane del Centro rápido, Todas las apps, clic derecho en el escritorio › "Ajustes", o un resultado de búsqueda (abre en esa fila, enfocada, con un brillo del aro que se apaga en 1,2 s).
-- **Enfoque:** el escritorio se desenfoca (14), escala a 1.04 y se oscurece (`rgba(23,21,25,0.74)`) en 380 ms. **La Barra y Aura se ocultan** mientras Ajustes está al frente; privacidad y urgentes salen igual por encima.
-- En pantallas más grandes, columna y panel quedan centrados.
+- 🆕 **Sin Enfoque:** la ventana **crece desde su icono de la Barra** (como toda app). **La Barra queda a la vista** y Ajustes aparece en ella como app abierta. **Aura** sigue sus reglas: si la ventana tapa su lugar, baja a la Barra.
+- 🆕 **Tamaño al abrir:** 1152 × 608 en el lienzo de 1280 × 720 (90 % del ancho libre), centrada en el espacio sobre la Barra. **Mínimo 960 × 560**: si la pantalla no da para eso, abre maximizada. Recuerda su tamaño y lugar.
+- Abrir Ajustes con la ventana ya abierta la trae al frente (no abre otra).
 
 ## 3. Estructura
-- **Arriba a la izquierda:** título **"Ajustes"** (Gloock 44) y a su lado **tu avatar + nombre** (pastilla 44 de alto). Clic → panel **Mi perfil**.
-- **Columna** (x 64, y 100, ancho 380): tarjetas de **36 de alto, radio 14, 12 px entre ellas** (así el aro de una no se monta sobre la vecina). Icono 20 + título 15/600 + subtítulo 12/500 (blanco 74 %, con "…").
+- 🆕 **La ventana:** radio 16; fondo `rgba(23,21,25,0.92)` + desenfoque 14; borde 1 px blanco 20 % (activa) y sombra de ventana activa (`os-ventanas.md` § 2). Maximizada: sin radio ni borde, hasta el borde de la Barra.
+- 🆕 **Cabecera integrada** (alto 64; **es la barra de título**, no hay otra encima): de izquierda a derecha, a 24 del borde:
+  - Título **"Ajustes"** en **Gloock 34**.
+  - **Tu avatar + nombre** (pastilla 44). Clic → panel **Mi perfil**.
+  - Espacio libre: **se arrastra para mover la ventana**; doble clic maximiza o restaura.
+  - **Píldora de controles** (a 12 del borde derecho): Minimizar · Maximizar/Restaurar · Cerrar, **igual que el marco** (`os-ventanas.md` § 2), con el hover nuevo: **fondo blanco 24 % e icono en blanco pleno** (en reposo, 80 %); presionado, blanco 32 %; Cerrar en Nova con el icono en Night. Cada botón con su **etiqueta emergente Borealis**, debajo del botón.
+- **Columna** (🆕 x 24, y 72, ancho 340; con 8 px de aire adentro para que el aro no se corte): tarjetas de **36 de alto, radio 14, 12 px entre ellas** (así el aro de una no se monta sobre la vecina). Icono 20 + título 15/600 + subtítulo 12/500 (blanco 74 %, con "…").
   1. Conexiones · 2. Apariencia · 3. Escritorio y Barra · 4. Pantalla y sonido · 5. Energía · 6. Dispositivos · 7. Apps · 8. **Cuentas** · 9. Privacidad y seguridad · 10. Accesibilidad · 11. Sistema — línea fina — 12. Apoya a Borealis.
+  - 🆕 **La columna se desplaza cuando no cabe** (ventana baja o pantalla pequeña): con la rueda, el panel táctil o el teclado (la tarjeta con el foco siempre queda a la vista, con un desplazamiento suave). Sin barra de desplazamiento visible: un **degradado de 28 px** abajo (y arriba, cuando ya se bajó) avisa que hay más. Las tarjetas nunca se encogen.
 - **Abre en la primera tarjeta** (Conexiones).
 - **Color de la columna (opción 3):** todo en blanco; **la tarjeta en foco lleva icono y título en su color** (Lily, Peach o Melon, alternados) + el aro del sistema.
-- **Panel** (x 480, y 28, 736 × 664, radio 28, fondo `rgba(23,21,25,0.9)`, borde 1 px blanco 14 %, sombra de panel): título Gloock 30 + pastilla **"Esc" · Cerrar**.
+- 🆕 **Panel** (x 388, y 64, el resto del ancho y alto con 16 de margen; 748 × 528 en el tamaño de apertura): radio 22, fondo **blanco 4 %**, borde 1 px **blanco 8 %**, **sin sombra** (ya está dentro de la ventana; la sombra pesada era de cuando flotaba sobre el escritorio). Título Gloock 30. **Sin la pastilla "Esc" · Cerrar**: cerrar es el botón de la ventana.
 
 ## 4. Patrones del panel
 - **Secciones:** título 15/700 en su color (Lily, Peach, Melon); separador de 1 px.
@@ -55,19 +62,21 @@ App **propia**, a pantalla completa con la **transición Enfoque** (como el laun
 - **Formato de hora:** según la región (Colombia: 12 h); este panel lo cambia.
 
 ## 7. Teclado y lector
-- Columna: "Arriba"/"Abajo" (enfocar ya muestra el panel); "Derecha" o "Enter" entra al panel; "Izquierda" o "Esc" vuelve; "Esc" en la columna cierra Ajustes.
+- Columna: "Arriba"/"Abajo" (enfocar ya muestra el panel); "Derecha" o "Enter" entra al panel; "Izquierda" o "Esc" vuelve. 🆕 **"Esc" en la columna ya no cierra** (es una ventana): se cierra con su botón o "Alt" + "F4".
 - Panel: flechas entre filas; selectores con "Izquierda"/"Derecha"; "Enter" abre subpanel o lista.
 - Lector: "Ajustes. <Tarjeta>, <n> de 12." Filas: "<nombre>, <valor>, interruptor/selector/lista".
 - **Búsqueda:** cada fila debe poder encontrarse desde Todas las apps con su ruta ("Apariencia › Color de énfasis"): módulo de búsqueda propio (ver `os-todas-las-apps.md` v2 § 10).
 
 ## 8. Lite (LXQt)
-- La misma app. Sin desenfoque (velo 94 %); cambios con fundido de 120 ms. Sin filas de Efectos ni borde de pantalla.
+- La misma app, en ventana con el marco de Lite. Sin desenfoque (fondo de la ventana al 97 %); cambios con fundido de 120 ms. Sin filas de Efectos ni borde de pantalla.
 
 ## 9. Cómo se construye (para dev)
 - **App propia en Qt 6 / QML**, la misma en Plasma y LXQt. Servicios por debajo: NetworkManager, BlueZ, PipeWire/WirePlumber, libkscreen, UPower/logind, AccountsService, localed/timedated, rpm-ostree/bootc (actualizaciones y volver atrás).
 - Los ajustes de la Barra, Aura y ventanas se escriben en la configuración que ya leen esas piezas.
 - **Entregas sugeridas:** (1) estructura, patrones, Conexiones, Pantalla y sonido · (2) Apariencia, Escritorio y Barra · (3) Mi perfil, Cuentas, Privacidad, Accesibilidad · (4) Sistema y Apoya.
-- **Puntos a probar y traer a diseño:** enfocar = ver en vivo detrás de Ajustes; volver a la versión anterior desde la interfaz; crear otra cuenta y el modo invitado.
+- 🆕 **Ventana:** usa la decoración de KWin de Borealis con la barra de título oculta para esta app, y la cabecera propia hace de barra de título (mover con `startSystemMove`, estirar por los bordes, doble clic = maximizar). Si eso no se logra limpio, plan B: la barra de título normal de 44 con "Ajustes" en Gloock 18 y la cabecera de adentro sin la píldora; traer captura a diseño antes de elegir el plan B.
+- **Enfocar = ver:** pasar el ratón por un fondo lo pone en el escritorio de verdad; se ve alrededor de la ventana y al minimizarla.
+- **Puntos a probar y traer a diseño:** enfocar = ver con los fondos; volver a la versión anterior desde la interfaz; crear otra cuenta y el modo invitado.
 
 ## Para validar
 - Recorrer todo solo con teclado y solo con ratón.

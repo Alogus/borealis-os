@@ -15,7 +15,7 @@ El marco de las ventanas (decoración de KWin), acomodar ventanas, grupos de dos
 - **Barra de título:** alto **44** (Compacto: **36**), relleno 0 10 0 14.
   - **Apps de Borealis:** su nombre en **Gloock 18**.
   - **Apps de terceros:** **su propio icono** (22) + título de la ventana en Montserrat 13/600, con "…" si no cabe.
-- **Controles: una píldora** a la derecha (alto 32, radio 16, fondo blanco 9 %, relleno 0 3) con **Minimizar · Maximizar · Cerrar** (cada botón 34 × 26, radio 13; iconos 15–16, trazo 2). Ratón encima: fondo `#3C3448`; **"Cerrar" en Nova (#FF6F6F)** con su icono en Night. Maximizada: el segundo botón pasa a **Restaurar**. Cada botón tiene su **etiqueta emergente Borealis** (píldora, ver `os-barra.md` v2 § 5).
+- **Controles: una píldora** a la derecha (alto 32, radio 16, fondo blanco 9 %, relleno 0 3) con **Minimizar · Maximizar · Cerrar** (cada botón 34 × 26, radio 13; iconos 15–16, trazo 2). 🆕 (2026-11-29) Iconos en reposo en blanco 80 %. **Ratón encima: fondo blanco 24 % e icono en blanco pleno**; presionado, blanco 32 % (el `#3C3448` de antes casi no se veía). **"Cerrar" en Nova (#FF6F6F)** con su icono en Night. Maximizada: el segundo botón pasa a **Restaurar**. Cada botón tiene su **etiqueta emergente Borealis** (píldora, ver `os-barra.md` v2 § 5).
 - **Maximizada:** sin radio y sin borde; llega hasta el borde de la Barra; Aura baja a la Barra.
 
 ## 3. Comportamiento
