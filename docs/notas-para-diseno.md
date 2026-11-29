@@ -416,3 +416,4 @@ Opciones, de menor a mayor esfuerzo:
 - Animaciones de abrir, minimizar y cerrar: las de la Barra (ya hechas), con las medidas de esta ficha.
 - **Prueba 2026-11-28 (4):** la pieza no se agregó sola en el equipo ya instalado (arreglado: se busca el escritorio como al instalar). Agregada a mano: la Papelera se ve bien. Arreglado: el aro del ratón encima salía cortado abajo.
 - Arreglado: la elección (tinte Lily) no se quitaba al hacer clic en otro lugar. Ahora se quita con un clic en el escritorio vacío o al pasar a otra ventana o app.
+- ✅ **Prueba 2026-11-28 (4):** aro completo, quitar la elección con clic en el escritorio o en una ventana, una sola Papelera: bien. **Entrega 4 de Ventanas cerrada.** Pendiente para el próximo parche: un clic en la Barra también quita la elección (hecho, sale con el próximo parche).

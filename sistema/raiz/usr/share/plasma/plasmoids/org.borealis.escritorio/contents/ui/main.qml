@@ -62,6 +62,24 @@ PlasmoidItem {
         return l
     }
     property string elegido: ""
+    // Clic en la Barra (lo avisa la Barra por el archivo compartido de Borealis): se quita la elección
+    Settings {
+        id: compartido
+        location: StandardPaths.writableLocation(StandardPaths.GenericConfigLocation) + "/borealis-aura.conf"
+        category: "Aura"
+    }
+    property string ultimoClicBarra: ""
+    Timer {
+        interval: 150
+        repeat: true
+        running: raiz.elegido !== ""
+        onRunningChanged: if (running) raiz.ultimoClicBarra = String(compartido.value("clicEnBarra", ""))
+        onTriggered: {
+            const v = String(compartido.value("clicEnBarra", ""))
+            if (v !== raiz.ultimoClicBarra)
+                raiz.elegido = ""
+        }
+    }
     // Clic en una ventana o cambio de app: se quita la elección
     TaskManager.TasksModel {
         id: tareas

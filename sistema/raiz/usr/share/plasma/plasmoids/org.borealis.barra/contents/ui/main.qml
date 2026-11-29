@@ -438,6 +438,13 @@ PlasmoidItem {
         location: StandardPaths.writableLocation(StandardPaths.GenericConfigLocation) + "/borealis-aura.conf"
         category: "Aura"
     }
+    // Un clic en la Barra le avisa a los iconos del escritorio que quiten su elección
+    TapHandler {
+        acceptedButtons: Qt.LeftButton | Qt.RightButton
+        gesturePolicy: TapHandler.DragThreshold
+        grabPermissions: PointerHandler.CanTakeOverFromAnything | PointerHandler.ApprovesTakeOverByAnything
+        onPressedChanged: if (pressed) compartido.setValue("clicEnBarra", String(Date.now()))
+    }
     function abrirTodasLasApps(modo) {
         compartido.setValue("todasPedido", (modo || "todas") + " " + Date.now())
         ejecutar.connectSource("dbus-send --session --type=method_call --dest=org.kde.plasmashell /PlasmaShell org.kde.PlasmaShell.activateLauncherMenu")
