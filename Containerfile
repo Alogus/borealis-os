@@ -28,6 +28,7 @@ COPY sistema/raiz/ /
 COPY --from=arte /salida/ /
 COPY --from=marco /marco/obra/org.borealis.marco.so /usr/lib64/qt6/plugins/org.kde.kdecoration3/org.borealis.marco.so
 COPY --from=ajustes /ajustes/obra/borealis-ajustes /usr/bin/borealis-ajustes
+COPY --from=ajustes /ajustes/obra/borealis-medir-icono /usr/libexec/borealis-medir-icono
 COPY sistema/fuentes/Gloock-Regular.ttf /usr/share/fonts/borealis/Gloock-Regular.ttf
 COPY sistema/fuentes/OFL-Gloock.txt /usr/share/licenses/borealis-fuentes/OFL-Gloock.txt
 COPY cosign.pub /etc/pki/containers/borealis-os.pub

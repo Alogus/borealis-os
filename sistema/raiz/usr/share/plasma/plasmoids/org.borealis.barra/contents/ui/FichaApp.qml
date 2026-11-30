@@ -22,6 +22,7 @@ Ficha {
     nombreLector: nombre + (abierta ? ", abierta" : "") + (fijada ? ", fijada" : ", sin fijar")
     // Las apps muestran siempre su propio icono, tal como viene
     icono: model.decoration
+    appId: String(model.AppId || "").replace(/\.desktop$/, "")
     abierta: model.IsWindow === true
     alFrente: abierta && model.IsActive === true
     fondo: fijada ? 0.09 : 0.06

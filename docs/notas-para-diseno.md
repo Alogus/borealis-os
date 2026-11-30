@@ -486,3 +486,11 @@ Opciones, de menor a mayor esfuerzo:
 - Arreglado (2026-11-30): **Aura bajaba a la Barra al entrar, sin nada abierto.** Causa probable: si la sesión anterior terminó con Todas las apps abierta, quedaba guardado "abierta". Ahora Todas las apps avisa "cerrada" al arrancar, y Aura anota en el registro qué la hace bajar (por si hay otra causa).
 - Arreglado: la **segunda sombra del menú** del clic derecho venía del estilo de Plasma, que le pone su sombra a todo menú. Ahora solo queda la de Borealis (también en las etiquetas de los botones).
 - ✅ **Prueba 2026-11-30:** Aura se queda arriba al entrar y el menú tiene una sola sombra. **Tipografía y respuestas de Ventanas cerradas.**
+
+## 2026-11-30 · Iconos de apps de terceros (paso 4)
+- **Sin caja por defecto:** su propio icono, grande y directo (Barra 38, Compacto 32; Todas las apps 56 en la ficha de 64). Con el ratón encima o el foco aparece la caja (blanco 9 %) con el aro.
+- **La caja se queda solo si hace falta**, detectado por el sistema: icono **oscuro** (brillo medio < 25 %: caja blanco 14 %), icono **pequeño** (no se agranda más del doble) o **sin icono** (su inicial Montserrat 700 al 45 % sobre Lily, Peach, Melon, Neptune o aurora-verde elegido por su nombre).
+- **Mismo tamaño visual:** se recorta el aire transparente del icono y los casi redondos van un 6 % más grandes. Cada icono **se mide una vez** (herramienta propia) y se guarda; la primera vez puede tardar un instante.
+- **Nuestras apps** (Ajustes) siguen con su caja de hoy hasta el paso de iconos del sistema (Orbit).
+- ⚠️ La Barra solo puede medir los iconos de las apps que tienen su archivo de app (casi todas). Una ventana sin él queda con la caja de siempre.
+- "Puente" ya se llama "Portal" en las fichas; en el código no había menciones. `portal.svg` no se instaló (como pediste).

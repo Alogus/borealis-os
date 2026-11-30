@@ -12,3 +12,7 @@ find_package(KF6WindowSystem REQUIRED)
 
 add_executable(borealis-ajustes main.cpp)
 target_link_libraries(borealis-ajustes PRIVATE Qt6::Core Qt6::Gui Qt6::Qml Qt6::Network KF6::ConfigCore KF6::WindowSystem)
+
+# Mide el icono de una app de terceros (brillo, aire, tamaño): ficha os-iconos-terceros
+add_executable(borealis-medir-icono medir_icono.cpp)
+target_link_libraries(borealis-medir-icono PRIVATE Qt6::Core Qt6::Gui)

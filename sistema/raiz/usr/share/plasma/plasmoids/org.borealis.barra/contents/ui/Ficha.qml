@@ -16,6 +16,7 @@ Item {
     property string nombre
     property string nombreLector: nombre
     property var icono
+    property string appId: ""               // id de la app: con él se aplican las reglas de iconos de terceros
     property bool abierta: false
     property bool alFrente: false      // su ventana está al frente: raya de 16 × 4
     property real fondo: 0.09          // fijada 9 % · abierta sin fijar 6 %
@@ -55,13 +56,17 @@ Item {
              + " A" + r + " " + r + " 0 0 1 " + (x + r) + " " + y + " Z"
     }
 
-    // Fondo: normal · ratón encima o foco: #26212B
+    // Fondo (ficha os-iconos-terceros § 1): las apps de terceros van sin caja; la caja aparece con
+    // el ratón encima o el foco (blanco 9 %) y se queda solo si el icono la necesita.
+    // Apps de Borealis: su caja de siempre (#26212B al pasar el ratón).
     Rectangle {
         anchors.fill: parent
         radius: ficha.radio
-        color: ficha.resaltada ? "#26212b"
-             : ficha.punteada ? "transparent"
-             : Qt.rgba(1, 1, 1, ficha.fondo)
+        color: ficha.punteada ? (ficha.resaltada ? "#26212b" : "transparent")
+             : iconoApp.propia || !ficha.appId ? (ficha.resaltada ? "#26212b" : Qt.rgba(1, 1, 1, ficha.fondo))
+             : ficha.resaltada ? Qt.rgba(1, 1, 1, Math.max(0.09, iconoApp.alfaCaja))
+             : iconoApp.cajaFija ? Qt.rgba(1, 1, 1, iconoApp.alfaCaja)
+             : "transparent"
     }
 
     // Borde punteado del "+": 1.5 px, blanco 34 %
@@ -95,13 +100,17 @@ Item {
         }
     }
 
-    // Icono de la app, tal como viene, sin recolorear
-    Kirigami.Icon {
+    // Icono de la app, tal como viene, sin recolorear (terceros: 38, Compacto 32, sin caja)
+    IconoApp {
+        id: iconoApp
         visible: !ficha.punteada
         anchors.centerIn: parent
-        width: ficha.lado >= 46 ? 28 : 24
-        height: width
-        source: ficha.icono
+        appId: ficha.appId
+        icono: ficha.icono
+        nombre: ficha.nombre
+        tamanoFicha: ficha.lado
+        objetivo: ficha.lado >= 46 ? 38 : 32
+        tamanoPropia: ficha.lado >= 46 ? 28 : 24
     }
 
     // Aro: degradado Borealis, 3 px como borde real, 3 px de aire, radio de la pieza + 6

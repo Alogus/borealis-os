@@ -37,11 +37,16 @@ Item {
         scale: area.pressed ? 0.96 : 1
         Behavior on scale { NumberAnimation { duration: 100 } }
 
+        // Fondo (ficha os-iconos-terceros § 1): terceros sin caja; aparece con el ratón encima o el
+        // foco (blanco 9 %) y se queda solo si el icono la necesita. Apps de Borealis: su caja de siempre.
         Rectangle {
             anchors.fill: parent
             radius: celda.radio
             visible: !celda.esTv
-            color: celda.encendida ? "#3c3448" : Qt.rgba(1, 1, 1, 0.08)
+            color: iconoCelda.propia || !iconoCelda.appId ? (celda.encendida ? "#3c3448" : Qt.rgba(1, 1, 1, 0.08))
+                 : celda.encendida ? Qt.rgba(1, 1, 1, Math.max(0.09, iconoCelda.alfaCaja))
+                 : iconoCelda.cajaFija ? Qt.rgba(1, 1, 1, iconoCelda.alfaCaja)
+                 : "transparent"
         }
         // Modo TV: lugar reservado, borde punteado y todo tenue
         Rectangle {
@@ -59,13 +64,17 @@ Item {
             color: Qt.rgba(1, 1, 1, 0.4)
             caminos: [{ d: "M4 6h16a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1zM8 21h8M12 18v3" }]
         }
-        Kirigami.Icon {
+        // Icono de la app (terceros: 56 en la ficha de 64, sin caja; Borealis: 36 en su caja)
+        IconoApp {
+            id: iconoCelda
             visible: !celda.esTv
             anchors.centerIn: parent
-            width: Math.round(celda.ficha * 36 / 64)
-            height: width
-            source: celda.app ? celda.app.icono : ""
-            fallback: "application-x-executable"
+            appId: celda.app && !celda.esTv ? String(celda.app.id || "") : ""
+            icono: celda.app ? celda.app.icono : ""
+            nombre: celda.app ? String(celda.app.nombre || "") : ""
+            tamanoFicha: celda.ficha
+            objetivo: Math.round(celda.ficha * 56 / 64)
+            tamanoPropia: Math.round(celda.ficha * 36 / 64)
         }
         Aro { visible: celda.encendida; radio: celda.radio; aire: 4 }
         // Etiqueta "oculta" (búsqueda normal): 10/700, fondo blanco 14 %
