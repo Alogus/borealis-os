@@ -133,7 +133,7 @@ h1{margin:0;font-family:"Gloock",Georgia,serif;font-weight:400;font-size:28px}
 </div>
 <div class="controls">
  <span class="lbl">Avisos</span>
- <button class="ctl" data-s="mail">Correo de Ana</button><button class="ctl" data-s="puente">Puente terminó</button><button class="ctl" data-s="three">3 correos</button><button class="ctl" data-s="alarm">Alarma</button><button class="ctl" id="tLock">Bloquear y volver</button>
+ <button class="ctl" data-s="mail">Correo de Ana</button><button class="ctl" data-s="puente">Portal terminó</button><button class="ctl" data-s="three">3 correos</button><button class="ctl" data-s="alarm">Alarma</button><button class="ctl" id="tLock">Bloquear y volver</button>
  <span class="lbl">Estados</span>
  <button class="ctl" id="tCam">Cámara</button><button class="ctl" id="tMic">Micrófono</button><button class="ctl" id="tMus">Música</button><button class="ctl" id="tLong">Canción larga</button><button class="ctl" id="tTask">Descarga</button><button class="ctl" id="tDnd">No molestar</button>
  <span class="lbl">Borde de pantalla (solo personas y alarmas)</span><button class="ctl on" id="tEdge">Escritorio y ventanas</button><button class="ctl" id="tEdgeFull">En pantalla completa</button>
@@ -173,7 +173,7 @@ const I={sun:'<path d="M12 8a4 4 0 1 1 0 8 4 4 0 0 1 0-8zM12 2.5v1.8M12 19.7v1.8
  alarm:'<path d="M12 20.5a7 7 0 1 0 0-14 7 7 0 0 0 0 14zM12 10.5v3.2l2 1.6M4.5 6.5l3-2.5M19.5 6.5l-3-2.5"/>', down:'<path d="M12 3.5v10.5M7.5 9.5L12 14l4.5-4.5M5 19.5h14"/>',
  bell:'<path d="M12 4a5 5 0 0 1 5 5v3.5l1.5 3h-13L7 12.5V9a5 5 0 0 1 5-5zM10 18.5a2 2 0 0 0 4 0"/>', sparkle:'<path d="M12 4l1.8 4.2L18 10l-4.2 1.8L12 16l-1.8-4.2L6 10l4.2-1.8z"/>'};
 const APP={mail:{n:'Correo',mk:'<span class="ap" style="background:#7DB8FF">C</span>'},
- puente:{n:'Puente',mk:'<span class="ap" style="background:#FE9565">'+S('<path d="M2.5 11h19M3 11C6 4 18 4 21 11M6.5 11v4.5M17.5 11v4.5M4 19c1.3-1 2.7-1 4 0s2.7 1 4 0 2.7-1 4 0 2.7 1 4 0"/>','#fff',15,2)+'</span>'},
+ puente:{n:'Portal',mk:'<span class="ap" style="background:#FE9565">'+S('<path d="M5.5 20.5V10.5a6.5 6.5 0 0 1 13 0v10"/><path d="M8.6 20.5V11.6a3.4 3.4 0 0 1 6.8 0v8.9" stroke-opacity="0.6"/><path d="M3 20.5h18"/><path d="M12 11.2l.85 1.85 1.85.85-1.85.85-.85 1.85-.85-1.85-1.85-.85 1.85-.85z" fill="#fff" stroke="none"/><path d="M19.6 3.6l.45 1 1 .45-1 .45-.45 1-.45-1-1-.45 1-.45z" fill="#fff" stroke="none"/>','#fff',15,2)+'</span>'},
  alarm:{n:'Reloj',mk:'<span class="ap" style="background:rgba(255,111,111,.2)">'+S(I.alarm,'#FF6F6F',15,2)+'</span>'},
  sys:{n:'Borealis',mk:'<span class="ap" style="background:rgba(183,156,254,.2)">'+S(I.sparkle,'#B79CFE',15,2)+'</span>'},
  desc:{n:'Descargas',mk:'<span class="ap" style="background:rgba(255,255,255,.12)">'+S(I.down,'#fff',15,2)+'</span>'}};
@@ -241,7 +241,7 @@ function music(a){ if(a==='pp') st.playing=!st.playing; if(a==='next'){st.song=(
 /* avisos */
 const N={
  mail:()=>({app:'mail',who:'Ana',line:'¿Revisamos la Barra mañana? Te paso las capturas',full:'¿Revisamos la Barra mañana? Te paso las capturas de la máquina virtual.',acts:['Marcar como leído','Responder'],kind:'person'}),
- puente:()=>({app:'puente',who:'Puente',line:'Terminó de instalar Photoshop CS6',full:'Terminó de instalar Photoshop CS6. Ya está en Todas las apps.',acts:['Abrir'],kind:'done'}),
+ puente:()=>({app:'puente',who:'Portal',line:'Terminó de instalar Photoshop CS6',full:'Terminó de instalar Photoshop CS6. Ya está en Todas las apps.',acts:['Abrir'],kind:'done'}),
  alarm:()=>({app:'alarm',who:'Alarma',line:'Reunión de diseño',full:'Reunión de diseño · '+hour,acts:['Posponer 5 min','Detener'],kind:'alarm'}),
  hello:()=>({app:'sys',who:greet()+', Andrés',line:'Hoy: 24° y soleado · 2 eventos',full:'Hoy hace 24° y soleado. Tienes 2 eventos: Reunión de diseño (8:30) y Revisión con dev (15:00).',acts:['Ver mi día'],kind:'hello'}),
  done:t=>({app:'desc',who:'Descarga terminada',line:'Borealis-OS-0.7.iso · tardó '+t,full:'Borealis-OS-0.7.iso (2,1 GB) se descargó en Descargas. Tardó '+t+'.',acts:['Mostrar en Archivos'],kind:'done'})

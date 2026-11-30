@@ -29,7 +29,7 @@
 
 ## 3. Elegir y actuar
 - **Clic** elige uno; **"Shift" + clic** un rango; **"Ctrl" + clic** suma o quita; **"Shift" + flechas**; **"Ctrl" + "A"**; **arrastrar en un espacio vacío dibuja un recuadro** (borde 2 px del color de énfasis, relleno al 18 %).
-- **Doble clic / "Enter"** abre (carpeta → entra; archivo → su app predeterminada, que muestra su propio icono). **"Espacio" = Vista rápida**: el archivo grande sobre velo con desenfoque, sin abrir ninguna app; "Espacio" o "Esc" cierran.
+- **Doble clic / "Enter"** abre (carpeta → entra; archivo → su app predeterminada, que muestra su propio icono). **Un .exe abre Portal (la app), "Programas de Windows"**, que dice qué esperar antes de instalarlo. **"Espacio" = Vista rápida**: el archivo grande sobre velo con desenfoque, sin abrir ninguna app; "Espacio" o "Esc" cierran.
 - **Clic derecho** sobre uno: Abrir · Vista rápida · Copiar · Cortar · Cambiar nombre · Mover a la Papelera · Detalles. Sobre varios: Copiar <n> · Cortar <n> · Mover <n> a la Papelera. En vacío: Carpeta nueva · Pegar · Elegir todo · Ver como lista/cuadrícula.
 - **Cambiar nombre ("F2"):** campo en el lugar del nombre, con el nombre elegido sin la extensión; **el campo crece y se encoge en vivo con el texto**; "Enter" guarda, "Esc" cancela.
 - **Carpeta nueva:** nace con el nombre listo para escribir.

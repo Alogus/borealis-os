@@ -103,7 +103,7 @@
   <span style="width:14px"></span>
   <span class="lbl">Enviar</span>
   <button class="ctl p" data-n="mail">Correo de Ana</button>
-  <button class="ctl" data-n="puente">Puente terminó</button>
+  <button class="ctl" data-n="puente">Portal terminó</button>
   <button class="ctl" data-n="alarm">Alarma</button>
   <button class="ctl" data-n="burst">5 seguidos</button>
 </div>
@@ -151,12 +151,12 @@
   const DUR=6000, W=440;
 
   const MAIL='<span class="ap" style="width:28px;height:28px;background:#7DB8FF;font-size:15px">C</span>';
-  const PUENTE='<span class="ap" style="width:28px;height:28px;background:#FE9565"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2.5 11h19M3 11C6 4 18 4 21 11M6.5 11v4.5M17.5 11v4.5M8 7.4V11M12 6.7V11M16 7.4V11M4 19c1.3-1 2.7-1 4 0s2.7 1 4 0 2.7-1 4 0 2.7 1 4 0"/></svg></span>';
+  const PORTAL='<span class="ap" style="width:28px;height:28px;background:#FE9565"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5.5 20.5V10.5a6.5 6.5 0 0 1 13 0v10"/><path d="M8.6 20.5V11.6a3.4 3.4 0 0 1 6.8 0v8.9" stroke-opacity="0.6"/><path d="M3 20.5h18"/><path d="M12 11.2l.85 1.85 1.85.85-1.85.85-.85 1.85-.85-1.85-1.85-.85 1.85-.85z" fill="#fff" stroke="none"/><path d="M19.6 3.6l.45 1 1 .45-1 .45-.45 1-.45-1-1-.45 1-.45z" fill="#fff" stroke="none"/></svg></span>';
   const ALARM='<span class="ap" style="width:28px;height:28px;background:rgba(255,111,111,.18)"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#FF6F6F" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20.5a7 7 0 1 0 0-14 7 7 0 0 0 0 14zM12 10.5v3.2l2 1.6M4.5 6.5l3-2.5M19.5 6.5l-3-2.5"/></svg></span>';
   const X='<button class="x" data-act="close" aria-label="Cerrar"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round"><path d="M6.5 6.5l11 11M17.5 6.5l-11 11"/></svg></button><span class="paused">Detenido</span>';
   const N={
     mail:{person:true,h:150,html:X+'<div class="hd">'+MAIL+'Correo · Ana<span class="w">ahora</span></div><div class="msg">¿Revisamos la Barra mañana? Te paso las capturas de la VM.</div><div class="bt"><button class="b" data-act="close">Marcar como leído</button><button class="b p" data-act="close">Responder</button></div>'},
-    puente:{person:false,h:112,html:X+'<div class="hd">'+PUENTE+'Puente<span class="w">ahora</span></div><div class="msg">Terminó de instalar <b>Photoshop CS6</b>. Ya está en Todas las apps.</div>'},
+    puente:{person:false,h:112,html:X+'<div class="hd">'+PORTAL+'Portal<span class="w">ahora</span></div><div class="msg">Terminó de instalar <b>Photoshop CS6</b>. Ya está en Todas las apps.</div>'},
     alarm:{person:true,alarm:true,h:132,html:'<div class="hd">'+ALARM+'Reloj<span class="w">8:30</span></div><div class="msg" style="font-size:17px;font-weight:600">Reunión de diseño</div><div class="bt"><button class="b" data-act="close">Posponer 5 min</button><button class="b p" data-act="close">Detener</button></div>'},
     many:{person:true,h:52,many:true}
   };
@@ -227,7 +227,7 @@
     const k=queue.shift(); if(k) show(k);
   }
   function send(k){
-    if(mode==='full' && !N[k].person){ say('Pantalla completa: "Puente terminó" no interrumpe. Espera en Aura hasta que salgas.'); return; }
+    if(mode==='full' && !N[k].person){ say('Pantalla completa: "Portal terminó" no interrumpe. Espera en Aura hasta que salgas.'); return; }
     queue.push(k); next();
   }
   document.querySelectorAll('[data-n]').forEach(b=>b.onclick=()=>{

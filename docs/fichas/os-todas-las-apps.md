@@ -41,7 +41,7 @@ De izquierda a derecha, desde x 64 hasta x 1216, centrados en el alto:
 
 ### Celdas (distribución 8 columnas, la predeterminada)
 - Celda de 144 × 100. Ficha **64 × 64**, radio 18, fondo `fill-tile`. Nombre debajo a 8 px: 14/600 `ink-muted`, una línea con puntos suspensivos.
-- **Iconos:** solo las apps de Borealis (Archivos, Tienda, Ajustes, Puente, Bienvenida, Centro de gráficos, Modo TV) usan iconos Borealis. **Las apps de terceros (Firefox y cualquier otra) muestran siempre su propio icono, tal como viene, a 36 px dentro de la ficha. Nunca se reemplaza ni se recolorea.** Esto vale también en la Barra, en los resultados de búsqueda y en los avisos de Aura.
+- **Iconos:** solo las apps de Borealis (Archivos, Tienda, Ajustes, Portal, Bienvenida, Centro de gráficos, Modo TV) usan iconos Borealis. **Las apps de terceros (Firefox y cualquier otra) muestran siempre su propio icono, tal como viene, a 36 px dentro de la ficha. Nunca se reemplaza ni se recolorea.** Esto vale también en la Barra, en los resultados de búsqueda y en los avisos de Aura.
 - **Mismas opciones que el launcher para tamaño y forma, sin la forma Rectangular** (decidido por Andrés, 2026-11-11). Ajustes › Escritorio y Barra › TODAS LAS APPS › "Iconos y distribución de las apps" abre el editor del launcher (dos miniaturas en vivo arriba: la Barra y Todas las apps; dos grupos de opciones abajo):
   - **Distribución** (cuántas caben): **Amplia** (6 columnas: celda 192, ficha 72) · **Equilibrada** (8 columnas: celda 144, ficha 64, predeterminada) · **Compacta** (10 columnas: celda 115, ficha 56). 
   - **Forma** (cómo se ven): **Cuadrada** (radio = ficha × 0.28; 18 con la ficha de 64; predeterminada) · **Circular**. **No hay Rectangular en el OS.** La forma nunca cambia cuántas caben.
@@ -128,4 +128,4 @@ De izquierda a derecha, desde x 64 hasta x 1216, centrados en el alto:
 Cualquier diferencia: anotarla y traerla al chat de diseño.
 
 ## Regla de iconos
-Solo nuestras apps (Archivos, Tienda, Ajustes, Puente, Bienvenida, Centro de gráficos, Modo TV) usan iconos Borealis, **y solo cuando ya sean nuestras** (mientras sean las de KDE, llevan su propio icono). Las apps de terceros, siempre su propio icono, sin recolorear.
+Solo nuestras apps (Archivos, Tienda, Ajustes, Portal, Bienvenida, Centro de gráficos, Modo TV) usan iconos Borealis, **y solo cuando ya sean nuestras** (mientras sean las de KDE, llevan su propio icono). Las apps de terceros, siempre su propio icono, sin recolorear.

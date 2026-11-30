@@ -9,7 +9,7 @@
 - **"Aura"**, **"Avisos"** (nunca "notificaciones"), **"No molestar"**, **"Modo Cine"**.
 
 ## 0. Empieza por aquí: el Servicio Aura (C++)
-Dev ya comprobó que Plasma no deja que una pieza QML reciba los avisos. **Lo primero de esta ficha es el Servicio Aura** (programa propio en segundo plano): recibe los avisos del sistema (reemplaza las ventanitas de Plasma, que se apagan, y la campana de la Barra), la fila de espera, el filtro de pantalla completa y Modo Cine, el tiempo configurable, la música (MPRIS), las tareas en curso (rastreador de tareas de KDE + nuestras apps), los sensores (PipeWire y portales), el clima (Open-Meteo, solo si hay ciudad) y el calendario local. **Nada sale del PC.**
+Dev ya comprobó que Plasma no deja que una pieza QML reciba los avisos. **Lo primero de esta ficha es el Servicio Aura** (programa propio en segundo plano): recibe los avisos del sistema (reemplaza las ventanitas de Plasma, que se apagan, y la campana de la Barra), la fila de espera, el filtro de pantalla completa y Modo Cine, el tiempo configurable, la música (MPRIS), las tareas en curso (rastreador de tareas de KDE + nuestras apps), los sensores (PipeWire y portales del sistema, xdg-desktop-portal), el clima (Open-Meteo, solo si hay ciudad) y el calendario local. **Nada sale del PC.**
 Orden sugerido de entregas: (1) Servicio + escalones 1 y 2 (reposo y línea) · (2) perilla de canales, música y descarga · (3) tarjeta, reproductor en miniatura y ampliada · (4) privacidad, No molestar, pantalla completa, Modo Cine y borde de pantalla.
 
 ## 1. Qué es
@@ -101,14 +101,14 @@ Se abre con **clic en Aura** o **tecla del logo + N**. Se cierra con **"Esc"**, 
 - Pasar el ratón o clic en la cápsula: sale un **desplegable "EN USO AHORA"** (340 de ancho, radio 22, `scrim-panel`) con **la app que lo está usando**: una fila por app y sensor, con el icono del sensor en círculo de 28 del color elegido y "Videollamada usa la cámara" 13/500. **Clic en la fila → lleva a esa app** (trae su ventana al frente, aunque esté minimizada o en otro Espacio).
 - Apagar el sensor desde aquí **no va por ahora**. Se profundiza cuando se tome ese desarrollo.
 - **Color** (Ajustes › Privacidad y seguridad › PERMISOS › "Color de los sensores en uso"): **Melon** (predeterminado) · **Lily** (#B79CFE) · **Amarillo de alto contraste** (#FFD84D). Con Alto contraste activo se usa el amarillo. No se puede apagar. Texto del subpanel: **Elige el color que mejor veas. Solo te ofrecemos colores que siempre se distinguen del resto de Borealis, y este aviso no se puede apagar: así siempre sabes cuándo una app usa tu cámara, tu micrófono o tu ubicación.**
-- Para dev: cámara y micrófono en uso se leen de PipeWire; pantalla compartida y ubicación, de los portales (xdg-desktop-portal). Hay que poder saber **qué app** (y qué ventana) usa cada sensor para llevar a ella con el clic.
+- Para dev: cámara y micrófono en uso se leen de PipeWire; pantalla compartida y ubicación, de los portales del sistema (xdg-desktop-portal). Hay que poder saber **qué app** (y qué ventana) usa cada sensor para llevar a ella con el clic.
 
 ## 10. Dónde vive según lo que hace la persona
 | Situación | Aura | Avisos |
 |---|---|---|
 | Escritorio a la vista | Arriba a la izquierda | Línea en la píldora; tarjeta hacia abajo |
 | Ventana maximizada, ventanas acomodadas, Todas las apps | En la Barra | Línea en la Aura de la Barra (crece hacia la izquierda, máx. 420); tarjeta hacia arriba |
-| Pantalla completa (video, juego) | Oculta | **La seguridad siempre se ve** en una **Aura mínima** solo con iconos (se ajusta a ellos), arriba a la izquierda. Pasan **personas, alarmas y lo terminado** (descarga, Puente) en una línea que se va. Lo que está en curso no interrumpe |
+| Pantalla completa (video, juego) | Oculta | **La seguridad siempre se ve** en una **Aura mínima** solo con iconos (se ajusta a ellos), arriba a la izquierda. Pasan **personas, alarmas y lo terminado** (descarga, Portal) en una línea que se va. Lo que está en curso no interrumpe |
 | **Modo Cine** | Oculta | No interrumpe nada hasta salir, salvo la seguridad en la Aura mínima. La persona elige qué deja pasar: Alarmas · Personas · Terminados (por defecto, **solo alarmas**). Se activa desde la ampliada. Todo queda contado en Aura |
 | Ajustes | Oculta | Seguridad y urgentes por encima |
 | No molestar | Ver § 11 | No sale ninguna línea; solo crece el número |
