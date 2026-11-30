@@ -1,123 +1,113 @@
-# Entrega a dev (Borealis OS): Ajustes · v2.1 (2026-11-29)
+# Entrega a dev (Borealis OS): Ajustes · v3 (2026-11-29)
 
-**Estado:** lista para dev. **Reemplaza a la v2 del 2026-11-21.** 🆕 **v2.1 (pedido de Andrés, 2026-11-29): Ajustes deja de ser pantalla completa y pasa a ser una ventana de Borealis**, con la Barra a la vista y la píldora de controles. El panel ya no lleva sombra. Lo que cambió está marcado con 🆕; el contenido de los paneles no cambia.
+**Estado:** lista para dev. **Reemplaza a la v2 y a la v2.1.** Ficha limpia: dice solo cómo debe quedar, sin historial. Lo nuevo frente a lo que ya está construido va en § 0.
 **Prototipo (manda sobre el texto, sobre todo en el contenido de cada panel):** `docs/prototipos/ajustes/prototipo.html` · https://claude.ai/artifact/F51UufArqxaFyDaTJp8L3U
-**Decisiones:** `claude/os-decisiones-diseno.md` › "Ajustes · paneles" y "Parte 5 · Ajustes v1".
-**🆕 Marca (2026-11-22):** Glaciar → **Neptune** y Brasa → **Nova** (nombres de color y de fondo); **Acerca de** lleva la firma nueva (ver § 5 y `claude/entregas/os-parche-marca.md`).
+**Decisiones:** `claude/os-decisiones-diseno.md` › "Ajustes · paneles", "Parte 5 · Ajustes v1" y "Ajustes v3 · marco normal".
 **Medidas:** píxeles lógicos (lienzo 1280 × 720). Curvas: entrada `cubic-bezier(0.22,1,0.36,1)`, salida `cubic-bezier(0.4,0,0.2,1)`.
+**Lenguaje:** "Ajustes", nunca "Configuración". "Mi perfil", "Cuentas", "Color de énfasis", "Wi-Fi" (con guion, siempre).
 
-## ⚠️ Lenguaje
-- **"Ajustes"**, nunca "Configuración". "Mi perfil", "Cuentas", "Color de énfasis".
+## 0. Qué cambiar en lo que ya está construido (captura de Andrés, 2026-11-29)
+1. **No debe verse nada detrás de la ventana.** En la captura, arriba se lee la barra de Archivos ("Nueva pestaña", "Dividir vista", "Pegar", "Buscar"). Fondo: ver § 3. Es lo más urgente.
+2. **La búsqueda sube a la columna**, encima de Mi perfil (§ 4). Se quita la franja de búsqueda centrada.
+3. **La barra de título mide 44 y la píldora 32** (Compacto 36 y 28), como en `os-ventanas.md`. En la captura miden ~30 y ~24 a escala 125 %: parece que la decoración no aplica la escala.
+4. **La inicial del avatar va en Montserrat 700**, no en Gloock.
+5. **Subtítulo de Conexiones:** "Wi-Fi, Bluetooth y red" (no "Wifi").
+6. **El panel empieza a la misma altura que la búsqueda** (la primera pieza de la columna).
+7. **Conexiones sin Wi-Fi o sin Bluetooth:** esas secciones no aparecen (§ 6).
+8. **Fila Cable:** "Cable · Conectado", sin "Conexión cableada 1" (§ 6).
 
 ## 1. Qué es
-App **propia**. 🆕 **Es una ventana más**, con el marco de Borealis (`os-ventanas.md`): se mueve, se acomoda a media pantalla, se maximiza, se minimiza a la Barra y se cierra como cualquier ventana. Adentro: columna de tarjetas a la izquierda y panel a la derecha.
+App propia, en una **ventana normal de Borealis**: se mueve, se acomoda a media pantalla, se maximiza, se minimiza a la Barra y se cierra como cualquier ventana. Adentro: **columna** a la izquierda (búsqueda, Mi perfil y tarjetas) y **panel** a la derecha.
 
 ## 2. Cómo se abre
 - Engrane del Centro rápido, Todas las apps, clic derecho en el escritorio › "Ajustes", o un resultado de búsqueda (abre en esa fila, enfocada, con un brillo del aro que se apaga en 1,2 s).
-- 🆕 **Sin Enfoque:** la ventana **crece desde su icono de la Barra** (como toda app). **La Barra queda a la vista** y Ajustes aparece en ella como app abierta. **Aura** sigue sus reglas: si la ventana tapa su lugar, baja a la Barra.
-- 🆕 **Tamaño al abrir:** 1152 × 608 en el lienzo de 1280 × 720 (90 % del ancho libre), centrada en el espacio sobre la Barra. **Mínimo 960 × 560**: si la pantalla no da para eso, abre maximizada. Recuerda su tamaño y lugar.
+- La ventana **crece desde su icono de la Barra**. La Barra queda a la vista con Ajustes como app abierta. Aura sigue sus reglas: si la ventana tapa su lugar, se oculta arriba y baja a la Barra.
+- **Tamaño al abrir:** 1152 × 608 en el lienzo de 1280 × 720, centrada en el espacio sobre la Barra. **Mínimo 960 × 560**; si la pantalla no da, abre maximizada. Recuerda tamaño y lugar.
 - Abrir Ajustes con la ventana ya abierta la trae al frente (no abre otra).
+- **Abre en Conexiones.**
 
-## 3. Estructura
-- 🆕 **La ventana:** radio 16; fondo `rgba(23,21,25,0.92)` + desenfoque 14; borde 1 px blanco 20 % (activa) y sombra de ventana activa (`os-ventanas.md` § 2). Maximizada: sin radio ni borde, hasta el borde de la Barra.
-- 🆕 **Barra de título normal** (ronda 3, pedido de Andrés: "quitemos el título de Ajustes, pongámoslo como una ventana normal; nos está robando mucho espacio"): alto **44** (Compacto 36), igual que el marco de cualquier app de Borealis (`os-ventanas.md` § 2): **icono de Ajustes (22) + "Ajustes" en Montserrat 13/600**, igual que cualquier ventana (a 14), la **búsqueda** al centro y la **píldora de controles** a la derecha (a 10). El resto de la barra se arrastra para mover la ventana; doble clic maximiza o restaura. **Ya no hay título grande.**
-  - Se puede hacer con la decoración de KWin de Borealis (el campo de búsqueda va dentro de la app, pegado arriba) o con la barra de título dibujada por la app; el resultado debe verse igual que las demás ventanas.
-- 🆕 **Mi perfil** sale de la cabecera y va **arriba de la columna**, como su primera pieza: tarjeta de **52 de alto**, radio 18, avatar de 36 con el aro degradado, **nombre** 15/600 y **"Mi perfil"** 12/500 debajo. Clic → panel Mi perfil (elegida: nombre en Lily y el aro). Debajo, a 12, empiezan las tarjetas.
-- **Columna** (🆕 debajo de Mi perfil; **ancho 300 siempre**; con 8 px de aire adentro para que el aro no se corte): tarjetas de **36 de alto, radio 14, 12 px entre ellas** (así el aro de una no se monta sobre la vecina). **Icono 20 + título 15/600. 🆕 Sin subtítulo** (ver § 3.1, punto 3).
-  1. Conexiones · 2. Apariencia · 3. Escritorio y Barra · 4. Pantalla y sonido · 5. Energía · 6. Dispositivos · 7. Apps · 8. **Cuentas** · 9. Privacidad y seguridad · 10. Accesibilidad · 11. Sistema — línea fina — 12. Apoya a Borealis.
-  - 🆕 **La columna se desplaza cuando no cabe** (ventana baja o pantalla pequeña): con la rueda, el panel táctil o el teclado (la tarjeta con el foco siempre queda a la vista, con un desplazamiento suave). Sin barra de desplazamiento visible: un **degradado de 28 px** abajo (y arriba, cuando ya se bajó) avisa que hay más. Las tarjetas nunca se encogen.
-- **Abre en la primera tarjeta** (Conexiones).
-- **Color de la columna (opción 3):** todo en blanco; **la tarjeta elegida lleva icono y título en su color** (Lily, Peach o Melon, alternados) y 🆕 **un fondo de su color al 16 %, sin aro** (ver § 3.1, punto 2).
-- 🆕 **Panel** (a la derecha de la columna, ancho hasta 880 y alto según su contenido; ver "Distribución según el espacio"): radio 22, fondo **blanco 4 %**, borde 1 px **blanco 8 %**, **sin sombra** (ya está dentro de la ventana; la sombra pesada era de cuando flotaba sobre el escritorio). Título en **Montserrat 700, 24** 🆕 (tipografía, 2026-11-29). **Sin la pastilla "Esc" · Cerrar**: cerrar es el botón de la ventana.
+## 3. La ventana
+- **Marco de KWin de Borealis**, igual que cualquier app (`os-ventanas.md` § 2): barra de título de **44** (Compacto 36) con **icono de Ajustes (22) + "Ajustes" en Montserrat 13/600** a la izquierda y la **píldora de controles** a la derecha. Nada más va en la barra de título.
+- **Fondo:** `rgba(23,21,25,0.92)` + desenfoque 14. **Maximizada: 97 %. Sin desenfoque disponible: 100 %.** Nunca se ve otra ventana ni el escritorio a través.
+- Borde y sombra de ventana activa/inactiva como en `os-ventanas.md`. Maximizada: sin radio ni borde, hasta el borde de la Barra.
 
-### 🆕 Distribución según el espacio (2026-11-29, rondas 2 y 3 con Andrés)
-Andrés lo probó en su pantalla de 2560 × 1251 al 100, 125 y 150 % y pidió: más aire arriba, una búsqueda centrada, un panel que no se estire, subtítulos completos cuando hay espacio (luego se quitaron de la columna, § 3.1) y, en la ronda 3, **la columna pegada al panel y los dos centrados en la ventana** ("ese espacio nos mata").
+## 4. Columna
+De arriba abajo, **ancho 300 siempre** (con 8 px de aire adentro para que el aro no se corte):
 
-**Columna y panel son un solo bloque centrado** en la ventana:
+1. **Búsqueda:** campo de **300 × 32**, radio completo; fondo blanco 8 %, borde 1 px blanco 14 %; lupa Lily 18; placeholder **"Busca un ajuste"** (Montserrat 500, 14). Con foco: borde de 2 px con el degradado.
+2. A **16**: **Mi perfil**, 52 de alto, radio 18, sin fondo en reposo; avatar 36 con el aro degradado e **inicial en Montserrat 700**; nombre 15/600 y "Mi perfil" 12/500 debajo. Clic → panel Mi perfil.
+3. A **12**: las **tarjetas**, 36 de alto, radio 14, 12 entre ellas; **icono 20 + título 15/600, sin subtítulo**:
+   Conexiones · Apariencia · Escritorio y Barra · Pantalla y sonido · Energía · Dispositivos · Apps · Cuentas · Privacidad y seguridad · Accesibilidad · Sistema — línea fina — Apoya a Borealis.
+
+- **Estados:** reposo sin fondo · ratón encima blanco 6 % + aro · **elegida: fondo de su color al 16 % e icono y título en su color (Lily, Peach, Melon alternados), sin aro** · foco de teclado: aro.
+- **Si no cabe, la columna se desplaza** (rueda, panel táctil, teclado; la tarjeta con foco siempre a la vista). Sin barra de desplazamiento: un **degradado de 28** abajo (y arriba cuando ya se bajó). La búsqueda baja con la columna; "Ctrl" + "F" la trae a la vista y le da el foco. Las tarjetas nunca se encogen.
+
+### Búsqueda: cómo funciona
+- Mientras se escribe, debajo del campo (a 8) sale la lista **sobre la columna**, del ancho del campo: radio 22, fondo `#2A2430`, hasta 6 resultados en píldoras de 44 con **nombre** 14/600 y **ruta** 12/500 ("Pantalla y sonido › Escala"). Sin tildes ni mayúsculas que importen.
+- "Enter" o clic: abre esa tarjeta, lleva la fila a la vista, le da el foco y un brillo del aro que se apaga en 1,2 s. Flechas para moverse; "Esc" borra y luego sale del campo.
+- Sin resultados: **"No encontramos «xyz». Prueba con otra palabra."**
+- Solo busca ajustes (el mismo índice que usa Todas las apps para sus resultados de AJUSTES). Atajos: "Ctrl" + "F", o empezar a escribir con el foco en la columna.
+
+## 5. Panel y distribución
+- **Panel:** a la derecha de la columna, a **32**. Ancho hasta **880** (nunca menos de 320); alto según su contenido (mínimo 420, máximo hasta el margen de abajo; ahí se desplaza por dentro). Radio 22, fondo blanco 4 %, **sin borde ni sombra**.
+- **Título** Montserrat 700, 24; debajo, el **subtítulo** de la tarjeta (14/500, blanco 70 %): "Wi-Fi, Bluetooth y red", "Brillo, volumen y pantallas"… Mi perfil: "Tu nombre, tu avatar y cómo entras".
+- **Columna + 32 + panel = un solo bloque centrado** en la ventana:
 
 | | Ventana de menos de 1400 | Ventana de 1400 o más |
 |---|---|---|
 | Margen mínimo a los lados y abajo | 24 | 32 |
-| Aire entre la barra de título y el bloque | 16 (el bloque empieza en 60) | 32 (empieza en 76) |
-| **Ancho de la columna** | **300** | **300** |
-| **Separación columna–panel** | **32** | **32** |
-| **Panel** | lo que queda, hasta **880** (nunca menos de 320) | **880** |
-| **Bloque** (columna + 32 + panel) | centrado; si no sobra espacio, toca los márgenes | **centrado** en la ventana |
-| Alto del panel | se ajusta a su contenido; mínimo 420; máximo hasta el margen de abajo, y ahí se desplaza por dentro | igual |
+| Aire entre la barra de título y el bloque | 16 | 32 |
+| Panel | lo que queda, hasta 880 | 880 |
 
-- El panel empieza a la misma altura que Mi perfil.
-- **La píldora de controles** se queda en la esquina de la ventana.
+- **La parte de arriba del panel se alinea con la de la búsqueda.**
 
-**Búsqueda (nueva):**
-- Campo **centrado en la barra de título**: alto **32**, radio completo, ancho **30 % de la ventana, entre 240 y 420**; fondo blanco 8 %, borde 1 px blanco 14 %; lupa Lily 18; placeholder **"Busca un ajuste"**. Con foco: borde de 2 px con el degradado.
-- Mientras se escribe, debajo sale una lista (a 8 del campo; radio 22, fondo `#2A2430`, hasta 6 resultados en píldoras de 44): **nombre de la fila** 14/600 y su **ruta** 12/500 ("Pantalla y sonido › Escala"). Sin tildes ni mayúsculas que importen.
-- **"Enter"** o clic: abre esa tarjeta, **lleva la fila a la vista, le da el foco y un brillo del aro que se apaga en 1,2 s**. Flechas para moverse; "Esc" borra y luego sale del campo.
-- Sin resultados: **"No encontramos «xyz». Prueba con otra palabra."**
-- **Solo busca ajustes y todo en el PC** (es el mismo índice que usa Todas las apps para sus resultados de AJUSTES). Atajo: "Ctrl" + "F" o empezar a escribir con el foco en la columna.
+## 6. Reglas de contenido
+1. **Lo que el equipo no tiene no ocupa espacio.** Si no hay Wi-Fi o Bluetooth, su sección no aparece. Al final del panel, una línea en 13/500, blanco 55 %: **"Este PC no tiene Wi-Fi ni Bluetooth. Si conectas un adaptador, aparecerá aquí."** (o solo el que falte: "Este PC no tiene Wi-Fi. Si…"). Si se conecta un adaptador, la sección aparece sola. Lo mismo en todo Ajustes: nunca una sección vacía ni un control que no hace nada.
+2. **Brillo honesto.** Si el monitor no deja cambiar el brillo desde el PC: fila **"Brillo · Este monitor se ajusta desde sus propios botones"**, sin control.
+3. **Nombres para personas.** Nunca el nombre técnico del sistema: **"Cable · Conectado"** (sin "Conexión cableada 1"); sonido: "Parlantes del PC", "Audífonos", "Monitor (HDMI)", "Micrófono del PC", "Micrófono de los audífonos". Si no hay un nombre claro, el tipo de aparato.
+4. **Resolución:** solo las que el monitor soporta bien, con **"Recomendada"** en la nativa.
+5. **Escala y Resolución piden confirmación:** franja arriba del panel (Melon 14 %, borde Melon 45 %, radio 20): **"¿Mantener este tamaño?"** (o "esta resolución") · "Si no eliges, vuelve a la anterior en 15 s." (cuenta atrás) · "Volver" · **"Mantener"** (con el foco). Sin respuesta, vuelve sola.
+6. **Elegido no es foco** (regla de todo el sistema): lo elegido = fondo suave de su color + texto e icono en su color, sin aro. El aro es solo para ratón encima y foco de teclado.
 
-**Maximizada:**
-- Fondo de la ventana al **97 %**. En las capturas de Andrés se ven a través los iconos del escritorio (Papelera, Este PC, Mi carpeta) y, al cambiar la escala, una copia vieja de la ventana: **no debe verse nada detrás**.
-- **Aura:** cuando la ventana tapa su lugar, la Aura de arriba **se oculta**. En las capturas queda un fantasma de "14:41 · Dom 29 Nov" detrás del título.
-
-En el prototipo, arriba del lienzo: **1280 × 720** · **2560 al 150 %** · **2560 al 125 %** · **2560 al 100 %**.
-
-### 🆕 3.1 Revisión UX (2026-11-29, aprobada por Andrés)
-1. **Escala y Resolución piden confirmación.** Al elegir otra, aparece arriba del panel una franja (Melon al 14 %, borde Melon al 45 %, radio 20): **"¿Mantener este tamaño?"** (o "esta resolución") · **"Si no eliges, vuelve a la anterior en 15 s."** (cuenta atrás) · **"Volver"** · **"Mantener"** (con el foco). Si nadie responde, **vuelve sola** a la anterior. Así nadie queda con una pantalla que no puede usar.
-2. **Elegido no es foco.** **Lo elegido** (la tarjeta abierta, una opción marcada) se ve con **fondo suave de su color + texto e icono en su color, sin aro**. **El aro** es solo para **el ratón encima y el foco del teclado** (la regla de siempre: igual con ratón y teclado). Así nunca hay dos aros a la vez. **Esta regla vale para todo el sistema.**
-3. **Sin subtítulos en la columna.** Se cortaban casi siempre ("Brillo, volumen y pant…"). Ahora el subtítulo de cada tarjeta va **debajo del título del panel** (14/500, blanco 70 %): "Brillo, volumen y pantallas". Mi perfil: "Tu nombre, tu avatar y cómo entras". La columna queda de **300 fijos**.
-4. **Menos cajas.** Tarjetas de la columna y Mi perfil **sin fondo en reposo**; ratón encima: blanco 6 %; elegida: su color al 16 %. **El panel sin borde**, solo su fondo blanco 4 %.
-5. **Nombres para personas, no técnicos.** Salidas y entradas de sonido con nombre amable: "Parlantes del PC", "Audífonos", "Monitor (HDMI)", "Micrófono del PC", "Micrófono de los audífonos" (nunca "Audio Interno Estéreo analógico"). Si el sistema no da un nombre claro, usar el tipo de aparato. **Resolución:** solo las que el monitor soporta bien, con **"Recomendada"** en la nativa; nada de modos raros como "2559 × 1251".
-6. **Brillo honesto.** Si el monitor no deja que el PC le cambie el brillo (pasa en muchos de escritorio), en lugar del deslizador va la fila **"Brillo · Este monitor se ajusta desde sus propios botones"**, sin control. Nunca un control que no hace nada.
-
-## 4. Patrones del panel
+## 7. Patrones del panel
 - **Secciones:** título 15/700 en su color (Lily, Peach, Melon); separador de 1 px.
-- **Filas:** alto 48, radio 24 (píldora), relleno 0 20. Ratón encima o foco: fondo `#26212B` + aro del sistema (**igual con ratón y teclado**).
-- **Interruptor** 52 × 30. **Selector** (2–3 opciones): **el espacio del check está reservado**, así al elegir **solo cambian la selección y el check: nada se mueve ni se recarga**. **Lista desplegable** (resolución, escala, salida, entrada, idioma, región, teclado, zona horaria…): menú con check en la elegida y "Recomendada" donde aplique. **Deslizador** (brillo, volumen): con ratón sin aro; con teclado, aro y "Izquierda"/"Derecha" de a 5.
-- **Subpanel:** crece desde la fila; título en Montserrat 700, 19, centrado con "…" y "Volver"; "Esc" vuelve con el foco en la fila de donde salió. **Elegir dentro de un subpanel tampoco recarga nada:** solo aparece el check (círculo completo, dentro de la miniatura).
-- Todo **se guarda al instante**. **Enfocar = ver** (pasar el ratón por un fondo lo muestra detrás de Ajustes; por un borde de Barra, la Barra así).
-- **Etiqueta emergente Borealis** en lo que la necesite (ver `os-barra.md` v2 § 5).
+- **Filas:** alto 48, radio 24, relleno 0 20. Ratón encima o foco: fondo `#26212B` + aro.
+- **Interruptor** 52 × 30. **Selector** (2–3 opciones): espacio del check reservado; al elegir solo cambian la selección y el check, nada se mueve. **Lista desplegable** con check y "Recomendada". **Deslizador** (brillo, volumen): con teclado, aro y "Izquierda"/"Derecha" de a 5.
+- **Subpanel:** crece desde la fila; título Montserrat 700, 19, con "Volver"; "Esc" vuelve con el foco en la fila de origen. Elegir adentro tampoco recarga nada.
+- Todo **se guarda al instante**. **Enfocar = ver** (pasar el ratón por un fondo lo muestra en el escritorio real, alrededor de la ventana).
+- **Etiqueta emergente Borealis** donde haga falta (`os-barra.md` v2 § 5).
 
-## 5. Paneles de la v1 (contenido exacto en el prototipo)
+## 8. Paneles (contenido exacto en el prototipo)
 | Tarjeta | Qué lleva |
 |---|---|
-| **Mi perfil** (desde el avatar) | Avatar grande (clic = galería de avatares del launcher + "Usar una foto propia") y nombre · ACCESO: Contraseña (subpanel), Entrar con PIN, Entrar sin contraseña (apagado) |
-| **Conexiones** | Wi‑Fi (fila con interruptor; red conectada en tarjeta Lily "✓ Conectada · Señal excelente"; abiertas en Melon) · Bluetooth · Red (Cable, VPN). Subpanel "Conectarse" con contraseña |
-| **Apariencia** | FONDOS: Fondo del escritorio (subpanel: los 5 del launcher + Neptune, Nova, Noche), Fondo de bloqueo, Protector de pantalla (subpanel; los 2 primeros son video; "Empieza después de") · SONIDOS: Sonido de inicio, Clics (Aurora, Cometa, Marte, Púlsar, Polaris, Sin sonido), Sonidos de avisos · **COLOR: Color de énfasis** (Lily · Peach · Melon · Neptune · Aurora verde; pinta carpetas, lo elegido y los checks; el aro de foco siempre es el degradado) · EFECTOS: Desenfoque, Animaciones |
-| **Escritorio y Barra** | BARRA: **Tamaño** (Normal · Compacto, primero), Comportamiento, Borde de la pantalla (subpanel con miniaturas), Posición de las apps · AURA: La hora se muestra en, Mostrar el clima, Saludo al desbloquear, Mostrar segundos · TODAS LAS APPS: Iconos y distribución · VENTANAS: Acomodar al arrastrar a los bordes, Espacios · **ICONOS DEL ESCRITORIO: Papelera (encendido), Este PC, Mi carpeta** · WIDGETS: Reloj, Clima, Ubicación del clima. *Sin fila "Apps fijadas".* |
-| **Pantalla y sonido** | PANTALLA: **Brillo (primero)**, Resolución y Escala (desplegables), Luz cálida (subpanel), Varias pantallas (subpanel) · SONIDO: **Volumen (primero)**, Salida, Entrada |
-| **Cuentas** 🆕 | PERSONAS EN ESTE PC: tú, Agregar una persona · INVITADO: Modo invitado |
-| **Privacidad y seguridad** | Tarjeta "Lo que Borealis no hace" · PERMISOS: Color de los sensores en uso (subpanel con su texto), Buscar en tus archivos · **BLOQUEO: Avisos en la pantalla de bloqueo** (Solo cuántos · Con contenido · Ninguno) · Más adelante + "Abrir herramientas avanzadas" |
-| **Accesibilidad** | AVISOS: Tiempo de los avisos (Corto 4 s · Normal 6 s · Largo 10 s), Borde de la pantalla en avisos, **"También sobre videos y juegos"** · MOVIMIENTO: Reducir movimiento · Más adelante |
-| **Sistema** | IDIOMA Y REGIÓN: Idioma, Región, **Formato de hora (24 h · 12 h)**, Formato de fecha, La semana empieza el, Temperatura (°C · °F), Distribución del teclado + vista previa "Así se verá" · FECHA Y HORA: automáticas, Zona horaria · ACTUALIZACIONES: versión, "Buscar actualizaciones", **Actualizar solo (encendido)**, Volver a la versión anterior (subpanel) · BOREALIS: Acerca de (🆕 **firma horizontal "Borealis | OS"** con el isotipo animado, la promesa **"Tu computador, bajo una nueva luz."**, la versión y los créditos de cine; la rueda los acelera), Repetir la bienvenida |
-| **Apoya a Borealis** | Igual que el launcher: corazón que late, QR con aro que gira, corazones que suben, GITHUB SPONSORS + enlace (clic abre el navegador), 3 tarjetas |
-| Energía, Dispositivos, Apps | **"Esta sección llega en una próxima versión. Mientras tanto, puedes usar las herramientas avanzadas del sistema."** + "Abrir herramientas avanzadas" (Ajustes de KDE; en Lite, los de LXQt) |
+| **Mi perfil** | Avatar grande (clic = galería de avatares + "Usar una foto propia") y nombre · ACCESO: Contraseña (subpanel), Entrar con PIN, Entrar sin contraseña (apagado) |
+| **Conexiones** | Wi-Fi (interruptor; red conectada en tarjeta Lily "✓ Conectada · Señal excelente"; abiertas en Melon) · Bluetooth · Red (Cable, VPN). Subpanel "Conectarse" con contraseña. Sin hardware: § 6.1 |
+| **Apariencia** | FONDOS: Fondo del escritorio (los 5 del launcher + Neptune, Nova, Noche), Fondo de bloqueo, Protector de pantalla · SONIDOS: Sonido de inicio, Clics, Sonidos de avisos · COLOR: Color de énfasis (Lily · Peach · Melon · Neptune · Aurora verde) · EFECTOS: Desenfoque, Animaciones |
+| **Escritorio y Barra** | BARRA: Tamaño (Normal · Compacto), Comportamiento, Borde de la pantalla, Posición de las apps · AURA: La hora se muestra en, Mostrar el clima, Saludo al desbloquear, Mostrar segundos · TODAS LAS APPS: Iconos y distribución · VENTANAS: Acomodar al arrastrar a los bordes, Espacios · ICONOS DEL ESCRITORIO: Papelera (encendido), Este PC, Mi carpeta · WIDGETS: Reloj, Clima, Ubicación del clima |
+| **Pantalla y sonido** | PANTALLA: Brillo (primero), Resolución y Escala, Luz cálida, Varias pantallas · SONIDO: Volumen (primero), Salida, Entrada |
+| **Cuentas** | PERSONAS EN ESTE PC: tú, Agregar una persona · INVITADO: Modo invitado |
+| **Privacidad y seguridad** | "Lo que Borealis no hace" + "Lo que sí consulta: la hora exacta, las actualizaciones y el clima de tu ciudad (si la eliges)." · PERMISOS: Color de los sensores en uso, Buscar en tus archivos, Detectar redes que piden iniciar sesión (apagado) · BLOQUEO: Avisos en la pantalla de bloqueo · Más adelante |
+| **Accesibilidad** | AVISOS: Tiempo de los avisos (4 · 6 · 10 s), Borde de la pantalla en avisos, También sobre videos y juegos · MOVIMIENTO: Reducir movimiento · Más adelante |
+| **Sistema** | IDIOMA Y REGIÓN (con "Así se verá") · FECHA Y HORA · ACTUALIZACIONES: versión, Buscar actualizaciones, Actualizar solo (encendido), Volver a la versión anterior · BOREALIS: Acerca de (firma "Borealis \| OS", promesa "Tu computador, bajo una nueva luz.", versión y créditos), Repetir la bienvenida |
+| **Apoya a Borealis** | Igual que el launcher: corazón que late, QR, GitHub Sponsors, 3 tarjetas |
+| Energía, Dispositivos, Apps | "Esta sección llega en una próxima versión. Mientras tanto, puedes usar las herramientas avanzadas del sistema." + "Abrir herramientas avanzadas" |
 
-## 6. Respuestas a las notas de dev
-- **Actualizar solo:** encendido por defecto (descarga en segundo plano, se aplica al reiniciar).
-- **Prueba de conexión (redes de hotel):** queda apagada en la alfa. Privacidad suma una fila **"Detectar redes que piden iniciar sesión"** (apagada; texto: "Para hacerlo, Borealis consulta un servidor cada pocos minutos.").
-- **Hora por internet:** en "Lo que Borealis no hace" se agrega debajo una línea **"Lo que sí consulta: la hora exacta, las actualizaciones y el clima de tu ciudad (si la eliges)."**
-- **Formato de hora:** según la región (Colombia: 12 h); este panel lo cambia.
-
-## 7. Teclado y lector
-- Columna: "Arriba"/"Abajo" (enfocar ya muestra el panel); "Derecha" o "Enter" entra al panel; "Izquierda" o "Esc" vuelve. 🆕 **"Esc" en la columna ya no cierra** (es una ventana): se cierra con su botón o "Alt" + "F4".
+## 9. Teclado y lector
+- "Ctrl" + "F": búsqueda. Columna: "Arriba"/"Abajo" (enfocar ya muestra el panel); "Derecha" o "Enter" entra al panel; "Izquierda" o "Esc" vuelve. "Esc" no cierra la ventana: se cierra con su botón o "Alt" + "F4".
 - Panel: flechas entre filas; selectores con "Izquierda"/"Derecha"; "Enter" abre subpanel o lista.
 - Lector: "Ajustes. <Tarjeta>, <n> de 12." Filas: "<nombre>, <valor>, interruptor/selector/lista".
-- **Búsqueda:** cada fila debe poder encontrarse desde Todas las apps con su ruta ("Apariencia › Color de énfasis"): módulo de búsqueda propio (ver `os-todas-las-apps.md` v2 § 10).
 
-## 8. Lite (LXQt)
-- La misma app, en ventana con el marco de Lite. Sin desenfoque (fondo de la ventana al 97 %); cambios con fundido de 120 ms. Sin filas de Efectos ni borde de pantalla.
+## 10. Lite (LXQt)
+La misma app con el marco de Lite. Sin desenfoque (fondo al 100 %); cambios con fundido de 120 ms. Sin filas de Efectos ni borde de pantalla.
 
-## 9. Cómo se construye (para dev)
-- **App propia en Qt 6 / QML**, la misma en Plasma y LXQt. Servicios por debajo: NetworkManager, BlueZ, PipeWire/WirePlumber, libkscreen, UPower/logind, AccountsService, localed/timedated, rpm-ostree/bootc (actualizaciones y volver atrás).
-- Los ajustes de la Barra, Aura y ventanas se escriben en la configuración que ya leen esas piezas.
-- **Entregas sugeridas:** (1) estructura, patrones, Conexiones, Pantalla y sonido · (2) Apariencia, Escritorio y Barra · (3) Mi perfil, Cuentas, Privacidad, Accesibilidad · (4) Sistema y Apoya.
-- 🆕 **Ventana:** la barra de título es la de siempre (decoración de KWin de Borealis). La búsqueda vive dentro de la app, en la franja de arriba, alineada con la barra de título; si la decoración no deja ponerla ahí, la app dibuja su propia barra de título igual a la de KWin. Traer captura.
-- **Enfocar = ver:** pasar el ratón por un fondo lo pone en el escritorio de verdad; se ve alrededor de la ventana y al minimizarla.
-- **Puntos a probar y traer a diseño:** enfocar = ver con los fondos; volver a la versión anterior desde la interfaz; crear otra cuenta y el modo invitado.
+## 11. Cómo se construye
+- Qt 6 / QML, la misma en Plasma y LXQt. Servicios: NetworkManager, BlueZ, PipeWire/WirePlumber, libkscreen, UPower/logind, AccountsService, localed/timedated, rpm-ostree/bootc.
+- **La barra de título es la decoración de KWin**; la app no dibuja la suya. Todo lo propio de Ajustes (búsqueda incluida) vive dentro de la ventana.
+- Detectar hardware para § 6.1: NetworkManager (dispositivos Wi-Fi) y BlueZ (adaptadores); escuchar cuando se conecta uno.
 
 ## Para validar
-- Recorrer todo solo con teclado y solo con ratón.
-- Elegir opciones: nada se mueve ni se recarga, solo el check.
-- Cambiar Tamaño, Borde y Posición y ver la Barra cambiar.
-- Formato de hora y región: Aura cambia.
+- Captura maximizada a 125 %: nada se ve detrás; barra de título de 44.
+- Recorrer todo solo con teclado y solo con ratón; "Ctrl" + "F" con la columna desplazada.
+- PC sin Wi-Fi ni Bluetooth: solo Red + la línea al final.
+- Elegir opciones: nada se mueve, solo el check.
 Cualquier diferencia: anotarla en `notas-para-diseno.md`.
