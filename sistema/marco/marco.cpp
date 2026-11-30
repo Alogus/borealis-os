@@ -15,10 +15,14 @@
 #include <KPluginFactory>
 
 #include <QAction>
+#include <QCoreApplication>
 #include <QCursor>
 #include <QDBusConnection>
 #include <QDBusMessage>
 #include <QDBusPendingCall>
+#include <QDBusPendingCallWatcher>
+#include <QDBusPendingReply>
+#include <QRegion>
 #include <QHoverEvent>
 #include <QMenu>
 #include <QMouseEvent>
@@ -210,7 +214,8 @@ public:
         setAttribute(Qt::WA_TranslucentBackground);
         setFont(fuente(QStringLiteral("Montserrat"), 14, QFont::DemiBold));
         setStyleSheet(QStringLiteral(
-            "QMenu { background: transparent; border: none; padding: 8px; }"
+            // margen alrededor para dibujar la sombra (respuestas de diseño, 2026-11-30)
+            "QMenu { background: transparent; border: none; padding: 8px; margin: 22px 26px 40px 26px; }"
             "QMenu::item { padding: 10px 14px; min-width: 150px; }"
             "QMenu::separator { height: 13px; }"));
     }
@@ -220,9 +225,17 @@ protected:
     {
         QPainter p(this);
         p.setRenderHint(QPainter::Antialiasing);
+        // El menú va dentro del margen; alrededor, la sombra: 0 12 32 negro 65 %, por capas
+        const QRectF caja = QRectF(rect()).adjusted(26.5, 22.5, -26.5, -40.5);
+        p.setPen(Qt::NoPen);
+        for (int i = 16; i >= 1; --i) {
+            const qreal extra = i * 1.6;
+            p.setBrush(QColor(0, 0, 0, int(255 * 0.65 / 16.0 * (1.0 - (i - 1) / 16.0))));
+            p.drawRoundedRect(caja.translated(0, 12).adjusted(-extra + 6, -extra + 6, extra - 6, extra - 6), 20 + extra, 20 + extra);
+        }
         p.setPen(QPen(QColor(255, 255, 255, 36), 1));
         p.setBrush(kMenu);
-        p.drawRoundedRect(QRectF(rect()).adjusted(0.5, 0.5, -0.5, -0.5), 20, 20);
+        p.drawRoundedRect(caja, 20, 20);
         const QFont chica = fuente(QStringLiteral("Montserrat"), 12, QFont::DemiBold);
         for (QAction *a : actions()) {
             const QRect g = actionGeometry(a);
@@ -301,6 +314,35 @@ private:
     QString m_texto;
 };
 
+// --- Recados de la pieza de los grupos (script de KWin "borealis_acomodar") ---------------------
+// El marco no sabe de grupos; la pieza de los grupos le avisa por D-Bus (dentro de KWin) qué dos
+// ventanas forman el grupo, para mostrar "Mitad y mitad" en su menú (respuestas de diseño § 2.6).
+static QStringList g_grupo;
+class Recados : public QObject
+{
+    Q_OBJECT
+    Q_CLASSINFO("D-Bus Interface", "org.borealis.Marco")
+public:
+    using QObject::QObject;
+public Q_SLOTS:
+    Q_SCRIPTABLE void grupo(const QString &izquierda, const QString &derecha)
+    {
+        g_grupo.clear();
+        if (!izquierda.isEmpty() && !derecha.isEmpty())
+            g_grupo = {izquierda, derecha};
+    }
+};
+static void registrarRecados()
+{
+    static bool hecho = false;
+    if (hecho)
+        return;
+    hecho = true;
+    auto bus = QDBusConnection::sessionBus();
+    if (!bus.objectRegisteredAt(QStringLiteral("/BorealisMarco")))
+        bus.registerObject(QStringLiteral("/BorealisMarco"), new Recados(qApp), QDBusConnection::ExportScriptableSlots);
+}
+
 class Marco;
 
 // --- Botones de la píldora ---------------------------------------------------------------------
@@ -345,6 +387,8 @@ public:
 
     bool init() override
     {
+        registrarRecados();
+        preguntarDesenfoque();
         m_compacto = leerCompacto();
         m_botones = {new Boton(DecorationButtonType::Minimize, this),
                      new Boton(DecorationButtonType::Maximize, this),
@@ -364,6 +408,7 @@ public:
         connect(w, &DecoratedWindow::closeableChanged, this, &Marco::acomodar);
         connect(settings().get(), &DecorationSettings::reconfigured, this, [this] {
             m_compacto = leerCompacto();
+            preguntarDesenfoque();
             acomodar();
         });
         acomodar();
@@ -378,6 +423,38 @@ public:
     bool sinBarra() const
     {
         return false;
+    }
+
+    // Respuestas de diseño § 1: la barra de título y el fondo son una sola pieza.
+    // Nuestras apps: la barra copia su fondo translúcido (92 %; maximizada 97 %; sin desenfoque 100 %)
+    // y se desenfoca igual. Terceros: opaca, en el fondo de ventana del esquema (#171519).
+    bool appBorealis() const
+    {
+        return window()->windowClass().contains(QLatin1String("org.borealis"), Qt::CaseInsensitive);
+    }
+    QColor fondoBarra() const
+    {
+        if (!appBorealis())
+            return window()->color(ColorGroup::Active, ColorRole::TitleBar);
+        const qreal alfa = !m_desenfoque ? 1.0 : window()->isMaximized() ? 0.97 : 0.92;
+        return QColor(23, 21, 25, int(std::round(alfa * 255)));
+    }
+    // ¿KWin está desenfocando? (en la máquina virtual no): se pregunta sin esperar
+    void preguntarDesenfoque()
+    {
+        QDBusMessage m = QDBusMessage::createMethodCall(QStringLiteral("org.kde.KWin"), QStringLiteral("/Effects"),
+                                                        QStringLiteral("org.kde.kwin.Effects"), QStringLiteral("isEffectLoaded"));
+        m << QStringLiteral("blur");
+        auto *mirar = new QDBusPendingCallWatcher(QDBusConnection::sessionBus().asyncCall(m), this);
+        connect(mirar, &QDBusPendingCallWatcher::finished, this, [this](QDBusPendingCallWatcher *c) {
+            QDBusPendingReply<bool> r = *c;
+            const bool hay = !r.isError() && r.value();
+            c->deleteLater();
+            if (hay != m_desenfoque) {
+                m_desenfoque = hay;
+                acomodar();
+            }
+        });
     }
 
     // 🆕 (2026-11-29) Todas las ventanas, nuestras y de terceros, igual: icono + título en Montserrat 13/600
@@ -398,7 +475,7 @@ public:
         p->save();
         p->setRenderHint(QPainter::Antialiasing);
         p->setPen(Qt::NoPen);
-        p->setBrush(w->color(ColorGroup::Active, ColorRole::TitleBar));
+        p->setBrush(fondoBarra());
         if (max) {
             p->drawRect(barra);
         } else {
@@ -507,6 +584,8 @@ private:
         setBorders(QMarginsF(0, alto, 0, 0));
         setResizeOnlyBorders(max ? QMarginsF() : QMarginsF(6, 6, 6, 6));
         setTitleBar(QRectF(0, 0, w->width(), alto));
+        // El desenfoque de nuestras apps cubre la ventana entera: también la barra de título
+        setBlurRegion(appBorealis() && m_desenfoque && alto > 0 ? QRegion(0, 0, int(std::ceil(w->width())), int(alto)) : QRegion());
         setBorderRadius(max ? BorderRadius() : BorderRadius(kRadio));
         setBorderOutline(max ? BorderOutline()
                              : BorderOutline(1, QColor(255, 255, 255, w->isActive() ? 51 : 31), BorderRadius(kRadio)));
@@ -561,6 +640,11 @@ private:
         menu->addAction(QStringLiteral("Acomodar a la derecha\tLogo →"), this, [] {
             atajo(QStringLiteral("Window Quick Tile Right"));
         });
+        if (g_grupo.contains(w->caption())) {
+            menu->addAction(QStringLiteral("Mitad y mitad"), this, [] {
+                atajo(QStringLiteral("Borealis acomodar: mitad y mitad"));
+            });
+        }
         a = menu->addAction(QStringLiteral("Siempre encima"), this, &Decoration::requestToggleKeepAbove);
         a->setCheckable(true);
         a->setChecked(w->isKeepAbove());
@@ -590,6 +674,7 @@ private:
     }
 
     bool m_compacto = false;
+    bool m_desenfoque = false;
     QList<Boton *> m_botones;
     QRectF m_pastilla;
     QPointer<Etiqueta> m_etiqueta;

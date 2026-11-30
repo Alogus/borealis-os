@@ -6,7 +6,7 @@
         "License": "GPL-2.0-or-later"
     },
     "org.kde.kdecoration3": {
-        "blur": false,
+        "blur": true,
         "kcmodule": false,
         "recommendedBorderSize": "None"
     }

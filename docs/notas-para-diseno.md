@@ -468,3 +468,12 @@ Opciones, de menor a mayor esfuerzo:
 - ⚠️ No estaba en la tabla: **títulos de los subpaneles del Centro rápido** (Wi-Fi, Bluetooth, menús de apps) pasan de Gloock 24 a **Montserrat 700, 19**, como los subpaneles de Ajustes (la regla: Montserrat en todo lo diario). Revisar con diseño.
 - Gloock queda solo en el arranque y la marca. Acerca de, Bienvenida, inicio de sesión, bloqueo y Apagando todavía no existen como piezas propias.
 - En el mismo despliegue: maximizar con el ritmo de restaurar, y el clic en la Barra quita la elección de los iconos del escritorio.
+
+## 2026-11-30 · Respuestas de diseño de Ventanas (aplicadas)
+- **§ 1 · Barra de título y fondo, una sola pieza.** Un solo fondo de ventana **#171519** en el esquema Borealis Oscuro (antes la barra usaba #1B1720) y en nuestras apps. **Nuestras apps:** la barra copia el fondo translúcido de la ventana (92 %; maximizada 97 %; sin desenfoque 100 %) y el desenfoque cubre también la barra. **Terceros:** barra opaca #171519. En la máquina virtual (sin desenfoque) todo va al 100 %.
+- **Menú del clic derecho** con la sombra de las etiquetas (0 12 32, negro 65 %).
+- **"¿Qué ventana va aquí?":** nombre de la app 14/700 y debajo el título de la ventana 12/500 (60 %) si es distinto. ⚠️ El nombre de la app sale de lo que va después de " — " en el título ("Capturas de pantalla — Dolphin" → Dolphin) o, si no hay, de la clase de la app ("Spotify"). Revisar con apps que no lo traigan.
+- **"Mitad y mitad"** en el menú de la barra de título, debajo de "Acomodar a la derecha", solo en las ventanas de un grupo.
+- **"Preferencias del sistema"** de Plasma ya no aparece en Todas las apps.
+- Firefox con su barra, píldora Compacto 28 / 32 × 22, clic en la Barra con la ayuda abierta, Este PC en Dolphin mientras no haya Archivos, vidrio de los iconos sin desenfoque por ahora, NVIDIA y luces del teclado fuera de la alfa, primer uso en Bienvenida v2: **sin cambios, aceptados.** Papelera con los iconos del set: va en el paso de iconos del sistema.
+- **Sigue en dev:** diagnosticar las miniaturas en vivo de la Barra en el portátil; captura de las esquinas redondas con desenfoque en el portátil.

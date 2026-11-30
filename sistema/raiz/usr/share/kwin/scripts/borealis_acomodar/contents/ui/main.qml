@@ -430,14 +430,57 @@ Item {
     // La Barra muestra el grupo al pasar el ratón por una ventana agrupada (ficha § 5): se le dice
     // qué dos ventanas lo forman (sus identificadores) en su configuración, a través de Plasma.
     property string grupoPublicado: "-"
+    // Nombre de la app de una ventana (respuestas de diseño § 2.5): lo que va después de " — " en el
+    // título ("Capturas — Dolphin" → "Dolphin"); si no hay, la clase de la app con mayúscula
+    function nombreApp(c) {
+        const t = String(c.caption || "")
+        for (const sep of [" — ", " – ", " - "]) {
+            const i = t.lastIndexOf(sep)
+            if (i > 0)
+                return t.substring(i + sep.length).trim()
+        }
+        const k = String(c.resourceClass || "").split(".").pop()
+        return k ? k.charAt(0).toUpperCase() + k.slice(1) : t
+    }
+    function tituloSinApp(c) {
+        const t = String(c.caption || "")
+        const n = nombreApp(c)
+        for (const sep of [" — ", " – ", " - "]) {
+            if (t.endsWith(sep + n))
+                return t.substring(0, t.length - sep.length - n.length).trim()
+        }
+        return t === n ? "" : t
+    }
     function limpio(id) { return String(id).replace(/[{}]/g, "").toLowerCase() }
     function publicarGrupo() {
         const v = grupoL && grupoR ? limpio(grupoL.internalId) + " " + limpio(grupoR.internalId) : ""
-        if (v === grupoPublicado)
+        const firma = v + "|" + (grupoL ? grupoL.caption : "") + "|" + (grupoR ? grupoR.caption : "")
+        if (firma === grupoPublicado)
             return
-        grupoPublicado = v
+        grupoPublicado = firma
+        avisarMarco.arguments = grupoL && grupoR ? [String(grupoL.caption), String(grupoR.caption)] : ["", ""]
+        avisarMarco.call()
         avisarBarra.arguments = ["var p = panels(); for (var i = 0; i < p.length; i++) { var w = p[i].widgets('org.borealis.barra'); for (var j = 0; j < w.length; j++) { w[j].currentConfigGroup = ['General']; w[j].writeConfig('grupo', '" + v + "'); w[j].reloadConfig(); } }"]
         avisarBarra.call()
+    }
+    // El marco muestra "Mitad y mitad" en su menú solo en las ventanas del grupo (le avisamos sus títulos)
+    DBusCall {
+        id: avisarMarco
+        service: "org.kde.KWin"
+        path: "/BorealisMarco"
+        dbusInterface: "org.borealis.Marco"
+        method: "grupo"
+    }
+    ShortcutHandler {
+        name: "Borealis acomodar: mitad y mitad"
+        text: "Grupos: mitad y mitad"
+        sequence: ""
+        onActivated: {
+            if (!raiz.grupoL || !raiz.grupoR || !raiz.grupoL.tile)
+                return
+            const a = raiz.areaGrupo
+            raiz.grupoL.tile.resizeByPixels(a.x + a.width / 2 - raiz.division, Qt.RightEdge)
+        }
     }
     DBusCall {
         id: avisarBarra
@@ -634,7 +677,9 @@ Item {
                             required property int index
                             readonly property bool encendida: area.containsMouse || cuadricula.foco === index
                             width: contenido.anchoTarjeta
-                            height: 40 + Math.round(contenido.anchoTarjeta * 0.6) + 10
+                            height: 52 + Math.round(contenido.anchoTarjeta * 0.6) + 10
+                            readonly property string app: raiz.nombreApp(modelData)
+                            readonly property string tituloVentana: raiz.tituloSinApp(modelData)
 
                             Accessible.role: Accessible.Button
                             Accessible.name: modelData.caption + (modelData.minimized ? ", minimizada" : "")
@@ -649,7 +694,7 @@ Item {
                             Row {
                                 x: 12
                                 width: parent.width - 24
-                                height: 40
+                                height: 52
                                 spacing: 10
                                 Kirigami.Icon {
                                     anchors.verticalCenter: parent.verticalCenter
@@ -657,15 +702,29 @@ Item {
                                     height: 20
                                     source: tarjeta.modelData.icon
                                 }
-                                Text {
+                                Column {
                                     anchors.verticalCenter: parent.verticalCenter
                                     width: parent.width - 30 - (minimizada.visible ? minimizada.width + 10 : 0)
-                                    text: tarjeta.modelData.caption
-                                    elide: Text.ElideRight
-                                    font.family: "Montserrat"
-                                    font.pixelSize: 14
-                                    font.weight: Font.Bold
-                                    color: "white"
+                                    spacing: 1
+                                    Text {
+                                        width: parent.width
+                                        text: tarjeta.app
+                                        elide: Text.ElideRight
+                                        font.family: "Montserrat"
+                                        font.pixelSize: 14
+                                        font.weight: Font.Bold
+                                        color: "white"
+                                    }
+                                    Text {
+                                        visible: tarjeta.tituloVentana !== "" && tarjeta.tituloVentana !== tarjeta.app
+                                        width: parent.width
+                                        text: tarjeta.tituloVentana
+                                        elide: Text.ElideRight
+                                        font.family: "Montserrat"
+                                        font.pixelSize: 12
+                                        font.weight: Font.Medium
+                                        color: Qt.rgba(1, 1, 1, 0.6)
+                                    }
                                 }
                                 Text {
                                     id: minimizada
@@ -680,9 +739,9 @@ Item {
                             }
                             Rectangle {
                                 x: 10
-                                y: 40
+                                y: 52
                                 width: parent.width - 20
-                                height: parent.height - 50
+                                height: parent.height - 62
                                 radius: 10
                                 color: Qt.rgba(1, 1, 1, 0.06)
                                 WindowThumbnail {

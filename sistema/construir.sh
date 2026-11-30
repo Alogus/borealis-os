@@ -103,6 +103,14 @@ rm -f /tmp/pastilla-barra.qml
 # Plasma no renueva su copia del estilo cuando la imagen trae uno nuevo: la borra Borealis
 systemctl --global enable borealis-estilo.service
 
+# "Preferencias del sistema" de Plasma no aparece en Todas las apps: las herramientas avanzadas se
+# abren solo desde Ajustes ("Abrir herramientas avanzadas") (respuestas de diseño § 2.12)
+for f in /usr/share/applications/systemsettings.desktop /usr/share/applications/kdesystemsettings.desktop; do
+    if [ -f "$f" ] && ! grep -q '^NoDisplay=true' "$f"; then
+        sed -i '0,/^\[Desktop Entry\]/s//[Desktop Entry]\nNoDisplay=true/' "$f"
+    fi
+done
+
 # 4. Fuentes e iconos --------------------------------------------------------------
 fc-cache -f
 gtk-update-icon-cache -f /usr/share/icons/hicolor || true
