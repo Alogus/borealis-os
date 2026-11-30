@@ -18,11 +18,8 @@ for d in org.mozilla.firefox.desktop firefox.desktop; do
     if [ -f "/usr/share/applications/$d" ]; then NAVEGADOR="$d"; break; fi
 done
 test -n "$NAVEGADOR"
-AJUSTES=""
-for d in systemsettings.desktop org.kde.systemsettings.desktop kdesystemsettings.desktop; do
-    if [ -f "/usr/share/applications/$d" ]; then AJUSTES="$d"; break; fi
-done
-test -n "$AJUSTES"
+# Ajustes fijado por defecto: el de Borealis (no las Preferencias del sistema de Plasma)
+AJUSTES="org.borealis.ajustes.desktop"
 sed -i "s/@NAVEGADOR@/${NAVEGADOR}/; s/@AJUSTES@/${AJUSTES}/" /usr/share/plasma/plasmoids/org.borealis.barra/contents/config/main.xml
 
 # Los fondos y aspectos de Fedora no se pueden desinstalar (se llevarían Plasma

@@ -225,14 +225,27 @@ protected:
     {
         QPainter p(this);
         p.setRenderHint(QPainter::Antialiasing);
-        // El menú va dentro del margen; alrededor, la sombra: 0 12 32 negro 65 %, por capas
-        const QRectF caja = QRectF(rect()).adjusted(26.5, 22.5, -26.5, -40.5);
-        p.setPen(Qt::NoPen);
-        for (int i = 16; i >= 1; --i) {
-            const qreal extra = i * 1.6;
-            p.setBrush(QColor(0, 0, 0, int(255 * 0.65 / 16.0 * (1.0 - (i - 1) / 16.0))));
-            p.drawRoundedRect(caja.translated(0, 12).adjusted(-extra + 6, -extra + 6, extra - 6, extra - 6), 20 + extra, 20 + extra);
+        // El menú va dentro del margen (calculado desde sus opciones, para que calce siempre);
+        // alrededor, la sombra de las etiquetas: 0 12 32 negro 65 %, desenfocada de verdad
+        QRect opciones;
+        for (QAction *a : actions()) {
+            if (a->isVisible())
+                opciones = opciones.united(actionGeometry(a));
         }
+        const QRectF caja = QRectF(opciones).adjusted(-8, -8, 8, 8).adjusted(0.5, 0.5, -0.5, -0.5);
+        if (m_sombra.size() != size() || m_cajaSombra != caja) {
+            m_cajaSombra = caja;
+            m_sombra = QImage(size(), QImage::Format_ARGB32_Premultiplied);
+            m_sombra.fill(Qt::transparent);
+            QPainter ps(&m_sombra);
+            ps.setRenderHint(QPainter::Antialiasing);
+            ps.setPen(Qt::NoPen);
+            ps.setBrush(QColor(0, 0, 0, int(255 * 0.65)));
+            ps.drawRoundedRect(caja.translated(0, 12), 20, 20);
+            ps.end();
+            desenfocar(m_sombra, 16);
+        }
+        p.drawImage(0, 0, m_sombra);
         p.setPen(QPen(QColor(255, 255, 255, 36), 1));
         p.setBrush(kMenu);
         p.drawRoundedRect(caja, 20, 20);
@@ -272,6 +285,10 @@ protected:
             }
         }
     }
+
+private:
+    QImage m_sombra;
+    QRectF m_cajaSombra;
 };
 
 // --- Etiqueta emergente: píldora #2A2430, borde Lily 65 %, Montserrat 13/600 (prototipo) -----------

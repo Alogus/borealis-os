@@ -22,6 +22,10 @@ applets="${XDG_CONFIG_HOME:-$HOME/.config}/plasma-org.kde.plasma.desktop-applets
 if [ -f "$applets" ] && grep -q '^plugin=org.kde.plasma.kickerdash$' "$applets"; then
     sed -i 's/^plugin=org\.kde\.plasma\.kickerdash$/plugin=org.borealis.todas/' "$applets"
 fi
+# Ajustes fijado en la Barra: el de Borealis en vez de las Preferencias del sistema de Plasma
+if [ -f "$applets" ] && grep -qE 'applications:(org\.kde\.)?systemsettings\.desktop' "$applets"; then
+    sed -i -E 's/applications:(org\.kde\.)?systemsettings\.desktop/applications:org.borealis.ajustes.desktop/g' "$applets"
+fi
 
 # El marco de las ventanas de Borealis reemplaza al de Plasma (equipos ya instalados).
 # Se escribe directo en la configuración de la persona: en la prueba, el valor de /etc/xdg no llegó a KWin.
