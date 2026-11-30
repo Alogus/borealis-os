@@ -66,6 +66,17 @@ class MaximizeEffect {
         if (!window.visible || !window.oldGeometry) {
             return;
         }
+        // Borealis: muchas apps tardan un momento en tomar su tamaño nuevo (Konsole es inmediata).
+        // Si todavía no cambió, la animación espera a que cambie; así todas se animan igual que Konsole.
+        if (window.geometry.width === window.oldGeometry.width && window.geometry.height === window.oldGeometry.height) {
+            window.maximizePending = true;
+            return;
+        }
+        this.startAnimation(window);
+    }
+
+    startAnimation(window) {
+        window.maximizePending = false;
         window.setData(Effect.WindowForceBlurRole, true);
         const oldGeometry = window.oldGeometry;
         const newGeometry = window.geometry;
@@ -108,6 +119,12 @@ class MaximizeEffect {
     }
 
     onWindowFrameGeometryChanged(window, oldGeometry) {
+        // La app ya tomó su tamaño nuevo: ahora sí, la animación
+        if (window.maximizePending && window.oldGeometry &&
+            (window.geometry.width !== window.oldGeometry.width || window.geometry.height !== window.oldGeometry.height)) {
+            this.startAnimation(window);
+            return;
+        }
         if (!window.maximizeAnimation1 ||
             // Check only dimension changes.
             (window.geometry.width == oldGeometry.width && window.geometry.height == oldGeometry.height) ||
