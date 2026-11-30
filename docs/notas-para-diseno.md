@@ -505,3 +505,4 @@ Opciones, de menor a mayor esfuerzo:
   - ⚠️ "Lector de pantalla" no está en Accesibilidad todavía (el lector no viene instalado).
 - Errores: sacudida, "Esa no es. Inténtalo otra vez.", "Mayúsculas activadas" y espera creciente (3 = 30 s · 5 = 5 min · 6 = 10 min · luego el doble). ⚠️ La espera la lleva la pantalla (si se reinicia el PC, se reinicia la cuenta); la del sistema (pam_faillock) sigue con sus reglas.
 - ⚠️ Invitado: llega con Ajustes › Cuentas.
+- **Prueba 2026-11-30 (Inicio de sesión):** se ve perfecto. **Decisión de Andrés:** el error dice solo **"Intenta otra vez."** (la ficha decía "Esa no es. Inténtalo otra vez."). Agregado: el campo con foco lleva el borde de 2 px con el degradado y con el ratón encima se aclara; el botón de la flecha lleva el aro con el ratón encima. Corregido: la hora salía "P. M." en mayúsculas (ahora "p. m."). El desbloqueo sigue siendo el de Plasma hasta la entrega 2 (Bloqueo).

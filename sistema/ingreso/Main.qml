@@ -83,7 +83,7 @@ Item {
     Text {
         anchors.horizontalCenter: parent.horizontalCenter
         y: 26
-        text: Qt.locale("es_CO").toString(raiz.ahora, "h:mm AP").replace("a.m.", "a. m.").replace("p.m.", "p. m.")
+        text: Qt.locale("es_CO").toString(raiz.ahora, "h:mm ap").toLowerCase().replace("a.m.", "a. m.").replace("p.m.", "p. m.")
               + " · " + raiz.mayus(Qt.locale("es_CO").toString(raiz.ahora, "ddd d MMM").replace(/\./g, ""))
         font.family: "Montserrat"
         font.pixelSize: 16 * raiz.k
@@ -157,7 +157,7 @@ Item {
                 raiz.esperaRestante = espera
                 reloj.restart()
             } else {
-                raiz.mensaje = "Esa no es. Inténtalo otra vez."
+                raiz.mensaje = "Intenta otra vez."
             }
             campo.forceActiveFocus()
         }
@@ -245,12 +245,26 @@ Item {
                 NumberAnimation { target: corrimiento; property: "x"; to: -3; duration: 45 }
                 NumberAnimation { target: corrimiento; property: "x"; to: 0; duration: 45 }
             }
+            // Con foco: borde de 2 px con el degradado · ratón encima: el borde se aclara
+            HoverHandler { id: encimaCampo }
             Rectangle {
                 anchors.fill: parent
                 radius: height / 2
-                color: Qt.rgba(23 / 255, 21 / 255, 25 / 255, 0.78)
-                border.width: raiz.altoContraste ? 2 : 1
-                border.color: Qt.rgba(1, 1, 1, raiz.altoContraste ? 0.6 : 0.14)
+                visible: campo.activeFocus
+                gradient: Gradient {
+                    orientation: Gradient.Horizontal
+                    GradientStop { position: 0; color: "#b79cfe" }
+                    GradientStop { position: 0.55; color: "#e99794" }
+                    GradientStop { position: 1; color: "#fe9565" }
+                }
+            }
+            Rectangle {
+                anchors.fill: parent
+                anchors.margins: campo.activeFocus ? 2 : 0
+                radius: height / 2
+                color: Qt.rgba(23 / 255, 21 / 255, 25 / 255, campo.activeFocus ? 0.92 : 0.78)
+                border.width: campo.activeFocus ? 0 : (raiz.altoContraste ? 2 : 1)
+                border.color: Qt.rgba(1, 1, 1, raiz.altoContraste ? 0.6 : encimaCampo.hovered ? 0.34 : 0.14)
                 opacity: raiz.esperaRestante > 0 ? 0.5 : 1
             }
             TextInput {
@@ -291,6 +305,21 @@ Item {
                 height: width
                 radius: width / 2
                 color: zonaBoton.containsMouse ? "#ffffff" : Qt.rgba(1, 1, 1, 0.92)
+                // Ratón encima: el aro del sistema (degradado de 3 px con aire)
+                Rectangle {
+                    visible: zonaBoton.containsMouse
+                    anchors.fill: parent
+                    anchors.margins: -6
+                    radius: width / 2
+                    z: -1
+                    gradient: Gradient {
+                        orientation: Gradient.Horizontal
+                        GradientStop { position: 0; color: "#b79cfe" }
+                        GradientStop { position: 0.55; color: "#e99794" }
+                        GradientStop { position: 1; color: "#fe9565" }
+                    }
+                    Rectangle { anchors.fill: parent; anchors.margins: 3; radius: width / 2; color: "#1c1920" }
+                }
                 Accessible.role: Accessible.Button
                 Accessible.name: "Entrar"
                 Canvas {
