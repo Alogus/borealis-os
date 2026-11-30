@@ -20,7 +20,20 @@ RUN dnf5 -y install cmake gcc-c++ qt6-qtbase-devel qt6-qtdeclarative-devel kf6-k
 COPY sistema/ajustes/ /ajustes/
 RUN cmake -S /ajustes -B /ajustes/obra -DCMAKE_BUILD_TYPE=Release && cmake --build /ajustes/obra -j"$(nproc)"
 
-# Etapa 4: la imagen de Borealis OS
+# Etapa 4: Inicio de sesión. El gestor de Plasma (Plasma Login Manager) trae su pantalla dentro de su
+# programa; se recompila desde el código fuente exacto de Fedora con nuestra pantalla (sistema/ingreso)
+FROM quay.io/fedora/fedora-kinoite:45 AS ingreso
+RUN dnf5 -y install dnf5-plugins rpm-build && dnf5 -y download --srpm --destdir /srpm plasma-login-manager \
+    && dnf5 -y builddep /srpm/*.src.rpm && dnf5 clean all
+RUN rpm -i /srpm/*.src.rpm && rpmbuild -bp --nodeps /root/rpmbuild/SPECS/plasma-login-manager.spec
+COPY sistema/ingreso/ /ingreso/
+RUN fuente=$(dirname "$(dirname "$(dirname "$(dirname "$(find /root/rpmbuild/BUILD -path '*src/frontend/greeter/qml/Main.qml' | head -1)")")")")") \
+    && cp /ingreso/Main.qml "$fuente/src/frontend/greeter/qml/Main.qml" \
+    && cmake -S "$fuente" -B /obra -DCMAKE_BUILD_TYPE=Release -DCMAKE_INSTALL_PREFIX=/usr -DBUILD_TESTING=OFF \
+    && cmake --build /obra --target plasma-login-greeter -j"$(nproc)" \
+    && cp "$(find /obra -type f -name plasma-login-greeter -perm -u+x | head -1)" /plasma-login-greeter
+
+# Etapa 5: la imagen de Borealis OS
 FROM quay.io/fedora/fedora-kinoite:45
 ARG VERSION=0.1
 
@@ -29,6 +42,7 @@ COPY --from=arte /salida/ /
 COPY --from=marco /marco/obra/org.borealis.marco.so /usr/lib64/qt6/plugins/org.kde.kdecoration3/org.borealis.marco.so
 COPY --from=ajustes /ajustes/obra/borealis-ajustes /usr/bin/borealis-ajustes
 COPY --from=ajustes /ajustes/obra/borealis-medir-icono /usr/libexec/borealis-medir-icono
+COPY --from=ingreso /plasma-login-greeter /usr/libexec/plasma-login-greeter
 COPY sistema/fuentes/Gloock-Regular.ttf /usr/share/fonts/borealis/Gloock-Regular.ttf
 COPY sistema/fuentes/OFL-Gloock.txt /usr/share/licenses/borealis-fuentes/OFL-Gloock.txt
 COPY cosign.pub /etc/pki/containers/borealis-os.pub

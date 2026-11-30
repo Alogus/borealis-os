@@ -497,3 +497,11 @@ Opciones, de menor a mayor esfuerzo:
 - **Prueba 2026-11-30 (iconos de terceros):** sin caja y mismo tamaño: perfecto. Arreglado: la herramienta que mide los iconos se caía con algunas apps (avisos de "error fatal" y Konsole sin su caja clara). Ahora no se cae, se vuelve a medir todo, y si una app fallara no se reintenta.
 - ✅ **Prueba 2026-11-30:** sin avisos de fallo; terceros grandes y sin caja. Konsole queda sin caja en la Barra porque su icono mide brillo 29 % (el límite de "oscuro" es 25 %); en Todas las apps sí lleva caja porque su icono más grande es de 48 (menor que 56). Andrés: "no importa". Para diseño: ¿subir el límite de oscuro a ~30 %? **Paso 4 (iconos de terceros) cerrado.**
 - Arreglado (2026-11-30): **maximizar y restaurar** iban bien en Konsole y no en otras apps. Konsole toma su tamaño nuevo al instante; otras apps tardan un momento y la animación arrancaba antes, sin nada que animar (la ventana "saltaba"). Ahora la animación espera a que la app cambie de tamaño: todas se animan como Konsole.
+
+## 2026-11-30 · Entrar y salir, entrega 1 (Inicio de sesión)
+- Fedora 45 usa el **gestor nuevo de Plasma** (Plasma Login Manager). Su pantalla viene dentro del programa: Borealis lo **recompila con nuestra pantalla** desde el código fuente exacto de Fedora (queda a la par de su versión).
+- Fondo **Aurora** desenfocado (22), oscurecido al 62 % y a 1.04. ⚠️ No el "fondo de bloqueo de la persona": el inicio de sesión corre antes de entrar y no puede leer tu carpeta. Cuando exista Ajustes › Apariencia › Fondo de bloqueo, se copia a un lugar que sí pueda leer.
+- Hora y fecha arriba; avatar 120 con aro (tu foto o tu inicial en Montserrat 700); nombre en Gloock 40; campo "Contraseña o PIN" ya enfocado con el botón de la flecha; otras personas debajo; Accesibilidad (texto grande, alto contraste, teclado en pantalla) y teclado a la izquierda; Suspender · Reiniciar · Apagar a la derecha.
+  - ⚠️ "Lector de pantalla" no está en Accesibilidad todavía (el lector no viene instalado).
+- Errores: sacudida, "Esa no es. Inténtalo otra vez.", "Mayúsculas activadas" y espera creciente (3 = 30 s · 5 = 5 min · 6 = 10 min · luego el doble). ⚠️ La espera la lleva la pantalla (si se reinicia el PC, se reinicia la cuenta); la del sistema (pam_faillock) sigue con sus reglas.
+- ⚠️ Invitado: llega con Ajustes › Cuentas.
