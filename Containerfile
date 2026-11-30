@@ -28,7 +28,8 @@ RUN dnf5 -y install dnf5-plugins rpm-build && dnf5 -y download --srpm --destdir 
 RUN rpm -i --define "_topdir /fuente" /srpm/*.src.rpm \
     && rpmbuild -bp --nodeps --define "_topdir /fuente" /fuente/SPECS/plasma-login-manager.spec
 COPY sistema/ingreso/ /ingreso/
-RUN fuente=$(dirname "$(dirname "$(dirname "$(dirname "$(find /fuente/BUILD -path '*src/frontend/greeter/qml/Main.qml' | head -1)")")")")") \
+RUN principal=$(find /fuente/BUILD -path '*src/frontend/greeter/qml/Main.qml' | head -1) \
+    && fuente=${principal%/src/frontend/greeter/qml/Main.qml} \
     && cp /ingreso/Main.qml "$fuente/src/frontend/greeter/qml/Main.qml" \
     && cmake -S "$fuente" -B /obra -DCMAKE_BUILD_TYPE=Release -DCMAKE_INSTALL_PREFIX=/usr -DBUILD_TESTING=OFF \
     && cmake --build /obra --target plasma-login-greeter -j"$(nproc)" \
