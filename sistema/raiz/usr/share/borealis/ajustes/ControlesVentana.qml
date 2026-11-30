@@ -28,8 +28,9 @@ Rectangle {
         readonly property bool cerrar: tipo === "cerrar"
         readonly property bool encendido: zona.containsMouse || zona.pressed
         readonly property color tinta: cerrar && encendido ? "#171519" : Qt.rgba(1, 1, 1, encendido ? 1 : 0.8)
-        // Trazo del icono (≈ 2 del prototipo a 15–16 px de icono)
-        readonly property real trazo: 1.5
+        // Medidas exactas del marco de las ventanas: iconos de 16 (Minimizar) y 15 (los demás) en una
+        // cuadrícula de 24, con trazo 2,2 (Minimizar y Cerrar) o 2 (Maximizar y Restaurar)
+        readonly property real trazo: tipo === "maximizar" || tipo === "restaurar" ? 2 * 15 / 24 : 2.2 * (tipo === "minimizar" ? 16 : 15) / 24
         signal pulsar()
         width: controles.compacto ? 32 : 34
         height: controles.compacto ? 22 : 26
@@ -38,23 +39,23 @@ Rectangle {
         Accessible.role: Accessible.Button
         Accessible.name: nombre
 
-        // Minimizar: una línea de 11
+        // Minimizar: línea de 11/24 de 16 px
         Rectangle {
             visible: b.tipo === "minimizar"
             anchors.centerIn: parent
-            width: 11
+            width: 11 * 16 / 24 + b.trazo
             height: b.trazo
             radius: height / 2
             color: b.tinta
             antialiasing: true
         }
-        // Maximizar: un cuadrado de 10 con esquinas suaves
+        // Maximizar: cuadrado de 12/24 de 15 px, esquinas de 1,5/24
         Rectangle {
             visible: b.tipo === "maximizar"
             anchors.centerIn: parent
-            width: 10
-            height: 10
-            radius: 1.5
+            width: 12 * 15 / 24 + b.trazo
+            height: width
+            radius: 1.5 * 15 / 24 + b.trazo / 2
             color: "transparent"
             border.width: b.trazo
             border.color: b.tinta
@@ -64,14 +65,16 @@ Rectangle {
         Item {
             visible: b.tipo === "restaurar"
             anchors.centerIn: parent
-            width: 11
-            height: 11
+            readonly property real lado: 8.5 * 15 / 24 + b.trazo
+            readonly property real corrido: 2.5 * 15 / 24
+            width: lado + corrido
+            height: lado + corrido
             Rectangle {
-                x: 3; y: 0; width: 8; height: 8; radius: 1.2
+                x: parent.corrido; y: 0; width: parent.lado; height: parent.lado; radius: 1
                 color: "transparent"; border.width: b.trazo; border.color: b.tinta; antialiasing: true
             }
             Rectangle {
-                x: 0; y: 3; width: 8; height: 8; radius: 1.2
+                x: 0; y: parent.corrido; width: parent.lado; height: parent.lado; radius: 1
                 color: b.color.a > 0 ? b.color : "#262229"; border.width: b.trazo; border.color: b.tinta; antialiasing: true
             }
         }
@@ -81,7 +84,7 @@ Rectangle {
             delegate: Rectangle {
                 required property var modelData
                 anchors.centerIn: parent
-                width: 12.5
+                width: 10 * 15 / 24 * Math.SQRT2 + b.trazo
                 height: b.trazo
                 radius: height / 2
                 rotation: modelData
@@ -94,7 +97,14 @@ Rectangle {
             id: zona
             anchors.fill: parent
             hoverEnabled: true
-            onContainsMouseChanged: containsMouse ? espera.restart() : (espera.stop(), controles.sinEtiqueta())
+            onContainsMouseChanged: {
+                if (containsMouse) {
+                    espera.restart()
+                } else {
+                    espera.stop()
+                    controles.sinEtiqueta()
+                }
+            }
             onPressed: { espera.stop(); controles.sinEtiqueta() }
             onClicked: b.pulsar()
         }

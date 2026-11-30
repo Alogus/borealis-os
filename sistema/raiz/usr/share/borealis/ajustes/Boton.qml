@@ -9,7 +9,7 @@ Rectangle {
     signal activar()
     function izquierda() { return false }
     function derecha() { return false }
-    readonly property bool enfocada: ajustes.filaActual === boton && ajustes.region === "panel"
+    readonly property bool enfocada: ajustes.porTeclado && ajustes.filaActual === boton && ajustes.region === "panel"
     width: etiqueta.implicitWidth + 44
     height: 44
     radius: 22

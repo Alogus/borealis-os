@@ -32,7 +32,7 @@ Column {
         height: 52
         radius: 26
         color: Qt.rgba(1, 1, 1, 0.12)
-        Aro { visible: campo.enfocada || zona.containsMouse; radio: 26 }
+        Aro { visible: (campo.enfocada && ajustes.porTeclado) || zona.containsMouse; radio: 26 }
         TextInput {
             id: entrada
             x: 20

@@ -30,7 +30,8 @@ Item {
 
     readonly property bool destello: ajustes.filaDestello === fila
     onDestelloChanged: if (destello) apagarBrillo.restart()
-    readonly property bool enfocada: !fija && ajustes.filaActual === fila && ajustes.region === "panel"
+    // El aro: solo el foco del teclado o el ratón encima (al hacer clic con el ratón no queda)
+    readonly property bool enfocada: !fija && ajustes.porTeclado && ajustes.filaActual === fila && ajustes.region === "panel"
     readonly property bool encendida: enfocada || (!fija && !sinFondoConRaton && raton.containsMouse)
 
     width: parent ? parent.width : 0

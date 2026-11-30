@@ -706,6 +706,7 @@ Window {
             visible: menu.visible || busqueda.abierta
             anchors.fill: parent
             z: 9
+            hoverEnabled: true          // con la lista abierta, el ratón encima solo vale en la lista
             acceptedButtons: Qt.LeftButton | Qt.RightButton
             onPressed: (m) => {
                 // Un clic dentro del propio campo de búsqueda sigue siendo del campo
