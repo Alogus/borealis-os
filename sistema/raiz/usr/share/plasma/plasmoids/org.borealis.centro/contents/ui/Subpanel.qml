@@ -155,7 +155,7 @@ Item {
         MouseArea { anchors.fill: parent; onPressed: sub.forceActiveFocus() }
     }
 
-    // Cabecera: "Volver" y el título centrado (Gloock 24)
+    // Cabecera: "Volver" y el título centrado (Montserrat 700, 19; tipografía 2026-11-29)
     Item {
         id: cabecera
         x: 18
@@ -202,10 +202,11 @@ Item {
             width: parent.width - 2 * (atras.width + 8)
             horizontalAlignment: Text.AlignHCenter
             elide: Text.ElideRight
-            text: sub.tipo === "wifi" ? "Wi‑Fi" : sub.tipo === "bluetooth" ? "Bluetooth"
+            text: sub.tipo === "wifi" ? "Wi-Fi" : sub.tipo === "bluetooth" ? "Bluetooth"
                 : (centro.appMenu ? centro.appMenu.nombre : "")
-            font.family: "Gloock"
-            font.pixelSize: 24
+            font.family: "Montserrat"
+            font.weight: Font.Bold
+            font.pixelSize: 19
             color: "white"
         }
     }

@@ -1,4 +1,4 @@
-// Tu avatar: la foto que elegiste, o tu inicial en Gloock, con el aro Lily → Peach
+// Tu avatar: la foto que elegiste, o tu inicial en Montserrat 700, con el aro Lily → Peach
 import QtQuick
 import QtQuick.Effects
 

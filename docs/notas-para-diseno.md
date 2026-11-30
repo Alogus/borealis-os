@@ -462,3 +462,9 @@ Opciones, de menor a mayor esfuerzo:
 - **Sin Wi-Fi o sin Bluetooth:** su sección no aparece; al final, "Este PC no tiene Wi-Fi ni Bluetooth. Si conectas un adaptador, aparecerá aquí." (o el que falte). Si se conecta uno, aparece solo. **Cable · Conectado** sin el nombre técnico.
 - ✅ **Prueba 2026-11-30 (Ajustes v3):** todo perfecto (maximizada a 125 %: nada detrás, búsqueda en la columna, barra de título de 44 en tamaño Normal).
   - **Pedido de Andrés:** la animación de **maximizar** se sentía mucho más rápida y fuerte que la de **restaurar**; se queda con la de restaurar. Hecho (sale en el próximo despliegue): maximizar dura 360 ms y restaurar 250, con la misma curva suave, porque al crecer la ventana recorre más espacio. Vale para todas las ventanas.
+
+## 2026-11-30 · Parche de tipografía
+- Montserrat 700 en lo de todos los días: "Todas las apps" / "Tus apps a la mano" 28 · saludo de Aura 18 (Compacto 14) · "¿Qué ventana va aquí?" 20. Antes ya: barra de título de toda ventana (13/600), títulos de Ajustes (24 y 19), avatar sin foto.
+- ⚠️ No estaba en la tabla: **títulos de los subpaneles del Centro rápido** (Wi-Fi, Bluetooth, menús de apps) pasan de Gloock 24 a **Montserrat 700, 19**, como los subpaneles de Ajustes (la regla: Montserrat en todo lo diario). Revisar con diseño.
+- Gloock queda solo en el arranque y la marca. Acerca de, Bienvenida, inicio de sesión, bloqueo y Apagando todavía no existen como piezas propias.
+- En el mismo despliegue: maximizar con el ritmo de restaurar, y el clic en la Barra quita la elección de los iconos del escritorio.

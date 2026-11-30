@@ -9,7 +9,6 @@
  */
 import QtQuick
 import "iconos.js" as Iconos
-import org.kde.kirigami as Kirigami
 
 Window {
     id: ventana

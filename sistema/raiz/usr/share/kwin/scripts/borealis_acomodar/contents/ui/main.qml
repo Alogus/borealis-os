@@ -605,7 +605,7 @@ Item {
                     text: "¿Qué ventana va aquí?"
                     font.family: "Montserrat"
                     font.weight: Font.Bold
-                    font.pixelSize: 24
+                    font.pixelSize: 20
                     color: "white"
                 }
 

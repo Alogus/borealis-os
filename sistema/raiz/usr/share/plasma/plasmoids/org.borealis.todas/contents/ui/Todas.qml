@@ -202,8 +202,10 @@ Item {
 
             Text {
                 text: vista.modo === "ocultas" ? "Apps ocultas" : vista.fijando ? "Tus apps a la mano" : "Todas las apps"
-                font.family: "Gloock"
-                font.pixelSize: 34
+                // Tipografía (2026-11-29): Montserrat 700, 28 (antes Gloock 34)
+                font.family: "Montserrat"
+                font.weight: Font.Bold
+                font.pixelSize: 28
                 color: "white"
             }
             // Campo de búsqueda: alto 52, hasta 560, radio total; con foco, borde de 2 px con el degradado

@@ -516,7 +516,7 @@ Item {
             }
         }
 
-        // Saludo: Gloock 22 (Compacto 16)
+        // Saludo: Montserrat 700, 18 (Compacto 14) (tipografía, 2026-11-29; antes Gloock 22/16)
         Capa {
             activa: pildora.capa === "saludo"
             sinMovimiento: pildora.aura.sinMovimiento
@@ -527,8 +527,9 @@ Item {
                 width: Math.min(implicitWidth, parent.width)
                 elide: Text.ElideRight
                 text: pildora.aura.saludo
-                font.family: "Gloock"
-                font.pixelSize: pildora.compacto || pildora.enBarra ? 16 : 22
+                font.family: "Montserrat"
+                font.weight: Font.Bold
+                font.pixelSize: pildora.compacto || pildora.enBarra ? 14 : 18
                 color: "white"
             }
         }
