@@ -6,6 +6,9 @@ squashEnabled=false
 magiclampEnabled=false
 scaleEnabled=false
 glideEnabled=false
+# Maximizar y restaurar con el mismo ritmo suave: el efecto de Borealis
+maximizeEnabled=false
+borealis_maximizarEnabled=true
 # Sin el icono que salta junto al puntero al abrir una app (diseño hará sus propios punteros)
 startupfeedbackEnabled=false
 

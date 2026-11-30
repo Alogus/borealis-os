@@ -460,3 +460,5 @@ Opciones, de menor a mayor esfuerzo:
 - **Barra de título:** es la del marco (44 y píldora 32; en **Compacto 36 y 28**). En la prueba la Barra estaba en Compacto (`borealis-barra compacto`), que también achica las barras de título: eso explicaría los ~30/24 medidos. Por confirmar en Normal.
 - Inicial del avatar en Montserrat 700. "Wi-Fi" con guion normal en todo Ajustes; subtítulo "Wi-Fi, Bluetooth y red".
 - **Sin Wi-Fi o sin Bluetooth:** su sección no aparece; al final, "Este PC no tiene Wi-Fi ni Bluetooth. Si conectas un adaptador, aparecerá aquí." (o el que falte). Si se conecta uno, aparece solo. **Cable · Conectado** sin el nombre técnico.
+- ✅ **Prueba 2026-11-30 (Ajustes v3):** todo perfecto (maximizada a 125 %: nada detrás, búsqueda en la columna, barra de título de 44 en tamaño Normal).
+  - **Pedido de Andrés:** la animación de **maximizar** se sentía mucho más rápida y fuerte que la de **restaurar**; se queda con la de restaurar. Hecho (sale en el próximo despliegue): maximizar dura 360 ms y restaurar 250, con la misma curva suave, porque al crecer la ventana recorre más espacio. Vale para todas las ventanas.

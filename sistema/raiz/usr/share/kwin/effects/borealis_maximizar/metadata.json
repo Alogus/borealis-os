@@ -1,0 +1,15 @@
+{
+    "KPackageStructure": "KWin/Effect",
+    "KPlugin": {
+        "Authors": [ { "Name": "Borealis OS" } ],
+        "Category": "Appearance",
+        "Description": "Las ventanas crecen al maximizar y vuelven al restaurar con el mismo ritmo suave.",
+        "EnabledByDefault": true,
+        "Id": "borealis_maximizar",
+        "License": "GPL",
+        "Name": "Borealis: maximizar"
+    },
+    "X-KDE-Ordering": 60,
+    "X-KWin-Exclusive-Category": "maximize",
+    "X-Plasma-API": "javascript"
+}
