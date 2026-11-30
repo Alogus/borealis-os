@@ -495,3 +495,4 @@ Opciones, de menor a mayor esfuerzo:
 - ⚠️ La Barra solo puede medir los iconos de las apps que tienen su archivo de app (casi todas). Una ventana sin él queda con la caja de siempre.
 - "Puente" ya se llama "Portal" en las fichas; en el código no había menciones. `portal.svg` no se instaló (como pediste).
 - **Prueba 2026-11-30 (iconos de terceros):** sin caja y mismo tamaño: perfecto. Arreglado: la herramienta que mide los iconos se caía con algunas apps (avisos de "error fatal" y Konsole sin su caja clara). Ahora no se cae, se vuelve a medir todo, y si una app fallara no se reintenta.
+- ✅ **Prueba 2026-11-30:** sin avisos de fallo; terceros grandes y sin caja. Konsole queda sin caja en la Barra porque su icono mide brillo 29 % (el límite de "oscuro" es 25 %); en Todas las apps sí lleva caja porque su icono más grande es de 48 (menor que 56). Andrés: "no importa". Para diseño: ¿subir el límite de oscuro a ~30 %? **Paso 4 (iconos de terceros) cerrado.**
