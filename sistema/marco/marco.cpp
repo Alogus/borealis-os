@@ -373,9 +373,11 @@ public:
 
     // Apps de Borealis con su propia cabecera (Ajustes v2.1): el marco no pone barra de título;
     // conserva el radio, el borde, la sombra y los bordes para estirar
+    // (Decisión de Andrés, 2026-11-29: "el sistema debe ser consistente": Ajustes también usa la barra
+    // del marco. Queda la puerta para apps que de verdad necesiten su propia cabecera.)
     bool sinBarra() const
     {
-        return window()->windowClass().contains(QLatin1String("org.borealis.ajustes"), Qt::CaseInsensitive);
+        return false;
     }
 
     // 🆕 (2026-11-29) Todas las ventanas, nuestras y de terceros, igual: icono + título en Montserrat 13/600

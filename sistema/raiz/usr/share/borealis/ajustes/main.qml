@@ -1,8 +1,8 @@
 /*
  * Borealis OS · Ajustes v2.1 (ficha os-ajustes v2.1; el prototipo manda).
  * 🆕 v2.1: Ajustes es una ventana más de Borealis (se mueve, se acomoda, se maximiza, se minimiza a la
- * Barra). El marco no le pone barra de título: Ajustes dibuja una igual (44; Compacto 36) con el icono,
- * "Ajustes" en Montserrat 13/600, "Busca un ajuste" al centro y la píldora de controles. Mi perfil es la
+ * Barra). La barra de título es la del marco de Borealis, como en toda ventana (decisión de Andrés:
+ * "el sistema debe ser consistente"); "Busca un ajuste" va en una franja pegada arriba. Mi perfil es la
  * primera tarjeta; columna 300 + 32 + panel hasta 880 en un bloque centrado (revisión del 2026-11-29).
  * Fondo al 92 % con desenfoque detrás. Columna de 12 tarjetas (se desplaza si no cabe) y panel.
  * Tamaño al abrir: 90 % del ancho libre; mínimo 960 × 560 (si no cabe, abre maximizada); recuerda su tamaño.
@@ -83,13 +83,13 @@ Window {
         property bool porTeclado: false               // el último gesto fue del teclado (el aro de la columna)
         property var filaDestello: null               // fila a la que se llegó desde la búsqueda (brillo del aro)
 
-        // Barra de título de 44 (Compacto 36), igual que el marco de las ventanas
+        // La franja de búsqueda sigue el tamaño de la barra de título (44; Compacto 36)
         readonly property bool compacto: sistema.leer("borealis-ventanasrc", "Marco", "compacto", "false") === "true"
         readonly property int altoBarra: compacto ? 36 : 44
         // Distribución según el espacio (ficha § 3): columna 300 + 32 + panel hasta 880, en bloque centrado
         readonly property bool ancha: width >= 1400
         readonly property int margen: ancha ? 32 : 24
-        readonly property int arriba: altoBarra + (ancha ? 32 : 16)
+        readonly property int arriba: altoBarra + 8 + (ancha ? 24 : 8)
         readonly property int anchoPanel: Math.max(320, Math.min(880, width - 2 * margen - 300 - 32))
         readonly property int xBloque: Math.max(margen, Math.round((width - (300 + 32 + anchoPanel)) / 2))
 
@@ -306,62 +306,18 @@ Window {
         // Clic fuera de todo: cierra la lista desplegable y los resultados de búsqueda
         MouseArea { anchors.fill: parent; onClicked: { ajustes.cerrarMenu(); busqueda.cerrar() } }
 
-        // --- Barra de título (44; Compacto 36), igual a la del marco de las ventanas ------------
-        // Icono de Ajustes (22) + "Ajustes" Montserrat 13/600 a 14 · búsqueda al centro · píldora a 10.
-        // El resto se arrastra para mover la ventana; doble clic maximiza o restaura.
+        // --- Franja de búsqueda, pegada arriba (la barra de título es la del marco de Borealis,
+        // como en toda ventana: icono, "Ajustes" y la píldora de controles). Decisión de Andrés.
         Item {
             id: barraTitulo
             width: parent.width
-            height: ajustes.altoBarra
-            DragHandler {
-                target: null
-                onActiveChanged: if (active) ventana.startSystemMove()
-            }
-            TapHandler {
-                onDoubleTapped: ventana.visibility === Window.Maximized ? ventana.showNormal() : ventana.showMaximized()
-            }
-            Row {
-                x: 14
-                anchors.verticalCenter: parent.verticalCenter
-                spacing: 10
-                opacity: ventana.active ? 1 : 0.5
-                Kirigami.Icon {
-                    anchors.verticalCenter: parent.verticalCenter
-                    width: 22
-                    height: 22
-                    source: "preferences-system"
-                }
-                Text {
-                    anchors.verticalCenter: parent.verticalCenter
-                    text: "Ajustes"
-                    font.family: "Montserrat"
-                    font.pixelSize: 13
-                    font.weight: Font.DemiBold
-                    color: "white"
-                }
-            }
+            height: ajustes.altoBarra + 8
             Busqueda {
                 id: busqueda
-                anchors.centerIn: parent
+                anchors.horizontalCenter: parent.horizontalCenter
+                anchors.verticalCenter: parent.verticalCenter
                 width: Math.max(240, Math.min(420, ventana.width * 0.3))
                 height: ajustes.compacto ? 28 : 32
-                opacity: ventana.active ? 1 : 0.5
-            }
-            ControlesVentana {
-                id: controles
-                ventana: ventana
-                compacto: ajustes.compacto
-                anchors.right: parent.right
-                anchors.rightMargin: 10
-                anchors.verticalCenter: parent.verticalCenter
-                onEtiqueta: (texto, desde) => {
-                    etiquetaControl.texto = texto
-                    const p = desde.mapToItem(ajustes, desde.width / 2, desde.height)
-                    etiquetaControl.x = Math.min(ajustes.width - etiquetaControl.width - 8, p.x - etiquetaControl.width / 2)
-                    etiquetaControl.y = p.y + 8
-                    etiquetaControl.visible = true
-                }
-                onSinEtiqueta: etiquetaControl.visible = false
             }
         }
 
@@ -796,29 +752,6 @@ Window {
                         }
                     }
                 }
-            }
-        }
-
-        // Etiqueta emergente Borealis de los controles de la ventana (debajo del botón)
-        Rectangle {
-            id: etiquetaControl
-            property string texto: ""
-            visible: false
-            z: 20
-            width: textoEtiqueta.implicitWidth + 30
-            height: textoEtiqueta.implicitHeight + 16
-            radius: height / 2
-            color: "#2a2430"
-            border.width: 1
-            border.color: Qt.rgba(183 / 255, 156 / 255, 254 / 255, 0.65)
-            Text {
-                id: textoEtiqueta
-                anchors.centerIn: parent
-                text: etiquetaControl.texto
-                font.family: "Montserrat"
-                font.pixelSize: 13
-                font.weight: Font.DemiBold
-                color: "white"
             }
         }
     }
