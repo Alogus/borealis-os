@@ -71,7 +71,11 @@ PlasmoidItem {
         correr(cmdFondo)
         leerFijadas()
     }
-    Component.onCompleted: Qt.callLater(leer)
+    // Al arrancar está cerrada: si la sesión anterior terminó con Todas abierta, Aura no debe quedarse en la Barra
+    Component.onCompleted: {
+        avisarAura(false)
+        Qt.callLater(leer)
+    }
 
     // --- Búsqueda de archivos: el índice local de Plasma (nada sale a internet) -------------------
     property string consulta: ""             // la búsqueda a la que corresponden "archivos"

@@ -212,6 +212,8 @@ public:
     {
         setWindowFlags(windowFlags() | Qt::FramelessWindowHint | Qt::NoDropShadowWindowHint);
         setAttribute(Qt::WA_TranslucentBackground);
+        // Sin la sombra que el estilo de Plasma (Breeze) le pone a todo menú: la sombra es la nuestra
+        setProperty("_KDE_NET_WM_SKIP_SHADOW", true);
         setFont(fuente(QStringLiteral("Montserrat"), 14, QFont::DemiBold));
         setStyleSheet(QStringLiteral(
             // margen alrededor para dibujar la sombra (respuestas de diseño, 2026-11-30)
@@ -299,6 +301,7 @@ public:
     {
         setWindowFlags(Qt::ToolTip | Qt::FramelessWindowHint | Qt::WindowDoesNotAcceptFocus | Qt::NoDropShadowWindowHint);
         setAttribute(Qt::WA_TranslucentBackground);
+        setProperty("_KDE_NET_WM_SKIP_SHADOW", true);
         setAttribute(Qt::WA_ShowWithoutActivating);
         setAttribute(Qt::WA_TransparentForMouseEvents);
         setFont(fuente(QStringLiteral("Montserrat"), 13, QFont::DemiBold));

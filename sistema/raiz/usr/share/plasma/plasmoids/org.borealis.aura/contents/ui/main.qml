@@ -675,6 +675,7 @@ PlasmoidItem {
         onDataChanged: revisar.restart()
     }
     property bool tapada: false
+    property string motivoTapada: ""
     // Una ventana a pantalla completa (video, juego) en esta pantalla
     property bool pantallaCompleta: false
     Timer {
@@ -685,6 +686,7 @@ PlasmoidItem {
             // Lugar de la Aura de arriba: (64, 28), alto 52
             const zx = g.x + 64, zy = g.y + 28, zw = 420, zh = 52
             let t = false
+            let quien = ""
             let completa = false
             for (let i = 0; i < ventanas.count; i++) {
                 const idx = ventanas.makeModelIndex(i)
@@ -695,11 +697,20 @@ PlasmoidItem {
                 const r = ventanas.data(idx, TaskManager.AbstractTasksModel.Geometry)
                 if (!r || r.width <= 0)
                     continue
-                if (r.x < zx + zw && r.x + r.width > zx && r.y < zy + zh && r.y + r.height > zy)
+                const tapa = (r.x < zx + zw && r.x + r.width > zx && r.y < zy + zh && r.y + r.height > zy)
+                    // Una ventana acomodada a media pantalla (de arriba hasta la Barra), también a la derecha
+                    || (r.y <= g.y + 40 && r.height >= g.height - 200)
+                if (tapa) {
                     t = true
-                // Una ventana acomodada a media pantalla (de arriba hasta la Barra), también a la derecha
-                if (r.y <= g.y + 40 && r.height >= g.height - 200)
-                    t = true
+                    quien = String(ventanas.data(idx, Qt.DisplayRole) || "") + " " + r.x + "," + r.y + " " + r.width + "x" + r.height
+                }
+            }
+            // Aviso al registro: qué hace bajar a Aura (journalctl … | grep borealis-aura)
+            const motivo = completa ? "pantalla completa" : t ? "ventana " + quien : raiz.todasAbierta ? "Todas las apps abierta" : ""
+            if (motivo !== raiz.motivoTapada) {
+                raiz.motivoTapada = motivo
+                if (motivo)
+                    console.warn("borealis-aura: baja a la Barra por " + motivo)
             }
             raiz.tapada = t || completa || raiz.todasAbierta
             raiz.pantallaCompleta = completa
