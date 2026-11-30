@@ -1,8 +1,8 @@
 /*
  * Borealis OS · Ajustes v2.1 (ficha os-ajustes v2.1; el prototipo manda).
  * 🆕 v2.1: Ajustes es una ventana más de Borealis (se mueve, se acomoda, se maximiza, se minimiza a la
- * Barra). La barra de título es la del marco de Borealis, como en toda ventana (decisión de Andrés:
- * "el sistema debe ser consistente"); "Busca un ajuste" va en una franja pegada arriba. Mi perfil es la
+ * Barra). La barra de título es la del marco de Borealis, como en toda ventana. Ficha v3: "Busca un
+ * ajuste" arriba de la columna, encima de Mi perfil; el panel empieza a su altura. Mi perfil es la
  * primera tarjeta; columna 300 + 32 + panel hasta 880 en un bloque centrado (revisión del 2026-11-29).
  * Fondo al 92 % con desenfoque detrás. Columna de 12 tarjetas (se desplaza si no cabe) y panel.
  * Tamaño al abrir: 90 % del ancho libre; mínimo 960 × 560 (si no cabe, abre maximizada); recuerda su tamaño.
@@ -57,7 +57,7 @@ Window {
 
         // Las 12 tarjetas (ficha § 3): título, subtítulo, color de foco y panel
         readonly property var tarjetas: [
-            { id: "conexiones", titulo: "Conexiones", sub: "Wifi, Bluetooth y red", tinta: lily, icono: "conexiones", panel: "paneles/Conexiones.qml" },
+            { id: "conexiones", titulo: "Conexiones", sub: "Wi-Fi, Bluetooth y red", tinta: lily, icono: "conexiones", panel: "paneles/Conexiones.qml" },
             { id: "apariencia", titulo: "Apariencia", sub: "Fondos, sonidos y efectos", tinta: peach, icono: "apariencia", panel: "" },
             { id: "escritorio-y-barra", titulo: "Escritorio y Barra", sub: "Barra, Aura, ventanas y widgets", tinta: melon, icono: "escritorio", panel: "" },
             { id: "pantalla-y-sonido", titulo: "Pantalla y sonido", sub: "Brillo, volumen y pantallas", tinta: lily, icono: "pantalla", panel: "paneles/PantallaSonido.qml" },
@@ -83,13 +83,10 @@ Window {
         property bool porTeclado: false               // el último gesto fue del teclado (el aro de la columna)
         property var filaDestello: null               // fila a la que se llegó desde la búsqueda (brillo del aro)
 
-        // La franja de búsqueda sigue el tamaño de la barra de título (44; Compacto 36)
-        readonly property bool compacto: sistema.leer("borealis-ventanasrc", "Marco", "compacto", "false") === "true"
-        readonly property int altoBarra: compacto ? 36 : 44
         // Distribución según el espacio (ficha § 3): columna 300 + 32 + panel hasta 880, en bloque centrado
         readonly property bool ancha: width >= 1400
         readonly property int margen: ancha ? 32 : 24
-        readonly property int arriba: altoBarra + 8 + (ancha ? 24 : 8)
+        readonly property int arriba: ancha ? 32 : 16          // aire entre la barra de título y el bloque
         readonly property int anchoPanel: Math.max(320, Math.min(880, width - 2 * margen - 300 - 32))
         readonly property int xBloque: Math.max(margen, Math.round((width - (300 + 32 + anchoPanel)) / 2))
 
@@ -253,6 +250,7 @@ Window {
         Keys.onPressed: (e) => {
             porTeclado = true
             if (e.key === Qt.Key_F && (e.modifiers & Qt.ControlModifier)) {
+                columna.irA(0)
                 busqueda.enfocar("")
                 e.accepted = true
                 return
@@ -296,30 +294,16 @@ Window {
             e.accepted = true
         }
 
-        // --- La ventana: fondo al 92 % con desenfoque detrás (lo pone KWin); maximizada, 97 % -----
+        // --- El fondo de la ventana (ficha v3 § 3) ---------------------------------------------------
         Rectangle {
             anchors.fill: parent
-            color: Qt.rgba(23 / 255, 21 / 255, 25 / 255, ventana.visibility === Window.Maximized ? 0.97 : 0.92)
+            // Con desenfoque 92 %; maximizada 97 %; sin desenfoque 100 % (nunca se ve nada detrás)
+            color: Qt.rgba(23 / 255, 21 / 255, 25 / 255, !sistema.hayDesenfoque ? 1 : ventana.visibility === Window.Maximized ? 0.97 : 0.92)
         }
         // El ratón vuelve a mandar: el aro de la columna sale solo con el teclado o el ratón encima
         HoverHandler { onPointChanged: ajustes.porTeclado = false }
         // Clic fuera de todo: cierra la lista desplegable y los resultados de búsqueda
         MouseArea { anchors.fill: parent; onClicked: { ajustes.cerrarMenu(); busqueda.cerrar() } }
-
-        // --- Franja de búsqueda, pegada arriba (la barra de título es la del marco de Borealis,
-        // como en toda ventana: icono, "Ajustes" y la píldora de controles). Decisión de Andrés.
-        Item {
-            id: barraTitulo
-            width: parent.width
-            height: ajustes.altoBarra + 8
-            Busqueda {
-                id: busqueda
-                anchors.horizontalCenter: parent.horizontalCenter
-                anchors.verticalCenter: parent.verticalCenter
-                width: Math.max(240, Math.min(420, ventana.width * 0.3))
-                height: ajustes.compacto ? 28 : 32
-            }
-        }
 
         // --- Columna (300, con 8 de aire adentro): Mi perfil arriba y las 12 tarjetas ------------
         // Lo elegido: su color al 16 % y texto en su color, sin aro. El aro: ratón encima o teclado.
@@ -356,6 +340,15 @@ Window {
                 y: 8
                 width: 300
                 spacing: 12
+
+                // Búsqueda (300 × 32), encima de Mi perfil
+                Busqueda {
+                    id: busqueda
+                    readonly property string idTarjeta: "busqueda"
+                    width: 300
+                    height: 32
+                }
+                Item { width: 1; height: 4 }        // Mi perfil va a 16 de la búsqueda
 
                 // Mi perfil: tarjeta de 52, radio 18, avatar 36, nombre 15/600 y "Mi perfil" 12/500
                 Rectangle {
@@ -585,10 +578,10 @@ Window {
             id: resultados
             visible: busqueda.abierta
             z: 15
-            // El campo está centrado en la barra de título: la lista también
-            x: Math.round((ajustes.width - width) / 2)
-            y: barraTitulo.height + 8
-            width: Math.max(busqueda.width, 380)
+            // Sobre la columna, a 8 debajo del campo y de su ancho
+            x: columna.x + 8
+            y: columna.y + 8 - columna.contentY + busqueda.height + 8
+            width: busqueda.width
             height: columnaResultados.implicitHeight + 16
             radius: 22
             color: "#2a2430"

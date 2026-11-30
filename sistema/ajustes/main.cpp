@@ -35,6 +35,8 @@ class Sistema : public QObject
     Q_PROPERTY(QString avatar READ avatar CONSTANT)
     Q_PROPERTY(QString casa READ casa CONSTANT)
     Q_PROPERTY(QString panelInicial READ panelInicial CONSTANT)
+    // ¿KWin puede desenfocar detrás de la ventana? Sin desenfoque, el fondo va al 100 % (nada se ve detrás)
+    Q_PROPERTY(bool hayDesenfoque READ hayDesenfoque CONSTANT)
 
 public:
     explicit Sistema(const QString &panel, QObject *padre = nullptr)
@@ -77,6 +79,10 @@ public:
     QString panelInicial() const
     {
         return m_panel;
+    }
+    bool hayDesenfoque() const
+    {
+        return KWindowEffects::isEffectAvailable(KWindowEffects::BlurBehind);
     }
 
     // Correr un programa sin esperar

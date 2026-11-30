@@ -4,7 +4,7 @@
 .pragma library
 var filas = [
     { nombre: "Mi perfil", ruta: "Tu nombre, tu avatar y cómo entras", seccion: "perfil", fila: "" },
-    { nombre: "Wi‑Fi", ruta: "Conexiones › Wi‑Fi", seccion: "conexiones", fila: "Wi‑Fi", claves: "wifi red internet inalambrica" },
+    { nombre: "Wi-Fi", ruta: "Conexiones › Wi-Fi", seccion: "conexiones", fila: "Wi-Fi", claves: "wifi red internet inalambrica" },
     { nombre: "Bluetooth", ruta: "Conexiones › Bluetooth", seccion: "conexiones", fila: "Bluetooth", claves: "audifonos parlante" },
     { nombre: "Agregar un dispositivo", ruta: "Conexiones › Bluetooth", seccion: "conexiones", fila: "Agregar un dispositivo", claves: "emparejar bluetooth" },
     { nombre: "Cable", ruta: "Conexiones › Red", seccion: "conexiones", fila: "Cable", claves: "ethernet red" },

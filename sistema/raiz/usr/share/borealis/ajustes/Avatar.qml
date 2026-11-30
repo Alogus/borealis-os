@@ -25,8 +25,9 @@ Item {
             visible: !foto.visible
             anchors.centerIn: parent
             text: sistema.nombre.charAt(0).toUpperCase()
-            font.family: "Gloock"
-            font.pixelSize: avatar.lado * 0.44
+            font.family: "Montserrat"
+            font.weight: Font.Bold
+            font.pixelSize: avatar.lado * 0.42
             color: "white"
         }
         Image {

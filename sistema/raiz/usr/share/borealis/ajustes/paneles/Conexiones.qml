@@ -1,6 +1,6 @@
 /*
  * Borealis OS · Ajustes › Conexiones (ficha os-ajustes v2 § 5; el prototipo manda).
- * Wi‑Fi (interruptor; la red conectada en tarjeta Lily "✓ Conectada · Señal …"; guardadas "se
+ * Wi-Fi (interruptor; la red conectada en tarjeta Lily "✓ Conectada · Señal …"; guardadas "se
  * conecta sola"; abiertas en Melon) · Bluetooth (interruptor, conectados, emparejados, Agregar un
  * dispositivo) · Red (Cable, VPN). Subpanel "Conectarse" con contraseña.
  */
@@ -181,24 +181,15 @@ Item {
         visible: ajustes.sub === ""
         width: parent.width
 
-        // WI‑FI
+        // WI-FI
         FilaInterruptor {
-            titulo: "Wi‑Fi"
+            titulo: "Wi-Fi"
             tintaTitulo: ajustes.lily
             tamanoTitulo: 17
             tituloFuerte: true
             visible: conexiones.hayWifi
             encendido: conexiones.wifi
             onCambiar: (si) => manejador.enableWireless(si)
-        }
-        Fila {
-            visible: !conexiones.hayWifi
-            fija: true
-            titulo: "Wi‑Fi"
-            tintaTitulo: ajustes.lily
-            tamanoTitulo: 17
-            tituloFuerte: true
-            detalle: "Este PC no tiene Wi‑Fi"
         }
         Fila {
             visible: conexiones.hayWifi && conexiones.wifi && !!conexiones.conectada
@@ -225,8 +216,8 @@ Item {
             }
         }
 
-        // BLUETOOTH
-        Item { width: parent.width; height: 13; Rectangle { x: 20; y: 8; width: parent.width - 40; height: 1; color: Qt.rgba(1, 1, 1, 0.14) } }
+        // BLUETOOTH (solo si el PC tiene Bluetooth: ficha v3 § 6.1)
+        Item { visible: conexiones.hayWifi && conexiones.hayBluetooth; width: parent.width; height: 13; Rectangle { x: 20; y: 8; width: parent.width - 40; height: 1; color: Qt.rgba(1, 1, 1, 0.14) } }
         FilaInterruptor {
             titulo: "Bluetooth"
             tintaTitulo: ajustes.peach
@@ -236,17 +227,8 @@ Item {
             encendido: conexiones.bluetooth
             onCambiar: (si) => conexiones.ponerBluetooth(si)
         }
-        Fila {
-            visible: !conexiones.hayBluetooth
-            fija: true
-            titulo: "Bluetooth"
-            tintaTitulo: ajustes.peach
-            tamanoTitulo: 17
-            tituloFuerte: true
-            detalle: "Este PC no tiene Bluetooth"
-        }
         Repeater {
-            model: conexiones.bluetooth ? conexiones.aparatos : []
+            model: conexiones.hayBluetooth && conexiones.bluetooth ? conexiones.aparatos : []
             delegate: Fila {
                 required property var modelData
                 titulo: modelData.name
@@ -256,14 +238,14 @@ Item {
             }
         }
         Fila {
-            visible: conexiones.bluetooth
+            visible: conexiones.hayBluetooth && conexiones.bluetooth
             titulo: "Agregar un dispositivo"
             conFlecha: true
             onActivar: ajustes.abrirSub("agregar", "Agregar un dispositivo")
         }
 
         // RED
-        Item { width: parent.width; height: 13; Rectangle { x: 20; y: 8; width: parent.width - 40; height: 1; color: Qt.rgba(1, 1, 1, 0.14) } }
+        Item { visible: conexiones.hayWifi || conexiones.hayBluetooth; width: parent.width; height: 13; Rectangle { x: 20; y: 8; width: parent.width - 40; height: 1; color: Qt.rgba(1, 1, 1, 0.14) } }
         Fila {
             fija: true
             titulo: "Red"
@@ -273,7 +255,6 @@ Item {
         }
         Fila {
             titulo: "Cable"
-            detalle: conexiones.otrasConexiones.cable ? conexiones.otrasConexiones.cable : ""
             valor: conexiones.otrasConexiones.cable ? "Conectado" : "Sin conectar"
             conFlecha: true
             onActivar: ajustes.herramientasAvanzadas("kcm_networkmanagement")
@@ -283,6 +264,22 @@ Item {
             valor: conexiones.otrasConexiones.vpn ? conexiones.otrasConexiones.vpn : "Ninguna"
             conFlecha: true
             onActivar: ajustes.herramientasAvanzadas("kcm_networkmanagement")
+        }
+
+        // Lo que el equipo no tiene no ocupa espacio (ficha v3 § 6.1): solo esta línea al final
+        Text {
+            visible: !conexiones.hayWifi || !conexiones.hayBluetooth
+            x: 20
+            width: parent.width - 40
+            topPadding: 14
+            wrapMode: Text.Wrap
+            text: (!conexiones.hayWifi && !conexiones.hayBluetooth ? "Este PC no tiene Wi-Fi ni Bluetooth."
+                   : !conexiones.hayWifi ? "Este PC no tiene Wi-Fi." : "Este PC no tiene Bluetooth.")
+                  + " Si conectas un adaptador, aparecerá aquí."
+            font.family: "Montserrat"
+            font.pixelSize: 13
+            font.weight: Font.Medium
+            color: Qt.rgba(1, 1, 1, 0.55)
         }
     }
 
