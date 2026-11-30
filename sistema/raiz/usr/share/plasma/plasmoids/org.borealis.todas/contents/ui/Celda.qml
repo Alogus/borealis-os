@@ -5,7 +5,6 @@
  * Las apps de terceros muestran su propio icono, tal como viene, a 36 px.
  */
 import QtQuick
-import org.kde.kirigami as Kirigami
 
 Item {
     id: celda

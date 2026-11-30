@@ -494,3 +494,4 @@ Opciones, de menor a mayor esfuerzo:
 - **Nuestras apps** (Ajustes) siguen con su caja de hoy hasta el paso de iconos del sistema (Orbit).
 - ⚠️ La Barra solo puede medir los iconos de las apps que tienen su archivo de app (casi todas). Una ventana sin él queda con la caja de siempre.
 - "Puente" ya se llama "Portal" en las fichas; en el código no había menciones. `portal.svg` no se instaló (como pediste).
+- **Prueba 2026-11-30 (iconos de terceros):** sin caja y mismo tamaño: perfecto. Arreglado: la herramienta que mide los iconos se caía con algunas apps (avisos de "error fatal" y Konsole sin su caja clara). Ahora no se cae, se vuelve a medir todo, y si una app fallara no se reintenta.

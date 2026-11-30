@@ -58,7 +58,10 @@ static QString iconoDe(const QString &id)
 
 static QString temaDeIconos()
 {
-    for (const QString &c : QStandardPaths::standardLocations(QStandardPaths::GenericConfigLocation) << QStringLiteral("/etc/xdg")) {
+    // (la lista en su propia variable: recorrer "lista temporal << algo" la usa ya borrada)
+    QStringList carpetas = QStandardPaths::standardLocations(QStandardPaths::GenericConfigLocation);
+    carpetas << QStringLiteral("/etc/xdg");
+    for (const QString &c : std::as_const(carpetas)) {
         QSettings s(c + QStringLiteral("/kdeglobals"), QSettings::IniFormat);
         const QString t = s.value(QStringLiteral("Icons/Theme")).toString();
         if (!t.isEmpty())

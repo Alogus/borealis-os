@@ -36,7 +36,8 @@ Item {
 
     // --- La medida del icono, guardada por app ---------------------------------------------
     property var medida: null
-    readonly property string clave: appId.replace(/[^A-Za-z0-9._-]/g, "_")
+    // (v2: se vuelve a medir todo con la herramienta corregida)
+    readonly property string clave: "v2_" + appId.replace(/[^A-Za-z0-9._-]/g, "_")
     Settings {
         id: memoria
         location: StandardPaths.writableLocation(StandardPaths.GenericConfigLocation) + "/borealis-aura.conf"
@@ -49,7 +50,8 @@ Item {
         const v = String(memoria.value(clave, "") || "")
         if (v) {
             try {
-                medida = JSON.parse(v)
+                const m = JSON.parse(v)
+                medida = m.fallo ? null : m       // si falló una vez, no se vuelve a intentar
                 return
             } catch (e) {}
         }
@@ -67,7 +69,9 @@ Item {
                 const m = JSON.parse(String(datos.stdout).trim().split("\n")[0])
                 memoria.setValue(ia.clave, JSON.stringify(m))
                 ia.medida = m
-            } catch (e) {}
+            } catch (e) {
+                memoria.setValue(ia.clave, JSON.stringify({ fallo: true }))
+            }
         }
     }
 
