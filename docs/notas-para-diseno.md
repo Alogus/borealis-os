@@ -535,3 +535,4 @@ Opciones, de menor a mayor esfuerzo:
   - La fila muestra el nombre de la app y, como documento, el título de su ventana sin el nombre de la app (no siempre es el documento).
   - **Para diseño:** el nombre del documento no siempre se sabe; la pregunta de la app sale primero y la nuestra después.
 - **2026-12-01 · Pantalla de carga de Plasma (decisión de Andrés):** se quita la pantalla que salía al entrar, antes del escritorio (traía el aniversario de 30 años de KDE). Ahora el escritorio aparece directo, como dice la ficha (§ 5 "Al entrar").
+- **Prueba 2026-12-01 (Antes de apagar):** no salió: la pantalla se quitaba a mitad del apagado (entre sus dos tiempos Plasma dice un momento que no se está apagando). Corregido. Va con este despliegue también: sin la pantalla de carga de Plasma.

@@ -577,10 +577,14 @@ PlasmoidItem {
             raiz.correr(raiz.cmdApagandose)
         }
     }
+    // El apagado va en dos tiempos (primero las apps de antes, luego las ventanas): entre uno y otro
+    // Plasma dice "no se está apagando" un momento, así que eso no significa que se canceló.
+    // Solo se quita la pantalla si el apagado nunca empezó; si no, se va con Cancelar o Ver.
     function leerApagandose(salida) {
         if (salida.indexOf("true") !== -1) {
             vigilarApagado.visto = true
-        } else if (vigilarApagado.visto || vigilarApagado.vueltas > 10) {
+            vigilarApagado.stop()
+        } else if (vigilarApagado.vueltas > 10) {
             vigilarApagado.stop()
             apagando.ocultar()
         }
