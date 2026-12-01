@@ -489,12 +489,28 @@ PlasmoidItem {
         else if (accion === "suspender")
             sesion.suspend()
         else if (accion === "apagar" || accion === "reiniciar") {
-            // "Hasta pronto, <nombre>" (al reiniciar, sin el nombre); luego se pide a Plasma
-            apagando.mostrar(accion === "apagar")
-            pedirApagado.accion = accion
-            pedirApagado.restart()
+            // Antes de despedirse: si hay documentos sin guardar, "Antes de apagar" primero
+            // (todavía no se pidió cerrar nada: al cancelar, todo queda donde estaba)
+            accionApagado = accion
+            enCurso = false
+            if (apagando.hayMarcadas())
+                apagando.preguntar(true, accion === "reiniciar")
+            else
+                iniciarApagado(false)
         } else if (accion === "sesion")
             sesion.requestLogout(0)
+    }
+    property string accionApagado: ""
+    property bool enCurso: false       // ya se le pidió a Plasma
+    property bool forzar: false        // la persona ya eligió "Apagar": si una app frena, se apaga igual
+    // "Hasta pronto, <nombre>" (al reiniciar, sin el nombre); luego se pide a Plasma
+    function iniciarApagado(yaDecidido) {
+        forzar = yaDecidido
+        apagando.mostrar(accionApagado === "apagar")
+        if (yaDecidido)
+            apagando.quedarse()
+        pedirApagado.accion = accionApagado
+        pedirApagado.restart()
     }
     KCoreAddons.KUser { id: persona }
     Apagando {
@@ -502,14 +518,21 @@ PlasmoidItem {
         nombre: ((persona.fullName || persona.loginName || "").trim()).split(" ")[0]
         // Cancelar o seguir responden el aviso de Plasma ("Cancelar cierre de sesión" / "Forzar…")
         onCancelar: {
-            raiz.responderAviso(0)
+            if (raiz.enCurso)
+                raiz.responderAviso(0)
+            raiz.enCurso = false
             vigilarApagado.stop()
             apagando.ocultar()
         }
         onSeguir: {
-            raiz.responderAviso(1)
-            apagando.mostrar(!apagando.reiniciando)
-            apagando.quedarse()
+            if (!raiz.enCurso) {
+                raiz.iniciarApagado(true)
+            } else {
+                raiz.forzar = true
+                raiz.responderAviso(1)
+                apagando.mostrar(raiz.accionApagado === "apagar")
+                apagando.quedarse()
+            }
         }
     }
     // El aviso de Plasma "Las siguientes aplicaciones no se han cerrado" (lo manda KWin a los 10 s)
@@ -526,7 +549,10 @@ PlasmoidItem {
         const origen = String(avisosSistema.data(idx, NotificationManager.Notifications.NotifyRcNameRole) || "")
             + " " + String(avisosSistema.data(idx, NotificationManager.Notifications.DesktopEntryRole) || "")
         const acciones = avisosSistema.data(idx, NotificationManager.Notifications.ActionNamesRole) || []
-        return origen.toLowerCase().indexOf("kwin") !== -1 && acciones.length === 2
+        const cuerpo = String(avisosSistema.data(idx, NotificationManager.Notifications.BodyRole) || "")
+        // Lo manda KWin (llega como "Notificaciones del sistema"): dos botones y la lista con "•"
+        // (solo se busca mientras se apaga; el remitente no es fiable: llega como "Notificaciones del sistema")
+        return acciones.length === 2 && cuerpo.indexOf("•") !== -1
     }
     function filaAvisoApagado() {
         for (let i = 0; i < avisosSistema.rowCount(); i++)
@@ -537,8 +563,15 @@ PlasmoidItem {
     Timer {
         interval: 500
         repeat: true
-        running: apagando.activa && !apagando.preguntando
-        onTriggered: if (raiz.filaAvisoApagado() !== -1) apagando.preguntar()
+        running: apagando.activa && raiz.enCurso && !apagando.preguntando
+        onTriggered: {
+            if (raiz.filaAvisoApagado() === -1)
+                return
+            if (raiz.forzar)
+                raiz.responderAviso(1)
+            else
+                apagando.preguntar(false)
+        }
     }
     function responderAviso(cual) {
         const i = filaAvisoApagado()
@@ -554,6 +587,7 @@ PlasmoidItem {
         property string accion: ""
         interval: 700
         onTriggered: {
+            raiz.enCurso = true
             vigilarApagado.visto = false
             vigilarApagado.vueltas = 0
             vigilarApagado.start()

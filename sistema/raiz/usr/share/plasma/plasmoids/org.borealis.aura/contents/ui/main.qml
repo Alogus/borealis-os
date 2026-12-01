@@ -147,7 +147,10 @@ PlasmoidItem {
             // lo muestra el Centro rápido como "Antes de apagar"
             const origen = (String(dato(i, NotificationManager.Notifications.NotifyRcNameRole) || "") + " "
                 + String(dato(i, NotificationManager.Notifications.DesktopEntryRole) || "")).toLowerCase()
-            if (origen.indexOf("kwin") !== -1 && (dato(i, NotificationManager.Notifications.ActionNamesRole) || []).length === 2)
+            if ((dato(i, NotificationManager.Notifications.ActionNamesRole) || []).length === 2
+                    && String(dato(i, NotificationManager.Notifications.BodyRole) || "").indexOf("•") !== -1
+                    && (origen.indexOf("kwin") !== -1 || origen.indexOf("plasma") !== -1 || String(dato(i, NotificationManager.Notifications.ApplicationNameRole) || "").toLowerCase().indexOf("sistema") !== -1
+                        || String(dato(i, NotificationManager.Notifications.ApplicationNameRole) || "").toLowerCase().indexOf("system") !== -1))
                 continue
             const n = String(dato(i, NotificationManager.Notifications.ApplicationNameRole) || "").trim()
             const app = nombresTecnicos.indexOf(n.toLowerCase()) === -1 ? n : ""

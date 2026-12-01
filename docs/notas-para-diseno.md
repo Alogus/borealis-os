@@ -536,3 +536,8 @@ Opciones, de menor a mayor esfuerzo:
   - **Para diseño:** el nombre del documento no siempre se sabe; la pregunta de la app sale primero y la nuestra después.
 - **2026-12-01 · Pantalla de carga de Plasma (decisión de Andrés):** se quita la pantalla que salía al entrar, antes del escritorio (traía el aniversario de 30 años de KDE). Ahora el escritorio aparece directo, como dice la ficha (§ 5 "Al entrar").
 - **Prueba 2026-12-01 (Antes de apagar):** no salió: la pantalla se quitaba a mitad del apagado (entre sus dos tiempos Plasma dice un momento que no se está apagando). Corregido. Va con este despliegue también: sin la pantalla de carga de Plasma.
+- **2026-12-01 · Antes de apagar, versión 2 (idea de Andrés):** al elegir Apagar, **antes de despedirse y sin cerrar nada**, se revisan los títulos de las ventanas: si alguno trae la marca de "sin guardar" ("*", "●"), sale centrada "Antes de apagar" sobre un fondo parejo (tapa ventanas y Barra; fondo de pantalla desenfocado, oscurecido al 45 % para que se vea). Cancelar = todo queda donde estaba (ninguna app pregunta). Ver = cancela y trae la app. Apagar = "Hasta pronto" y, si una app frena, se apaga igual (ya se decidió).
+  - Respaldo para apps sin la marca: la pregunta de la app a los 3 s y "Antes de apagar" a los 10 s.
+  - ⚠️ Para diseño: la marca en el título la usan la mayoría de editores, no todas las apps.
+  - Corregido: el aviso de Plasma llegaba como "Notificaciones del sistema" y no se reconocía (salía en Aura).
+  - La pantalla del aniversario de KDE: el cambio se aplica al entrar, así que desaparece desde el siguiente inicio de sesión.

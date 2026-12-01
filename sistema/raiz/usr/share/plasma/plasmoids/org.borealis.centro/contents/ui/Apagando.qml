@@ -34,7 +34,23 @@ Window {
     property bool reiniciando: false
     signal cancelar()
     signal seguir()
-    function preguntar() {
+    // Documentos sin guardar: las apps lo marcan en el título ("* — KWrite", "*Sin título", "● archivo")
+    property bool soloMarcadas: false
+    function marcada(t) {
+        return /(^\s*\*|\s\*(\s|$)|●|\[modificado\]|\[modified\])/.test(String(t || ""))
+    }
+    function hayMarcadas() {
+        for (let i = 0; i < tareas.rowCount(); i++) {
+            const idx = tareas.index(i, 0)
+            if (tareas.data(idx, TaskManager.AbstractTasksModel.IsWindow) === true && marcada(tareas.data(idx, Qt.DisplayRole)))
+                return true
+        }
+        return false
+    }
+    function preguntar(marcadas, alReiniciar) {
+        soloMarcadas = marcadas
+        if (alReiniciar !== undefined)
+            reiniciando = alReiniciar
         tarda.stop()
         quitar.stop()
         apartada = false
@@ -132,7 +148,13 @@ Window {
             blur: 22 / 32
             scale: 1.04
         }
-        Rectangle { anchors.fill: parent; color: Qt.rgba(23 / 255, 21 / 255, 25 / 255, 0.62) }
+        // Fondo parejo: tapa todo (ventanas y Barra) con el fondo de pantalla desenfocado;
+        // en "Antes de apagar" se oscurece menos para que se vea el fondo (decisión de Andrés)
+        Rectangle {
+            anchors.fill: parent
+            color: Qt.rgba(23 / 255, 21 / 255, 25 / 255, ventana.preguntando ? 0.45 : 0.62)
+            Behavior on color { ColorAnimation { duration: 320 } }
+        }
 
         Column {
             anchors.centerIn: parent
@@ -258,8 +280,12 @@ Window {
 
         Rectangle {
             id: dialogo
-            visible: ventana.preguntando
+            visible: opacity > 0
+            opacity: ventana.preguntando ? 1 : 0
             anchors.centerIn: parent
+            anchors.verticalCenterOffset: ventana.preguntando ? 0 : 14
+            Behavior on opacity { NumberAnimation { duration: 320; easing.type: Easing.BezierSpline; easing.bezierCurve: ventana.curvaEntrada } }
+            Behavior on anchors.verticalCenterOffset { NumberAnimation { duration: 320; easing.type: Easing.BezierSpline; easing.bezierCurve: ventana.curvaEntrada } }
             width: 520
             height: columnaDialogo.implicitHeight + 56
             radius: 28
@@ -302,9 +328,11 @@ Window {
                         readonly property string titulo: {
                             const t = String(model.display || "")
                             const partes = t.split(" — ")
-                            return partes.length > 1 && partes[partes.length - 1] === app ? partes.slice(0, -1).join(" — ") : (t !== app ? t : "")
+                            let doc = partes.length > 1 && partes[partes.length - 1] === app ? partes.slice(0, -1).join(" — ") : (t !== app ? t : "")
+                            // Sin la marca de "sin guardar" (ya lo dice el título del diálogo)
+                            return doc.replace(/^\s*\*\s*/, "").replace(/\s\*(\s|$)/, "$1").replace(/●\s*/, "").trim()
                         }
-                        visible: model.IsWindow === true
+                        visible: model.IsWindow === true && (!ventana.soloMarcadas || ventana.marcada(model.display))
                         width: columnaDialogo.width
                         height: visible ? 64 : 0
                         Rectangle {
