@@ -39,8 +39,17 @@ Window {
         apartada = false
         activa = true
         visible = true
+        tarda.restart()
+    }
+    // Si el apagado tarda más de 3 s, casi siempre es una app preguntando (sus ventanitas de
+    // pregunta no salen en la lista de ventanas): la pantalla se aparta para que se vea
+    Timer {
+        id: tarda
+        interval: 3700      // 0,7 s antes de pedirlo a Plasma + 3 s
+        onTriggered: if (ventana.activa) ventana.apartada = true
     }
     function ocultar() {
+        tarda.stop()
         activa = false
         visible = false
     }
@@ -58,8 +67,6 @@ Window {
                 return
             if (count > ventana.ventanasAntes)
                 ventana.apartada = true
-            else
-                ventana.apartada = false
             ventana.ventanasAntes = count
         }
     }
