@@ -27,10 +27,11 @@ if [ -f "$applets" ] && grep -qE 'applications:(org\.kde\.)?systemsettings\.desk
     sed -i -E 's/applications:(org\.kde\.)?systemsettings\.desktop/applications:org.borealis.ajustes.desktop/g' "$applets"
 fi
 
-# Sin la pantalla de carga de Plasma al entrar (traía el aniversario de KDE): el escritorio aparece directo
-if [ "$(kreadconfig6 --file ksplashrc --group KSplash --key Engine 2>/dev/null)" != "none" ]; then
-    kwriteconfig6 --file ksplashrc --group KSplash --key Engine none
-    kwriteconfig6 --file ksplashrc --group KSplash --key Theme None
+# Al entrar: nuestra pantalla de carga (el fondo del Inicio de sesión que se enfoca), no la de Plasma
+# (traía el aniversario de KDE) ni negro
+if [ "$(kreadconfig6 --file ksplashrc --group KSplash --key Theme 2>/dev/null)" != "org.borealis.desktop" ]; then
+    kwriteconfig6 --file ksplashrc --group KSplash --key Engine KSplashQML
+    kwriteconfig6 --file ksplashrc --group KSplash --key Theme org.borealis.desktop
 fi
 
 # El marco de las ventanas de Borealis reemplaza al de Plasma (equipos ya instalados).

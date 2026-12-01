@@ -541,3 +541,7 @@ Opciones, de menor a mayor esfuerzo:
   - ⚠️ Para diseño: la marca en el título la usan la mayoría de editores, no todas las apps.
   - Corregido: el aviso de Plasma llegaba como "Notificaciones del sistema" y no se reconocía (salía en Aura).
   - La pantalla del aniversario de KDE: el cambio se aplica al entrar, así que desaparece desde el siguiente inicio de sesión.
+- **Prueba 2026-12-01:** "Antes de apagar" — "espectacular" (Andrés). Ajustes:
+  - "Si no eliges, se apaga en 2 minutos." solo sale cuando Plasma ya está apagando (antes no corre ningún tiempo).
+  - Al apagar, "Hasta pronto" volvía al escritorio unos segundos antes del negro (el respaldo de los 3 s). Ahora se queda hasta el final; si una app sin la marca frena, "Antes de apagar" sale encima a los 10 s.
+  - **Al entrar:** sin la pantalla de carga de Plasma quedaba negro mientras cargaba el escritorio. Ahora hay una propia: el fondo del Inicio de sesión (desenfocado y oscuro) que se va enfocando hasta quedar igual al escritorio. Sin logo ni textos. ⚠️ Usa Aurora; con otro fondo de escritorio el último paso no empata (llega con Ajustes › Apariencia). **Para diseño:** ¿así, o con algo encima?

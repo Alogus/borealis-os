@@ -507,8 +507,9 @@ PlasmoidItem {
     function iniciarApagado(yaDecidido) {
         forzar = yaDecidido
         apagando.mostrar(accionApagado === "apagar")
-        if (yaDecidido)
-            apagando.quedarse()
+        // Los documentos sin guardar ya se revisaron: "Hasta pronto" se queda hasta el final.
+        // Si una app sin la marca frena, a los 10 s sale "Antes de apagar" encima.
+        apagando.quedarse()
         pedirApagado.accion = accionApagado
         pedirApagado.restart()
     }
