@@ -27,6 +27,12 @@ if [ -f "$applets" ] && grep -qE 'applications:(org\.kde\.)?systemsettings\.desk
     sed -i -E 's/applications:(org\.kde\.)?systemsettings\.desktop/applications:org.borealis.ajustes.desktop/g' "$applets"
 fi
 
+# Sin la pantalla de carga de Plasma al entrar (traía el aniversario de KDE): el escritorio aparece directo
+if [ "$(kreadconfig6 --file ksplashrc --group KSplash --key Engine 2>/dev/null)" != "none" ]; then
+    kwriteconfig6 --file ksplashrc --group KSplash --key Engine none
+    kwriteconfig6 --file ksplashrc --group KSplash --key Theme None
+fi
+
 # El marco de las ventanas de Borealis reemplaza al de Plasma (equipos ya instalados).
 # Se escribe directo en la configuración de la persona: en la prueba, el valor de /etc/xdg no llegó a KWin.
 kwinrc="${XDG_CONFIG_HOME:-$HOME/.config}/kwinrc"

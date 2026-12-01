@@ -534,3 +534,4 @@ Opciones, de menor a mayor esfuerzo:
   - Flujo: "Hasta pronto" → a los 3 s se aparta y se ve la pregunta de la propia app → a los 10 s, si sigue abierta, sale "Antes de apagar" (en vez del aviso de Plasma, que ya no sale en Aura).
   - La fila muestra el nombre de la app y, como documento, el título de su ventana sin el nombre de la app (no siempre es el documento).
   - **Para diseño:** el nombre del documento no siempre se sabe; la pregunta de la app sale primero y la nuestra después.
+- **2026-12-01 · Pantalla de carga de Plasma (decisión de Andrés):** se quita la pantalla que salía al entrar, antes del escritorio (traía el aniversario de 30 años de KDE). Ahora el escritorio aparece directo, como dice la ficha (§ 5 "Al entrar").

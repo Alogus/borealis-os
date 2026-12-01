@@ -21,4 +21,5 @@ library=org.borealis.marco
 theme=
 
 [ksplashrc][KSplash]
-Theme=org.kde.breeze.desktop
+Engine=none
+Theme=None
