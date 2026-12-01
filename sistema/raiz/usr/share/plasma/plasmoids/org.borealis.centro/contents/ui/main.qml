@@ -17,6 +17,7 @@ import org.kde.bluezqt as BluezQt
 import org.kde.plasma.private.sessions as Sesiones
 import org.kde.plasma.private.brightnesscontrolplugin as Brillo
 import org.kde.coreaddons as KCoreAddons
+import org.kde.notificationmanager as NotificationManager
 import "iconos.js" as Iconos
 
 PlasmoidItem {
@@ -499,6 +500,54 @@ PlasmoidItem {
     Apagando {
         id: apagando
         nombre: ((persona.fullName || persona.loginName || "").trim()).split(" ")[0]
+        // Cancelar o seguir responden el aviso de Plasma ("Cancelar cierre de sesión" / "Forzar…")
+        onCancelar: {
+            raiz.responderAviso(0)
+            vigilarApagado.stop()
+            apagando.ocultar()
+        }
+        onSeguir: {
+            raiz.responderAviso(1)
+            apagando.mostrar(!apagando.reiniciando)
+            apagando.quedarse()
+        }
+    }
+    // El aviso de Plasma "Las siguientes aplicaciones no se han cerrado" (lo manda KWin a los 10 s)
+    NotificationManager.Notifications {
+        id: avisosSistema
+        showExpired: true
+        showDismissed: true
+        showJobs: false
+        showNotifications: true
+        groupMode: NotificationManager.Notifications.GroupDisabled
+    }
+    function esAvisoDeApagado(i) {
+        const idx = avisosSistema.index(i, 0)
+        const origen = String(avisosSistema.data(idx, NotificationManager.Notifications.NotifyRcNameRole) || "")
+            + " " + String(avisosSistema.data(idx, NotificationManager.Notifications.DesktopEntryRole) || "")
+        const acciones = avisosSistema.data(idx, NotificationManager.Notifications.ActionNamesRole) || []
+        return origen.toLowerCase().indexOf("kwin") !== -1 && acciones.length === 2
+    }
+    function filaAvisoApagado() {
+        for (let i = 0; i < avisosSistema.rowCount(); i++)
+            if (esAvisoDeApagado(i))
+                return i
+        return -1
+    }
+    Timer {
+        interval: 500
+        repeat: true
+        running: apagando.activa && !apagando.preguntando
+        onTriggered: if (raiz.filaAvisoApagado() !== -1) apagando.preguntar()
+    }
+    function responderAviso(cual) {
+        const i = filaAvisoApagado()
+        if (i === -1)
+            return
+        const idx = avisosSistema.index(i, 0)
+        const acciones = avisosSistema.data(idx, NotificationManager.Notifications.ActionNamesRole) || []
+        avisosSistema.invokeAction(idx, acciones[cual], NotificationManager.Notifications.None)
+        avisosSistema.close(idx)
     }
     Timer {
         id: pedirApagado

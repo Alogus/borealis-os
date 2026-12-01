@@ -4,12 +4,17 @@
  * y Polaris brilla, en bucle) y "Hasta pronto, <nombre>" en Gloock 40. Al reiniciar, sin el nombre.
  * Si una app frena el apagado para preguntar (cambios sin guardar), esta pantalla se aparta para que
  * se vea su pregunta; si se cancela, desaparece y el escritorio queda como estaba.
+ * Antes de apagar (§ 7): si a los 10 s quedan apps sin cerrar, Plasma avisa con la lista. En vez de ese
+ * aviso sale esta ventana: "Estas apps tienen cambios sin guardar:", una fila por app (su icono, nombre,
+ * documento y "Ver"), "Cancelar" (con el foco) y "Apagar". "Esc" cancela. Si nadie elige, Plasma
+ * apaga a los 2 minutos (está dentro de su programa): se dice abajo.
  */
 import QtQuick
 import QtQuick.Effects
 import QtQuick.Shapes
 import org.kde.layershell as LayerShell
 import org.kde.taskmanager as TaskManager
+import org.kde.kirigami as Kirigami
 
 Window {
     id: ventana
@@ -21,7 +26,33 @@ Window {
     LayerShell.Window.anchors: LayerShell.Window.AnchorTop | LayerShell.Window.AnchorBottom
                                | LayerShell.Window.AnchorLeft | LayerShell.Window.AnchorRight
     LayerShell.Window.exclusionZone: -1
-    LayerShell.Window.keyboardInteractivity: LayerShell.Window.KeyboardInteractivityNone
+    LayerShell.Window.keyboardInteractivity: preguntando ? LayerShell.Window.KeyboardInteractivityExclusive
+                                                         : LayerShell.Window.KeyboardInteractivityNone
+
+    // Antes de apagar: lo responde el Centro rápido (cancelar o seguir con el aviso de Plasma)
+    property bool preguntando: false
+    property bool reiniciando: false
+    signal cancelar()
+    signal seguir()
+    function preguntar() {
+        tarda.stop()
+        quitar.stop()
+        apartada = false
+        preguntando = true
+        activa = true
+        visible = true
+        Qt.callLater(() => botonCancelar.forceActiveFocus())
+    }
+    // Tras "Apagar": "Hasta pronto" se queda hasta el final (ya no hay nada que preguntar)
+    function quedarse() {
+        tarda.stop()
+        quitar.stop()
+        apartada = false
+    }
+    function verApp(fila) {
+        cancelar()
+        tareas.requestActivate(tareas.index(fila, 0))
+    }
 
     property string nombre: ""
     property bool activa: false
@@ -34,6 +65,8 @@ Window {
     readonly property var colores: ["#B79CFE", "#E99794", "#FE9565"]
 
     function mostrar(conNombre) {
+        reiniciando = !conNombre
+        preguntando = false
         texto.text = conNombre && nombre ? "Hasta pronto, " + nombre : ""
         ventanasAntes = tareas.count
         apartada = false
@@ -51,6 +84,7 @@ Window {
     function ocultar() {
         tarda.stop()
         quitar.stop()
+        preguntando = false
         activa = false
         visible = false
     }
@@ -67,7 +101,7 @@ Window {
         filterByActivity: false
         filterByScreen: false
         onCountChanged: {
-            if (!ventana.activa)
+            if (!ventana.activa || ventana.preguntando)
                 return
             if (count > ventana.ventanasAntes)
                 ventana.apartada = true
@@ -103,6 +137,7 @@ Window {
         Column {
             anchors.centerIn: parent
             spacing: 14
+            visible: !ventana.preguntando
 
             // Isotipo de 130 con la animación de espera (2,8 s en bucle)
             Item {
@@ -165,5 +200,178 @@ Window {
                 color: "white"
             }
         }
-    }
+    
+        // --- Antes de apagar ------------------------------------------------------------------
+        component Boton: Rectangle {
+            id: b
+            property string texto: ""
+            property bool principal: false
+            property int alto: 48
+            signal pulsar()
+            width: etiqueta.implicitWidth + (alto > 40 ? 52 : 28)
+            height: alto
+            radius: alto / 2
+            color: principal ? "transparent" : Qt.rgba(1, 1, 1, zona.containsMouse ? 0.18 : 0.12)
+            activeFocusOnTab: true
+            Accessible.role: Accessible.Button
+            Accessible.name: texto
+            Keys.onReturnPressed: pulsar()
+            Keys.onEnterPressed: pulsar()
+            Keys.onSpacePressed: pulsar()
+            Rectangle {
+                visible: b.principal
+                anchors.fill: parent
+                radius: parent.radius
+                gradient: Gradient {
+                    orientation: Gradient.Horizontal
+                    GradientStop { position: 0; color: "#b79cfe" }
+                    GradientStop { position: 0.55; color: "#e99794" }
+                    GradientStop { position: 1; color: "#fe9565" }
+                }
+            }
+            // El aro: con el ratón encima o con el foco del teclado
+            Rectangle {
+                visible: zona.containsMouse || b.activeFocus
+                anchors.fill: parent
+                anchors.margins: -6
+                radius: height / 2
+                z: -1
+                gradient: Gradient {
+                    orientation: Gradient.Horizontal
+                    GradientStop { position: 0; color: "#b79cfe" }
+                    GradientStop { position: 0.55; color: "#e99794" }
+                    GradientStop { position: 1; color: "#fe9565" }
+                }
+                Rectangle { anchors.fill: parent; anchors.margins: 3; radius: height / 2; color: "#1c1920" }
+            }
+            Text {
+                id: etiqueta
+                anchors.centerIn: parent
+                text: b.texto
+                font.family: "Montserrat"
+                font.pixelSize: b.alto > 40 ? 16 : 13
+                font.weight: b.principal ? Font.Bold : Font.DemiBold
+                color: b.principal ? "#171519" : "white"
+            }
+            MouseArea { id: zona; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: b.pulsar() }
+        }
+
+        Rectangle {
+            id: dialogo
+            visible: ventana.preguntando
+            anchors.centerIn: parent
+            width: 520
+            height: columnaDialogo.implicitHeight + 56
+            radius: 28
+            color: Qt.rgba(23 / 255, 21 / 255, 25 / 255, 0.92)
+            border.width: 1
+            border.color: Qt.rgba(1, 1, 1, 0.14)
+            focus: ventana.preguntando
+            Keys.onEscapePressed: ventana.cancelar()
+            layer.enabled: true
+            layer.effect: MultiEffect { shadowEnabled: true; shadowColor: Qt.rgba(0, 0, 0, 0.55); shadowBlur: 1; shadowVerticalOffset: 28 }
+            Accessible.role: Accessible.Dialog
+            Accessible.name: titulo.text
+
+            Column {
+                id: columnaDialogo
+                x: 30
+                y: 28
+                width: parent.width - 60
+                spacing: 0
+                Text {
+                    id: titulo
+                    text: ventana.reiniciando ? "Antes de reiniciar" : "Antes de apagar"
+                    font.family: "Gloock"
+                    font.pixelSize: 28
+                    color: "white"
+                }
+                Item { width: 1; height: 8 }
+                Text {
+                    text: "Estas apps tienen cambios sin guardar:"
+                    font.family: "Montserrat"; font.pixelSize: 15; font.weight: Font.Medium
+                    color: Qt.rgba(1, 1, 1, 0.75)
+                }
+                Item { width: 1; height: 10 }
+                Repeater {
+                    model: tareas
+                    delegate: Item {
+                        required property int index
+                        required property var model
+                        readonly property string app: String(model.AppName || "")
+                        readonly property string titulo: {
+                            const t = String(model.display || "")
+                            const partes = t.split(" — ")
+                            return partes.length > 1 && partes[partes.length - 1] === app ? partes.slice(0, -1).join(" — ") : (t !== app ? t : "")
+                        }
+                        visible: model.IsWindow === true
+                        width: columnaDialogo.width
+                        height: visible ? 64 : 0
+                        Rectangle {
+                            y: 6
+                            width: parent.width
+                            height: 52
+                            radius: 16
+                            color: Qt.rgba(1, 1, 1, 0.07)
+                            Row {
+                                x: 14
+                                anchors.verticalCenter: parent.verticalCenter
+                                spacing: 12
+                                Kirigami.Icon {
+                                    anchors.verticalCenter: parent.verticalCenter
+                                    width: 30; height: 30
+                                    source: model.decoration
+                                }
+                                Text {
+                                    id: nombreApp
+                                    anchors.verticalCenter: parent.verticalCenter
+                                    text: app
+                                    font.family: "Montserrat"; font.pixelSize: 15; font.weight: Font.Bold
+                                    color: "white"
+                                }
+                                Text {
+                                    anchors.verticalCenter: parent.verticalCenter
+                                    width: columnaDialogo.width - 14 - 30 - 12 - nombreApp.implicitWidth - 12 - ver.width - 26
+                                    text: titulo
+                                    elide: Text.ElideRight
+                                    font.family: "Montserrat"; font.pixelSize: 14; font.weight: Font.Medium
+                                    color: Qt.rgba(1, 1, 1, 0.65)
+                                }
+                            }
+                            Boton {
+                                id: ver
+                                anchors.right: parent.right
+                                anchors.rightMargin: 9
+                                anchors.verticalCenter: parent.verticalCenter
+                                alto: 34
+                                texto: "Ver"
+                                Accessible.name: "Ver " + app
+                                onPulsar: ventana.verApp(index)
+                            }
+                        }
+                    }
+                }
+                Item { width: 1; height: 14 }
+                Item {
+                    width: parent.width
+                    height: 48
+                    Text {
+                        anchors.verticalCenter: parent.verticalCenter
+                        width: parent.width - botones.width - 16
+                        wrapMode: Text.WordWrap
+                        text: "Si no eliges, se apaga en 2 minutos."
+                        font.family: "Montserrat"; font.pixelSize: 13; font.weight: Font.Medium
+                        color: Qt.rgba(1, 1, 1, 0.55)
+                    }
+                    Row {
+                        id: botones
+                        anchors.right: parent.right
+                        spacing: 10
+                        Boton { id: botonCancelar; texto: "Cancelar"; onPulsar: ventana.cancelar() }
+                        Boton { principal: true; texto: ventana.reiniciando ? "Reiniciar" : "Apagar"; onPulsar: ventana.seguir() }
+                    }
+                }
+            }
+        }
+}
 }

@@ -143,6 +143,12 @@ PlasmoidItem {
             if (yaCopiados[id])
                 continue
             yaCopiados[id] = true
+            // El aviso de Plasma "Las siguientes aplicaciones no se han cerrado" no va en Aura:
+            // lo muestra el Centro rápido como "Antes de apagar"
+            const origen = (String(dato(i, NotificationManager.Notifications.NotifyRcNameRole) || "") + " "
+                + String(dato(i, NotificationManager.Notifications.DesktopEntryRole) || "")).toLowerCase()
+            if (origen.indexOf("kwin") !== -1 && (dato(i, NotificationManager.Notifications.ActionNamesRole) || []).length === 2)
+                continue
             const n = String(dato(i, NotificationManager.Notifications.ApplicationNameRole) || "").trim()
             const app = nombresTecnicos.indexOf(n.toLowerCase()) === -1 ? n : ""
             const resumen = textoLimpio(dato(i, NotificationManager.Notifications.SummaryRole))
