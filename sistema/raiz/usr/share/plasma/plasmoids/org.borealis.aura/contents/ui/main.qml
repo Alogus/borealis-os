@@ -305,7 +305,6 @@ PlasmoidItem {
     // Avisos sin ver: el número junto a la hora
     readonly property int sinVer: avisos.unreadNotificationsCount
     // La pantalla de bloqueo muestra cuántos avisos hay sin ver (solo el número, nunca el contenido)
-    onSinVerChanged: if (!enBarra) { compartido.setValue("avisosSinVer", sinVer); compartido.sync() }
     function marcarVistos() { avisos.lastRead = undefined }
 
     // --- No molestar ---------------------------------------------------------------------
@@ -468,7 +467,14 @@ PlasmoidItem {
         function onDataChanged() { recontar.restart() }
         function onModelReset() { recontar.restart() }
     }
-    onSinVerChanged: recontar.restart()
+    onSinVerChanged: {
+        recontar.restart()
+        // La pantalla de bloqueo muestra cuántos avisos hay sin ver (solo el número, nunca el contenido)
+        if (!enBarra) {
+            compartido.setValue("avisosSinVer", sinVer)
+            compartido.sync()
+        }
+    }
     function appDelCanal(c) {
         if (!c.startsWith("app:"))
             return null

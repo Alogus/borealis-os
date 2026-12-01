@@ -245,10 +245,11 @@ Item {
                 NumberAnimation { target: corrimiento; property: "x"; to: -3; duration: 45 }
                 NumberAnimation { target: corrimiento; property: "x"; to: 0; duration: 45 }
             }
-            // Con foco: borde de 2 px con el degradado · ratón encima: el borde se aclara
+            // Con foco: el aro del sistema alrededor · ratón encima: el borde se aclara
             HoverHandler { id: encimaCampo; cursorShape: Qt.IBeamCursor }
             Rectangle {
                 anchors.fill: parent
+                anchors.margins: -6
                 radius: height / 2
                 visible: campo.activeFocus
                 gradient: Gradient {
@@ -257,13 +258,13 @@ Item {
                     GradientStop { position: 0.55; color: "#e99794" }
                     GradientStop { position: 1; color: "#fe9565" }
                 }
+                Rectangle { anchors.fill: parent; anchors.margins: 3; radius: height / 2; color: "#1c1920" }
             }
             Rectangle {
                 anchors.fill: parent
-                anchors.margins: campo.activeFocus ? 2 : 0
                 radius: height / 2
-                color: Qt.rgba(23 / 255, 21 / 255, 25 / 255, campo.activeFocus ? 0.92 : 0.78)
-                border.width: campo.activeFocus ? 0 : (raiz.altoContraste ? 2 : 1)
+                color: Qt.rgba(23 / 255, 21 / 255, 25 / 255, 0.78)
+                border.width: (raiz.altoContraste ? 2 : 1)
                 border.color: Qt.rgba(1, 1, 1, raiz.altoContraste ? 0.6 : encimaCampo.hovered ? 0.34 : 0.14)
                 opacity: raiz.esperaRestante > 0 ? 0.5 : 1
             }
@@ -304,7 +305,12 @@ Item {
                 width: parent.height - 12
                 height: width
                 radius: width / 2
-                color: zonaBoton.containsMouse ? "#ffffff" : Qt.rgba(1, 1, 1, 0.92)
+                gradient: Gradient {
+                    orientation: Gradient.Horizontal
+                    GradientStop { position: 0; color: "#b79cfe" }
+                    GradientStop { position: 0.55; color: "#e99794" }
+                    GradientStop { position: 1; color: "#fe9565" }
+                }
                 // Ratón encima: el aro del sistema (degradado de 3 px con aire)
                 Rectangle {
                     visible: zonaBoton.containsMouse
@@ -324,12 +330,13 @@ Item {
                 Accessible.name: "Entrar"
                 Canvas {
                     anchors.centerIn: parent
-                    width: 18; height: 18
+                    width: 20; height: 20
                     onPaint: {
                         const c = getContext("2d")
-                        c.reset()
-                        c.strokeStyle = "#171519"; c.lineWidth = 2.2; c.lineCap = "round"; c.lineJoin = "round"
-                        c.beginPath(); c.moveTo(3, 9); c.lineTo(15, 9); c.moveTo(10, 4); c.lineTo(15, 9); c.lineTo(10, 14); c.stroke()
+                        c.reset(); c.scale(20 / 24, 20 / 24)
+                        c.strokeStyle = "#171519"; c.lineWidth = 2.4; c.lineCap = "round"; c.lineJoin = "round"
+                        c.path = "M5 12h14M13 6l6 6-6 6"
+                        c.stroke()
                     }
                 }
                 MouseArea { id: zonaBoton; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: raiz.entrar() }
@@ -432,7 +439,21 @@ Item {
         width: filaP.implicitWidth + 32
         height: 44
         radius: 22
-        color: activa ? "#3c3448" : zonaP.containsMouse || activeFocus ? "#26212b" : Qt.rgba(23 / 255, 21 / 255, 25 / 255, 0.7)
+        color: Qt.rgba(23 / 255, 21 / 255, 25 / 255, 0.7)
+        Rectangle {
+            visible: zonaP.containsMouse || p.activeFocus || p.activa
+            anchors.fill: parent
+            anchors.margins: -6
+            radius: height / 2
+            z: -1
+            gradient: Gradient {
+                orientation: Gradient.Horizontal
+                GradientStop { position: 0; color: "#b79cfe" }
+                GradientStop { position: 0.55; color: "#e99794" }
+                GradientStop { position: 1; color: "#fe9565" }
+            }
+            Rectangle { anchors.fill: parent; anchors.margins: 3; radius: height / 2; color: "#1c1920" }
+        }
         activeFocusOnTab: true
         Accessible.role: Accessible.Button
         Accessible.name: texto
@@ -475,7 +496,7 @@ Item {
             x: 20
             anchors.bottom: parent.bottom
             anchors.bottomMargin: 20
-            spacing: 10
+            spacing: 12
             Pastilla {
                 texto: "Accesibilidad"
                 icono: "M12 21.5a9.5 9.5 0 1 0 0-19 9.5 9.5 0 0 0 0 19zM6.6 10c1.8.4 3.6.6 5.4.6s3.6-.2 5.4-.6M12 10.6v2.6M12 13.2l-2.2 4.6M12 13.2l2.2 4.6M12 5.9a1.1 1.1 0 1 1 0 2.2 1.1 1.1 0 0 1 0-2.2z"
@@ -485,8 +506,7 @@ Item {
             Pastilla {
                 id: teclado
                 WorkspaceComponents.KeyboardLayoutSwitcher { id: distribucion; anchors.fill: parent; acceptedButtons: Qt.NoButton }
-                visible: distribucion.hasMultipleKeyboardLayouts
-                texto: String(distribucion.layoutNames.shortName || "ES").toUpperCase()
+                    texto: String(distribucion.layoutNames.shortName || "ES").toUpperCase()
                 icono: "M4 6h16a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2zM6 10h.01M10 10h.01M14 10h.01M18 10h.01M8 14h8"
                 onPulsar: distribucion.keyboardLayout.switchToNextLayout()
             }
@@ -553,7 +573,7 @@ Item {
             anchors.rightMargin: 20
             anchors.bottom: parent.bottom
             anchors.bottomMargin: 20
-            spacing: 10
+            spacing: 12
             Pastilla {
                 visible: PlasmaLogin.SessionManagement.canSuspend
                 texto: "Suspender"

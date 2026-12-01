@@ -515,3 +515,9 @@ Opciones, de menor a mayor esfuerzo:
 - Esquinas: Accesibilidad y teclado a la izquierda; solo Apagar a la derecha.
 - ⚠️ Fondo: Aurora, no el fondo de bloqueo de la persona (llega con Ajustes › Apariencia).
 - Incluye el puntero de texto sobre el campo del Inicio de sesión (pedido de Andrés).
+- **Prueba 2026-11-30 (Bloqueo):** "En interacción lo veo bien". Ajustes para coincidir con el prototipo:
+  - La hora salía en 24 h ("20:30 p. m.") y la fecha larga ("Lunes 30 De Noviembre"); ahora "8:30 p. m." y "Lun 30 Nov".
+  - Reposo: hora centrada; "Pulsa cualquier tecla…" a 34 del borde; pastilla de avisos sin borde.
+  - Despierto: **decisión de Andrés:** avatar, nombre y campo a la misma altura que en el Inicio de sesión (antes quedaban muy arriba); la hora queda justo encima.
+  - Las dos pantallas: el botón de la flecha va con el degradado (estaba blanco); el foco del campo es el aro de 3 px con aire; las pastillas de las esquinas llevan el aro con el ratón encima o con Tab; el teclado ("ES") siempre visible.
+  - Corregido: Aura no cargaba ("error al cargar Aura") por un cambio de esta entrega.

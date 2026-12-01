@@ -170,21 +170,22 @@ Item {
     property date ahora: new Date()
     Timer { interval: 1000; running: true; repeat: true; onTriggered: root.ahora = new Date() }
     function mayus(t) { return t.replace(/(^|\s)(\S)/g, (m, a, b) => a + b.toUpperCase()) }
-    readonly property string hora: Qt.locale("es_CO").toString(ahora, "h:mm")
-    readonly property string ampm: Qt.locale("es_CO").toString(ahora, "ap").toLowerCase().replace("a.m.", "a. m.").replace("p.m.", "p. m.")
-    readonly property string fecha: mayus(Qt.locale("es_CO").toString(ahora, "dddd d 'de' MMMM").replace(/\./g, ""))
+    readonly property string hora: (ahora.getHours() % 12 || 12) + ":" + String(ahora.getMinutes()).padStart(2, "0")
+    readonly property string ampm: ahora.getHours() < 12 ? "a. m." : "p. m."
+    readonly property string fecha: ["Dom", "Lun", "Mar", "Mié", "Jue", "Vie", "Sáb"][ahora.getDay()] + " " + ahora.getDate() + " "
+        + ["Ene", "Feb", "Mar", "Abr", "May", "Jun", "Jul", "Ago", "Sep", "Oct", "Nov", "Dic"][ahora.getMonth()]
 
     Column {
         id: reloj
         anchors.horizontalCenter: parent.horizontalCenter
-        y: root.despierto ? root.height * 0.08 : root.height * 0.5 - height / 2 - 40
-        spacing: root.despierto ? 2 : 6
+        y: root.despierto ? centro.y - height - 28 : (root.height - height) / 2
+        spacing: root.despierto ? 4 : 8
         Behavior on y { NumberAnimation { duration: 500; easing.type: Easing.BezierSpline; easing.bezierCurve: root.curvaEntrada } }
         Accessible.role: Accessible.StaticText
         Accessible.name: "Bloqueado. " + root.hora + ". " + (root.avisos > 0 ? root.avisos + (root.avisos === 1 ? " aviso." : " avisos.") : "")
         Row {
             anchors.horizontalCenter: parent.horizontalCenter
-            spacing: root.despierto ? 6 : 12
+            spacing: 10
             Text {
                 text: root.hora
                 font.family: "Gloock"
@@ -197,8 +198,8 @@ Item {
                 text: root.ampm
                 font.family: "Montserrat"
                 font.weight: Font.DemiBold
-                font.pixelSize: (root.despierto ? 15 : 26) * root.k
-                color: "white"
+                font.pixelSize: (root.despierto ? 16 : 26) * root.k
+                color: Qt.rgba(1, 1, 1, 0.85)
             }
         }
         Text {
@@ -209,17 +210,15 @@ Item {
             font.pixelSize: (root.despierto ? 15 : 22) * root.k
             color: Qt.rgba(1, 1, 1, 0.9)
         }
-        Item { width: 1; height: root.despierto ? 0 : 14 }
+        Item { width: 1; height: root.despierto ? 0 : 14 }   // + 8 de espacio = 22 (prototipo)
         // "3 avisos · entra para verlos" (se cuentan, no se leen)
         Rectangle {
             visible: !root.despierto && root.avisos > 0
             anchors.horizontalCenter: parent.horizontalCenter
             width: filaAvisos.implicitWidth + 32
-            height: 40
-            radius: 20
-            color: Qt.rgba(23 / 255, 21 / 255, 25 / 255, 0.6)
-            border.width: 1
-            border.color: Qt.rgba(1, 1, 1, 0.14)
+            height: 44
+            radius: 22
+            color: Qt.rgba(23 / 255, 21 / 255, 25 / 255, 0.7)
             Row {
                 id: filaAvisos
                 anchors.centerIn: parent
@@ -250,7 +249,7 @@ Item {
         visible: !root.despierto
         anchors.horizontalCenter: parent.horizontalCenter
         anchors.bottom: parent.bottom
-        anchors.bottomMargin: 96
+        anchors.bottomMargin: 34
         text: "Pulsa cualquier tecla o haz clic para entrar"
         font.family: "Montserrat"; font.weight: Font.DemiBold; font.pixelSize: 15 * root.k
         color: Qt.rgba(1, 1, 1, 0.8)
@@ -260,7 +259,9 @@ Item {
     Column {
         id: centro
         anchors.horizontalCenter: parent.horizontalCenter
-        y: reloj.y + reloj.height + 48
+        // Misma altura que en el Inicio de sesión
+        anchors.verticalCenter: parent.verticalCenter
+        anchors.verticalCenterOffset: -20
         opacity: root.despierto ? 1 : 0
         visible: opacity > 0
         Behavior on opacity { NumberAnimation { duration: 400 } }
@@ -332,6 +333,7 @@ Item {
             HoverHandler { id: encimaCampo; cursorShape: Qt.IBeamCursor }
             Rectangle {
                 anchors.fill: parent
+                anchors.margins: -6
                 radius: height / 2
                 visible: campo.activeFocus
                 gradient: Gradient {
@@ -340,13 +342,13 @@ Item {
                     GradientStop { position: 0.55; color: "#e99794" }
                     GradientStop { position: 1; color: "#fe9565" }
                 }
+                Rectangle { anchors.fill: parent; anchors.margins: 3; radius: height / 2; color: "#1c1920" }
             }
             Rectangle {
                 anchors.fill: parent
-                anchors.margins: campo.activeFocus ? 2 : 0
                 radius: height / 2
-                color: Qt.rgba(23 / 255, 21 / 255, 25 / 255, campo.activeFocus ? 0.92 : 0.78)
-                border.width: campo.activeFocus ? 0 : 1
+                color: Qt.rgba(23 / 255, 21 / 255, 25 / 255, 0.78)
+                border.width: 1
                 border.color: Qt.rgba(1, 1, 1, encimaCampo.hovered ? 0.34 : 0.14)
             }
             TextInput {
@@ -381,7 +383,12 @@ Item {
                 width: parent.height - 12
                 height: width
                 radius: width / 2
-                color: zonaBoton.containsMouse ? "#ffffff" : Qt.rgba(1, 1, 1, 0.92)
+                gradient: Gradient {
+                    orientation: Gradient.Horizontal
+                    GradientStop { position: 0; color: "#b79cfe" }
+                    GradientStop { position: 0.55; color: "#e99794" }
+                    GradientStop { position: 1; color: "#fe9565" }
+                }
                 Accessible.role: Accessible.Button
                 Accessible.name: "Entrar"
                 Rectangle {
@@ -400,12 +407,13 @@ Item {
                 }
                 Canvas {
                     anchors.centerIn: parent
-                    width: 18; height: 18
+                    width: 20; height: 20
                     onPaint: {
                         const c = getContext("2d")
-                        c.reset()
-                        c.strokeStyle = "#171519"; c.lineWidth = 2.2; c.lineCap = "round"; c.lineJoin = "round"
-                        c.beginPath(); c.moveTo(3, 9); c.lineTo(15, 9); c.moveTo(10, 4); c.lineTo(15, 9); c.lineTo(10, 14); c.stroke()
+                        c.reset(); c.scale(20 / 24, 20 / 24)
+                        c.strokeStyle = "#171519"; c.lineWidth = 2.4; c.lineCap = "round"; c.lineJoin = "round"
+                        c.path = "M5 12h14M13 6l6 6-6 6"
+                        c.stroke()
                     }
                 }
                 MouseArea { id: zonaBoton; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: root.entrar() }
@@ -445,7 +453,21 @@ Item {
         width: filaP.implicitWidth + 32
         height: 44
         radius: 22
-        color: activa ? "#3c3448" : zonaP.containsMouse || activeFocus ? "#26212b" : Qt.rgba(23 / 255, 21 / 255, 25 / 255, 0.7)
+        color: Qt.rgba(23 / 255, 21 / 255, 25 / 255, 0.7)
+        Rectangle {
+            visible: zonaP.containsMouse || p.activeFocus || p.activa
+            anchors.fill: parent
+            anchors.margins: -6
+            radius: height / 2
+            z: -1
+            gradient: Gradient {
+                orientation: Gradient.Horizontal
+                GradientStop { position: 0; color: "#b79cfe" }
+                GradientStop { position: 0.55; color: "#e99794" }
+                GradientStop { position: 1; color: "#fe9565" }
+            }
+            Rectangle { anchors.fill: parent; anchors.margins: 3; radius: height / 2; color: "#1c1920" }
+        }
         activeFocusOnTab: true
         Accessible.role: Accessible.Button
         Accessible.name: texto
@@ -489,7 +511,6 @@ Item {
         }
         Pastilla {
             WorkspaceComponents.KeyboardLayoutSwitcher { id: distribucion; anchors.fill: parent; acceptedButtons: Qt.NoButton }
-            visible: distribucion.hasMultipleKeyboardLayouts
             texto: String(distribucion.layoutNames.shortName || "ES").toUpperCase()
             icono: "M4 6h16a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2zM6 10h.01M10 10h.01M14 10h.01M18 10h.01M8 14h8"
             onPulsar: distribucion.keyboardLayout.switchToNextLayout()
