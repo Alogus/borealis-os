@@ -245,13 +245,14 @@ Item {
                 NumberAnimation { target: corrimiento; property: "x"; to: -3; duration: 45 }
                 NumberAnimation { target: corrimiento; property: "x"; to: 0; duration: 45 }
             }
-            // Con foco: el aro del sistema alrededor · ratón encima: el borde se aclara
+            // Ratón encima: el borde se aclara
             HoverHandler { id: encimaCampo; cursorShape: Qt.IBeamCursor }
             Rectangle {
                 anchors.fill: parent
                 anchors.margins: -6
                 radius: height / 2
-                visible: campo.activeFocus
+                // Decisión de Andrés: sin aro por tener el foco (el campo siempre lo tiene); basta el hover
+                visible: false
                 gradient: Gradient {
                     orientation: Gradient.Horizontal
                     GradientStop { position: 0; color: "#b79cfe" }

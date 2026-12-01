@@ -521,3 +521,4 @@ Opciones, de menor a mayor esfuerzo:
   - Despierto: **decisión de Andrés:** avatar, nombre y campo a la misma altura que en el Inicio de sesión (antes quedaban muy arriba); la hora queda justo encima.
   - Las dos pantallas: el botón de la flecha va con el degradado (estaba blanco); el foco del campo es el aro de 3 px con aire; las pastillas de las esquinas llevan el aro con el ratón encima o con Tab; el teclado ("ES") siempre visible.
   - Corregido: Aura no cargaba ("error al cargar Aura") por un cambio de esta entrega.
+- **Prueba 2026-11-30 (Inicio de sesión y Bloqueo):** Bloqueo "todo ok". **Decisión de Andrés:** en el Inicio de sesión, el campo **no lleva el aro** por tener el foco (siempre lo tiene); basta el hover, que aclara el borde. En el Bloqueo se queda como está. Va con el siguiente despliegue.
