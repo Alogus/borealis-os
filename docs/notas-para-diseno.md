@@ -506,3 +506,12 @@ Opciones, de menor a mayor esfuerzo:
 - Errores: sacudida, "Esa no es. Inténtalo otra vez.", "Mayúsculas activadas" y espera creciente (3 = 30 s · 5 = 5 min · 6 = 10 min · luego el doble). ⚠️ La espera la lleva la pantalla (si se reinicia el PC, se reinicia la cuenta); la del sistema (pam_faillock) sigue con sus reglas.
 - ⚠️ Invitado: llega con Ajustes › Cuentas.
 - **Prueba 2026-11-30 (Inicio de sesión):** se ve perfecto. **Decisión de Andrés:** el error dice solo **"Intenta otra vez."** (la ficha decía "Esa no es. Inténtalo otra vez."). Agregado: el campo con foco lleva el borde de 2 px con el degradado y con el ratón encima se aclara; el botón de la flecha lleva el aro con el ratón encima. Corregido: la hora salía "P. M." en mayúsculas (ahora "p. m."). El desbloqueo sigue siendo el de Plasma hasta la entrega 2 (Bloqueo).
+
+## 2026-11-30 · Entrar y salir, entrega 2 (Bloqueo)
+- Reemplaza la pantalla de bloqueo de Plasma. Si nuestra pantalla fallara al cargar, Plasma pone la suya de respaldo: nunca te quedas por fuera.
+- En reposo: fondo nítido, hora en Gloock 150 con "a. m." pequeño, fecha, pastilla "3 avisos · entra para verlos" (solo el número, lo anota Aura) y "Pulsa cualquier tecla o haz clic para entrar".
+- Al tocar una tecla o hacer clic (500 ms): el fondo se desenfoca, la hora sube y se encoge, y aparecen avatar 96, nombre en Gloock 30 y el campo igual al del Inicio de sesión. La tecla que tocas ya se escribe en el campo. "Esc" o 20 s sin escribir vuelven a la hora grande.
+- Error: sacudida y "Intenta otra vez." (como en el Inicio de sesión). "Entrar con otra persona" lleva al Inicio de sesión y tu sesión sigue bloqueada.
+- Esquinas: Accesibilidad y teclado a la izquierda; solo Apagar a la derecha.
+- ⚠️ Fondo: Aurora, no el fondo de bloqueo de la persona (llega con Ajustes › Apariencia).
+- Incluye el puntero de texto sobre el campo del Inicio de sesión (pedido de Andrés).
