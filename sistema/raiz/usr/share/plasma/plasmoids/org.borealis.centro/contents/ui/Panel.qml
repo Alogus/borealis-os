@@ -593,7 +593,8 @@ Item {
                         id: aceptar
                         anchors.verticalCenter: parent.verticalCenter
                         principal: true
-                        texto: panel.confirmar === "apagar" ? "Apagar" : panel.confirmar === "reiniciar" ? "Reiniciar" : "Cerrar sesión"
+                        texto: panel.confirmar === "apagar" ? (panel.centro.hayActualizacion ? "Actualizar y apagar" : "Apagar")
+                            : panel.confirmar === "reiniciar" ? "Reiniciar" : "Cerrar sesión"
                         onClic: {
                             const a = panel.confirmar
                             panel.confirmar = ""

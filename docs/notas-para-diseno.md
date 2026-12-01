@@ -522,3 +522,9 @@ Opciones, de menor a mayor esfuerzo:
   - Las dos pantallas: el botón de la flecha va con el degradado (estaba blanco); el foco del campo es el aro de 3 px con aire; las pastillas de las esquinas llevan el aro con el ratón encima o con Tab; el teclado ("ES") siempre visible.
   - Corregido: Aura no cargaba ("error al cargar Aura") por un cambio de esta entrega.
 - **Prueba 2026-11-30 (Inicio de sesión y Bloqueo):** Bloqueo "todo ok". **Decisión de Andrés:** en el Inicio de sesión, el campo **no lleva el aro** por tener el foco (siempre lo tiene); basta el hover, que aclara el borde. En el Bloqueo se queda como está. Va con el siguiente despliegue.
+
+## 2026-11-30 · Entrar y salir, entrega 3 (Apagando y Antes de apagar)
+- **Apagando:** al confirmar Apagar en el Centro rápido sale "Hasta pronto, <nombre>" (Gloock 40) con el isotipo de 130 y su animación de espera en bucle, sobre el fondo desenfocado; luego, negro. **Reiniciar:** lo mismo sin el nombre. **Cerrar sesión:** va directo al Inicio de sesión (como el prototipo).
+  - ⚠️ El fondo es Aurora desenfocado (igual que Inicio de sesión y Bloqueo), no una foto del escritorio.
+- **"Actualizar y apagar":** si hay una actualización lista, el botón de la fila de apagado lo dice. Se aplica al prender.
+- ⚠️ **Antes de apagar — límite real:** las apps no le cuentan al sistema qué tienen sin guardar; cada una pregunta con su propia ventana cuando se le pide cerrar. No se puede armar de forma confiable la lista "Estas apps tienen cambios sin guardar" con "Ver". Lo hecho: si una app frena el apagado para preguntar, "Hasta pronto" se aparta para que se vea su pregunta; si se cancela, desaparece y el escritorio queda como estaba. **Para diseño:** ¿basta así, o se diseña otra cosa?

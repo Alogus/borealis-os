@@ -16,6 +16,7 @@ import org.kde.plasma.private.volume as Sonido
 import org.kde.bluezqt as BluezQt
 import org.kde.plasma.private.sessions as Sesiones
 import org.kde.plasma.private.brightnesscontrolplugin as Brillo
+import org.kde.coreaddons as KCoreAddons
 import "iconos.js" as Iconos
 
 PlasmoidItem {
@@ -409,6 +410,10 @@ PlasmoidItem {
             if (fuente === raiz.cmdLeerAhorro) {
                 raiz.hayAhorro = salida.length > 0
                 raiz.ahorro = salida.indexOf("power-saver") !== -1
+            } else if (fuente === raiz.cmdApagandose) {
+                raiz.leerApagandose(salida)
+            } else if (fuente === raiz.cmdActualizacion) {
+                raiz.hayActualizacion = parseInt(salida) > 0
             } else if (fuente === raiz.cmdLeerCalida) {
                 raiz.calida = salida === "true"
             } else if (fuente === raiz.cmdBandeja) {
@@ -482,18 +487,65 @@ PlasmoidItem {
             sesion.lock()
         else if (accion === "suspender")
             sesion.suspend()
-        else if (accion === "apagar")
-            sesion.requestShutdown(0)
-        else if (accion === "reiniciar")
-            sesion.requestReboot(0)
-        else if (accion === "sesion")
+        else if (accion === "apagar" || accion === "reiniciar") {
+            // "Hasta pronto, <nombre>" (al reiniciar, sin el nombre); luego se pide a Plasma
+            apagando.mostrar(accion === "apagar")
+            pedirApagado.accion = accion
+            pedirApagado.restart()
+        } else if (accion === "sesion")
             sesion.requestLogout(0)
     }
+    KCoreAddons.KUser { id: persona }
+    Apagando {
+        id: apagando
+        nombre: ((persona.fullName || persona.loginName || "").trim()).split(" ")[0]
+    }
+    Timer {
+        id: pedirApagado
+        property string accion: ""
+        interval: 700
+        onTriggered: {
+            vigilarApagado.visto = false
+            vigilarApagado.vueltas = 0
+            vigilarApagado.start()
+            if (accion === "apagar")
+                sesion.requestShutdown(0)
+            else
+                sesion.requestReboot(0)
+        }
+    }
+    // Si una app cancela el apagado (cambios sin guardar), la pantalla se va y el escritorio queda igual
+    readonly property string cmdApagandose: "gdbus call --session --dest org.kde.ksmserver --object-path /KSMServer --method org.kde.KSMServerInterface.isShuttingDown"
+    Timer {
+        id: vigilarApagado
+        property bool visto: false
+        property int vueltas: 0
+        interval: 1000
+        repeat: true
+        onTriggered: {
+            vueltas++
+            comandos.disconnectSource(raiz.cmdApagandose)
+            raiz.correr(raiz.cmdApagandose)
+        }
+    }
+    function leerApagandose(salida) {
+        if (salida.indexOf("true") !== -1) {
+            vigilarApagado.visto = true
+        } else if (vigilarApagado.visto || vigilarApagado.vueltas > 10) {
+            vigilarApagado.stop()
+            apagando.ocultar()
+        }
+    }
+
+    // ¿Hay una actualización lista? El botón dice "Actualizar y apagar" (se aplica al prender)
+    readonly property string cmdActualizacion: "rpm-ostree status --json | tr -d ' \\n' | grep -c '\"staged\":true'"
+    property bool hayActualizacion: false
 
     // --- Abrir y cerrar -------------------------------------------------------------------
     property real cerradoEn: 0
     function abrir(conTeclado) {
         leerEstado()
+        correr(cmdActualizacion)
         ventana.visible = false
         Qt.callLater(function() {
             ventana.colocar()
