@@ -50,6 +50,7 @@ Window {
     }
     function ocultar() {
         tarda.stop()
+        quitar.stop()
         activa = false
         visible = false
     }
@@ -57,6 +58,9 @@ Window {
     // Una ventana nueva mientras se apaga = una app pregunta algo: la pantalla se aparta
     property int ventanasAntes: 0
     property bool apartada: false
+    // Apartarse de verdad: invisible no basta, la ventana seguiría encima tapando los clics
+    onApartadaChanged: if (apartada) quitar.restart()
+    Timer { id: quitar; interval: 420; onTriggered: if (ventana.apartada) ventana.visible = false }
     TaskManager.TasksModel {
         id: tareas
         filterByVirtualDesktop: false
