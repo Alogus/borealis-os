@@ -387,6 +387,8 @@ Window {
                         anchors.verticalCenter: parent.verticalCenter
                         width: parent.width - botones.width - 16
                         wrapMode: Text.WordWrap
+                        // Solo cuando Plasma ya está apagando (antes de pedirlo, no corre ningún tiempo)
+                        visible: !ventana.soloMarcadas
                         text: "Si no eliges, se apaga en 2 minutos."
                         font.family: "Montserrat"; font.pixelSize: 13; font.weight: Font.Medium
                         color: Qt.rgba(1, 1, 1, 0.55)
