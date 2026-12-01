@@ -246,7 +246,7 @@ Item {
                 NumberAnimation { target: corrimiento; property: "x"; to: 0; duration: 45 }
             }
             // Con foco: borde de 2 px con el degradado · ratón encima: el borde se aclara
-            HoverHandler { id: encimaCampo }
+            HoverHandler { id: encimaCampo; cursorShape: Qt.IBeamCursor }
             Rectangle {
                 anchors.fill: parent
                 radius: height / 2
