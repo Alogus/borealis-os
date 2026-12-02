@@ -584,3 +584,4 @@ Se terminan las fichas de la alfa probando en la máquina virtual. Esto se prueb
 - "Puente" → "Portal": en el código no quedaba ningún "puente".
 - **Lite (LXQt):** todavía no existe en la imagen; el `icon_theme=Orbit` se pone cuando se construya Lite.
 - **Prueba Orbit 2026-12-02:** ✅ Orbit en el escritorio. Arreglado: la sombra se veía **a través** de la Papelera de cristal (ahora va solo por fuera del dibujo). Arreglado: **nuestras apps** (Ajustes) seguían en la caja vieja con el icono chico; ahora van **como las de terceros: su icono Orbit completo, sin caja** (Barra y Todas las apps), por pedido de Andrés.
+- **Icono de Ajustes (Orbit) en la Barra:** se ve desnivelado, corrido hacia un lado en el eje vertical, y es más ancho que alto. Andrés le pide a diseño una versión **más cuadrada**; al llegar, se reemplaza `borealis-ajustes.svg` en Orbit.
