@@ -335,7 +335,8 @@ Item {
                 anchors.fill: parent
                 anchors.margins: -6
                 radius: height / 2
-                visible: campo.activeFocus
+                // Igual que el Inicio de sesión (decisión de Andrés): sin aro por tener el foco; basta el hover
+                visible: false
                 gradient: Gradient {
                     orientation: Gradient.Horizontal
                     GradientStop { position: 0; color: "#b79cfe" }
