@@ -19,7 +19,8 @@ Rectangle {
         anchors.fill: parent
         source: "file:///usr/share/wallpapers/Aurora/contents/images/" + (root.width > 2600 ? "3840x2160" : root.width > 1920 ? "2560x1440" : "1920x1080") + ".jpg"
         fillMode: Image.PreserveAspectCrop
-        visible: false
+        // Siempre visible: sin aceleración gráfica (máquina virtual) el desenfoque no se dibuja
+        // y entonces queda el fondo nítido con el oscurecido, nunca negro
     }
     MultiEffect {
         source: fondo
