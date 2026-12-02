@@ -1056,23 +1056,16 @@ PlasmoidItem {
         return s
     }
     readonly property string cmdPipewire: "pw-dump"
-    // ¿Se volvió a la versión anterior? La arrancada es más vieja que otra instalada (sin contar la que
-    // espera para el próximo arranque). Se cuenta una sola vez por versión.
-    readonly property string cmdVersiones: "rpm-ostree status --json"
+    // ¿Se volvió a la versión anterior? Lo anota el arranque (greenboot) con la hora; se cuenta una vez
+    readonly property string cmdVersiones: "cat /var/lib/borealis/volvio"
     property bool volvio: false
     property string versionArrancada: ""
     function leerVersiones(salida) {
-        try {
-            const lista = (JSON.parse(salida).deployments || []).filter(d => !d.staged)
-            const arrancada = lista.find(d => d.booted)
-            if (!arrancada)
-                return
-            const masNueva = Math.max(...lista.map(d => d.timestamp || 0))
-            if ((arrancada.timestamp || 0) < masNueva && compartido.value("volvioVisto", "") !== arrancada.checksum) {
-                volvio = true
-                versionArrancada = arrancada.checksum
-            }
-        } catch (e) {}
+        const marca = salida.trim()
+        if (marca !== "" && compartido.value("volvioVisto", "") !== marca) {
+            volvio = true
+            versionArrancada = marca
+        }
     }
     Component.onCompleted: comandos.connectSource(cmdVersiones)
     readonly property string cmdBloqueo: "gdbus call --session --dest org.freedesktop.ScreenSaver --object-path /ScreenSaver --method org.freedesktop.ScreenSaver.GetActive"
