@@ -574,3 +574,11 @@ Se terminan las fichas de la alfa probando en la máquina virtual. Esto se prueb
 8. Congelamientos (confirmar que eran de la USB).
 - **Arreglado (va en el próximo despliegue):** el logo del arranque se movía hacia arriba a la izquierda justo antes del Inicio de sesión. Pasaba cuando la pantalla cambiaba de tamaño a mitad del arranque: ahora el logo se vuelve a centrar.
 - **Prueba de falla 2026-12-02:** la versión que falla sí se detectó 3 veces. Al tercer fallo, la vuelta a la anterior se quedó a medias por una falla conocida de una pieza del sistema (bootc-dev/bootc#2687, en equipos instalados con el instalador de Fedora), así que no se reinició solo y Aura no avisó. **Arreglado:** se crea lo que faltaba en cada arranque, la prueba usa una instrucción de arranque propia y el aviso de Aura sale de lo que registra greenboot. Por confirmar: en los arranques fallidos no se vio el menú.
+- ✅ **Prueba de falla 2026-12-02 (segunda vez):** la versión que falla se detecta, el sistema vuelve solo a la anterior, la deja fija y Aura dice "Volviste a la versión anterior". **Ficha "Entrar y salir" cerrada.** Quedan para diseño: el menú del arranque cuando algo falla (hoy no se vio; con textos de Fedora si sale) y el parpadeo a negro al final de la animación (lista de equipo real).
+
+## Iconos · entrega 1: Orbit (2026-12-02)
+- Orbit instalado y **por defecto** (también en equipos ya instalados, una sola vez). Lo que Orbit no trae sale de Breeze oscuro.
+- Ajustes usa su icono Orbit (`borealis-ajustes`). Archivos y Bienvenida lo tomarán cuando sean nuestras apps (sus fichas).
+- **Escritorio:** Papelera, Este PC y Mi carpeta pasan del cuadro de vidrio con icono de línea al **icono Orbit de 52 con sombra**, como en el lienzo «Kit de iconos» › En uso · F3. Se mantienen la zona de 92, el encima, el elegido y el nombre 13/600 (en el lienzo es 12: lo dejé en 13 como dice la ficha del escritorio; por confirmar).
+- "Puente" → "Portal": en el código no quedaba ningún "puente".
+- **Lite (LXQt):** todavía no existe en la imagen; el `icon_theme=Orbit` se pone cuando se construya Lite.

@@ -34,6 +34,14 @@ if [ "$(kreadconfig6 --file ksplashrc --group KSplash --key Theme 2>/dev/null)" 
     kwriteconfig6 --file ksplashrc --group KSplash --key Theme org.borealis.desktop
 fi
 
+# Iconos: Orbit es el tema de Borealis (equipos ya instalados traían Breeze). Una sola vez, para
+# respetar si la persona elige otro más adelante.
+if [ ! -e "$dir/orbit" ]; then
+    actual=$(kreadconfig6 --file kdeglobals --group Icons --key Theme 2>/dev/null)
+    case "$actual" in ""|breeze|breeze-dark) kwriteconfig6 --file kdeglobals --group Icons --key Theme Orbit ;; esac
+    mkdir -p "$dir" && touch "$dir/orbit"
+fi
+
 # El marco de las ventanas de Borealis reemplaza al de Plasma (equipos ya instalados).
 # Se escribe directo en la configuración de la persona: en la prueba, el valor de /etc/xdg no llegó a KWin.
 kwinrc="${XDG_CONFIG_HOME:-$HOME/.config}/kwinrc"

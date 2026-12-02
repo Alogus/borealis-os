@@ -116,6 +116,8 @@ done
 # 4. Fuentes e iconos --------------------------------------------------------------
 fc-cache -f
 gtk-update-icon-cache -f /usr/share/icons/hicolor || true
+# Orbit: el tema de iconos de Borealis (lugares, dispositivos, tipos de archivo y nuestras apps)
+gtk-update-icon-cache -f -t /usr/share/icons/Orbit || true
 
 # 5. Limpieza y revisión final -------------------------------------------------------
 rm -rf /var/cache/* /var/log/* /tmp/* /var/tmp/*

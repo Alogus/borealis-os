@@ -7,7 +7,7 @@ smallestReadableFont=Montserrat,8,-1,5,500,0,0,0,0,0,0,0,0,0,0,1
 fixed=Noto Sans Mono,10,-1,5,400,0,0,0,0,0,0,0,0,0,0,1
 
 [Icons]
-Theme=breeze-dark
+Theme=Orbit
 
 [KDE]
 LookAndFeelPackage=org.borealis.desktop

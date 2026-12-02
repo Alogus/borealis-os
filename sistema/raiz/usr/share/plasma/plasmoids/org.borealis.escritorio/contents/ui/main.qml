@@ -2,18 +2,18 @@
  * Borealis OS · Iconos del escritorio (ficha os-ventanas v1 § 6; el prototipo manda).
  * Papelera (encendida) · Este PC · Mi carpeta (apagados), en una columna a la derecha:
  * a 20 px del borde y desde y 20, cada 104 px. Aura queda libre arriba a la izquierda.
- * Cada icono: zona de 92 de ancho y radio 16; cuadro de 56 de vidrio oscuro con el icono de línea
- * de 30 en el color de énfasis; nombre 13/600 con sombra. Ratón encima: blanco 14 % + aro.
+ * Cada icono: zona de 92 de ancho y radio 16; icono Orbit de 52 con sombra (tema de iconos
+ * Orbit, ficha borealis-iconos-orbit § 6); nombre 13/600 con sombra. Ratón encima: blanco 14 % + aro.
  * Elegido: tinte del color de énfasis. Clic elige; doble clic abre en Archivos; clic en otro
  * lugar quita la elección. La Papelera muestra si está vacía o tiene cosas.
  * Se dibuja en una capa propia sobre el fondo (debajo de las ventanas), pegada arriba a la derecha.
  */
 import QtQuick
 import QtQuick.Effects
-import QtQuick.Shapes
 import QtCore
 import Qt.labs.folderlistmodel
 import org.kde.plasma.plasmoid
+import org.kde.kirigami as Kirigami
 import org.kde.plasma.core as PlasmaCore
 import org.kde.plasma.plasma5support as P5Support
 import org.kde.layershell as LayerShell
@@ -42,14 +42,6 @@ PlasmoidItem {
         showDotAndDotDot: false
     }
     readonly property bool papeleraConCosas: papelera.count > 0
-
-    // Iconos de línea del prototipo
-    readonly property var dibujos: ({
-        papelera: "M5 7h14M9.5 7V5a1 1 0 0 1 1-1h3a1 1 0 0 1 1 1v2M6.5 7l.8 11.5a1.5 1.5 0 0 0 1.5 1.5h6.4a1.5 1.5 0 0 0 1.5-1.5L17.5 7",
-        papeleraCosas: "M10 11v5M14 11v5",
-        pc: "M5 5h14a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2zM9 20.5h6M12 17v3.5",
-        casa: "M4 11l8-6.5 8 6.5v8a1.5 1.5 0 0 1-1.5 1.5h-13A1.5 1.5 0 0 1 4 19zM9.5 20.5V14h5v6.5"
-    })
 
     readonly property var iconos: {
         const l = []
@@ -165,32 +157,24 @@ PlasmoidItem {
                         radio: 16
                     }
 
-                    // Cuadro de vidrio oscuro con el icono en el color de énfasis
-                    Rectangle {
+                    // Icono Orbit de 52 (lienzo «Kit de iconos» › En uso · F3), con sombra para no
+                    // perderse en fondos claros (ficha Orbit § 6). La Papelera cambia si tiene cosas.
+                    Kirigami.Icon {
                         id: cuadro
-                        x: (parent.width - 56) / 2
-                        y: 8
-                        width: 56
-                        height: 56
-                        radius: 16
-                        color: Qt.rgba(23 / 255, 21 / 255, 25 / 255, 0.62)
-                        Shape {
-                            anchors.centerIn: parent
-                            width: 30
-                            height: 30
-                            preferredRendererType: Shape.CurveRenderer
-                            ShapePath {
-                                scale: Qt.size(30 / 24, 30 / 24)
-                                strokeColor: raiz.enfasis
-                                strokeWidth: 1.6
-                                capStyle: ShapePath.RoundCap
-                                joinStyle: ShapePath.RoundJoin
-                                fillColor: "transparent"
-                                PathSvg {
-                                    path: raiz.dibujos[icono.modelData.id]
-                                          + (icono.modelData.id === "papelera" && raiz.papeleraConCosas ? " " + raiz.dibujos.papeleraCosas : "")
-                                }
-                            }
+                        x: (parent.width - 52) / 2
+                        y: 10
+                        width: 52
+                        height: 52
+                        source: icono.modelData.id === "papelera"
+                                ? (raiz.papeleraConCosas ? "user-trash-full" : "user-trash")
+                                : (icono.modelData.id === "pc" ? "computer" : "user-home")
+                        layer.enabled: true
+                        layer.effect: MultiEffect {
+                            shadowEnabled: true
+                            shadowColor: Qt.rgba(0, 0, 0, 0.55)
+                            shadowBlur: 0.35
+                            shadowVerticalOffset: 2
+                            shadowHorizontalOffset: 0
                         }
                     }
 
