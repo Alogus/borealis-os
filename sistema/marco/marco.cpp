@@ -469,6 +469,8 @@ public:
         connect(mirar, &QDBusPendingCallWatcher::finished, this, [this](QDBusPendingCallWatcher *c) {
             QDBusPendingReply<bool> r = *c;
             const bool hay = !r.isError() && r.value();
+            if (r.isError())
+                qWarning("borealis-marco: no se supo si hay desenfoque: %s", qPrintable(r.error().message()));
             c->deleteLater();
             if (hay != m_desenfoque) {
                 m_desenfoque = hay;
@@ -591,6 +593,10 @@ private:
     {
         const bool activa = window()->isActive();
         setShadow(sombra(activa));
+        // Se vuelve a preguntar si hay desenfoque: si la primera respuesta llegó mal, la barra de
+        // título quedaba opaca y se veía una línea contra el fondo traslúcido de la app
+        if (activa && appBorealis())
+            preguntarDesenfoque();
         acomodar();
     }
 
