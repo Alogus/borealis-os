@@ -560,3 +560,16 @@ Opciones, de menor a mayor esfuerzo:
 - **El menú "Borealis no pudo iniciar"** con nuestro diseño: en investigación (vive fuera de la imagen; si es riesgoso, se trae a diseño). Hoy sale el menú del sistema con sus textos.
 - **Desbloquear disco:** queda para cuando el instalador ofrezca cifrar el disco (hoy no se puede probar).
 - **Prueba 2026-12-02 (0.5.20261202.132):** arrancó pero se quedó el texto del arranque; el Inicio de sesión no se mostró (agetty fallaba en la terminal). Andrés volvió a la anterior. Causa probable: las instrucciones de arranque nuevas ("splash" y más silencio). Se vuelven a las de antes; se conservan el menú escondido y la vuelta a la anterior.
+- **Prueba 2026-12-02 (con las instrucciones de arranque de antes):** arranca sin texto y la animación se dibuja bien. Al terminar la animación hay un parpadeo fuerte a negro antes del Inicio de sesión (en la máquina virtual; falta ver en la USB).
+
+## Pendientes en equipo real (decidido 2026-12-02)
+Se terminan las fichas de la alfa probando en la máquina virtual. Esto se prueba en el ROG cuando Andrés instale el SSD (la USB tiene mucho lag y no es una prueba justa), una cosa a la vez:
+1. Texto al prender, reiniciar y apagar (en la USB sí sale; en la máquina virtual ya no).
+2. Parpadeo a negro al terminar la animación y al pasar del Inicio de sesión al escritorio.
+3. Desenfoque de Ajustes y del resto (la máquina virtual no tiene tarjeta gráfica).
+4. Miniaturas en vivo de la Barra.
+5. Brillo y modo de gráficos (Estándar / Ultimate); decisión del controlador de NVIDIA.
+6. Luces del teclado del ROG.
+7. "Antes de apagar": botones Ver y Apagar.
+8. Congelamientos (confirmar que eran de la USB).
+- **Arreglado (va en el próximo despliegue):** el logo del arranque se movía hacia arriba a la izquierda justo antes del Inicio de sesión. Pasaba cuando la pantalla cambiaba de tamaño a mitad del arranque: ahora el logo se vuelve a centrar.

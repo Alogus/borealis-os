@@ -7,38 +7,55 @@
 Window.SetBackgroundTopColor(0.090, 0.082, 0.098);
 Window.SetBackgroundBottomColor(0.090, 0.082, 0.098);
 
-centro.x = Window.GetX() + Window.GetWidth() / 2;
-centro.y = Window.GetY() + Window.GetHeight() / 2;
-
 quieto.original = Image("logo.png");
-logo.ancho = Window.GetWidth() * 150 / 1280;
-if (logo.ancho > quieto.original.GetWidth())
-    logo.ancho = quieto.original.GetWidth();
-logo.alto = logo.ancho * quieto.original.GetHeight() / quieto.original.GetWidth();
-
 cuadros.total = 84;
 i = 0;
 while (i < cuadros.total)
 {
-    cuadros[i] = Image("cuadro-" + i + ".png").Scale(Math.Int(logo.ancho), Math.Int(logo.alto));
+    cuadros.original[i] = Image("cuadro-" + i + ".png");
     i = i + 1;
 }
 logo.sprite = Sprite();
 logo.sprite.SetZ(10);
-logo.sprite.SetX(centro.x - logo.ancho / 2);
-logo.sprite.SetY(centro.y - logo.alto / 2);
-
-# Con la clave del disco en pantalla: el isotipo quieto de 96
-quieto.ancho = Window.GetWidth() * 96 / 1280;
-quieto.alto = quieto.ancho * quieto.original.GetHeight() / quieto.original.GetWidth();
-quieto.imagen = quieto.original.Scale(Math.Int(quieto.ancho), Math.Int(quieto.alto));
 quieto.activo = 0;
+pantalla.ancho = 0;
+pantalla.alto = 0;
+
+# Centro y tamaños según la pantalla. Se recalcula si la pantalla cambia de tamaño
+# a mitad del arranque (pasa al cargar el controlador de video); si no, el logo
+# se quedaba en el centro de la pantalla vieja.
+fun medir ()
+{
+    global.pantalla.ancho = Window.GetWidth();
+    global.pantalla.alto = Window.GetHeight();
+    global.centro.x = Window.GetX() + Window.GetWidth() / 2;
+    global.centro.y = Window.GetY() + Window.GetHeight() / 2;
+
+    global.logo.ancho = Window.GetWidth() * 150 / 1280;
+    if (global.logo.ancho > global.quieto.original.GetWidth())
+        global.logo.ancho = global.quieto.original.GetWidth();
+    global.logo.alto = global.logo.ancho * global.quieto.original.GetHeight() / global.quieto.original.GetWidth();
+    j = 0;
+    while (j < global.cuadros.total)
+    {
+        global.cuadros[j] = global.cuadros.original[j].Scale(Math.Int(global.logo.ancho), Math.Int(global.logo.alto));
+        j = j + 1;
+    }
+
+    # Con la clave del disco en pantalla: el isotipo quieto de 96
+    global.quieto.ancho = Window.GetWidth() * 96 / 1280;
+    global.quieto.alto = global.quieto.ancho * global.quieto.original.GetHeight() / global.quieto.original.GetWidth();
+    global.quieto.imagen = global.quieto.original.Scale(Math.Int(global.quieto.ancho), Math.Int(global.quieto.alto));
+}
+medir();
 
 tic = 0;
 
 # Plymouth llama a esta función 50 veces por segundo; los cuadros van a 30 por segundo.
 fun animar ()
 {
+    if (Window.GetWidth() != global.pantalla.ancho || Window.GetHeight() != global.pantalla.alto)
+        medir();
     if (global.quieto.activo)
     {
         global.logo.sprite.SetImage(global.quieto.imagen);
