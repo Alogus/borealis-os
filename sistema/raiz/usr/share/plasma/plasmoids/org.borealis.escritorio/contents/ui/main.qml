@@ -159,22 +159,44 @@ PlasmoidItem {
 
                     // Icono Orbit de 52 (lienzo «Kit de iconos» › En uso · F3), con sombra para no
                     // perderse en fondos claros (ficha Orbit § 6). La Papelera cambia si tiene cosas.
-                    Kirigami.Icon {
+                    // La sombra va solo por fuera del dibujo: la Papelera es de cristal y, si no, la
+                    // sombra se veía a través de ella.
+                    Item {
                         id: cuadro
+                        readonly property string nombreIcono: icono.modelData.id === "papelera"
+                                ? (raiz.papeleraConCosas ? "user-trash-full" : "user-trash")
+                                : (icono.modelData.id === "pc" ? "computer" : "user-home")
                         x: (parent.width - 52) / 2
                         y: 10
                         width: 52
                         height: 52
-                        source: icono.modelData.id === "papelera"
-                                ? (raiz.papeleraConCosas ? "user-trash-full" : "user-trash")
-                                : (icono.modelData.id === "pc" ? "computer" : "user-home")
-                        layer.enabled: true
-                        layer.effect: MultiEffect {
+
+                        // El dibujo, solo como fuente de la sombra y de su recorte
+                        Kirigami.Icon {
+                            id: silueta
+                            anchors.fill: parent
+                            source: cuadro.nombreIcono
+                            visible: false
+                            layer.enabled: true
+                        }
+                        MultiEffect {
+                            anchors.fill: parent
+                            source: silueta
                             shadowEnabled: true
                             shadowColor: Qt.rgba(0, 0, 0, 0.55)
                             shadowBlur: 0.35
                             shadowVerticalOffset: 2
                             shadowHorizontalOffset: 0
+                            // Se quita todo lo que cae dentro del dibujo (aunque sea transparente)
+                            maskEnabled: true
+                            maskInverted: true
+                            maskSource: silueta
+                            maskThresholdMin: 0.02
+                            maskSpreadAtMin: 0
+                        }
+                        Kirigami.Icon {
+                            anchors.fill: parent
+                            source: cuadro.nombreIcono
                         }
                     }
 

@@ -37,12 +37,12 @@ Item {
         Behavior on scale { NumberAnimation { duration: 100 } }
 
         // Fondo (ficha os-iconos-terceros § 1): terceros sin caja; aparece con el ratón encima o el
-        // foco (blanco 9 %) y se queda solo si el icono la necesita. Apps de Borealis: su caja de siempre.
+        // foco (blanco 9 %) y se queda solo si el icono la necesita. Apps de Borealis: igual (paso de iconos).
         Rectangle {
             anchors.fill: parent
             radius: celda.radio
             visible: !celda.esTv
-            color: iconoCelda.propia || !iconoCelda.appId ? (celda.encendida ? "#3c3448" : Qt.rgba(1, 1, 1, 0.08))
+            color: !iconoCelda.appId ? (celda.encendida ? "#3c3448" : Qt.rgba(1, 1, 1, 0.08))
                  : celda.encendida ? Qt.rgba(1, 1, 1, Math.max(0.09, iconoCelda.alfaCaja))
                  : iconoCelda.cajaFija ? Qt.rgba(1, 1, 1, iconoCelda.alfaCaja)
                  : "transparent"

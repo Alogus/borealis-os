@@ -5,7 +5,7 @@
  *   transparente y un 6 % más grande si es casi redondo, para que todas se vean del mismo tamaño.
  *   La caja se queda puesta solo si hace falta: icono oscuro (caja blanco 14 %), icono pequeño
  *   (nunca se agranda más del doble) o sin icono (su inicial sobre un color elegido por su nombre).
- * - Apps de Borealis: siguen con su caja como hoy (hasta el paso de iconos del sistema).
+ * - Apps de Borealis: igual que las de terceros (su icono Orbit, completo y sin caja; paso de iconos).
  * El icono se mide una vez por app (/usr/libexec/borealis-medir-icono) y se guarda.
  */
 import QtQuick
@@ -25,10 +25,10 @@ Item {
     readonly property bool propia: appId.indexOf("org.borealis") === 0
 
     // Lo que la ficha necesita saber para su fondo
-    readonly property bool sinIcono: !propia && !!medida && medida.hay === false
-    readonly property bool oscuro: !propia && !!medida && medida.hay === true && medida.brillo < 0.25
-    readonly property bool pequeno: !propia && !!medida && medida.hay === true && medida.max < objetivo
-    readonly property bool cajaFija: !appId || propia || sinIcono || oscuro || pequeno
+    readonly property bool sinIcono: !!medida && medida.hay === false
+    readonly property bool oscuro: !!medida && medida.hay === true && medida.brillo < 0.25
+    readonly property bool pequeno: !!medida && medida.hay === true && medida.max < objetivo
+    readonly property bool cajaFija: !appId || sinIcono || oscuro || pequeno
     readonly property real alfaCaja: oscuro ? 0.14 : 0.09
 
     width: tamanoFicha
@@ -45,7 +45,7 @@ Item {
     }
     function cargar() {
         medida = null
-        if (!appId || propia)
+        if (!appId)
             return
         const v = String(memoria.value(clave, "") || "")
         if (v) {
@@ -78,13 +78,13 @@ Item {
     // --- Tamaño y lugar del dibujo ------------------------------------------------------------
     readonly property real escala: !medida || !medida.hay ? 1
         : Math.min(1.4, 1 / Math.max(medida.w, medida.h, 0.1)) * (medida.redondo ? 1.06 : 1)
-    readonly property real tam: propia || !appId ? tamanoPropia
+    readonly property real tam: !appId ? tamanoPropia
         : !medida ? objetivo
         : pequeno ? Math.min(objetivo, medida.max * 2)
         : Math.min(tamanoFicha - 2, objetivo * escala)
     // Corre el dibujo para que, sin su aire, quede centrado
-    readonly property real dx: medida && medida.hay && !pequeno && !propia ? (0.5 - (medida.x + medida.w / 2)) * tam : 0
-    readonly property real dy: medida && medida.hay && !pequeno && !propia ? (0.5 - (medida.y + medida.h / 2)) * tam : 0
+    readonly property real dx: medida && medida.hay && !pequeno ? (0.5 - (medida.x + medida.w / 2)) * tam : 0
+    readonly property real dy: medida && medida.hay && !pequeno ? (0.5 - (medida.y + medida.h / 2)) * tam : 0
 
     Kirigami.Icon {
         visible: !ia.sinIcono

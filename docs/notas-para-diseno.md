@@ -582,3 +582,4 @@ Se terminan las fichas de la alfa probando en la máquina virtual. Esto se prueb
 - **Escritorio:** Papelera, Este PC y Mi carpeta pasan del cuadro de vidrio con icono de línea al **icono Orbit de 52 con sombra**, como en el lienzo «Kit de iconos» › En uso · F3. Se mantienen la zona de 92, el encima, el elegido y el nombre 13/600 (en el lienzo es 12: lo dejé en 13 como dice la ficha del escritorio; por confirmar).
 - "Puente" → "Portal": en el código no quedaba ningún "puente".
 - **Lite (LXQt):** todavía no existe en la imagen; el `icon_theme=Orbit` se pone cuando se construya Lite.
+- **Prueba Orbit 2026-12-02:** ✅ Orbit en el escritorio. Arreglado: la sombra se veía **a través** de la Papelera de cristal (ahora va solo por fuera del dibujo). Arreglado: **nuestras apps** (Ajustes) seguían en la caja vieja con el icono chico; ahora van **como las de terceros: su icono Orbit completo, sin caja** (Barra y Todas las apps), por pedido de Andrés.

@@ -57,12 +57,12 @@ Item {
 
     // Fondo (ficha os-iconos-terceros § 1): las apps de terceros van sin caja; la caja aparece con
     // el ratón encima o el foco (blanco 9 %) y se queda solo si el icono la necesita.
-    // Apps de Borealis: su caja de siempre (#26212B al pasar el ratón).
+    // Apps de Borealis: igual que las de terceros (paso de iconos). Sin app: su caja (#26212B encima).
     Rectangle {
         anchors.fill: parent
         radius: ficha.radio
         color: ficha.punteada ? (ficha.resaltada ? "#26212b" : "transparent")
-             : iconoApp.propia || !ficha.appId ? (ficha.resaltada ? "#26212b" : Qt.rgba(1, 1, 1, ficha.fondo))
+             : !ficha.appId ? (ficha.resaltada ? "#26212b" : Qt.rgba(1, 1, 1, ficha.fondo))
              : ficha.resaltada ? Qt.rgba(1, 1, 1, Math.max(0.09, iconoApp.alfaCaja))
              : iconoApp.cajaFija ? Qt.rgba(1, 1, 1, iconoApp.alfaCaja)
              : "transparent"
