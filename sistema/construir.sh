@@ -54,6 +54,11 @@ OSR
 
 # 2. Arranque: la animación del isotipo --------------------------------------------------
 plymouth-set-default-theme borealis
+# Volver a la versión anterior si la nueva no arranca 3 veces (greenboot). Su parte de GRUB va en
+# nuestro custom.cfg (borealis-arranque), que también esconde el menú: se quita la suya para no contar doble.
+dnf5 -y install greenboot
+rm -f /usr/lib/bootupd/grub2-static/configs.d/08_greenboot.cfg
+systemctl enable greenboot-healthcheck.service greenboot-set-rollback-trigger.service borealis-arranque.service
 KVER=$(ls /usr/lib/modules | head -n1)
 dracut --no-hostonly --kver "$KVER" --reproducible --zstd -f "/usr/lib/modules/$KVER/initramfs.img"
 

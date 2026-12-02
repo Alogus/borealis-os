@@ -1,0 +1,13 @@
+[Unit]
+Description=Borealis OS: arranque silencioso y volver a la versión anterior
+ConditionPathExists=/run/ostree-booted
+RequiresMountsFor=/boot
+
+[Service]
+Type=oneshot
+RemainAfterExit=yes
+PrivateMounts=yes
+ExecStart=/usr/libexec/borealis-arranque
+
+[Install]
+WantedBy=multi-user.target

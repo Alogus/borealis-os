@@ -1,0 +1,16 @@
+#!/bin/bash
+# Borealis OS · pone nuestra parte del arranque en /boot/grub2/custom.cfg (la imagen no maneja /boot).
+# Corre en cada arranque y solo escribe si cambió. /boot viene de solo lectura: se abre un momento.
+set -u
+origen=/usr/share/borealis/arranque/custom.cfg
+destino=/boot/grub2/custom.cfg
+[ -d /boot/grub2 ] || { echo "borealis-arranque: no hay /boot/grub2"; exit 0; }
+cmp -s "$origen" "$destino" && exit 0
+abierto=0
+if findmnt -no OPTIONS /boot | grep -qE '(^|,)ro(,|$)'; then
+    mount -o remount,rw /boot && abierto=1
+fi
+cp "$origen" "$destino.nuevo" && sync && mv "$destino.nuevo" "$destino" && sync
+echo "borealis-arranque: custom.cfg actualizado"
+[ "$abierto" = 1 ] && mount -o remount,ro /boot
+exit 0

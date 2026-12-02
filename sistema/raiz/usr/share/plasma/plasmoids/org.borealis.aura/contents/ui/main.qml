@@ -68,6 +68,15 @@ PlasmoidItem {
     function saludar() {
         if (!Plasmoid.configuration.saludo || !atiende)
             return
+        // Si el PC volvió a la versión anterior (la nueva no arrancó), Aura lo cuenta en vez del saludo
+        if (volvio) {
+            saludo = "Volviste a la versión anterior"
+            volvio = false
+            compartido.setValue("volvioVisto", versionArrancada)
+            compartido.sync()
+            finSaludo.restart()
+            return
+        }
         const h = new Date().getHours()
         const parte = (h >= 5 && h < 12) ? "Buenos días" : (h >= 12 && h < 19) ? "Buenas tardes" : "Buenas noches"
         saludo = nombre ? parte + ", " + nombre : parte
@@ -1047,6 +1056,25 @@ PlasmoidItem {
         return s
     }
     readonly property string cmdPipewire: "pw-dump"
+    // ¿Se volvió a la versión anterior? La arrancada es más vieja que otra instalada (sin contar la que
+    // espera para el próximo arranque). Se cuenta una sola vez por versión.
+    readonly property string cmdVersiones: "rpm-ostree status --json"
+    property bool volvio: false
+    property string versionArrancada: ""
+    function leerVersiones(salida) {
+        try {
+            const lista = (JSON.parse(salida).deployments || []).filter(d => !d.staged)
+            const arrancada = lista.find(d => d.booted)
+            if (!arrancada)
+                return
+            const masNueva = Math.max(...lista.map(d => d.timestamp || 0))
+            if ((arrancada.timestamp || 0) < masNueva && compartido.value("volvioVisto", "") !== arrancada.checksum) {
+                volvio = true
+                versionArrancada = arrancada.checksum
+            }
+        } catch (e) {}
+    }
+    Component.onCompleted: comandos.connectSource(cmdVersiones)
     readonly property string cmdBloqueo: "gdbus call --session --dest org.freedesktop.ScreenSaver --object-path /ScreenSaver --method org.freedesktop.ScreenSaver.GetActive"
     P5Support.DataSource {
         id: comandos
@@ -1058,6 +1086,8 @@ PlasmoidItem {
                 raiz.leerPipewire(datos["stdout"] || "")
             else if (fuente === raiz.cmdBloqueo)
                 raiz.leerBloqueo(datos["stdout"] || "")
+            else if (fuente === raiz.cmdVersiones)
+                raiz.leerVersiones(datos["stdout"] || "")
         }
     }
     Timer {

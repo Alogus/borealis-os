@@ -552,3 +552,10 @@ Opciones, de menor a mayor esfuerzo:
 - **2026-12-02 · Ajustes en el ROG:** se ve una línea entre la barra de título y el fondo: la barra sale traslúcida y el fondo de la app opaco (negro). Causa: Ajustes preguntaba por el desenfoque una sola vez y de otra forma que el marco; en el ROG le dijo "no". Ahora pregunta igual que el marco y se actualiza solo.
 - **Iconos del escritorio en la USB:** solo sale la Papelera porque así es por defecto (ficha: Papelera encendida; Este PC y Mi carpeta apagados). En la máquina virtual se habían encendido.
 - **2026-12-02 · Ajustes en el ROG:** barra y fondo ya coinciden, pero el fondo **no desenfoca** (se lee nítido lo de atrás). El pedido de desenfoque se perdía al abrir; ahora se repite al mostrarse, al activarse y cuando KWin confirma. Maximizada al 97 % es lo de la ficha (Andrés lo vio "sólido"; si se quiere más traslúcida, va a diseño).
+
+## 2026-12-02 · Entrar y salir, entrega 4 (Arranque)
+- **Ninguna línea de texto al prender, reiniciar ni apagar** (pedido de Andrés): el programa de arranque (GRUB) venía mostrando su menú 1 s en cada arranque. Ahora se esconde y el menú solo sale si el arranque anterior no terminó bien (10 s, como la ficha). También más silencio en los mensajes del sistema. ⚠️ El primer arranque tras instalar esta versión puede mostrar el menú una vez.
+- **Volver solo tras 3 fallos:** con greenboot. Se considera que arrancó bien cuando el Inicio de sesión está andando. Si la versión nueva no lo logra 3 veces, arranca la anterior y queda como la principal.
+- **Aura lo cuenta:** "Volviste a la versión anterior" en lugar del saludo (sin números: los de hoy son técnicos, p. ej. "0.1.20261202.45"). **Para diseño:** cómo nombrar las versiones.
+- **El menú "Borealis no pudo iniciar"** con nuestro diseño: en investigación (vive fuera de la imagen; si es riesgoso, se trae a diseño). Hoy sale el menú del sistema con sus textos.
+- **Desbloquear disco:** queda para cuando el instalador ofrezca cifrar el disco (hoy no se puede probar).
