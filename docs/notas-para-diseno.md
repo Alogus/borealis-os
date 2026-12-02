@@ -559,3 +559,4 @@ Opciones, de menor a mayor esfuerzo:
 - **Aura lo cuenta:** "Volviste a la versión anterior" en lugar del saludo (sin números: los de hoy son técnicos, p. ej. "0.1.20261202.45"). **Para diseño:** cómo nombrar las versiones.
 - **El menú "Borealis no pudo iniciar"** con nuestro diseño: en investigación (vive fuera de la imagen; si es riesgoso, se trae a diseño). Hoy sale el menú del sistema con sus textos.
 - **Desbloquear disco:** queda para cuando el instalador ofrezca cifrar el disco (hoy no se puede probar).
+- **Prueba 2026-12-02 (0.5.20261202.132):** arrancó pero se quedó el texto del arranque; el Inicio de sesión no se mostró (agetty fallaba en la terminal). Andrés volvió a la anterior. Causa probable: las instrucciones de arranque nuevas ("splash" y más silencio). Se vuelven a las de antes; se conservan el menú escondido y la vuelta a la anterior.
