@@ -573,3 +573,4 @@ Se terminan las fichas de la alfa probando en la máquina virtual. Esto se prueb
 7. "Antes de apagar": botones Ver y Apagar.
 8. Congelamientos (confirmar que eran de la USB).
 - **Arreglado (va en el próximo despliegue):** el logo del arranque se movía hacia arriba a la izquierda justo antes del Inicio de sesión. Pasaba cuando la pantalla cambiaba de tamaño a mitad del arranque: ahora el logo se vuelve a centrar.
+- **Prueba de falla 2026-12-02:** la versión que falla sí se detectó 3 veces. Al tercer fallo, la vuelta a la anterior se quedó a medias por una falla conocida de una pieza del sistema (bootc-dev/bootc#2687, en equipos instalados con el instalador de Fedora), así que no se reinició solo y Aura no avisó. **Arreglado:** se crea lo que faltaba en cada arranque, la prueba usa una instrucción de arranque propia y el aviso de Aura sale de lo que registra greenboot. Por confirmar: en los arranques fallidos no se vio el menú.

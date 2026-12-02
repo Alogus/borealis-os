@@ -1,7 +1,9 @@
 [Unit]
 Description=Borealis OS: arranque silencioso y volver a la versión anterior
 ConditionPathExists=/run/ostree-booted
-RequiresMountsFor=/boot
+RequiresMountsFor=/boot /sysroot
+# Antes de greenboot, que puede necesitar volver a la versión anterior
+Before=greenboot-healthcheck.service
 
 [Service]
 Type=oneshot
