@@ -171,26 +171,35 @@ PlasmoidItem {
                         width: 52
                         height: 52
 
-                        // El dibujo, solo como fuente de la sombra y de su recorte
-                        Kirigami.Icon {
-                            id: silueta
-                            anchors.fill: parent
-                            source: cuadro.nombreIcono
+                        // Sombra: el dibujo en negro, desenfocado y 2 px más abajo, recortado donde está
+                        // el dibujo. Sombra y recorte se dibujan en el mismo lienzo de 72 (10 de aire
+                        // por lado), así quedan alineados exactos.
+                        Item {
+                            id: fuenteSombra
+                            x: -10; y: -10; width: 72; height: 72
                             visible: false
                             layer.enabled: true
+                            Kirigami.Icon { x: 10; y: 12; width: 52; height: 52; source: cuadro.nombreIcono }
+                        }
+                        Item {
+                            id: molde
+                            x: -10; y: -10; width: 72; height: 72
+                            visible: false
+                            layer.enabled: true
+                            Kirigami.Icon { x: 10; y: 10; width: 52; height: 52; source: cuadro.nombreIcono }
                         }
                         MultiEffect {
-                            anchors.fill: parent
-                            source: silueta
-                            shadowEnabled: true
-                            shadowColor: Qt.rgba(0, 0, 0, 0.55)
-                            shadowBlur: 0.35
-                            shadowVerticalOffset: 2
-                            shadowHorizontalOffset: 0
-                            // Se quita todo lo que cae dentro del dibujo (aunque sea transparente)
+                            x: -10; y: -10; width: 72; height: 72
+                            source: fuenteSombra
+                            autoPaddingEnabled: false
+                            brightness: -1
+                            blurEnabled: true
+                            blurMax: 10
+                            blur: 0.45
+                            opacity: 0.55
                             maskEnabled: true
                             maskInverted: true
-                            maskSource: silueta
+                            maskSource: molde
                             maskThresholdMin: 0.02
                             maskSpreadAtMin: 0
                         }
