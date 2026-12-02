@@ -204,11 +204,24 @@ int main(int argc, char *argv[])
         const auto desenfocar = [ventana] {
             KWindowEffects::enableBlurBehind(ventana, true);
         };
-        QObject::connect(ventana, &QWindow::visibleChanged, ventana, [desenfocar](bool visible) {
+        // En el ROG el desenfoque no llegaba: al abrir, el sistema todavía no había anunciado que lo
+        // ofrece y el pedido se perdía. Se pide de nuevo al mostrarse, un momento después, al
+        // activarse y cuando KWin confirma que el desenfoque está cargado.
+        const auto pedirVarias = [desenfocar] {
+            QTimer::singleShot(0, desenfocar);
+            QTimer::singleShot(400, desenfocar);
+            QTimer::singleShot(1500, desenfocar);
+        };
+        QObject::connect(ventana, &QWindow::visibleChanged, ventana, [pedirVarias](bool visible) {
             if (visible)
-                QTimer::singleShot(0, desenfocar);
+                pedirVarias();
         });
-        QTimer::singleShot(0, desenfocar);
+        QObject::connect(ventana, &QWindow::activeChanged, ventana, [ventana, desenfocar] {
+            if (ventana->isActive())
+                desenfocar();
+        });
+        QObject::connect(&sistema, &Sistema::hayDesenfoqueChanged, ventana, desenfocar);
+        pedirVarias();
     }
     return app.exec();
 }
