@@ -11,6 +11,10 @@
 #include <KConfigGroup>
 #include <KWindowEffects>
 
+#include <QDBusConnection>
+#include <QDBusMessage>
+#include <QDBusPendingCallWatcher>
+#include <QDBusPendingReply>
 #include <QDir>
 #include <QFile>
 #include <QGuiApplication>
@@ -36,13 +40,36 @@ class Sistema : public QObject
     Q_PROPERTY(QString casa READ casa CONSTANT)
     Q_PROPERTY(QString panelInicial READ panelInicial CONSTANT)
     // ¿KWin puede desenfocar detrás de la ventana? Sin desenfoque, el fondo va al 100 % (nada se ve detrás)
-    Q_PROPERTY(bool hayDesenfoque READ hayDesenfoque CONSTANT)
+    // Se pregunta igual que el marco (a KWin: ¿está cargado el desenfoque?), para que la barra de título
+    // y el fondo nunca queden distintos; y se vuelve a preguntar un momento después por si llegó mal
+    Q_PROPERTY(bool hayDesenfoque READ hayDesenfoque NOTIFY hayDesenfoqueChanged)
 
 public:
     explicit Sistema(const QString &panel, QObject *padre = nullptr)
         : QObject(padre)
         , m_panel(panel)
+        , m_desenfoque(KWindowEffects::isEffectAvailable(KWindowEffects::BlurBehind))
     {
+        preguntarDesenfoque();
+        QTimer::singleShot(2000, this, &Sistema::preguntarDesenfoque);
+    }
+
+    void preguntarDesenfoque()
+    {
+        QDBusMessage m = QDBusMessage::createMethodCall(QStringLiteral("org.kde.KWin"), QStringLiteral("/Effects"),
+                                                        QStringLiteral("org.kde.kwin.Effects"), QStringLiteral("isEffectLoaded"));
+        m << QStringLiteral("blur");
+        auto *mirar = new QDBusPendingCallWatcher(QDBusConnection::sessionBus().asyncCall(m), this);
+        connect(mirar, &QDBusPendingCallWatcher::finished, this, [this](QDBusPendingCallWatcher *c) {
+            QDBusPendingReply<bool> r = *c;
+            c->deleteLater();
+            if (r.isError())
+                return;
+            if (r.value() != m_desenfoque) {
+                m_desenfoque = r.value();
+                Q_EMIT hayDesenfoqueChanged();
+            }
+        });
     }
 
     QString usuario() const
@@ -82,7 +109,7 @@ public:
     }
     bool hayDesenfoque() const
     {
-        return KWindowEffects::isEffectAvailable(KWindowEffects::BlurBehind);
+        return m_desenfoque;
     }
 
     // Correr un programa sin esperar
@@ -125,9 +152,11 @@ public:
 Q_SIGNALS:
     void respuesta(const QString &id, const QString &texto);
     void pedido(const QString &panel);
+    void hayDesenfoqueChanged();
 
 private:
     QString m_panel;
+    bool m_desenfoque = false;
 };
 
 int main(int argc, char *argv[])
