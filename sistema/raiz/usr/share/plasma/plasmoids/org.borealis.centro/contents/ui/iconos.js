@@ -17,9 +17,9 @@ function wifi(encendido) {
 function senal(nivel) {
     return ONDAS.map((d, i) => i < 4 - nivel ? tenue(d) : c(d))
 }
-// Conexión por cable (sin Wi‑Fi en el equipo): dibujado por dev
+// Conexión por cable (sin Wi‑Fi en el equipo): familia 1 (a/cable)
 function cable() {
-    return [c("M8 3v5M16 3v5M6 8h12v3a6 6 0 0 1-12 0zM12 17v4")]
+    return [c("M6 5h12a1 1 0 0 1 1 1v8a1 1 0 0 1-1 1h-3v3.5H9V15H6a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1zM9 9v2M12 9v2M15 9v2")]
 }
 function bluetooth(encendido) {
     const r = [c("M7 7.5l10 9-5 4.5V3l5 4.5-10 9")]

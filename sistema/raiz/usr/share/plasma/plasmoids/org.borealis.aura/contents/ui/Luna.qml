@@ -13,6 +13,6 @@ Shape {
         capStyle: ShapePath.RoundCap
         joinStyle: ShapePath.RoundJoin
         scale: Qt.size(0.75, 0.75)
-        PathSvg { path: "M20.5 14.2A8.5 8.5 0 0 1 9.8 3.5 8.5 8.5 0 1 0 20.5 14.2z" }
+        PathSvg { path: "M19.5 14.5A8 8 0 0 1 9.5 4.5a8 8 0 1 0 10 10z" }
     }
 }

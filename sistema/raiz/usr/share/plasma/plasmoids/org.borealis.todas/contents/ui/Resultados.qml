@@ -150,9 +150,9 @@ Flickable {
     function dibujoDe(ruta) {
         const e = ruta.toLowerCase().split(".").pop()
         if (["png", "jpg", "jpeg", "gif", "webp", "svg", "heic", "bmp"].includes(e))
-            return "M6 4h12a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2zM4 16l4.5-4.5 4 4 2.5-2.5 5 5"
+            return "M6 4h12a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2zM4 16l4.5-4.5 4 4 2.5-2.5 5 5M15.5 6.6l0.64 1.36 1.36 0.64-1.36 0.64-0.64 1.36-0.64-1.36-1.36-0.64 1.36-0.64z"
         if (["iso", "img"].includes(e))
-            return "M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM12 13.7a1.7 1.7 0 1 0 0-3.4 1.7 1.7 0 0 0 0 3.4z"
+            return "M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM12 13.7a1.7 1.7 0 1 0 0-3.4 1.7 1.7 0 0 0 0 3.4zM7.3 12A4.7 4.7 0 0 1 12 7.3"
         return "M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8zM14 3v5h5M9 13h6M9 16.5h4"
     }
 

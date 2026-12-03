@@ -61,7 +61,7 @@ Item {
             anchors.centerIn: parent
             tamano: 26
             color: Qt.rgba(1, 1, 1, 0.4)
-            caminos: [{ d: "M4 6h16a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1zM8 21h8M12 18v3" }]
+            caminos: [{ d: "M5 6h14a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2zM8 21h8M9 3l3 3 3-3" }]
         }
         // Icono de la app (terceros: 56 en la ficha de 64, sin caja; Borealis: 36 en su caja)
         IconoApp {

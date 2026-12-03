@@ -390,7 +390,7 @@ Item {
                                 anchors.verticalCenter: parent.verticalCenter
                                 visible: datos.clase === "red" && !datos.conectada && !datos.abierta
                                 tamano: 15
-                                caminos: [{ d: "M7.5 11V8a4.5 4.5 0 0 1 9 0v3M6 11h12a1 1 0 0 1 1 1v7a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1v-7a1 1 0 0 1 1-1z" }]
+                                caminos: [{ d: "M7.5 11V8a4.5 4.5 0 0 1 9 0v3M6 11h12a1 1 0 0 1 1 1v7a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1v-7a1 1 0 0 1 1-1zM12 14.5v2" }]
                                 color: Qt.rgba(1, 1, 1, 0.55)
                             }
                             Rectangle {

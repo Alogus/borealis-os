@@ -131,7 +131,7 @@ Item {
     function menuArchivo(ruta, fila) {
         menu.app = { nombre: ruta.substring(ruta.lastIndexOf("/") + 1), icono: "text-x-generic", ruta: ruta }
         menu.opciones = [{ accion: "carpeta", texto: "Abrir la carpeta",
-                           icono: [{ d: "M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z" }] }]
+                           icono: [{ d: "M3.5 7a2 2 0 0 1 2-2h3.8l2 2h7.2a2 2 0 0 1 2 2v8.5a2 2 0 0 1-2 2h-13a2 2 0 0 1-2-2zM3.5 10h17" }] }]
         menu.elegida = 0
         const p = fila.mapToItem(vista, 60, fila.height)
         menu.x = Math.min(p.x, vista.width - menu.width - 16)

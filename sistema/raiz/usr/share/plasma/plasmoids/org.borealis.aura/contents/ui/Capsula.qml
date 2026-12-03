@@ -14,8 +14,8 @@ Item {
     signal encima(bool si)
     signal clic()
 
-    readonly property string caminoCamara: "M3.5 7.5h11v9h-11zM14.5 10.5l6-3v9l-6-3"
-    readonly property string caminoMicrofono: "M12 3.5a3 3 0 0 1 3 3v5a3 3 0 0 1-6 0v-5a3 3 0 0 1 3-3zM6 11.5a6 6 0 0 0 12 0M12 17.5v3"
+    readonly property string caminoCamara: "M5 6.5h9a2.5 2.5 0 0 1 2.5 2.5v6a2.5 2.5 0 0 1-2.5 2.5H5A2.5 2.5 0 0 1 2.5 15V9A2.5 2.5 0 0 1 5 6.5zM16.5 10.5l5-2.8v8.6l-5-2.8"
+    readonly property string caminoMicrofono: "M12 3a3 3 0 0 1 3 3v5a3 3 0 0 1-6 0V6a3 3 0 0 1 3-3zM5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21M9 21h6"
 
     width: fila.implicitWidth + 20
     height: 28
