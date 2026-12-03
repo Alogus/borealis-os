@@ -596,3 +596,4 @@ Se terminan las fichas de la alfa probando en la máquina virtual. Esto se prueb
 - Inicio de sesión y Bloqueo no entran en esta ficha (la ficha nombra Barra, Centro rápido, Aura, Todas las apps, Ajustes y Archivos).
 - **Orbit v1.2 instalado** (sin recortes ni máscaras, sin sombra de piso, objeto llenando el lienzo). Las medidas guardadas de los iconos de la Barra y Todas las apps se rehacen solas (para que Ajustes tome su tamaño nuevo).
 - **Archivos:** todavía no hay app Archivos nuestra (se usa la del sistema mientras tanto), así que no existe su `.desktop`. `Icon=borealis-archivos` va en la ficha de Archivos (paso 7), apenas exista.
+- ✅ **Iconos cerrado (2026-12-02):** Orbit v1.2 y familia 1 validados por Andrés en la máquina virtual (escritorio y Barra).
