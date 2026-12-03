@@ -1,23 +1,32 @@
-# Entrega a dev (Borealis OS): Archivos · v1 (2026-11-21)
+# Entrega a dev (Borealis OS): Archivos · v1.1 (2026-12-03)
 
-**Estado:** lista para dev. Ficha nueva. **App propia desde la alfa 1** (reemplaza a Dolphin como gestor de archivos).
+**Estado:** lista para dev. **App propia desde la alfa 1** (reemplaza a Dolphin como gestor de archivos). **v1.1 (2026-12-03):** cabecera con la búsqueda centrada y la píldora de controles, y el área de archivos en un panel como el de Ajustes (ver § 0). Va junto con `os-archivos-velocidad.md` y usa los iconos de `os-iconos-orbit.md`.
 **Prototipo (manda sobre el texto):** `docs/prototipos/archivos/prototipo.html` · https://claude.ai/artifact/1pv9pTY2dddPNFit2h4PU2
 **Decisiones:** `claude/os-decisiones-diseno.md` › "Parte 8" (Archivos v1, nube, etiqueta emergente). Marco de ventana: `os-ventanas.md`.
 **🆕 Marca (2026-11-22):** la opción de énfasis Glaciar ahora se llama **Neptune** (mismo valor #7DB8FF).
 **Medidas:** píxeles lógicos. Curvas: entrada `cubic-bezier(0.22,1,0.36,1)`, salida `cubic-bezier(0.4,0,0.2,1)`.
 
+## 0. Qué cambió en la v1.1 (pedido de Andrés, 2026-12-03)
+1. **El área de archivos es un panel, como el de Ajustes:** donde están las carpetas y los archivos va un cajón con **radio 22, fondo blanco 4 %, sin borde ni sombra**, separado **6** del lateral y **12** del borde derecho y de abajo de la ventana. Se quita la línea vertical que separaba el lateral. La barra de estado ("<n> elementos") y la franja de confirmar van **dentro** del panel. El panel de detalles (si está abierto) queda a la derecha, fuera del cajón. Así Ajustes y Archivos se leen igual: navegación sobre el fondo de la ventana y el contenido en su panel.
+2. **"Buscar aquí" centrado en la ventana** (no al lado de los botones): ancho **30 % de la ventana, entre 240 y 420**, alto 36. La ruta en pastillas no pasa por debajo: se corta con "…" antes de llegar a la búsqueda.
+3. **Controles de la ventana en la píldora del sistema** (`os-ventanas.md` § 2), no en círculos sueltos: alto 32, radio 16, fondo blanco 9 %; botones 34 × 26, radio 13, icono blanco 80 %; ratón encima blanco 24 % e icono pleno; presionado 32 %; Cerrar con ratón encima en **Nova** con el icono en Night. Maximizada: Restaurar.
+4. **Maximizar, minimizar y cerrar funcionan como cualquier ventana:** maximizada, sin radio ni borde, hasta el borde de la Barra, fondo 97 % y Aura baja a la Barra; doble clic en el espacio libre de la cabecera maximiza o restaura; minimizar viaja al icono de la Barra.
+5. **Iconos:** en el panel, las carpetas y los tipos de archivo son **Orbit** (con su versión vacía y con contenido); en el lateral siguen los de línea.
+
+**Cómo se construye la cabecera:** Archivos no lleva la barra de título de KWin encima (como pasó con Ajustes, la búsqueda centrada no cabe en ella). Usar el marco de Borealis **sin barra de título** (conserva radio 16, borde, sombra y bordes para estirar, como se hizo en Ajustes v2.1) y que la app dibuje su cabecera de 58. **La píldora debe ser exactamente la del marco** (mismas medidas, iconos y grosores; con líneas simples, nítida a 125 %): si se nota distinta de la de otras ventanas, avisar a diseño antes de seguir.
+
 ## ⚠️ Lenguaje
 - **"Archivos"** (nunca "Explorador" ni "Finder"), **"Papelera"**, **"Este PC"**, **"Carpeta nueva"**, **"Vista rápida"**, **"Mover a la Papelera"**.
 
 ## 1. Estructura de la ventana
-- Marco de Borealis (`os-ventanas.md`). Barra de arriba (alto 58): **Atrás · Adelante** (círculos de 36) · **ruta en pastillas** (la carpeta actual en **Montserrat 700, 18** 🆕 (tipografía, 2026-11-29), las anteriores en 15/600; clic en una va ahí; el aro no se corta) · **"Buscar aquí"** (busca dentro de la carpeta actual) · **Carpeta nueva** · **Cuadrícula / Lista** · **Detalles** · píldora de controles de la ventana.
+- Marco de Borealis sin barra de título (§ 0). **Cabecera** (alto 58): a la izquierda **Atrás · Adelante** (círculos de 36) y la **ruta en pastillas** (la carpeta actual en **Montserrat 700, 18**, las anteriores en 15/600; clic en una va ahí; el aro no se corta) · al **centro de la ventana** **"Buscar aquí"** (busca dentro de la carpeta actual) · a la derecha **Carpeta nueva** · **Cuadrícula / Lista** · **Detalles** · **píldora de controles**. El resto de la cabecera se arrastra para mover la ventana.
 - **Panel izquierdo** (ancho 206):
   - **TUS CARPETAS:** Inicio, Documentos, Descargas, Imágenes, Música, Videos, Escritorio.
   - **DISCOS:** Este PC (con barra de espacio libre), memorias USB (con botón **Expulsar**) y las **carpetas de nube detectadas** (§ 7).
   - línea · **Papelera** (con el número de elementos).
   - Filas de **30 de alto con 8 px entre ellas**, para que el aro de una no se monte sobre la vecina ni sobre la carpeta abierta. **Nombres largos en una línea con "…"**; el nombre completo en la etiqueta emergente. La carpeta abierta: icono y nombre en el **color de énfasis**.
   - **Ancho ajustable:** arrastrar la línea divisoria (al pasar el ratón se resalta en el color de énfasis). **Mínimo 170, máximo 360**; doble clic vuelve a 206; se recuerda.
-- **Barra de estado** sobre los archivos: "<n> elementos" (o "<n> resultados de «x» en <carpeta>"); en Este PC, espacio libre; en la Papelera, botón **"Vaciar la Papelera"**.
+- **Panel de archivos** (§ 0.1) con la **barra de estado** arriba, dentro del panel: "<n> elementos" (o "<n> resultados de «x» en <carpeta>"); en Este PC, espacio libre; en la Papelera, botón **"Vaciar la Papelera"**.
 - **Panel de detalles** (opcional, 230 a la derecha): vista previa, tipo, tamaño, "Contiene" (carpetas), cambiado, dónde está; con varios elegidos: "<n> elementos elegidos" + acción.
 
 ## 2. Vistas

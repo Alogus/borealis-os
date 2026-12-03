@@ -22,11 +22,23 @@ h1.t{margin:0;font-family:"Gloock",Georgia,serif;font-weight:400;font-size:28px}
 #bar{position:absolute;left:16px;right:16px;bottom:12px;height:56px;border-radius:28px;background:rgba(23,21,25,.88);display:flex;align-items:center;gap:10px;padding:0 16px}
 .ic{width:34px;height:34px;border-radius:10px;flex-shrink:0;display:flex;align-items:center;justify-content:center}
 #win{position:absolute;left:110px;top:70px;width:1060px;height:566px;border-radius:22px;background:rgba(23,21,25,.94);border:1px solid rgba(255,255,255,.14);box-shadow:0 28px 70px rgba(0,0,0,.55);display:flex;flex-direction:column;overflow:hidden;isolation:isolate}
-#hd{height:58px;display:flex;align-items:center;gap:10px;padding:0 14px;flex-shrink:0}
+#hd{height:58px;display:flex;align-items:center;gap:10px;padding:0 10px 0 14px;flex-shrink:0;position:relative}
+#qw{position:absolute;left:50%;top:11px;transform:translateX(-50%);width:clamp(240px,30%,420px);z-index:2}
+#qw #q{width:100%;box-sizing:border-box}
+#drag{flex:0 0 clamp(240px,30%,420px);align-self:stretch;margin:0 auto}
+.wc{height:32px;border-radius:16px;background:rgba(255,255,255,.09);display:flex;align-items:center;padding:0 3px;flex-shrink:0;margin-left:4px}
+.wc button{width:34px;height:26px;border-radius:13px;border:none;background:none;color:rgba(255,255,255,.8);cursor:pointer;display:flex;align-items:center;justify-content:center;transition:background .12s}
+.wc button:hover{background:rgba(255,255,255,.24);color:#fff}.wc button:active{background:rgba(255,255,255,.32)}
+.wc #wcl:hover{background:#FF6F6F;color:#171519}.wc #wcl:active{background:#ff8a8a}
+#win{transition:left .32s var(--in),top .32s var(--in),width .32s var(--in),height .32s var(--in),border-radius .32s,opacity .2s,transform .32s var(--in)}
+#win.max{left:0!important;top:0!important;width:1280px!important;height:640px!important;border-radius:0;border-color:transparent;background:rgba(23,21,25,.97)}
+#win.min{opacity:0;transform:translate(-380px,300px) scale(.12);pointer-events:none}
+#win.closed{opacity:0;transform:scale(.94);pointer-events:none}
+#aura{transition:width .3s var(--in),opacity .2s}#aura.hide{opacity:0}
 .rb{width:36px;height:36px;border-radius:18px;border:none;background:rgba(255,255,255,.08);color:#fff;cursor:pointer;display:flex;align-items:center;justify-content:center;flex-shrink:0;--rr:24px}
 .rb:disabled{opacity:.35;cursor:default}.rb:disabled::before{display:none}
 .rb.on{background:#3c3448}
-#crumbs{display:flex;align-items:center;gap:4px;flex:1;min-width:0;overflow:hidden;padding:8px 6px;margin:-8px -6px}
+#crumbs{display:flex;align-items:center;gap:4px;flex:0 1 auto;max-width:calc(50% - 230px);min-width:0;overflow:hidden;padding:8px 6px;margin:-8px -6px}
 .cr{height:36px;border-radius:18px;border:none;background:none;color:rgba(255,255,255,.75);font:600 15px Montserrat,system-ui,sans-serif;padding:0 12px;cursor:pointer;white-space:nowrap;--rr:24px}
 .cr:last-of-type{color:#fff;font:700 18px Montserrat,system-ui,sans-serif}
 .cr:hover{background:#26212b}
@@ -42,7 +54,7 @@ h1.t{margin:0;font-family:"Gloock",Georgia,serif;font-weight:400;font-size:28px}
 .pl:hover,.pl.on,.pl.drop{background:#26212b}.pl.on{font-weight:700}.pl.on span{color:var(--acc)}
 .pl.drop{outline:2px dashed var(--acc)}
 .pl .ej{margin-left:auto;width:26px;height:26px;border-radius:13px;display:flex;align-items:center;justify-content:center}.pl .ej:hover{background:#3c3448}
-#main{flex:1;min-width:0;display:flex;flex-direction:column;border-left:1px solid rgba(255,255,255,.1)}
+#main{flex:1;min-width:0;display:flex;flex-direction:column;margin:0 12px 12px 6px;border-radius:22px;background:rgba(255,255,255,.04);overflow:hidden}
 #tb{height:40px;display:flex;align-items:center;gap:10px;padding:0 18px;font-size:13px;color:rgba(255,255,255,.65);flex-shrink:0}
 #files{flex:1;overflow-y:auto;scrollbar-width:none;padding:10px 18px 18px;position:relative}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,112px);gap:14px 10px;align-content:start}
@@ -91,9 +103,9 @@ h1.t{margin:0;font-family:"Gloock",Georgia,serif;font-weight:400;font-size:28px}
  <div id="aura"><span id="auT"></span><span class="pr" id="auP" style="display:none"></span></div>
  <div id="win">
   <div id="hd"><button class="rb ring" id="bk" title="Atrás"></button><button class="rb ring" id="fw" title="Adelante"></button><div id="crumbs"></div>
-   <div style="position:relative"><span style="position:absolute;left:11px;top:9px" id="qi"></span><input id="q" placeholder="Buscar aquí"></div>
+   <div id="qw"><span style="position:absolute;left:12px;top:8px" id="qi"></span><input id="q" placeholder="Buscar aquí" aria-label="Buscar aquí"></div><span id="drag"></span>
    <button class="rb ring" id="nf" title="Nueva carpeta"></button><button class="rb ring" id="vw" title="Cuadrícula o lista"></button><button class="rb ring" id="di" title="Detalles"></button>
-   <span style="width:1px;height:22px;background:rgba(255,255,255,.14);margin:0 2px"></span><button class="rb ring" id="wmin" title="Minimizar"></button><button class="rb ring" id="wmax" title="Maximizar"></button><button class="rb ring" id="wcl" title="Cerrar"></button></div>
+   <div class="wc"><button id="wmin" aria-label="Minimizar" title="Minimizar"></button><button id="wmax" aria-label="Maximizar" title="Maximizar"></button><button id="wcl" aria-label="Cerrar" title="Cerrar"></button></div></div>
   <div id="body"><div id="side"></div><div id="rz" title="Arrastra para cambiar el ancho"></div><div id="main"><div id="tb"></div><div id="confirm"></div><div id="files"></div></div><div id="det"></div></div>
   <div id="menu"></div><div id="quick"></div>
  </div>
@@ -198,11 +210,20 @@ $('files').onpointerdown=e=>{ if(e.button||e.target.closest('[data-f],[data-go],
  const up=()=>{ removeEventListener('pointermove',mv); removeEventListener('pointerup',up); if(band){ band.remove(); band=null; banded=true; paint(); setTimeout(()=>banded=false,50); } };
  addEventListener('pointermove',mv); addEventListener('pointerup',up); };
 document.addEventListener('pointerdown',e=>{ if(!e.target.closest('#menu')) $('menu').style.display='none'; });
-$('bk').innerHTML=S(I.back,'#fff',18,2.200); $('fw').innerHTML=S(I.fwd,'#fff',18,2.200); $('nf').innerHTML=S(I.plus); $('di').innerHTML=S(I.info); $('qi').innerHTML=S(I.search,'rgba(255,255,255,.6)',17,2); $('wmin').innerHTML=S(I.min,'#fff',16,2.200); $('wmax').innerHTML=S(I.max,'#fff',16,2); $('wcl').innerHTML=S(I.x,'#fff',16,2.200);
+$('bk').innerHTML=S(I.back,'#fff',18,2.200); $('fw').innerHTML=S(I.fwd,'#fff',18,2.200); $('nf').innerHTML=S(I.plus); $('di').innerHTML=S(I.info); $('qi').innerHTML=S(I.search,'rgba(255,255,255,.6)',17,2); $('wmin').innerHTML=S(I.min,'currentColor',15,2); $('wmax').innerHTML=S(I.max,'currentColor',14,2); $('wcl').innerHTML=S(I.x,'currentColor',15,2);
 $('bk').onclick=()=>{ if(st.hi>0){ st.hi--; nav(st.hist[st.hi],false); } }; $('fw').onclick=()=>{ if(st.hi<st.hist.length-1){ st.hi++; nav(st.hist[st.hi],false); } };
 $('nf').onclick=newFolder; $('vw').onclick=()=>{ st.view=st.view==='grid'?'list':'grid'; render(); log(st.view==='list'?'Lista: nombre, tamaño y fecha.':'Cuadrícula: miniaturas.'); }; $('di').onclick=()=>{ st.det=!st.det; render(); log(st.det?'Panel de detalles a la derecha.':'Detalles oculto.'); };
 $('q').oninput=e=>{ st.q=e.target.value; st.sel=[]; render(); $('q').focus(); }; $('q').onkeydown=e=>e.stopPropagation();
-['wmin','wmax','wcl'].forEach(i=>$(i).onclick=()=>log('Controles de la ventana (provisionales): falta diseñar el marco de las ventanas de Borealis.'));
+(function(){const W=$('win'), RES='<path d="M8.5 8.5V6.6A1.6 1.6 0 0 1 10.1 5h7.3A1.6 1.6 0 0 1 19 6.6v7.3a1.6 1.6 0 0 1-1.6 1.6h-1.9"/><path d="M6.6 8.5h7.3a1.6 1.6 0 0 1 1.6 1.6v7.3a1.6 1.6 0 0 1-1.6 1.6H6.6A1.6 1.6 0 0 1 5 17.4v-7.3a1.6 1.6 0 0 1 1.6-1.6z"/>';
+ const setMax=m=>{W.classList.toggle('max',m); $('wmax').innerHTML=S(m?RES:I.max,'currentColor',14,2); $('wmax').title=m?'Restaurar':'Maximizar'; $('wmax').setAttribute('aria-label',m?'Restaurar':'Maximizar'); $('aura').classList.toggle('hide',m); log(m?'Maximizada: llega al borde de la Barra, sin esquinas ni borde, fondo al 97 %. Aura baja a la Barra.':'Restaurada a su tamaño.'); };
+ $('wmax').onclick=()=>setMax(!W.classList.contains('max'));
+ $('drag').ondblclick=()=>setMax(!W.classList.contains('max'));
+ $('hd').addEventListener('dblclick',e=>{ if(e.target===$('hd')||e.target===$('crumbs')) setMax(!W.classList.contains('max')); });
+ const ab=()=>$('bar').children[1];
+ $('wmin').onclick=()=>{ W.classList.add('min'); log('Minimizar: la ventana viaja a su icono en la Barra. Clic en el icono la trae de vuelta.'); };
+ $('wcl').onclick=()=>{ W.classList.add('closed'); log('Cerrar: se encoge y se desvanece. Clic en Archivos de la Barra la abre de nuevo.'); };
+ setTimeout(()=>{ const b=ab(); if(b){ b.style.cursor='pointer'; b.addEventListener('click',()=>{ if(W.classList.contains('min')||W.classList.contains('closed')){ W.classList.remove('min','closed'); log('Archivos vuelve al frente (crece desde su icono).'); } }); } },0);
+})();
 $('bar').innerHTML=`<i class="ic" style="border-radius:50%;background:var(--grad)"></i><span style="position:relative"><i class="ic" style="background:rgba(183,156,254,.2)">${S(I.dir,L,20).replace('fill="none"','fill="#B79CFE" fill-opacity=".85"')}</i><i style="position:absolute;left:14px;bottom:-7px;width:6px;height:6px;border-radius:3px;background:#fff"></i></span>${[P,M,G].map(c=>`<i class="ic" style="background:${c}"></i>`).join('')}<span style="flex:1"></span><span style="height:36px;border-radius:18px;background:rgba(255,255,255,.1);display:flex;align-items:center;padding:0 14px;font-size:13px;font-weight:600">Centro rápido</span>`;
 document.addEventListener('keydown',e=>{ if($('quick').style.display==='flex'){ if([' ','Escape'].includes(e.key)){ e.preventDefault(); $('quick').style.display='none'; } return; } if(document.activeElement.id==='q'||st.rename) return;
  const ks=kids(st.cur), i=ks.findIndex(f=>f.id===(st.focus&&st.sel.includes(st.focus)?st.focus:st.sel[st.sel.length-1])), ctrl=e.ctrlKey||e.metaKey;

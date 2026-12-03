@@ -436,13 +436,13 @@ public:
         return true;
     }
 
-    // Apps de Borealis con su propia cabecera (Ajustes v2.1): el marco no pone barra de título;
-    // conserva el radio, el borde, la sombra y los bordes para estirar
-    // (Decisión de Andrés, 2026-11-29: "el sistema debe ser consistente": Ajustes también usa la barra
-    // del marco. Queda la puerta para apps que de verdad necesiten su propia cabecera.)
+    // Apps de Borealis con la cabecera compartida (/usr/share/borealis/comun/Cabecera.qml): el marco
+    // no pone barra de título; conserva el radio, el borde, la sombra y los bordes para estirar.
+    // Archivos v1.1 (2026-12-03). Ajustes sigue con la barra del marco hasta que diseño decida.
     bool sinBarra() const
     {
-        return false;
+        const QString clase = window()->windowClass();
+        return clase.contains(QLatin1String("org.borealis.archivos"), Qt::CaseInsensitive);
     }
 
     // Respuestas de diseño § 1: la barra de título y el fondo son una sola pieza.

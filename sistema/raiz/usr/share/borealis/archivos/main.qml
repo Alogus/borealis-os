@@ -10,6 +10,7 @@ import QtQuick
 import Borealis.Archivos
 import "iconos.js" as Iconos
 import "formato.js" as Formato
+import "../comun"
 
 Window {
     id: ventana
@@ -243,109 +244,125 @@ Window {
             onClicked: (m) => m.button === Qt.BackButton ? app.atras() : app.adelante()
         }
 
-        // --- Barra de arriba (58) ------------------------------------------------------------------
-        Item {
+        // --- Cabecera (58): la compartida de nuestras apps (Archivos v1.1 § 0) ----------------------
+        // Izquierda: Atrás · Adelante · ruta en pastillas. Centro de la ventana: "Buscar aquí" (30 %,
+        // entre 240 y 420). Derecha: Cuadrícula/Lista y la píldora de controles.
+        Cabecera {
             id: cabecera
-            width: parent.width
-            height: 58
-            Row {
-                id: izquierda
-                x: 14
-                anchors.verticalCenter: parent.verticalCenter
-                spacing: 10
-                BotonRedondo {
-                    camino: Iconos.atras
-                    ayuda: "Atrás"
-                    enabled: app.posicion > 0
-                    onPulsado: app.atras()
-                }
-                BotonRedondo {
-                    camino: Iconos.adelante
-                    ayuda: "Adelante"
-                    enabled: app.posicion < app.historial.length - 1
-                    onPulsado: app.adelante()
-                }
-            }
-            // Ruta en pastillas: la carpeta actual en 700/18, las anteriores en 600/15
-            Item {
-                id: migas
-                anchors.left: izquierda.right
-                anchors.leftMargin: 10
-                anchors.right: derecha.left
-                anchors.rightMargin: 10
-                height: 52
-                anchors.verticalCenter: parent.verticalCenter
-                clip: true
+            ventana: ventana
+            anchoCentro: app.enEquipo ? 0 : Math.max(240, Math.min(420, Math.round(ventana.width * 0.3)))
+            izquierda: [
                 Row {
-                    id: filaMigas
-                    // Si no cabe, se ve el final (la carpeta actual)
-                    x: Math.min(6, migas.width - width - 6)
+                    id: izquierda
                     anchors.verticalCenter: parent.verticalCenter
-                    spacing: 4
-                    Repeater {
-                        model: lugares.migas(carpeta.ruta)
-                        delegate: Row {
-                            id: miga
-                            required property var modelData
-                            required property int index
-                            readonly property bool ultima: index === lugares.migas(carpeta.ruta).length - 1
+                    spacing: 10
+                    BotonRedondo {
+                        camino: Iconos.atras
+                        ayuda: "Atrás"
+                        enabled: app.posicion > 0
+                        onPulsado: app.atras()
+                    }
+                    BotonRedondo {
+                        camino: Iconos.adelante
+                        ayuda: "Adelante"
+                        enabled: app.posicion < app.historial.length - 1
+                        onPulsado: app.adelante()
+                    }
+                },
+                // Ruta en pastillas: la carpeta actual en 700/18, las anteriores en 600/15.
+                // Si no cabe, se corta por el principio con "…" (la carpeta actual siempre se ve)
+                Item {
+                    id: migas
+                    x: izquierda.width + 4
+                    width: Math.max(0, cabecera.anchoIzquierda - x)
+                    height: 52
+                    anchors.verticalCenter: parent.verticalCenter
+                    clip: true
+                    readonly property bool corta: filaMigas.width + 12 > width
+                    Text {
+                        id: puntos
+                        visible: migas.corta
+                        x: 6
+                        anchors.verticalCenter: parent.verticalCenter
+                        text: "…"
+                        font.family: "Montserrat"
+                        font.pixelSize: 15
+                        font.weight: Font.DemiBold
+                        color: Qt.rgba(1, 1, 1, 0.75)
+                    }
+                    Item {
+                        x: migas.corta ? puntos.x + puntos.width + 6 : 0
+                        width: migas.width - x
+                        height: parent.height
+                        clip: migas.corta
+                        Row {
+                            id: filaMigas
+                            // Si no cabe, se ve el final (la carpeta actual)
+                            x: migas.corta ? parent.width - width - 6 : 6
+                            anchors.verticalCenter: parent.verticalCenter
                             spacing: 4
-                            Icono {
-                                visible: miga.index > 0
-                                anchors.verticalCenter: parent.verticalCenter
-                                camino: Iconos.adelante
-                                lado: 14
-                                trazo: 2
-                                tinta: Qt.rgba(1, 1, 1, 0.4)
-                            }
-                            Rectangle {
-                                width: textoMiga.implicitWidth + 24
-                                height: 36
-                                radius: 18
-                                color: encimaMiga.hovered ? "#26212b" : "transparent"
-                                activeFocusOnTab: true
-                                Text {
-                                    id: textoMiga
-                                    anchors.centerIn: parent
-                                    text: miga.modelData.nombre
-                                    font.family: "Montserrat"
-                                    font.pixelSize: miga.ultima ? 18 : 15
-                                    font.weight: miga.ultima ? Font.Bold : Font.DemiBold
-                                    color: miga.ultima ? "white" : Qt.rgba(1, 1, 1, 0.75)
+                            Repeater {
+                                model: lugares.migas(carpeta.ruta)
+                                delegate: Row {
+                                    id: miga
+                                    required property var modelData
+                                    required property int index
+                                    readonly property bool ultima: index === lugares.migas(carpeta.ruta).length - 1
+                                    spacing: 4
+                                    Icono {
+                                        visible: miga.index > 0
+                                        anchors.verticalCenter: parent.verticalCenter
+                                        camino: Iconos.adelante
+                                        lado: 14
+                                        trazo: 2
+                                        tinta: Qt.rgba(1, 1, 1, 0.4)
+                                    }
+                                    Rectangle {
+                                        width: textoMiga.implicitWidth + 24
+                                        height: 36
+                                        radius: 18
+                                        color: encimaMiga.hovered ? "#26212b" : "transparent"
+                                        activeFocusOnTab: true
+                                        Text {
+                                            id: textoMiga
+                                            anchors.centerIn: parent
+                                            text: miga.modelData.nombre
+                                            font.family: "Montserrat"
+                                            font.pixelSize: miga.ultima ? 18 : 15
+                                            font.weight: miga.ultima ? Font.Bold : Font.DemiBold
+                                            color: miga.ultima ? "white" : Qt.rgba(1, 1, 1, 0.75)
+                                        }
+                                        Aro {
+                                            visible: encimaMiga.hovered || parent.activeFocus
+                                            radio: 18
+                                        }
+                                        HoverHandler { id: encimaMiga }
+                                        TapHandler { onTapped: app.ir(miga.modelData.ruta) }
+                                        Keys.onReturnPressed: app.ir(miga.modelData.ruta)
+                                    }
                                 }
-                                Aro {
-                                    visible: encimaMiga.hovered || parent.activeFocus
-                                    radio: 18
-                                }
-                                HoverHandler { id: encimaMiga }
-                                TapHandler { onTapped: app.ir(miga.modelData.ruta) }
-                                Keys.onReturnPressed: app.ir(miga.modelData.ruta)
                             }
                         }
                     }
                 }
-            }
-            Row {
-                id: derecha
-                anchors.right: parent.right
-                anchors.rightMargin: 14
-                anchors.verticalCenter: parent.verticalCenter
-                spacing: 10
+            ]
+            centro: [
                 // "Buscar aquí": busca dentro de la carpeta actual
                 Rectangle {
                     id: buscar
                     property alias texto: entrada.text
                     function enfocar() { entrada.forceActiveFocus(); entrada.selectAll() }
-                    width: 200
+                    width: parent.width
+                    anchors.verticalCenter: parent.verticalCenter
                     height: 36
                     radius: 18
                     color: Qt.rgba(1, 1, 1, 0.1)
                     visible: !app.enEquipo
                     Icono {
-                        x: 11
+                        x: 12
                         anchors.verticalCenter: parent.verticalCenter
                         camino: Iconos.buscar
-                        lado: 16
+                        lado: 17
                         trazo: 2
                         tinta: Qt.rgba(1, 1, 1, 0.6)
                     }
@@ -378,12 +395,14 @@ Window {
                         radio: 18
                     }
                 }
+            ]
+            derecha: [
                 BotonRedondo {
                     camino: app.vista === "lista" ? Iconos.cuadricula : Iconos.lista
                     ayuda: app.vista === "lista" ? "Ver como cuadrícula" : "Ver como lista"
                     onPulsado: app.cambiarVista(app.vista === "lista" ? "cuadricula" : "lista")
                 }
-            }
+            ]
             // Cargando (pasados 300 ms): línea de 2 px con el degradado, debajo de la ruta. Sin ruedas.
             Rectangle {
                 anchors.bottom: parent.bottom
@@ -419,7 +438,7 @@ Window {
             // Ancho ajustable: 170 a 360; doble clic vuelve a 206; se recuerda
             Item {
                 id: ajustar
-                x: app.anchoLateral - 5
+                x: app.anchoLateral - 2
                 width: 11
                 height: parent.height
                 z: 6
@@ -452,15 +471,17 @@ Window {
                 }
             }
 
+            // Panel de archivos (v1.1 § 0.1): como el de Ajustes. Radio 22, blanco 4 %, sin borde ni
+            // sombra; a 6 del lateral y a 12 del borde derecho y de abajo. La barra de estado va adentro.
             Item {
                 id: principal
-                x: app.anchoLateral
-                width: parent.width - x
-                height: parent.height
+                x: app.anchoLateral + 6
+                width: parent.width - x - 12
+                height: parent.height - 12
                 Rectangle {
-                    width: 1
-                    height: parent.height
-                    color: Qt.rgba(1, 1, 1, 0.1)
+                    anchors.fill: parent
+                    radius: 22
+                    color: Qt.rgba(1, 1, 1, 0.04)
                 }
 
                 // Barra de estado (40)
