@@ -209,11 +209,15 @@ h1.t{margin:0;font-family:"Gloock",Georgia,serif;font-weight:400;font-size:28px}
 #keep b{font-size:15px}#keep span{flex:1;font-size:13px;color:rgba(255,255,255,.75)}
 #keep button{height:36px;border-radius:18px;border:none;padding:0 16px;font:700 14px Montserrat,system-ui,sans-serif;cursor:pointer}
 #keep .k1{background:rgba(255,255,255,.1);color:#fff}#keep .k2{background:#fff;color:#171519}
+#head{height:48px!important}
+.wc{top:8px!important}
+#srch{height:36px!important;border-radius:18px!important}
+#sres{top:44px!important}
 </style>
 </head>
 <body>
-<h1 class="t">Prototipo · Ajustes v3 (ventana normal)</h1>
-<p class="sub">Ajustes usa el marco normal de las ventanas de Borealis: icono y título a la izquierda, píldora de controles a la derecha. La búsqueda va arriba de la columna, sobre Mi perfil. Si la pantalla no alcanza, la columna se desplaza. Prueba también "PC sin Wi-Fi ni Bluetooth": lo que el equipo no tiene no ocupa espacio. Con teclado: "Ctrl" + "F" busca, "Arriba"/"Abajo" en la columna (enfocar = ver), "Derecha" entra al panel, "Esc" vuelve.</p>
+<h1 class="t">Prototipo · Ajustes v3.1 (cabecera Borealis)</h1>
+<p class="sub">Ajustes usa la cabecera Borealis, la misma de todas nuestras apps (alto 48): icono y "Ajustes" a la izquierda, la búsqueda centrada en la ventana y la píldora de controles a la derecha. La columna empieza con Mi perfil y se desplaza si no cabe. Prueba también "PC sin Wi-Fi ni Bluetooth". Con teclado: "Ctrl" + "F" busca, "Arriba"/"Abajo" en la columna, "Derecha" entra al panel, "Esc" vuelve.</p>
 <div id="bigt"><button data-sz="0" class="on">1280 × 720 · la más chica</button><button data-sz="1">2560 al 150 % · 1706 × 834</button><button data-sz="2">2560 al 125 % · 2048 × 1001</button><button data-sz="3">2560 al 100 % · 2560 × 1251</button><button id="nohw">Probar: PC sin Wi-Fi ni Bluetooth</button></div>
 <div class="wrap" id="wrap"><div id="stage"><div id="veil"></div>
  <div id="win"><div id="srch"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#B79CFE" stroke-width="2" stroke-linecap="round"><path d="M11 4a7 7 0 1 1 0 14 7 7 0 0 1 0-14zM16.5 16.5L20 20"/></svg><input placeholder="Busca un ajuste" aria-label="Busca un ajuste"><div id="sres"></div></div><div id="head"><h2><span style="width:22px;height:22px;border-radius:6px;background:#B79CFE;display:flex;align-items:center;justify-content:center"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round"><path d="M4 6h8.6M17.4 6h2.6M4 12h1.6M10.4 12h9.6M4 18h6.6M15.4 18h4.6"/><circle cx="15" cy="6" r="2.4"/><circle cx="8" cy="12" r="2.4"/><circle cx="13" cy="18" r="2.4"/></svg></span>Ajustes</h2><button id="me" class="ring"><span class="av"><span>A</span></span><span class="nm">Andrés<small>Mi perfil</small></span></button><span class="fx" id="drag"></span><div class="wc"><button id="wmin" aria-label="Minimizar"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 12h12"/></svg><span class="tip">Minimizar</span></button><button id="wmax" aria-label="Maximizar"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="5" y="5" width="14" height="14" rx="3"/></svg><span class="tip" id="wmaxt">Maximizar</span></button><button id="wcl" class="x" aria-label="Cerrar"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M7 7l10 10M17 7L7 17"/></svg><span class="tip">Cerrar</span></button></div></div>
@@ -466,17 +470,17 @@ function layout(){ const [SW,SH]=SZ[sz]; stage.style.width=SW+'px'; stage.style.
  const max=W.classList.contains('max'); let wx,wy,ww,wh;
  if(max){ wx=0; wy=0; ww=SW; wh=SH-90; } else if(sz===0){ wx=64; wy=20; ww=1152; wh=608; } else { ww=Math.round(SW*.8); wh=Math.round((SH-90)*.86); wx=Math.round((SW-ww)/2); wy=Math.round((SH-90-wh)/2); }
  Object.assign(W.style,{left:wx+'px',top:wy+'px',width:ww+'px',height:wh+'px'});
- const pad=ww<1400?24:32, TB=44, colW=300, colTop=TB+(ww<1400?16:32);
+ const pad=ww<1400?24:32, TB=48, colW=300, colTop=TB+(ww<1400?16:32);
  Object.assign($('head').style,{left:'14px',right:'auto',width:'auto',top:'0px'});
   
  const avail=ww-2*pad, pw=Math.max(320,Math.min(880,avail-colW-32)), bw=colW+32+pw, bx=pad+Math.max(0,Math.round((avail-bw)/2));
- Object.assign(SR.style,{width:colW+'px',left:bx+'px',top:colTop+'px'}); const meTop=colTop+32+16;
+ const sw=Math.max(240,Math.min(420,Math.round(ww*.3))); Object.assign(SR.style,{width:sw+'px',left:Math.round((ww-sw)/2)+'px',top:'6px'}); const meTop=colTop;
  Object.assign($('me').style,{left:bx+'px',top:meTop+'px',width:colW+'px'});
  Object.assign($('col').style,{left:(bx-8)+'px',top:(meTop+64-8)+'px',width:(colW+16)+'px',bottom:'8px'});
  Object.assign($('panel').style,{left:(bx+colW+32)+'px',top:colTop+'px',width:pw+'px',height:'auto',bottom:'auto',maxHeight:(wh-colTop-pad)+'px',minHeight:Math.min(420,wh-colTop-pad)+'px'});
  fit(); }
 document.querySelectorAll('#bigt [data-sz]').forEach(b=>b.onclick=()=>{ sz=+b.dataset.sz; document.querySelectorAll('#bigt [data-sz]').forEach(x=>x.classList.toggle('on',x===b)); if(sz>0&&!W.classList.contains('max')) W.classList.add('max'); if(sz===0) W.classList.remove('max'); $('wmaxt').textContent=W.classList.contains('max')?'Restaurar':'Maximizar'; layout();
- log(sz?'Pantalla grande, maximizada: columna (300) y panel (880) pegados, como un solo bloque centrado. Barra de título normal; la búsqueda arriba de la columna.':'La pantalla más chica: columna de 340 con "…" en los subtítulos.'); });
+ log(sz?'Pantalla grande, maximizada: columna (300) y panel (880) pegados, como un solo bloque centrado. Cabecera Borealis con la búsqueda al centro.':'La pantalla más chica: columna de 340 con "…" en los subtítulos.'); });
 $('nohw').onclick=()=>{ st.nohw=!st.nohw; $('nohw').classList.toggle('on',st.nohw); st.sel='con'; st.sub=null; if(typeof renderCol==='function') renderCol(); renderPanel(); log(st.nohw?'Lo que el PC no tiene no ocupa espacio: solo Red, y una línea al final que lo explica.':'PC con Wi-Fi y Bluetooth.'); };
 new MutationObserver(layout).observe(W,{attributes:true,attributeFilter:['class']});
 layout();

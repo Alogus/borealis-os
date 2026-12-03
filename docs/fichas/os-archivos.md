@@ -37,13 +37,13 @@ El prototipo manda: `docs/prototipos/archivos/prototipo.html` (los iconos que us
 4. **Maximizar, minimizar y cerrar funcionan como cualquier ventana:** maximizada, sin radio ni borde, hasta el borde de la Barra, fondo 97 % y Aura baja a la Barra; doble clic en el espacio libre de la cabecera maximiza o restaura; minimizar viaja al icono de la Barra.
 5. **Iconos:** en el panel, las carpetas y los tipos de archivo son **Orbit** (con su versión vacía y con contenido); en el lateral siguen los de línea.
 
-**Cómo se construye la cabecera:** con la **cabecera Borealis** compartida (`os-cabecera-borealis.md`, propuesta de dev aprobada el 2026-12-03): marco sin barra de título + la pieza de 56 (Compacto 48), que trae la píldora, arrastrar, doble clic y el menú de ventana. Archivos solo llena izquierda (flechas y ruta), centro ("Buscar aquí") y derecha (Carpeta nueva · Vista · Detalles). **Archivos v1.1 la estrena.**
+**Cómo se construye la cabecera:** con la **cabecera Borealis** compartida (`os-cabecera-borealis.md`, propuesta de dev aprobada el 2026-12-03): marco sin barra de título + la pieza de 48 (Compacto 40), que trae la píldora, arrastrar, doble clic y el menú de ventana. Archivos solo llena izquierda (flechas y ruta), centro ("Buscar aquí") y derecha (Carpeta nueva · Vista · Detalles). **Archivos v1.1 la estrena.**
 
 ## ⚠️ Lenguaje
 - **"Archivos"** (nunca "Explorador" ni "Finder"), **"Papelera"**, **"Este PC"**, **"Carpeta nueva"**, **"Vista rápida"**, **"Mover a la Papelera"**.
 
 ## 1. Estructura de la ventana
-- Marco de Borealis sin barra de título + **cabecera Borealis** (alto 56, Compacto 48; § 0): a la izquierda **Atrás · Adelante** (círculos de 36) y la **ruta en pastillas** (la carpeta actual en **Montserrat 700, 18**, las anteriores en 15/600; clic en una va ahí; el aro no se corta) · al **centro de la ventana** **"Buscar aquí"** (busca dentro de la carpeta actual) · a la derecha **Carpeta nueva** · **Cuadrícula / Lista** · **Detalles** · **píldora de controles**. El resto de la cabecera se arrastra para mover la ventana.
+- Marco de Borealis sin barra de título + **cabecera Borealis** (alto 48, Compacto 40; § 0 y `os-cabecera-borealis.md` v1.1): a la izquierda **Atrás · Adelante** (círculos de 36) y la **ruta en pastillas** (la carpeta actual en **Montserrat 700, 18**, las anteriores en 15/600; clic en una va ahí; el aro no se corta) · al **centro de la ventana** **"Buscar aquí"** (busca dentro de la carpeta actual) · a la derecha **Carpeta nueva** · **Cuadrícula / Lista** · **Detalles** · **píldora de controles**. El resto de la cabecera se arrastra para mover la ventana.
 - **Panel izquierdo** (ancho 206):
   - **TUS CARPETAS:** Inicio, Documentos, Descargas, Imágenes, Música, Videos, Escritorio.
   - **DISCOS:** Este PC (con barra de espacio libre), memorias USB (con botón **Expulsar**) y las **carpetas de nube detectadas** (§ 7).

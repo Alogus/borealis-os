@@ -1,4 +1,4 @@
-# Entrega a dev (Borealis OS): Ajustes · v3 (2026-11-29)
+# Entrega a dev (Borealis OS): Ajustes · v3.1 (2026-12-03)
 
 **Estado:** lista para dev. **Reemplaza a la v2 y a la v2.1.** Ficha limpia: dice solo cómo debe quedar, sin historial. Lo nuevo frente a lo que ya está construido va en § 0.
 **Prototipo (manda sobre el texto, sobre todo en el contenido de cada panel):** `docs/prototipos/ajustes/prototipo.html` · https://claude.ai/artifact/F51UufArqxaFyDaTJp8L3U
@@ -6,13 +6,16 @@
 **Medidas:** píxeles lógicos (lienzo 1280 × 720). Curvas: entrada `cubic-bezier(0.22,1,0.36,1)`, salida `cubic-bezier(0.4,0,0.2,1)`.
 **Lenguaje:** "Ajustes", nunca "Configuración". "Mi perfil", "Cuentas", "Color de énfasis", "Wi-Fi" (con guion, siempre).
 
-## 0. Qué cambiar en lo que ya está construido (captura de Andrés, 2026-11-29)
+## 0.1 v3.1 · Cabecera Borealis (2026-12-03, aprobado por Andrés)
+Ajustes pasa a la **cabecera Borealis** compartida (`os-cabecera-borealis.md`): icono + "Ajustes" a la izquierda, **"Busca un ajuste" centrada en la ventana** y la píldora a la derecha, en una sola franja de 48. **La búsqueda sale de la columna** y la columna vuelve a empezar con Mi perfil. Reemplaza lo de la v3 sobre la búsqueda en la columna (§ 0.2) y la barra de título de KWin (§ 0.3).
+
+## 0.2 Qué cambiar en lo que ya está construido (v3) (captura de Andrés, 2026-11-29)
 1. **No debe verse nada detrás de la ventana.** En la captura, arriba se lee la barra de Archivos ("Nueva pestaña", "Dividir vista", "Pegar", "Buscar"). Fondo: ver § 3. Es lo más urgente.
-2. **La búsqueda sube a la columna**, encima de Mi perfil (§ 4). Se quita la franja de búsqueda centrada.
-3. **La barra de título mide 44 y la píldora 32** (Compacto 36 y 28), como en `os-ventanas.md`. En la captura miden ~30 y ~24 a escala 125 %: parece que la decoración no aplica la escala.
+2. ~~La búsqueda sube a la columna~~ → **reemplazado por § 0.1**: la búsqueda va centrada en la cabecera Borealis.
+3. ~~Barra de título de KWin~~ → **reemplazado por § 0.1**: cabecera Borealis de 56 con la píldora de 32 (Compacto 48 y 28).
 4. **La inicial del avatar va en Montserrat 700**, no en Gloock.
 5. **Subtítulo de Conexiones:** "Wi-Fi, Bluetooth y red" (no "Wifi").
-6. **El panel empieza a la misma altura que la búsqueda** (la primera pieza de la columna).
+6. **El panel empieza a la misma altura que Mi perfil.**
 7. **Conexiones sin Wi-Fi o sin Bluetooth:** esas secciones no aparecen (§ 6).
 8. **Fila Cable:** "Cable · Conectado", sin "Conexión cableada 1" (§ 6).
 
@@ -27,23 +30,23 @@ App propia, en una **ventana normal de Borealis**: se mueve, se acomoda a media 
 - **Abre en Conexiones.**
 
 ## 3. La ventana
-- **Marco de KWin de Borealis**, igual que cualquier app (`os-ventanas.md` § 2): barra de título de **44** (Compacto 36) con **icono de Ajustes (22) + "Ajustes" en Montserrat 13/600** a la izquierda y la **píldora de controles** a la derecha. Nada más va en la barra de título.
+- **Marco de Borealis sin barra de título + cabecera Borealis** (`os-cabecera-borealis.md`), alto **48** (Compacto 40): **icono de Ajustes (22) + "Ajustes" en Montserrat 13/600** a la izquierda, **"Busca un ajuste"** al centro de la ventana y la **píldora de controles** a la derecha.
 - **Fondo:** `rgba(23,21,25,0.92)` + desenfoque 14. **Maximizada: 97 %. Sin desenfoque disponible: 100 %.** Nunca se ve otra ventana ni el escritorio a través.
 - Borde y sombra de ventana activa/inactiva como en `os-ventanas.md`. Maximizada: sin radio ni borde, hasta el borde de la Barra.
 
 ## 4. Columna
 De arriba abajo, **ancho 300 siempre** (con 8 px de aire adentro para que el aro no se corte):
 
-1. **Búsqueda:** campo de **300 × 32**, radio completo; fondo blanco 8 %, borde 1 px blanco 14 %; lupa Lily 18; placeholder **"Busca un ajuste"** (Montserrat 500, 14). Con foco: borde de 2 px con el degradado.
-2. A **16**: **Mi perfil**, 52 de alto, radio 18, sin fondo en reposo; avatar 36 con el aro degradado e **inicial en Montserrat 700**; nombre 15/600 y "Mi perfil" 12/500 debajo. Clic → panel Mi perfil.
-3. A **12**: las **tarjetas**, 36 de alto, radio 14, 12 entre ellas; **icono 20 + título 15/600, sin subtítulo**:
+1. **Mi perfil**, 52 de alto, radio 18, sin fondo en reposo; avatar 36 con el aro degradado e **inicial en Montserrat 700**; nombre 15/600 y "Mi perfil" 12/500 debajo. Clic → panel Mi perfil.
+2. A **12**: las **tarjetas**, 36 de alto, radio 14, 12 entre ellas; **icono 20 + título 15/600, sin subtítulo**:
    Conexiones · Apariencia · Escritorio y Barra · Pantalla y sonido · Energía · Dispositivos · Apps · Cuentas · Privacidad y seguridad · Accesibilidad · Sistema — línea fina — Apoya a Borealis.
 
 - **Estados:** reposo sin fondo · ratón encima blanco 6 % + aro · **elegida: fondo de su color al 16 % e icono y título en su color (Lily, Peach, Melon alternados), sin aro** · foco de teclado: aro.
-- **Si no cabe, la columna se desplaza** (rueda, panel táctil, teclado; la tarjeta con foco siempre a la vista). Sin barra de desplazamiento: un **degradado de 28** abajo (y arriba cuando ya se bajó). La búsqueda baja con la columna; "Ctrl" + "F" la trae a la vista y le da el foco. Las tarjetas nunca se encogen.
+- **Si no cabe, la columna se desplaza** (rueda, panel táctil, teclado; la tarjeta con foco siempre a la vista). Sin barra de desplazamiento: un **degradado de 28** abajo (y arriba cuando ya se bajó). Las tarjetas nunca se encogen.
 
 ### Búsqueda: cómo funciona
-- Mientras se escribe, debajo del campo (a 8) sale la lista **sobre la columna**, del ancho del campo: radio 22, fondo `#2A2430`, hasta 6 resultados en píldoras de 44 con **nombre** 14/600 y **ruta** 12/500 ("Pantalla y sonido › Escala"). Sin tildes ni mayúsculas que importen.
+- El campo está en la cabecera (`os-cabecera-borealis.md` § 3): placeholder **"Busca un ajuste"**, lupa Lily 18.
+- Mientras se escribe, debajo del campo (a 8) sale la lista, del ancho del campo: radio 22, fondo `#2A2430`, hasta 6 resultados en píldoras de 44 con **nombre** 14/600 y **ruta** 12/500 ("Pantalla y sonido › Escala"). Sin tildes ni mayúsculas que importen.
 - "Enter" o clic: abre esa tarjeta, lleva la fila a la vista, le da el foco y un brillo del aro que se apaga en 1,2 s. Flechas para moverse; "Esc" borra y luego sale del campo.
 - Sin resultados: **"No encontramos «xyz». Prueba con otra palabra."**
 - Solo busca ajustes (el mismo índice que usa Todas las apps para sus resultados de AJUSTES). Atajos: "Ctrl" + "F", o empezar a escribir con el foco en la columna.
@@ -59,7 +62,7 @@ De arriba abajo, **ancho 300 siempre** (con 8 px de aire adentro para que el aro
 | Aire entre la barra de título y el bloque | 16 | 32 |
 | Panel | lo que queda, hasta 880 | 880 |
 
-- **La parte de arriba del panel se alinea con la de la búsqueda.**
+- **La parte de arriba del panel se alinea con la de Mi perfil.** El bloque empieza a 16 (ventana de menos de 1400) o 32 de la cabecera.
 
 ## 6. Reglas de contenido
 1. **Lo que el equipo no tiene no ocupa espacio.** Si no hay Wi-Fi o Bluetooth, su sección no aparece. Al final del panel, una línea en 13/500, blanco 55 %: **"Este PC no tiene Wi-Fi ni Bluetooth. Si conectas un adaptador, aparecerá aquí."** (o solo el que falte: "Este PC no tiene Wi-Fi. Si…"). Si se conecta un adaptador, la sección aparece sola. Lo mismo en todo Ajustes: nunca una sección vacía ni un control que no hace nada.
@@ -102,7 +105,7 @@ La misma app con el marco de Lite. Sin desenfoque (fondo al 100 %); cambios con 
 
 ## 11. Cómo se construye
 - Qt 6 / QML, la misma en Plasma y LXQt. Servicios: NetworkManager, BlueZ, PipeWire/WirePlumber, libkscreen, UPower/logind, AccountsService, localed/timedated, rpm-ostree/bootc.
-- **La barra de título es la decoración de KWin**; la app no dibuja la suya. Todo lo propio de Ajustes (búsqueda incluida) vive dentro de la ventana.
+- **Cabecera:** la pieza compartida `os-cabecera-borealis.md` (la misma de Archivos). Ajustes solo llena izquierda (icono + nombre) y centro (búsqueda).
 - Detectar hardware para § 6.1: NetworkManager (dispositivos Wi-Fi) y BlueZ (adaptadores); escuchar cuando se conecta uno.
 
 ## Para validar
