@@ -594,3 +594,5 @@ Se terminan las fichas de la alfa probando en la máquina virtual. Esto se prueb
 - **Sin equivalente en la familia 1 (se quedan como en el prototipo):** campana de avisos, "+" de agregar, flechita "abajo" (desplegar), enchufe (equipo sin batería), tabla/calendario de Aura, "×" y "−" pequeños de las miniaturas y del reproductor, y el sol simple del deslizador de brillo. **Para diseño:** ¿se suman a la familia 1?
 - Controles de música (anterior, reproducir/pausa, siguiente): ya son casi iguales a los de la familia 1; se dejan como en el prototipo.
 - Inicio de sesión y Bloqueo no entran en esta ficha (la ficha nombra Barra, Centro rápido, Aura, Todas las apps, Ajustes y Archivos).
+- **Orbit v1.2 instalado** (sin recortes ni máscaras, sin sombra de piso, objeto llenando el lienzo). Las medidas guardadas de los iconos de la Barra y Todas las apps se rehacen solas (para que Ajustes tome su tamaño nuevo).
+- **Archivos:** todavía no hay app Archivos nuestra (se usa la del sistema mientras tanto), así que no existe su `.desktop`. `Icon=borealis-archivos` va en la ficha de Archivos (paso 7), apenas exista.

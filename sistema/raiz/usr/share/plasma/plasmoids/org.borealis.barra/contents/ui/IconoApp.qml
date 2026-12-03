@@ -36,8 +36,8 @@ Item {
 
     // --- La medida del icono, guardada por app ---------------------------------------------
     property var medida: null
-    // (v2: se vuelve a medir todo con la herramienta corregida)
-    readonly property string clave: "v2_" + appId.replace(/[^A-Za-z0-9._-]/g, "_")
+    // (v3: se vuelve a medir todo: Orbit v1.2 cambió el tamaño de nuestros iconos)
+    readonly property string clave: "v3_" + appId.replace(/[^A-Za-z0-9._-]/g, "_")
     Settings {
         id: memoria
         location: StandardPaths.writableLocation(StandardPaths.GenericConfigLocation) + "/borealis-aura.conf"
