@@ -24,3 +24,6 @@ var lugares = {
     "drive-removable-media-usb": "M9 9.5V4h6v5.5M7.5 9.5h9v6a4 4 0 0 1-4 4h-1a4 4 0 0 1-4-4zM11 6.5v0M13 6.5v0",
     "user-trash": "M5 7h14M9.5 7V5a1 1 0 0 1 1-1h3a1 1 0 0 1 1 1v2M6.5 7l.8 11.5a1.5 1.5 0 0 0 1.5 1.5h6.4a1.5 1.5 0 0 0 1.5-1.5L17.5 7M10 11v5M14 11v5"
 }
+
+var carpetaNueva = "M3.5 7.5a2 2 0 0 1 2-2h3.6l2 2.3h7.4a2 2 0 0 1 2 2v7.7a2 2 0 0 1-2 2h-13a2 2 0 0 1-2-2zM12 11v5M9.5 13.5h5"
+var detalles = "M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM12 11v5.5M12 7.5h.01"

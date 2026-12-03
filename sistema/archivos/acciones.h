@@ -1,0 +1,71 @@
+// Borealis OS · Archivos · lo que se hace con los archivos (ficha os-archivos § 3): copiar, cortar,
+// pegar, mover a la Papelera, eliminar para siempre, restaurar, carpeta nueva, cambiar nombre y
+// soltar lo arrastrado. Todo con KIO, sin trabar la ventana. Papelera estándar de freedesktop
+// (la misma que usa el resto del sistema).
+#pragma once
+
+#include <QObject>
+#include <QStringList>
+#include <QUrl>
+
+class KJob;
+
+class Acciones : public QObject
+{
+    Q_OBJECT
+    Q_PROPERTY(bool hayParaPegar READ hayParaPegar NOTIFY portapapelesChanged)
+    Q_PROPERTY(QStringList cortados READ cortados NOTIFY portapapelesChanged)
+    Q_PROPERTY(bool trabajando READ trabajando NOTIFY trabajoChanged)
+    Q_PROPERTY(QString textoTrabajo READ textoTrabajo NOTIFY trabajoChanged)
+
+public:
+    explicit Acciones(const QString &papelera, QObject *padre = nullptr);
+
+    bool hayParaPegar() const { return m_hayParaPegar; }
+    QStringList cortados() const { return m_cortados; }
+    bool trabajando() const { return m_trabajos > 0; }
+    QString textoTrabajo() const { return m_texto; }
+
+    Q_INVOKABLE void copiar(const QStringList &rutas);
+    Q_INVOKABLE void cortar(const QStringList &rutas);
+    Q_INVOKABLE void pegar(const QString &destino);
+    Q_INVOKABLE void moverAPapelera(const QStringList &rutas);
+    Q_INVOKABLE void eliminar(const QStringList &rutas);
+    Q_INVOKABLE void vaciarPapelera();
+    Q_INVOKABLE void restaurar(const QStringList &rutas);
+    // Devuelve el nombre que tomó ("Carpeta nueva", "Carpeta nueva 2"…) o "" si no se pudo
+    Q_INVOKABLE QString carpetaNueva(const QString &destino);
+    // Devuelve "" si salió bien o el motivo en palabras simples
+    Q_INVOKABLE QString cambiarNombre(const QString &ruta, const QString &nuevo);
+    // Lo que se soltó en "destino": a otra carpeta del mismo disco, mueve; a otro disco, copia.
+    // "copiar" = se soltó con "Ctrl" (siempre copia). A la Papelera: la manda allá.
+    Q_INVOKABLE void soltar(const QStringList &urls, const QString &destino, bool copiar);
+    // Cuántos elementos visibles hay dentro de una carpeta (para Detalles; hasta 100.000)
+    Q_INVOKABLE int contar(const QString &ruta) const;
+    // ¿Estas rutas están en el mismo disco que "destino"?
+    Q_INVOKABLE bool mismoDisco(const QString &a, const QString &b) const;
+    // Para arrastrar: la lista de direcciones (text/uri-list) de estas rutas
+    Q_INVOKABLE QString urisDe(const QStringList &rutas) const;
+    // Dirección file:// bien escrita (nombres con #, ?, espacios…)
+    Q_INVOKABLE QString urlDe(const QString &ruta) const;
+
+Q_SIGNALS:
+    void portapapelesChanged();
+    void trabajoChanged();
+    // Algo para decir en la barra de estado (errores o confirmaciones cortas)
+    void aviso(const QString &texto);
+    // Algo cambió en estas carpetas (para mirarlas ya, sin esperar al vigía)
+    void cambio();
+
+private:
+    void leerPortapapeles();
+    void seguir(KJob *trabajo, const QString &texto, const QString &listo = QString());
+    void ponerEnPortapapeles(const QStringList &rutas, bool cortar);
+    static QString cuantos(int n);
+
+    QString m_papelera;
+    bool m_hayParaPegar = false;
+    QStringList m_cortados;
+    int m_trabajos = 0;
+    QString m_texto;
+};

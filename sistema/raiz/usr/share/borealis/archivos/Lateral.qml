@@ -8,6 +8,8 @@ Flickable {
     property string actual: ""             // la carpeta abierta
     property color acento: "#b79cfe"
     signal ir(string ruta)
+    // Soltaron algo sobre una fila (mueve, copia a otro disco o manda a la Papelera)
+    signal soltaron(var urls, string ruta, bool copiar)
 
     contentHeight: columna.height + 8
     clip: true
@@ -48,7 +50,8 @@ Flickable {
         Rectangle {
             anchors.fill: parent
             radius: 15
-            color: fila.esAbierta || encima.hovered ? "#26212b" : "transparent"
+            color: soltarAqui.containsDrag ? Qt.tint("#26212b", Qt.rgba(lateral.acento.r, lateral.acento.g, lateral.acento.b, 0.32))
+                 : fila.esAbierta || encima.hovered ? "#26212b" : "transparent"
         }
         Aro {
             visible: encima.hovered || fila.activeFocus
@@ -115,6 +118,15 @@ Flickable {
         }
         HoverHandler { id: encima }
         TapHandler { onTapped: lateral.ir(fila.ruta) }
+        DropArea {
+            id: soltarAqui
+            anchors.fill: parent
+            enabled: fila.ruta !== "equipo"
+            onDropped: (d) => {
+                lateral.soltaron(d.urls.map(u => String(u)), fila.ruta, (d.modifiers & Qt.ControlModifier) !== 0)
+                d.accept(Qt.CopyAction)
+            }
+        }
         Keys.onReturnPressed: lateral.ir(fila.ruta)
         Keys.onSpacePressed: lateral.ir(fila.ruta)
     }

@@ -12,7 +12,7 @@ find_package(KF6Config REQUIRED)
 find_package(KF6WindowSystem REQUIRED)
 find_package(KF6KIO REQUIRED)
 
-add_executable(borealis-archivos main.cpp modelo.cpp lector.cpp miniaturas.cpp lugares.cpp)
+add_executable(borealis-archivos main.cpp modelo.cpp lector.cpp miniaturas.cpp lugares.cpp acciones.cpp)
 target_link_libraries(borealis-archivos PRIVATE
     Qt6::Core Qt6::Gui Qt6::Qml Qt6::Quick Qt6::DBus
     KF6::ConfigCore KF6::WindowSystem KF6::KIOCore KF6::KIOGui)

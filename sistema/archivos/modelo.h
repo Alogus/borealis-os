@@ -11,6 +11,7 @@
 #include <QHash>
 #include <QSet>
 #include <QTimer>
+#include <QVariantMap>
 
 #include <list>
 
@@ -28,6 +29,7 @@ class ModeloCarpeta : public QAbstractListModel
     Q_PROPERTY(QString orden READ orden WRITE setOrden NOTIFY ordenChanged)
     Q_PROPERTY(bool ascendente READ ascendente WRITE setAscendente NOTIFY ordenChanged)
     Q_PROPERTY(QString filtro READ filtro WRITE setFiltro NOTIFY filtroChanged)
+    Q_PROPERTY(int elegidos READ elegidos NOTIFY eleccionChanged)       // cuántos hay elegidos
 
 public:
     enum Rol {
@@ -44,6 +46,7 @@ public:
         Miniatura,
         Nuevo,
         TieneDetalles,
+        Elegido,
     };
 
     explicit ModeloCarpeta(QObject *padre = nullptr);
@@ -64,6 +67,7 @@ public:
     QString orden() const { return m_orden; }
     bool ascendente() const { return m_ascendente; }
     QString filtro() const { return m_filtro; }
+    int elegidos() const { return int(m_elegidos.size()); }
     void setOrden(const QString &o);
     void setAscendente(bool a);
     void setFiltro(const QString &f);
@@ -79,6 +83,25 @@ public:
     Q_INVOKABLE int filaDe(const QString &nombre) const;
     // Escribir para saltar a un nombre: la primera fila que empieza así (desde "desde", y da la vuelta)
     Q_INVOKABLE int buscarPrefijo(const QString &texto, int desde) const;
+
+    // --- Elegir (ficha § 3) ---
+    // modo: 0 = solo esta · 1 = sumar o quitar ("Ctrl") · 2 = rango desde el ancla ("Shift")
+    //       · 3 = sumar un rango ("Ctrl" + "Shift")
+    Q_INVOKABLE void elegir(int fila, int modo);
+    Q_INVOKABLE void elegirTodo();
+    Q_INVOKABLE void elegirNada();
+    // El recuadro: estas filas (sumadas a las que había si "base" es true)
+    Q_INVOKABLE void elegirFilas(const QList<int> &filas, bool base);
+    Q_INVOKABLE void guardarBase();            // al empezar el recuadro con "Ctrl"
+    Q_INVOKABLE QStringList rutasElegidas() const;
+    Q_INVOKABLE int primeraElegida() const;
+    Q_INVOKABLE bool estaElegida(int fila) const;
+    Q_INVOKABLE QVariantMap info(int fila) const;
+    // Cuando aparezca este nombre (carpeta nueva, cambio de nombre): elegirlo; "nombrar" = abrir
+    // el campo para escribir el nombre (señal paraNombrar)
+    Q_INVOKABLE void elegirAlLlegar(const QString &nombre, bool nombrar);
+    // Mirar la carpeta ya (después de crear o renombrar algo, sin esperar al vigía)
+    Q_INVOKABLE void refrescar();
 
     // Del lector (en el hilo de la ventana)
     void recibirLote(int gen, Entradas lote);
@@ -96,6 +119,9 @@ Q_SIGNALS:
     void ordenado(bool tarde);
     // Llegaron elementos nuevos mientras mirabas (en estas filas)
     void llegaron(int primera, int cantidad);
+    void eleccionChanged();
+    void paraNombrar(int fila);
+    void irAFila(int fila);
 
 private:
     struct InfoTipo {
@@ -121,6 +147,9 @@ private:
     void leerEquipo();
     void setEstado(bool cargando, bool listo, bool lenta);
     bool menor(const Entrada &a, const Entrada &b) const;
+    void avisarEleccion();
+    void limpiarEleccion();
+    void revisarPorElegir();
 
     QString m_ruta;
     bool m_cargando = false;
@@ -132,6 +161,8 @@ private:
     bool m_detallesListos = false;
     int m_contados = 0;
     int m_sigId = 0;
+    bool m_refrescando = false;
+    bool m_refrescoPendiente = false;
     qint64 m_marca = 0;
     QString m_orden = QStringLiteral("nombre");
     bool m_ascendente = true;
@@ -160,4 +191,10 @@ private:
     mutable QHash<QString, InfoTipo> m_tipos;
     QHash<QString, QString> m_carpetasEspeciales;
     QString m_rutaPapelera;
+
+    QSet<int> m_elegidos;           // ids
+    QSet<int> m_base;               // lo elegido antes de empezar el recuadro
+    int m_ancla = -1;               // id desde donde cuenta "Shift"
+    QString m_porElegir;
+    bool m_porNombrar = false;
 };

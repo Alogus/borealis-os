@@ -85,9 +85,13 @@ ModeloCarpeta::ModeloCarpeta(QObject *padre)
     connect(&m_esperaCambio, &QTimer::timeout, this, [this] {
         if (m_ruta.isEmpty() || m_ruta == QLatin1String("equipo") || !m_listo)
             return;
-        const int primero = m_sigId;
-        m_sigId += 10000000;
-        Lector::listar(this, m_generacion, m_gen, m_ruta, 1, primero);
+        // Una relectura a la vez (si cambia mientras tanto, se vuelve a leer al terminar)
+        if (m_refrescando) {
+            m_refrescoPendiente = true;
+            return;
+        }
+        m_refrescando = true;
+        Lector::listar(this, m_generacion, m_gen, m_ruta, 1, m_sigId);
     });
     m_apagarNuevos.setSingleShot(true);
     m_apagarNuevos.setInterval(1200);
@@ -134,7 +138,7 @@ QHash<int, QByteArray> ModeloCarpeta::roleNames() const
     return {{Nombre, "nombre"},     {Ruta, "ruta"},         {Carpeta, "carpeta"},   {Icono, "icono"},
             {IconoRespaldo, "iconoRespaldo"}, {Tipo, "tipo"}, {Tamano, "tamano"},   {Cambiado, "cambiado"},
             {Creado, "creado"},     {Vacia, "vacia"},       {Miniatura, "miniatura"}, {Nuevo, "nuevo"},
-            {TieneDetalles, "tieneDetalles"}};
+            {TieneDetalles, "tieneDetalles"}, {Elegido, "elegido"}};
 }
 
 const ModeloCarpeta::InfoTipo &ModeloCarpeta::infoDe(const Entrada &e) const
@@ -197,6 +201,8 @@ QVariant ModeloCarpeta::data(const QModelIndex &indice, int rol) const
         return e.nuevo;
     case TieneDetalles:
         return e.detalles;
+    case Elegido:
+        return m_elegidos.contains(e.id);
     }
     return {};
 }
@@ -396,6 +402,11 @@ void ModeloCarpeta::abrir(const QString &rutaPedida)
     m_agregando = false;
     m_detallesListos = false;
     m_pendiente.clear();
+    m_porElegir.clear();
+    m_porNombrar = false;
+    m_refrescando = false;
+    m_refrescoPendiente = false;
+    limpiarEleccion();
 
     if (m_ruta == QLatin1String("equipo")) {
         leerEquipo();
@@ -440,9 +451,7 @@ void ModeloCarpeta::abrir(const QString &rutaPedida)
     Q_EMIT estadoChanged();
     m_t300.start();
     m_t10s.start();
-    const int primero = m_sigId;
-    m_sigId += 10000000;
-    Lector::listar(this, m_generacion, m_gen, m_ruta, 0, primero);
+    Lector::listar(this, m_generacion, m_gen, m_ruta, 0, m_sigId);
 }
 
 void ModeloCarpeta::recargar()
@@ -506,7 +515,15 @@ void ModeloCarpeta::recibirFin(int gen, int modo, Entradas ordenadas, qint64 mar
 {
     if (gen != m_gen)
         return;
+    // Los números de los elementos siguen desde el último usado (sin saltos que se desborden)
+    for (const auto &e : ordenadas)
+        m_sigId = std::max(m_sigId, e.id + 1);
     if (modo == 1) {
+        m_refrescando = false;
+        if (m_refrescoPendiente) {
+            m_refrescoPendiente = false;
+            m_esperaCambio.start();
+        }
         if (ok)
             aplicarCambios(std::move(ordenadas), marca);
         return;
@@ -624,10 +641,15 @@ void ModeloCarpeta::aplicarCambios(Entradas nuevas, qint64 marca)
         ahora.insert(e.nombre);
 
     std::vector<int> quitar;
+    bool cambioEleccion = false;
     for (int i = 0; i < int(m_todas.size()); ++i) {
-        if (!ahora.contains(m_todas[i].nombre))
+        if (!ahora.contains(m_todas[i].nombre)) {
             quitar.push_back(i);
+            cambioEleccion |= m_elegidos.remove(m_todas[i].id);
+        }
     }
+    if (cambioEleccion)
+        Q_EMIT eleccionChanged();
     Entradas llegadas;
     for (auto &e : nuevas) {
         if (!antes.contains(e.nombre)) {
@@ -635,8 +657,10 @@ void ModeloCarpeta::aplicarCambios(Entradas nuevas, qint64 marca)
             llegadas.push_back(std::move(e));
         }
     }
-    if (quitar.empty() && llegadas.empty())
+    if (quitar.empty() && llegadas.empty()) {
+        revisarPorElegir();
         return;
+    }
 
     // Muchos cambios o "Buscar aquí" activo: se rehace todo de una vez
     if (!m_filtro.isEmpty() || quitar.size() + llegadas.size() > 200) {
@@ -675,6 +699,7 @@ void ModeloCarpeta::aplicarCambios(Entradas nuevas, qint64 marca)
     Q_EMIT contadosChanged();
     m_apagarNuevos.start();
     empezarDetalles();
+    revisarPorElegir();
 }
 
 void ModeloCarpeta::leerEquipo()
@@ -715,4 +740,157 @@ void ModeloCarpeta::leerEquipo()
     setEstado(false, true, false);
     Q_EMIT estadoChanged();
     Q_EMIT ordenado(false);
+}
+
+// --- Elegir ---------------------------------------------------------------------------------------
+
+void ModeloCarpeta::avisarEleccion()
+{
+    if (!m_vista.empty())
+        Q_EMIT dataChanged(index(0), index(int(m_vista.size()) - 1), {Elegido});
+    Q_EMIT eleccionChanged();
+}
+
+void ModeloCarpeta::limpiarEleccion()
+{
+    m_ancla = -1;
+    m_base.clear();
+    if (m_elegidos.isEmpty())
+        return;
+    m_elegidos.clear();
+    Q_EMIT eleccionChanged();       // las filas se rehacen con el cambio de carpeta
+}
+
+void ModeloCarpeta::elegir(int fila, int modo)
+{
+    if (fila < 0 || fila >= int(m_vista.size()))
+        return;
+    const int id = m_todas[m_vista[fila]].id;
+    if (modo == 0) {
+        m_elegidos.clear();
+        m_elegidos.insert(id);
+        m_ancla = id;
+    } else if (modo == 1) {
+        if (!m_elegidos.remove(id))
+            m_elegidos.insert(id);
+        m_ancla = id;
+    } else {
+        const int pos = m_ancla >= 0 ? m_posDe.value(m_ancla, -1) : -1;
+        int desde = -1;
+        if (pos >= 0) {
+            for (int i = 0; i < int(m_vista.size()); ++i) {
+                if (m_vista[i] == pos) {
+                    desde = i;
+                    break;
+                }
+            }
+        }
+        if (desde < 0) {
+            desde = fila;
+            m_ancla = id;
+        }
+        if (modo == 2)
+            m_elegidos.clear();
+        for (int i = std::min(desde, fila); i <= std::max(desde, fila); ++i)
+            m_elegidos.insert(m_todas[m_vista[i]].id);
+    }
+    avisarEleccion();
+}
+
+void ModeloCarpeta::elegirTodo()
+{
+    m_elegidos.clear();
+    for (int i : m_vista)
+        m_elegidos.insert(m_todas[i].id);
+    avisarEleccion();
+}
+
+void ModeloCarpeta::elegirNada()
+{
+    if (m_elegidos.isEmpty())
+        return;
+    m_elegidos.clear();
+    avisarEleccion();
+}
+
+void ModeloCarpeta::guardarBase()
+{
+    m_base = m_elegidos;
+}
+
+void ModeloCarpeta::elegirFilas(const QList<int> &filas, bool base)
+{
+    QSet<int> nuevos = base ? m_base : QSet<int>();
+    for (int f : filas) {
+        if (f >= 0 && f < int(m_vista.size()))
+            nuevos.insert(m_todas[m_vista[f]].id);
+    }
+    if (nuevos == m_elegidos)
+        return;
+    m_elegidos = nuevos;
+    avisarEleccion();
+}
+
+QStringList ModeloCarpeta::rutasElegidas() const
+{
+    QStringList r;
+    for (int i = 0; i < int(m_vista.size()); ++i) {
+        if (m_elegidos.contains(m_todas[m_vista[i]].id))
+            r.append(rutaDe(i));
+    }
+    return r;
+}
+
+int ModeloCarpeta::primeraElegida() const
+{
+    for (int i = 0; i < int(m_vista.size()); ++i) {
+        if (m_elegidos.contains(m_todas[m_vista[i]].id))
+            return i;
+    }
+    return -1;
+}
+
+bool ModeloCarpeta::estaElegida(int fila) const
+{
+    return fila >= 0 && fila < int(m_vista.size()) && m_elegidos.contains(m_todas[m_vista[fila]].id);
+}
+
+QVariantMap ModeloCarpeta::info(int fila) const
+{
+    if (fila < 0 || fila >= int(m_vista.size()))
+        return {};
+    const QModelIndex i = index(fila);
+    QVariantMap m;
+    const auto roles = roleNames();
+    for (auto it = roles.constBegin(); it != roles.constEnd(); ++it)
+        m.insert(QString::fromLatin1(it.value()), data(i, it.key()));
+    return m;
+}
+
+void ModeloCarpeta::elegirAlLlegar(const QString &nombre, bool nombrar)
+{
+    m_porElegir = nombre;
+    m_porNombrar = nombrar;
+    revisarPorElegir();
+}
+
+void ModeloCarpeta::revisarPorElegir()
+{
+    if (m_porElegir.isEmpty())
+        return;
+    const int fila = filaDe(m_porElegir);
+    if (fila < 0)
+        return;
+    const bool nombrar = m_porNombrar;
+    m_porElegir.clear();
+    m_porNombrar = false;
+    elegir(fila, 0);
+    Q_EMIT irAFila(fila);
+    if (nombrar)
+        Q_EMIT paraNombrar(fila);
+}
+
+void ModeloCarpeta::refrescar()
+{
+    m_esperaCambio.start(0);
 }

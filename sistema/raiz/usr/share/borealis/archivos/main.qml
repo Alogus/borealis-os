@@ -1,12 +1,17 @@
 /*
- * Borealis OS · Archivos v1, entrega 1: ver y moverse rápido (fichas os-archivos y
- * os-archivos-velocidad; el prototipo manda). Ventana de Borealis: la barra de título es la del
- * marco (decisión del 2026-11-29: el sistema es consistente); debajo, la barra de Archivos (58):
- * Atrás · Adelante · ruta en pastillas · Buscar aquí · Cuadrícula o lista.
- * Panel izquierdo (206, ajustable de 170 a 360) · barra de estado (40) · archivos.
+ * Borealis OS · Archivos v1.1 (fichas os-archivos y os-archivos-velocidad; el prototipo manda).
+ * Entrega 1: ver y moverse rápido. Entrega 2: elegir y actuar (§ 3): elegir varios (clic, "Shift",
+ * "Ctrl", flechas, recuadro), menú del clic derecho, copiar · cortar · pegar, cambiar nombre,
+ * carpeta nueva, Papelera (restaurar, eliminar para siempre, vaciar, con franja para confirmar),
+ * arrastrar y soltar, Vista rápida y panel de Detalles.
+ * Cabecera compartida de nuestras apps (sin barra del marco): Atrás · Adelante · ruta en pastillas ·
+ * "Buscar aquí" al centro · Carpeta nueva · Cuadrícula/Lista · Detalles · píldora de controles.
+ * Panel izquierdo (206, ajustable de 170 a 360) · panel de archivos (radio 22) · Detalles (230).
  * Fondo al 92 % con desenfoque (maximizada 97 %; sin desenfoque 100 %), como Ajustes.
  */
 import QtQuick
+import QtQuick.Controls.Basic as C
+import QtQuick.Effects
 import Borealis.Archivos
 import "iconos.js" as Iconos
 import "formato.js" as Formato
@@ -92,6 +97,22 @@ Window {
                 medida.esperando = true
             app.avisarVisibles()
         }
+        // Carpeta nueva o nombre cambiado: se elige y (si toca) se abre el campo para escribir
+        onIrAFila: (fila) => {
+            const v = ventana.vistaActual()
+            v.currentIndex = fila
+            v.positionViewAtIndex(fila, ListView.Contain)
+        }
+        onParaNombrar: (fila) => app.renombrando = rutaDe(fila)
+        onEleccionChanged: app.revision++
+        // Otra carpeta: se cierra lo que quedaba a medias
+        onRutaChanged: {
+            app.renombrando = ""
+            franja.abierta = false
+            app.alConfirmar = null
+            menu.cerrar()
+        }
+        onDataChanged: app.revision++
         // Lo nuevo que entra arriba de lo que se ve no empuja (en la lista se compensa la altura)
         onLlegaron: (primera, cantidad) => {
             if (app.vista === "lista" && primera < lista.indexAt(8, lista.contentY + 8))
@@ -122,8 +143,240 @@ Window {
         property var historial: []
         property int posicion: -1
         property var volviendo: null
-        readonly property bool enPapelera: carpeta.ruta === lugares.papelera
+        readonly property bool enPapelera: carpeta.ruta === lugares.papelera || carpeta.ruta.indexOf(lugares.papelera + "/") === 0
         readonly property bool enEquipo: carpeta.ruta === "equipo"
+        // En una memoria USB no hay Papelera: borrar es para siempre (ficha § 3)
+        readonly property bool enExtraible: {
+            for (const d of lugares.discos) {
+                if (d.extraible && (carpeta.ruta === d.ruta || carpeta.ruta.indexOf(d.ruta + "/") === 0))
+                    return true
+            }
+            return false
+        }
+        property string renombrando: ""            // la ruta que se está renombrando
+        property bool conDetalles: sistema.leer("Vista", "detalles", "false") === "true"
+        property int revision: 0                   // sube cuando cambia lo elegido o sus datos
+        property int pendienteSolo: -1             // clic sin "Ctrl" sobre algo ya elegido: al soltar queda solo
+        property string uris: ""                   // lo que se lleva al arrastrar
+
+        // --- Elegir con el ratón ---------------------------------------------------------------
+        function presionEn(fila, mods, boton, x, y) {
+            const v = ventana.vistaActual()
+            v.forceActiveFocus()
+            v.currentIndex = fila
+            pendienteSolo = -1
+            const ctrl = (mods & Qt.ControlModifier) !== 0
+            const shift = (mods & Qt.ShiftModifier) !== 0
+            if (boton === Qt.RightButton) {
+                if (!carpeta.estaElegida(fila))
+                    carpeta.elegir(fila, 0)
+                menuDe(fila, x, y)
+                return
+            }
+            if (ctrl && shift)
+                carpeta.elegir(fila, 3)
+            else if (ctrl)
+                carpeta.elegir(fila, 1)
+            else if (shift)
+                carpeta.elegir(fila, 2)
+            else if (!carpeta.estaElegida(fila))
+                carpeta.elegir(fila, 0)
+            else
+                pendienteSolo = fila
+            uris = acciones.urisDe(carpeta.rutasElegidas())
+        }
+        function clicEn(fila, mods) {
+            if (pendienteSolo === fila && (mods & (Qt.ControlModifier | Qt.ShiftModifier)) === 0)
+                carpeta.elegir(fila, 0)
+            pendienteSolo = -1
+        }
+
+        // --- Lo que se hace ----------------------------------------------------------------------
+        function elegidas() {
+            return carpeta.rutasElegidas()
+        }
+        function avisar(texto) {
+            avisoTexto.text = texto
+            avisoTexto.visible = true
+            olvidarAviso.restart()
+        }
+        function copiar() {
+            const r = elegidas()
+            if (!r.length || enEquipo)
+                return
+            acciones.copiar(r)
+            avisar(r.length === 1 ? "Copiado. Ve a otra carpeta y pega." : Formato.numero(r.length) + " elementos copiados. Ve a otra carpeta y pega.")
+        }
+        function cortar() {
+            const r = elegidas()
+            if (!r.length || enEquipo || enPapelera)
+                return
+            acciones.cortar(r)
+        }
+        function pegar() {
+            if (enEquipo || enPapelera || !acciones.hayParaPegar)
+                return
+            acciones.pegar(carpeta.ruta)
+        }
+        function aPapelera() {
+            const r = elegidas()
+            if (!r.length || enEquipo)
+                return
+            if (enPapelera) {
+                eliminarParaSiempre()
+                return
+            }
+            if (enExtraible) {
+                confirmar((r.length === 1 ? "En la memoria USB no hay Papelera: «" + nombreDe(r[0]) + "» se borra"
+                                          : "En la memoria USB no hay Papelera: " + Formato.numero(r.length) + " elementos se borran")
+                          + " para siempre.", "Eliminar", () => acciones.eliminar(r))
+                return
+            }
+            acciones.moverAPapelera(r)
+        }
+        function eliminarParaSiempre() {
+            const r = elegidas()
+            if (!r.length || enEquipo)
+                return
+            confirmar((r.length === 1 ? "«" + nombreDe(r[0]) + "» se borra" : Formato.numero(r.length) + " elementos se borran") + " para siempre.",
+                      "Eliminar", () => acciones.eliminar(r))
+        }
+        function vaciar() {
+            const n = lugares.enPapelera
+            if (n === 0)
+                return
+            confirmar("Se borran para siempre " + Formato.numero(n) + (n === 1 ? " elemento" : " elementos") + ". No se puede deshacer.",
+                      "Vaciar", () => acciones.vaciarPapelera())
+        }
+        function restaurar() {
+            const r = elegidas()
+            if (r.length)
+                acciones.restaurar(r)
+        }
+        function carpetaNueva() {
+            if (enEquipo || enPapelera)
+                return
+            const n = acciones.carpetaNueva(carpeta.ruta)
+            if (n) {
+                carpeta.elegirAlLlegar(n, true)
+                carpeta.refrescar()
+            }
+        }
+        function empezarNombre() {
+            if (enEquipo || enPapelera)
+                return
+            const v = ventana.vistaActual()
+            const fila = v.currentIndex >= 0 && carpeta.estaElegida(v.currentIndex) ? v.currentIndex : carpeta.primeraElegida()
+            if (fila < 0)
+                return
+            carpeta.elegir(fila, 0)
+            v.currentIndex = fila
+            v.positionViewAtIndex(fila, ListView.Contain)
+            renombrando = carpeta.rutaDe(fila)
+        }
+        function terminarNombre(ruta, nuevo) {
+            if (renombrando !== ruta)
+                return
+            renombrando = ""
+            const error = acciones.cambiarNombre(ruta, nuevo)
+            if (error)
+                avisar(error)
+            else if (nuevo.trim() && nuevo.trim() !== nombreDe(ruta))
+                carpeta.elegirAlLlegar(nuevo.trim(), false)
+            ventana.vistaActual().forceActiveFocus()
+        }
+        function cancelarNombre() {
+            renombrando = ""
+            ventana.vistaActual().forceActiveFocus()
+        }
+        function nombreDe(r) {
+            return r.substring(r.lastIndexOf("/") + 1)
+        }
+        function vistaRapida(fila) {
+            if (fila < 0)
+                return
+            rapida.mostrar(carpeta.info(fila))
+        }
+        function cambiarDetalles() {
+            conDetalles = !conDetalles
+            sistema.escribir("Vista", "detalles", conDetalles ? "true" : "false")
+        }
+        function soltarEn(urls, destino, copiar) {
+            acciones.soltar(urls, destino, copiar)
+        }
+
+        // --- Franja para confirmar lo que no tiene vuelta atrás (Melon; foco en "Cancelar") ---------
+        property var alConfirmar: null
+        function confirmar(texto, boton, hacer) {
+            franja.texto = texto
+            franja.boton = boton
+            alConfirmar = hacer
+            franja.abierta = true
+            cancelarFranja.forceActiveFocus()
+        }
+        function cerrarFranja(hacer) {
+            const f = alConfirmar
+            franja.abierta = false
+            alConfirmar = null
+            ventana.vistaActual().forceActiveFocus()
+            if (hacer && f)
+                f()
+        }
+
+        // --- Menú del clic derecho (ficha § 3) ---------------------------------------------------
+        function menuDe(fila, x, y) {
+            const n = carpeta.elegidos
+            const varios = n > 1
+            let l = []
+            if (enEquipo) {
+                l = [{ t: "Abrir", atajo: "Enter", hacer: () => abrirFila(fila) }]
+            } else if (enPapelera) {
+                l = [{ t: varios ? "Restaurar " + Formato.numero(n) : "Restaurar", hacer: () => restaurar() },
+                     { linea: true },
+                     { t: "Eliminar para siempre", cuidado: true, hacer: () => eliminarParaSiempre() }]
+            } else {
+                if (!varios)
+                    l.push({ t: "Abrir", atajo: "Enter", hacer: () => abrirFila(fila) },
+                           { t: "Vista rápida", atajo: "Espacio", hacer: () => vistaRapida(fila) },
+                           { linea: true })
+                l.push({ t: varios ? "Copiar " + Formato.numero(n) : "Copiar", atajo: "Ctrl C", hacer: () => copiar() },
+                       { t: varios ? "Cortar " + Formato.numero(n) : "Cortar", atajo: "Ctrl X", hacer: () => cortar() })
+                if (!varios)
+                    l.push({ t: "Cambiar nombre", atajo: "F2", hacer: () => empezarNombre() })
+                l.push({ linea: true },
+                       { t: varios ? "Mover " + Formato.numero(n) + " a la Papelera" : "Mover a la Papelera", atajo: "Supr", cuidado: true, hacer: () => aPapelera() })
+                if (!varios)
+                    l.push({ linea: true }, { t: "Detalles", hacer: () => { if (!conDetalles) cambiarDetalles() } })
+            }
+            menu.abrir(l, x, y)
+        }
+        function menuVacio(x, y) {
+            let l = []
+            if (enPapelera) {
+                if (lugares.enPapelera > 0)
+                    l.push({ t: "Vaciar la Papelera", cuidado: true, hacer: () => vaciar() }, { linea: true })
+            } else if (!enEquipo) {
+                l.push({ t: "Carpeta nueva", atajo: "Ctrl Shift N", hacer: () => carpetaNueva() })
+                if (acciones.hayParaPegar)
+                    l.push({ t: "Pegar", atajo: "Ctrl V", hacer: () => pegar() })
+                l.push({ linea: true })
+            }
+            if (!enEquipo && carpeta.total > 0)
+                l.push({ t: "Elegir todo", atajo: "Ctrl A", hacer: () => carpeta.elegirTodo() })
+            if (!enEquipo)
+                l.push({ t: vista === "lista" ? "Ver como cuadrícula" : "Ver como lista",
+                         hacer: () => cambiarVista(vista === "lista" ? "cuadricula" : "lista") })
+            if (l.length)
+                menu.abrir(l, x, y)
+        }
+
+        // --- Desplazar con la rueda (las vistas no se arrastran con el ratón: arrastrar es para
+        // elegir con el recuadro o mover archivos) ------------------------------------------------
+        function desplazar(v, d) {
+            const min = v.originY - v.topMargin
+            const max = Math.max(min, v.originY + v.contentHeight + v.bottomMargin - v.height)
+            v.contentY = Math.max(min, Math.min(max, v.contentY - d))
+        }
 
         // --- Moverse -------------------------------------------------------------------------
         function recordarPosicion() {
@@ -178,6 +431,10 @@ Window {
         function abrirFila(i) {
             if (i < 0)
                 return
+            if (enPapelera) {
+                avisar("En la Papelera no se abre: primero «Restaurar».")
+                return
+            }
             const r = carpeta.rutaDe(i)
             if (enEquipo || sistema.esCarpeta(r))
                 ir(r)
@@ -208,13 +465,71 @@ Window {
             if (fila >= 0) {
                 v.currentIndex = fila
                 v.positionViewAtIndex(fila, ListView.Contain)
+                carpeta.elegir(fila, 0)
             }
             olvidarTecleado.restart()
             return true
         }
+        // Flechas: mueven el foco y eligen ("Shift" suma el rango; "Ctrl" solo mueve el foco)
+        function mover(v, paso, e) {
+            const n = v.count
+            if (n === 0)
+                return
+            const cols = v === cuadricula ? Math.max(1, Math.floor((v.width - v.leftMargin - v.rightMargin) / v.cellWidth)) : 1
+            let i = v.currentIndex
+            if (paso === "izq") i = i < 0 ? 0 : i - 1
+            else if (paso === "der") i = i < 0 ? 0 : i + 1
+            else if (paso === "arriba") i = i < 0 ? 0 : i - cols
+            else if (paso === "abajo") i = i < 0 ? 0 : i + cols
+            else if (paso === "inicio") i = 0
+            else if (paso === "fin") i = n - 1
+            else if (paso === "pagArriba") i = i - cols * Math.max(1, Math.floor(v.height / (v === cuadricula ? v.cellHeight : 50)))
+            else if (paso === "pagAbajo") i = i + cols * Math.max(1, Math.floor(v.height / (v === cuadricula ? v.cellHeight : 50)))
+            i = Math.max(0, Math.min(n - 1, i))
+            v.currentIndex = i
+            v.positionViewAtIndex(i, ListView.Contain)
+            if (e.modifiers & Qt.ShiftModifier)
+                carpeta.elegir(i, (e.modifiers & Qt.ControlModifier) ? 3 : 2)
+            else if (!(e.modifiers & Qt.ControlModifier))
+                carpeta.elegir(i, 0)
+        }
         function teclas(e) {
             const v = ventana.vistaActual()
-            if (e.key === Qt.Key_Return || e.key === Qt.Key_Enter) {
+            const ctrl = (e.modifiers & Qt.ControlModifier) !== 0
+            const alt = (e.modifiers & Qt.AltModifier) !== 0
+            const pasos = { [Qt.Key_Left]: "izq", [Qt.Key_Right]: "der", [Qt.Key_Up]: "arriba", [Qt.Key_Down]: "abajo",
+                            [Qt.Key_Home]: "inicio", [Qt.Key_End]: "fin", [Qt.Key_PageUp]: "pagArriba", [Qt.Key_PageDown]: "pagAbajo" }
+            if (!alt && pasos[e.key] !== undefined && !(v === lista && (e.key === Qt.Key_Left || e.key === Qt.Key_Right))) {
+                mover(v, pasos[e.key], e)
+            } else if (e.key === Qt.Key_Space && !ctrl) {
+                vistaRapida(v.currentIndex >= 0 ? v.currentIndex : carpeta.primeraElegida())
+            } else if (e.key === Qt.Key_Delete) {
+                if (e.modifiers & Qt.ShiftModifier) eliminarParaSiempre()
+                else aPapelera()
+            } else if (e.key === Qt.Key_F2) {
+                empezarNombre()
+            } else if (ctrl && e.key === Qt.Key_A) {
+                carpeta.elegirTodo()
+            } else if (ctrl && e.key === Qt.Key_C) {
+                copiar()
+            } else if (ctrl && e.key === Qt.Key_X) {
+                cortar()
+            } else if (ctrl && e.key === Qt.Key_V) {
+                pegar()
+            } else if (ctrl && (e.modifiers & Qt.ShiftModifier) && e.key === Qt.Key_N) {
+                carpetaNueva()
+            } else if (e.key === Qt.Key_Menu || (e.key === Qt.Key_F10 && (e.modifiers & Qt.ShiftModifier))) {
+                const it = v.currentIndex >= 0 ? v.itemAtIndex(v.currentIndex) : null
+                if (it) {
+                    const p = it.mapToItem(app, it.width / 2, it.height / 2)
+                    if (!carpeta.estaElegida(v.currentIndex))
+                        carpeta.elegir(v.currentIndex, 0)
+                    menuDe(v.currentIndex, p.x, p.y)
+                } else {
+                    const p = v.mapToItem(app, 40, 40)
+                    menuVacio(p.x, p.y)
+                }
+            } else if (e.key === Qt.Key_Return || e.key === Qt.Key_Enter) {
                 abrirFila(v.currentIndex)
             } else if (e.key === Qt.Key_Backspace || (e.key === Qt.Key_Up && (e.modifiers & Qt.AltModifier))) {
                 subir()
@@ -225,7 +540,10 @@ Window {
             } else if (e.key === Qt.Key_F && (e.modifiers & Qt.ControlModifier)) {
                 buscar.enfocar()
             } else if (e.key === Qt.Key_Escape) {
-                v.currentIndex = -1
+                if (franja.abierta)
+                    cerrarFranja(false)
+                else
+                    carpeta.elegirNada()
             } else if (!teclear(e)) {
                 return
             }
@@ -398,9 +716,21 @@ Window {
             ]
             derecha: [
                 BotonRedondo {
+                    visible: !app.enEquipo && !app.enPapelera
+                    camino: Iconos.carpetaNueva
+                    ayuda: "Carpeta nueva"
+                    onPulsado: app.carpetaNueva()
+                },
+                BotonRedondo {
                     camino: app.vista === "lista" ? Iconos.cuadricula : Iconos.lista
                     ayuda: app.vista === "lista" ? "Ver como cuadrícula" : "Ver como lista"
                     onPulsado: app.cambiarVista(app.vista === "lista" ? "cuadricula" : "lista")
+                },
+                BotonRedondo {
+                    camino: Iconos.detalles
+                    ayuda: "Detalles"
+                    activo: app.conDetalles
+                    onPulsado: app.cambiarDetalles()
                 }
             ]
             // Cargando (pasados 300 ms): línea de 2 px con el degradado, debajo de la ruta. Sin ruedas.
@@ -434,6 +764,7 @@ Window {
                 actual: carpeta.ruta
                 acento: app.acento
                 onIr: (ruta) => { app.ir(ruta); ventana.vistaActual().forceActiveFocus() }
+                onSoltaron: (urls, ruta, copiar) => app.soltarEn(urls, ruta, copiar)
             }
             // Ancho ajustable: 170 a 360; doble clic vuelve a 206; se recuerda
             Item {
@@ -471,12 +802,29 @@ Window {
                 }
             }
 
+            // Detalles (230, a la derecha, fuera del panel de archivos)
+            Detalles {
+                visible: app.conDetalles
+                x: principal.x + principal.width
+                width: 230
+                height: parent.height - 12
+                acento: app.acento
+                enPapelera: app.enPapelera
+                carpetaNombre: lugares.nombreDe(carpeta.ruta)
+                estaEn: lugares.nombreDe(carpeta.ruta)
+                cuantos: { app.revision; return carpeta.elegidos }
+                datos: { app.revision; return carpeta.elegidos === 1 ? carpeta.info(carpeta.primeraElegida()) : null }
+                onAbrir: app.abrirFila(carpeta.primeraElegida())
+                onRestaurar: app.restaurar()
+                onAPapelera: app.aPapelera()
+            }
+
             // Panel de archivos (v1.1 § 0.1): como el de Ajustes. Radio 22, blanco 4 %, sin borde ni
             // sombra; a 6 del lateral y a 12 del borde derecho y de abajo. La barra de estado va adentro.
             Item {
                 id: principal
                 x: app.anchoLateral + 6
-                width: parent.width - x - 12
+                width: parent.width - x - (app.conDetalles ? 230 : 12)
                 height: parent.height - 12
                 Rectangle {
                     anchors.fill: parent
@@ -490,7 +838,19 @@ Window {
                     x: 18
                     height: 40
                     spacing: 10
+                    // Avisos cortos (errores, "Copiado…"): 4 s en lugar del número de elementos
                     Text {
+                        id: avisoTexto
+                        visible: false
+                        anchors.verticalCenter: parent.verticalCenter
+                        font.family: "Montserrat"
+                        font.pixelSize: 13
+                        font.weight: Font.DemiBold
+                        color: Qt.rgba(1, 1, 1, 0.85)
+                        Timer { id: olvidarAviso; interval: 4000; onTriggered: avisoTexto.visible = false }
+                    }
+                    Text {
+                        visible: !avisoTexto.visible
                         anchors.verticalCenter: parent.verticalCenter
                         font.family: "Montserrat"
                         font.pixelSize: 13
@@ -507,7 +867,9 @@ Window {
                                 return Formato.numero(n) + (n === 1 ? " resultado" : " resultados") + " de «" + carpeta.filtro + "» en " + lugares.nombreDe(carpeta.ruta)
                             if (app.enEquipo)
                                 return "Disco del sistema · " + Formato.gb(lugares.libre) + " libres de " + Formato.gb(lugares.total)
-                            const base = n === 1 ? "1 elemento" : Formato.numero(n) + " elementos"
+                            let base = n === 1 ? "1 elemento" : Formato.numero(n) + " elementos"
+                            if (carpeta.elegidos > 0)
+                                base += " · " + Formato.numero(carpeta.elegidos) + (carpeta.elegidos === 1 ? " elegido" : " elegidos")
                             for (const d of lugares.discos) {
                                 if (d.extraible && (carpeta.ruta === d.ruta || carpeta.ruta.indexOf(d.ruta + "/") === 0))
                                     return base + " · " + Formato.gb(d.libre) + " libres"
@@ -537,11 +899,81 @@ Window {
                     }
                 }
 
+                Row {
+                    anchors.right: parent.right
+                    anchors.rightMargin: 18
+                    height: 40
+                    spacing: 12
+                    // Copias y movimientos en curso (en Aura con la entrega 3)
+                    Text {
+                        visible: acciones.trabajando
+                        anchors.verticalCenter: parent.verticalCenter
+                        text: acciones.textoTrabajo
+                        font.family: "Montserrat"
+                        font.pixelSize: 13
+                        color: Qt.rgba(1, 1, 1, 0.65)
+                    }
+                    Boton {
+                        visible: app.enPapelera && lugares.enPapelera > 0
+                        anchors.verticalCenter: parent.verticalCenter
+                        height: 30
+                        radius: 15
+                        texto: "Vaciar la Papelera"
+                        estilo: "w"
+                        onPulsado: app.vaciar()
+                    }
+                }
+
+                // Franja para confirmar (52, Melon 10 %): lo que no tiene vuelta atrás
+                Rectangle {
+                    id: franja
+                    property bool abierta: false
+                    property string texto: ""
+                    property string boton: ""
+                    anchors.top: estado.bottom
+                    width: parent.width
+                    height: abierta ? 52 : 0
+                    clip: true
+                    color: Qt.rgba(254 / 255, 149 / 255, 101 / 255, 0.1)
+                    Behavior on height { NumberAnimation { duration: 250; easing.type: Easing.BezierSpline; easing.bezierCurve: [0.22, 1, 0.36, 1, 1, 1] } }
+                    Row {
+                        x: 18
+                        width: parent.width - 36
+                        height: 52
+                        spacing: 10
+                        Text {
+                            width: parent.width - cancelarFranja.width - siFranja.width - 20
+                            anchors.verticalCenter: parent.verticalCenter
+                            elide: Text.ElideRight
+                            text: franja.texto
+                            font.family: "Montserrat"
+                            font.pixelSize: 14
+                            font.weight: Font.DemiBold
+                            color: "#fe9565"
+                        }
+                        Boton {
+                            id: cancelarFranja
+                            anchors.verticalCenter: parent.verticalCenter
+                            texto: "Cancelar"
+                            onPulsado: app.cerrarFranja(false)
+                            Keys.onEscapePressed: app.cerrarFranja(false)
+                        }
+                        Boton {
+                            id: siFranja
+                            anchors.verticalCenter: parent.verticalCenter
+                            texto: franja.boton
+                            estilo: "w"
+                            onPulsado: app.cerrarFranja(true)
+                            Keys.onEscapePressed: app.cerrarFranja(false)
+                        }
+                    }
+                }
+
                 // Lista: títulos de columna (clic ordena; otro clic invierte). El Nombre siempre se queda.
                 Item {
                     id: titulos
                     visible: app.vista === "lista" && !app.enEquipo
-                    anchors.top: estado.bottom
+                    anchors.top: franja.bottom
                     x: 18
                     width: parent.width - 36
                     height: visible ? 38 : 0
@@ -614,13 +1046,118 @@ Window {
                 // --- Los archivos ------------------------------------------------------------------
                 Item {
                     id: area
-                    anchors.top: titulos.visible ? titulos.bottom : estado.bottom
+                    anchors.top: titulos.visible ? titulos.bottom : franja.bottom
                     anchors.bottom: parent.bottom
                     // 6 de aire alrededor dentro de la vista: el aro de foco sale 5 por fuera y no se corta
                     x: 12
                     width: parent.width - 24
                     opacity: 1
                     NumberAnimation on opacity { id: fundido; running: false; from: 0.35; to: 1; duration: 120 }
+
+                    // Espacio vacío (debajo de las vistas): recuadro para elegir, clic derecho y soltar
+                    MouseArea {
+                        id: vacio
+                        anchors.fill: parent
+                        acceptedButtons: Qt.LeftButton | Qt.RightButton
+                        property bool recuadro: false
+                        property point inicio: Qt.point(0, 0)      // en coordenadas del contenido
+                        property point actual: Qt.point(0, 0)      // en coordenadas de la vista
+                        property bool conCtrl: false
+                        function contenido(x, y) {
+                            const v = ventana.vistaActual()
+                            return Qt.point(x + v.contentX, y + v.contentY)
+                        }
+                        onPressed: (m) => {
+                            const v = ventana.vistaActual()
+                            v.forceActiveFocus()
+                            menu.cerrar()
+                            if (m.button === Qt.RightButton) {
+                                carpeta.elegirNada()
+                                const p = mapToItem(app, m.x, m.y)
+                                app.menuVacio(p.x, p.y)
+                                return
+                            }
+                            conCtrl = (m.modifiers & (Qt.ControlModifier | Qt.ShiftModifier)) !== 0
+                            if (!conCtrl)
+                                carpeta.elegirNada()
+                            carpeta.guardarBase()
+                            inicio = contenido(m.x, m.y)
+                            actual = Qt.point(m.x, m.y)
+                        }
+                        onPositionChanged: (m) => {
+                            if (!pressed || app.enEquipo)
+                                return
+                            actual = Qt.point(m.x, m.y)
+                            if (!recuadro && Math.abs(contenido(m.x, m.y).x - inicio.x) + Math.abs(contenido(m.x, m.y).y - inicio.y) < 6)
+                                return
+                            recuadro = true
+                            elegirEnRecuadro()
+                        }
+                        onReleased: { recuadro = false; subirBajar.stop() }
+                        onCanceled: { recuadro = false; subirBajar.stop() }
+                        // Las filas que toca el recuadro (cuentas, sin pedir nada a la vista)
+                        function elegirEnRecuadro() {
+                            const v = ventana.vistaActual()
+                            const b = contenido(actual.x, actual.y)
+                            const x1 = Math.min(inicio.x, b.x), x2 = Math.max(inicio.x, b.x)
+                            const y1 = Math.min(inicio.y, b.y), y2 = Math.max(inicio.y, b.y)
+                            const filas = []
+                            const n = v.count
+                            if (v === cuadricula) {
+                                const cols = Math.max(1, Math.floor((v.width - v.leftMargin - v.rightMargin) / v.cellWidth))
+                                const r1 = Math.max(0, Math.floor(y1 / v.cellHeight)), r2 = Math.floor(y2 / v.cellHeight)
+                                for (let r = r1; r <= r2; ++r) {
+                                    for (let c = 0; c < cols; ++c) {
+                                        const i = r * cols + c
+                                        if (i >= n)
+                                            break
+                                        const ix = c * v.cellWidth, iy = r * v.cellHeight
+                                        if (ix < x2 && ix + 112 > x1 && iy < y2 && iy + 122 > y1)
+                                            filas.push(i)
+                                    }
+                                }
+                            } else {
+                                const a = Math.max(0, Math.floor((y1 - 3) / 50)), z = Math.min(n - 1, Math.floor((y2 + 3) / 50))
+                                for (let i = a; i <= z; ++i) {
+                                    if (i * 50 + 3 < y2 && i * 50 + 47 > y1)
+                                        filas.push(i)
+                                }
+                            }
+                            carpeta.elegirFilas(filas, conCtrl)
+                            // Cerca de arriba o de abajo: la vista se desplaza sola
+                            if (actual.y < 24 || actual.y > height - 24)
+                                subirBajar.start()
+                            else
+                                subirBajar.stop()
+                        }
+                        Timer {
+                            id: subirBajar
+                            interval: 16
+                            repeat: true
+                            onTriggered: {
+                                const v = ventana.vistaActual()
+                                app.desplazar(v, vacio.actual.y < 24 ? 14 : -14)
+                                vacio.elegirEnRecuadro()
+                            }
+                        }
+                    }
+                    // Soltar en el espacio vacío: a la carpeta abierta (también desde otras apps)
+                    DropArea {
+                        anchors.fill: parent
+                        enabled: !app.enEquipo
+                        onDropped: (d) => {
+                            app.soltarEn(d.urls.map(u => String(u)), carpeta.ruta, (d.modifiers & Qt.ControlModifier) !== 0)
+                            d.accept(Qt.CopyAction)
+                        }
+                    }
+                    WheelHandler {
+                        acceptedDevices: PointerDevice.Mouse | PointerDevice.TouchPad
+                        onWheel: (w) => {
+                            menu.cerrar()
+                            const v = ventana.vistaActual()
+                            app.desplazar(v, w.pixelDelta.y !== 0 ? w.pixelDelta.y : w.angleDelta.y)
+                        }
+                    }
 
                     GridView {
                         id: cuadricula
@@ -635,27 +1172,29 @@ Window {
                         cellWidth: 122
                         cellHeight: 136
                         currentIndex: -1
+                        interactive: false             // la rueda y la barra desplazan; arrastrar elige
+                        keyNavigationEnabled: false    // las flechas las maneja app.teclas (eligen)
                         boundsBehavior: Flickable.StopAtBounds
-                        keyNavigationWraps: false
                         highlightFollowsCurrentItem: false
                         cacheBuffer: 400
                         reuseItems: true
                         onContentYChanged: app.avisarVisibles()
                         Keys.onPressed: (e) => app.teclas(e)
+                        C.ScrollBar.vertical: Desplazador {}
                         delegate: ItemCuadricula {
                             acento: app.acento
-                            elegido: GridView.isCurrentItem
                             conFoco: GridView.isCurrentItem && cuadricula.activeFocus
-                            onElegir: { cuadricula.currentIndex = index; cuadricula.forceActiveFocus() }
+                            renombrando: app.renombrando !== "" && app.renombrando === ruta
+                            cortado: acciones.cortados.length > 0 && acciones.cortados.indexOf(ruta) >= 0
+                            arrastrable: !app.enEquipo && !app.enPapelera
+                            soltable: !app.enEquipo && !app.enPapelera
+                            uris: app.uris
+                            onPresion: (mods, boton, x, y) => { const p = mapToItem(app, x, y); app.presionEn(index, mods, boton, p.x, p.y) }
+                            onClic: (mods) => app.clicEn(index, mods)
                             onAbrir: app.abrirFila(index)
-                        }
-                        TapHandler {
-                            // Clic en un espacio vacío quita la elección
-                            onTapped: (p) => {
-                                if (cuadricula.indexAt(p.position.x + cuadricula.contentX, p.position.y + cuadricula.contentY) < 0)
-                                    cuadricula.currentIndex = -1
-                                cuadricula.forceActiveFocus()
-                            }
+                            onRenombrar: (nuevo) => app.terminarNombre(ruta, nuevo)
+                            onNoRenombrar: app.cancelarNombre()
+                            onSoltaron: (urls, copiar) => app.soltarEn(urls, ruta, copiar)
                         }
                     }
                     ListView {
@@ -669,21 +1208,54 @@ Window {
                         bottomMargin: 6
                         model: visible ? carpeta : null
                         currentIndex: -1
+                        interactive: false
+                        keyNavigationEnabled: false
                         boundsBehavior: Flickable.StopAtBounds
                         highlightFollowsCurrentItem: false
                         cacheBuffer: 400
                         reuseItems: true
                         onContentYChanged: app.avisarVisibles()
                         Keys.onPressed: (e) => app.teclas(e)
+                        C.ScrollBar.vertical: Desplazador {}
                         delegate: ItemLista {
                             width: lista.width - 12
                             acento: app.acento
                             columnas: app.columnas
-                            elegido: ListView.isCurrentItem
                             conFoco: ListView.isCurrentItem && lista.activeFocus
-                            onElegir: { lista.currentIndex = index; lista.forceActiveFocus() }
+                            renombrando: app.renombrando !== "" && app.renombrando === ruta
+                            cortado: acciones.cortados.length > 0 && acciones.cortados.indexOf(ruta) >= 0
+                            arrastrable: !app.enEquipo && !app.enPapelera
+                            soltable: !app.enEquipo && !app.enPapelera
+                            uris: app.uris
+                            onPresion: (mods, boton, x, y) => { const p = mapToItem(app, x, y); app.presionEn(index, mods, boton, p.x, p.y) }
+                            onClic: (mods) => app.clicEn(index, mods)
                             onAbrir: app.abrirFila(index)
+                            onRenombrar: (nuevo) => app.terminarNombre(ruta, nuevo)
+                            onNoRenombrar: app.cancelarNombre()
+                            onSoltaron: (urls, copiar) => app.soltarEn(urls, ruta, copiar)
                         }
+                    }
+
+                    // El recuadro: borde 2 del énfasis, relleno al 18 %, radio 8
+                    Rectangle {
+                        visible: vacio.recuadro
+                        readonly property var v: ventana.vistaActual()
+                        // En coordenadas de la vista, sin salirse de ella (al desplazar, el inicio queda fuera)
+                        readonly property real ax: vacio.inicio.x - v.contentX
+                        readonly property real ay: vacio.inicio.y - v.contentY
+                        readonly property real arriba: Math.max(-2, Math.min(ay, vacio.actual.y))
+                        readonly property real abajo: Math.min(parent.height + 2, Math.max(ay, vacio.actual.y))
+                        readonly property real izquierda: Math.max(-2, Math.min(ax, vacio.actual.x))
+                        readonly property real derecha: Math.min(parent.width + 2, Math.max(ax, vacio.actual.x))
+                        x: izquierda
+                        y: arriba
+                        width: Math.max(0, derecha - izquierda)
+                        height: Math.max(0, abajo - arriba)
+                        radius: 8
+                        color: Qt.rgba(app.acento.r, app.acento.g, app.acento.b, 0.18)
+                        border.width: 2
+                        border.color: app.acento
+                        z: 20
                     }
 
                     // Vacío: solo cuando de verdad terminó de leer (velocidad § 4.4)
@@ -844,5 +1416,35 @@ Window {
                 }
             }
         }
+
+        // Vista rápida: lo de atrás se desenfoca
+        layer.enabled: rapida.visible
+        layer.effect: MultiEffect {
+            blurEnabled: true
+            blur: 1
+            blurMax: 28
+        }
+    }
+
+    // Encima de todo (fuera de "app" para no desenfocarse con ella)
+    VistaRapida {
+        id: rapida
+        onCerrar: ventana.vistaActual().forceActiveFocus()
+        onAbrirEnApp: {
+            const d = datos
+            if (d && !d.carpeta)
+                sistema.abrir(d.ruta)
+            else if (d)
+                app.ir(d.ruta)
+        }
+    }
+    Menu {
+        id: menu
+        onCerrado: if (!app.renombrando && !franja.abierta) ventana.vistaActual().forceActiveFocus()
+    }
+    Connections {
+        target: acciones
+        function onAviso(texto) { app.avisar(texto) }
+        function onCambio() { carpeta.refrescar() }
     }
 }

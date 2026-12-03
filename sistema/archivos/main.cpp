@@ -6,6 +6,7 @@
  * --medir: abre la carpeta, escribe cuánto tardó en pintarse completa y se cierra
  *          (lo usa herramientas/medir-archivos.sh).
  */
+#include "acciones.h"
 #include "lugares.h"
 #include "miniaturas.h"
 #include "modelo.h"
@@ -175,12 +176,14 @@ int main(int argc, char *argv[])
         ruta = QDir::homePath();
 
     Sistema sistema(ruta, medir);
+    Acciones acciones(lugares.papelera());      // antes del motor: QML la usa hasta el final
     qmlRegisterType<ModeloCarpeta>("Borealis.Archivos", 1, 0, "ModeloCarpeta");
 
     QQmlApplicationEngine motor;
     motor.addImageProvider(QStringLiteral("miniatura"), new ProveedorMiniaturas);
     motor.rootContext()->setContextProperty(QStringLiteral("sistema"), &sistema);
     motor.rootContext()->setContextProperty(QStringLiteral("lugares"), &lugares);
+    motor.rootContext()->setContextProperty(QStringLiteral("acciones"), &acciones);
     motor.load(QUrl::fromLocalFile(QStringLiteral("/usr/share/borealis/archivos/main.qml")));
     if (motor.rootObjects().isEmpty())
         return 1;
