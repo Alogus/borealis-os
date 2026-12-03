@@ -7,6 +7,8 @@
  * Ajustes v2.1 es una ventana de Borealis con su propia cabecera (el marco no le pone barra de título).
  * Uso: borealis-ajustes [panel]   (conexiones, pantalla-y-sonido, …)
  */
+#include "pildora_qml.h"
+
 #include <KConfig>
 #include <KConfigGroup>
 #include <KWindowEffects>
@@ -195,6 +197,7 @@ int main(int argc, char *argv[])
     });
 
     QQmlApplicationEngine motor;
+    qmlRegisterType<Borealis::PildoraQml>("Borealis.Comun", 1, 0, "Pildora");
     motor.rootContext()->setContextProperty(QStringLiteral("sistema"), &sistema);
     motor.load(QUrl::fromLocalFile(QStringLiteral("/usr/share/borealis/ajustes/main.qml")));
     if (motor.rootObjects().isEmpty())

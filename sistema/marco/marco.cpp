@@ -1,9 +1,10 @@
 /*
  * Borealis OS · El marco de las ventanas (ficha os-ventanas v1 § 2, § 3 y § 7; el prototipo manda).
  * - Radio 16, borde de 1 px (blanco 12 %; activa 20 %) y sombra (activa más honda).
- * - Barra de título de 44 (Compacto 36). Apps de Borealis: su nombre en Gloock 18.
- *   Apps de terceros: su propio icono (22) + el título en Montserrat 13/600, con "…".
+ * - Barra de título de 48 (Compacto 40), la misma altura que la cabecera de nuestras apps
+ *   (os-cabecera-borealis v1.1 § 0). Icono (22) + título en Montserrat 13/600, con "…".
  * - Píldora de controles: Minimizar · Maximizar (o Restaurar) · Cerrar, con su etiqueta emergente.
+ *   Se dibuja con sistema/comun/pildora.h: el mismo código que la cabecera de nuestras apps.
  * - Inactiva: lo de la barra de título al 50 %. Maximizada: sin radio ni borde.
  * - Clic derecho en la barra: el menú de Borealis.
  */
@@ -37,6 +38,8 @@
 #include <cmath>
 #include <vector>
 
+#include "pildora.h"
+
 using namespace KDecoration3;
 
 namespace Borealis
@@ -50,26 +53,9 @@ static const QColor kMenu(0x2A, 0x24, 0x30);
 static const QColor kLily(0xB7, 0x9C, 0xFE);
 static const qreal kRadio = 16;
 
-struct Medidas {
-    qreal barra;    // alto de la barra de título
-    qreal pastilla; // alto de la píldora de controles
-    qreal boton;    // alto de cada botón
-    qreal ancho;    // ancho de cada botón
-};
-static Medidas medidas(bool compacto)
-{
-    return compacto ? Medidas{36, 28, 22, 32} : Medidas{44, 32, 26, 34};
-}
-
-static QString archivoAjustes()
-{
-    return QStandardPaths::writableLocation(QStandardPaths::GenericConfigLocation) + QStringLiteral("/borealis-ventanasrc");
-}
-static bool leerCompacto()
-{
-    QSettings s(archivoAjustes(), QSettings::IniFormat);
-    return s.value(QStringLiteral("Marco/compacto"), false).toBool();
-}
+using Pildora::Medidas;
+using Pildora::medidas;
+using Pildora::leerCompacto;
 
 // Atajos de KWin (acomodar, mover a otro Espacio). Siempre sin esperar: KWin es quien responde.
 static void atajo(const QString &nombre)
@@ -438,11 +424,12 @@ public:
 
     // Apps de Borealis con la cabecera compartida (/usr/share/borealis/comun/Cabecera.qml): el marco
     // no pone barra de título; conserva el radio, el borde, la sombra y los bordes para estirar.
-    // Archivos v1.1 (2026-12-03). Ajustes sigue con la barra del marco hasta que diseño decida.
+    // Archivos y Ajustes (os-cabecera-borealis v1.1, 2026-12-03).
     bool sinBarra() const
     {
         const QString clase = window()->windowClass();
-        return clase.contains(QLatin1String("org.borealis.archivos"), Qt::CaseInsensitive);
+        return clase.contains(QLatin1String("org.borealis.archivos"), Qt::CaseInsensitive)
+            || clase.contains(QLatin1String("org.borealis.ajustes"), Qt::CaseInsensitive);
     }
 
     // Respuestas de diseño § 1: la barra de título y el fondo son una sola pieza.
@@ -533,9 +520,7 @@ public:
         }
 
         // Píldora de controles
-        p->setPen(Qt::NoPen);
-        p->setBrush(QColor(255, 255, 255, 23));
-        p->drawRoundedRect(m_pastilla, m_pastilla.height() / 2, m_pastilla.height() / 2);
+        Pildora::pintarFondo(p, m_pastilla);
         for (Boton *b : std::as_const(m_botones)) {
             if (b->isVisible())
                 b->paint(p, b->geometry());
@@ -622,7 +607,7 @@ private:
         int visibles = 0;
         for (Boton *b : std::as_const(m_botones))
             visibles += b->isVisible() ? 1 : 0;
-        const qreal ancho = visibles ? 6 + visibles * md.ancho : 0;
+        const qreal ancho = Pildora::anchoPara(visibles, m_compacto);
         m_pastilla = QRectF(w->width() - 10 - ancho, (md.barra - md.pastilla) / 2, ancho, md.pastilla);
         qreal x = m_pastilla.left() + 3;
         for (Boton *b : std::as_const(m_botones)) {
@@ -726,52 +711,10 @@ void Boton::paint(QPainter *p, const QRectF &)
 {
     if (!isVisible())
         return;
-    const QRectF g = geometry();
-    const bool cerrar = type() == DecorationButtonType::Close;
-    const bool encendido = isHovered() || isPressed();
-    p->save();
-    p->setRenderHint(QPainter::Antialiasing);
-    // Minimizar y Maximizar: encima blanco 24 %, presionado 32 %; icono blanco 80 % en reposo, pleno encendido.
-    // Cerrar: Nova con el icono en Night.
-    if (encendido) {
-        p->setPen(Qt::NoPen);
-        p->setBrush(cerrar ? kNova : QColor(255, 255, 255, isPressed() ? 82 : 61));
-        p->drawRoundedRect(g, g.height() / 2, g.height() / 2);
-    }
-    const QColor tinta = cerrar ? (encendido ? kNight : QColor(Qt::white)) : QColor(255, 255, 255, encendido ? 255 : 204);
-    const qreal lado = type() == DecorationButtonType::Minimize ? 16 : 15;
-    const qreal trazo = type() == DecorationButtonType::Maximize ? 2.0 : 2.2;
-    p->translate(g.center().x() - lado / 2, g.center().y() - lado / 2);
-    p->scale(lado / 24.0, lado / 24.0);
-    QPen pluma(tinta, trazo);
-    pluma.setCapStyle(Qt::RoundCap);
-    pluma.setJoinStyle(Qt::RoundJoin);
-    p->setPen(pluma);
-    p->setBrush(Qt::NoBrush);
-    switch (type()) {
-    case DecorationButtonType::Minimize:
-        p->drawLine(QPointF(6.5, 12), QPointF(17.5, 12));
-        break;
-    case DecorationButtonType::Maximize:
-        if (decoration()->window()->isMaximized()) {
-            QPainterPath r;
-            r.moveTo(9, 9);
-            r.lineTo(9, 6.5);
-            r.lineTo(17.5, 6.5);
-            r.lineTo(17.5, 15);
-            r.lineTo(15, 15);
-            r.addRect(QRectF(6.5, 9, 8.5, 8.5));
-            p->drawPath(r);
-        } else {
-            p->drawRoundedRect(QRectF(6, 6, 12, 12), 1.5, 1.5);
-        }
-        break;
-    default:
-        p->drawLine(QPointF(7, 7), QPointF(17, 17));
-        p->drawLine(QPointF(17, 7), QPointF(7, 17));
-        break;
-    }
-    p->restore();
+    const Pildora::Boton tipo = type() == DecorationButtonType::Minimize ? Pildora::Minimizar
+                              : type() == DecorationButtonType::Maximize ? Pildora::Maximizar
+                                                                         : Pildora::Cerrar;
+    Pildora::pintarBoton(p, geometry(), tipo, isHovered(), isPressed(), decoration()->window()->isMaximized());
 }
 
 void Boton::hoverEnterEvent(QHoverEvent *e)

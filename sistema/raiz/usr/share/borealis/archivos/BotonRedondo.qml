@@ -8,9 +8,10 @@ Rectangle {
     property string ayuda: ""
     signal pulsado()
 
-    width: 36
-    height: 36
-    radius: 18
+    property int lado: 36                   // en la cabecera: 36 (Compacto 32)
+    width: lado
+    height: lado
+    radius: lado / 2
     color: activo ? "#3c3448" : Qt.rgba(1, 1, 1, encima.hovered && enabled ? 0.14 : 0.08)
     opacity: enabled ? 1 : 0.35
     activeFocusOnTab: true
@@ -25,7 +26,7 @@ Rectangle {
     }
     Aro {
         visible: boton.enabled && (encima.hovered || boton.activeFocus)
-        radio: 18
+        radio: boton.lado / 2
     }
     HoverHandler { id: encima }
     TapHandler { enabled: boton.enabled; onTapped: boton.pulsado() }

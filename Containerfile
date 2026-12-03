@@ -12,18 +12,21 @@ RUN python3 /arte/generar.py /arte/marca /salida
 FROM quay.io/fedora/fedora-kinoite:45 AS marco
 RUN dnf5 -y install cmake gcc-c++ extra-cmake-modules kdecoration-devel qt6-qtbase-devel kf6-kcoreaddons-devel && dnf5 clean all
 COPY sistema/marco/ /marco/
+COPY sistema/comun/ /comun/
 RUN cmake -S /marco -B /marco/obra -DCMAKE_BUILD_TYPE=Release && cmake --build /marco/obra -j"$(nproc)"
 
 # Etapa 3: Ajustes (el arranque de la app; la interfaz es QML)
 FROM quay.io/fedora/fedora-kinoite:45 AS ajustes
 RUN dnf5 -y install cmake gcc-c++ qt6-qtbase-devel qt6-qtdeclarative-devel kf6-kconfig-devel kf6-kwindowsystem-devel && dnf5 clean all
 COPY sistema/ajustes/ /ajustes/
+COPY sistema/comun/ /comun/
 RUN cmake -S /ajustes -B /ajustes/obra -DCMAKE_BUILD_TYPE=Release && cmake --build /ajustes/obra -j"$(nproc)"
 
 # Etapa 3b: Archivos (el motor que lee carpetas es C++; la interfaz es QML)
 FROM quay.io/fedora/fedora-kinoite:45 AS archivos
 RUN dnf5 -y install cmake gcc-c++ qt6-qtbase-devel qt6-qtdeclarative-devel kf6-kconfig-devel kf6-kwindowsystem-devel kf6-kio-devel && dnf5 clean all
 COPY sistema/archivos/ /archivos/
+COPY sistema/comun/ /comun/
 RUN cmake -S /archivos -B /archivos/obra -DCMAKE_BUILD_TYPE=Release && cmake --build /archivos/obra -j"$(nproc)"
 
 # Etapa 4: Inicio de sesión. El gestor de Plasma (Plasma Login Manager) trae su pantalla dentro de su

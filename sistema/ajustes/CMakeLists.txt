@@ -6,12 +6,14 @@ set(CMAKE_CXX_STANDARD 20)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 set(CMAKE_AUTOMOC ON)
 
-find_package(Qt6 REQUIRED COMPONENTS Core Gui Qml Network DBus)
+find_package(Qt6 REQUIRED COMPONENTS Core Gui Qml Quick Network DBus)
 find_package(KF6Config REQUIRED)
 find_package(KF6WindowSystem REQUIRED)
 
-add_executable(borealis-ajustes main.cpp)
-target_link_libraries(borealis-ajustes PRIVATE Qt6::Core Qt6::Gui Qt6::Qml Qt6::Network Qt6::DBus KF6::ConfigCore KF6::WindowSystem)
+add_executable(borealis-ajustes main.cpp ../comun/pildora_qml.h)
+# La píldora compartida con el marco del sistema (sistema/comun)
+target_include_directories(borealis-ajustes PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/../comun)
+target_link_libraries(borealis-ajustes PRIVATE Qt6::Core Qt6::Gui Qt6::Qml Qt6::Quick Qt6::Network Qt6::DBus KF6::ConfigCore KF6::WindowSystem)
 
 # Mide el icono de una app de terceros (brillo, aire, tamaño): ficha os-iconos-terceros
 add_executable(borealis-medir-icono medir_icono.cpp)

@@ -12,7 +12,10 @@ find_package(KF6Config REQUIRED)
 find_package(KF6WindowSystem REQUIRED)
 find_package(KF6KIO REQUIRED)
 
-add_executable(borealis-archivos main.cpp modelo.cpp lector.cpp miniaturas.cpp lugares.cpp acciones.cpp)
+add_executable(borealis-archivos main.cpp modelo.cpp lector.cpp miniaturas.cpp lugares.cpp acciones.cpp
+    ../comun/pildora_qml.h)
+# La píldora compartida con el marco del sistema (sistema/comun)
+target_include_directories(borealis-archivos PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/../comun)
 target_link_libraries(borealis-archivos PRIVATE
     Qt6::Core Qt6::Gui Qt6::Qml Qt6::Quick Qt6::DBus
     KF6::ConfigCore KF6::WindowSystem KF6::KIOCore KF6::KIOGui)

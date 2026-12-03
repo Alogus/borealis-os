@@ -33,8 +33,6 @@ Item {
     signal clic(int modificadores)
     signal abrir()
     signal empiezaArrastre()
-    signal renombrar(string nuevo)
-    signal noRenombrar()
     signal soltaron(var urls, bool copiar)
 
     height: 50
@@ -93,20 +91,6 @@ Item {
                     font.pixelSize: 13
                     font.weight: Font.DemiBold
                     color: "white"
-                }
-                // Cambiar nombre: el campo crece con el texto hasta el ancho de la columna
-                Loader {
-                    active: item.renombrando
-                    x: -10
-                    anchors.verticalCenter: parent.verticalCenter
-                    sourceComponent: CampoNombre {
-                        texto: item.nombre
-                        carpeta: item.carpeta
-                        acento: item.acento
-                        maximo: celdaNombre.width + 10
-                        onListo: (nuevo) => item.renombrar(nuevo)
-                        onCancelado: item.noRenombrar()
-                    }
                 }
             }
             Repeater {

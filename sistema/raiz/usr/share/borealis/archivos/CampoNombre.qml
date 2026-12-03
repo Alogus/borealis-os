@@ -42,17 +42,21 @@ Rectangle {
         font.family: "Montserrat"
         font.pixelSize: 13
         font.weight: Font.DemiBold
-        Component.onCompleted: {
-            forceActiveFocus()
-            const punto = text.lastIndexOf(".")
-            if (!campo.carpeta && punto > 0)
-                select(0, punto)
-            else
-                selectAll()
-        }
+        Component.onCompleted: Qt.callLater(campo.enfocar)
         onAccepted: campo.terminar(true)
         Keys.onEscapePressed: campo.terminar(false)
         onActiveFocusChanged: if (!activeFocus) campo.terminar(true)
+    }
+    // Toma el foco con el nombre elegido sin la extensión
+    function enfocar() {
+        if (terminado)
+            return
+        entrada.forceActiveFocus()
+        const punto = entrada.text.lastIndexOf(".")
+        if (!carpeta && punto > 0)
+            entrada.select(0, punto)
+        else
+            entrada.selectAll()
     }
     function terminar(guardar) {
         if (terminado)

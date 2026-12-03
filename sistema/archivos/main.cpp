@@ -10,6 +10,7 @@
 #include "lugares.h"
 #include "miniaturas.h"
 #include "modelo.h"
+#include "pildora_qml.h"
 
 #include <KConfig>
 #include <KConfigGroup>
@@ -178,6 +179,7 @@ int main(int argc, char *argv[])
     Sistema sistema(ruta, medir);
     Acciones acciones(lugares.papelera());      // antes del motor: QML la usa hasta el final
     qmlRegisterType<ModeloCarpeta>("Borealis.Archivos", 1, 0, "ModeloCarpeta");
+    qmlRegisterType<Borealis::PildoraQml>("Borealis.Comun", 1, 0, "Pildora");
 
     QQmlApplicationEngine motor;
     motor.addImageProvider(QStringLiteral("miniatura"), new ProveedorMiniaturas);

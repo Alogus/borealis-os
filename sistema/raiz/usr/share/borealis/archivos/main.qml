@@ -274,15 +274,11 @@ Window {
             v.positionViewAtIndex(fila, ListView.Contain)
             renombrando = carpeta.rutaDe(fila)
         }
-        function terminarNombre(ruta, nuevo) {
+        function terminarNombre(nuevo) {
             if (renombrando === "")
                 return                  // ya se canceló ("Esc") o ya se guardó
-            const original = renombrando
+            const ruta = renombrando
             renombrando = ""
-            if (original !== ruta) {
-                ventana.vistaActual().forceActiveFocus()
-                return
-            }
             const error = acciones.cambiarNombre(ruta, nuevo)
             if (error)
                 avisar(error)
@@ -569,7 +565,7 @@ Window {
             onClicked: (m) => m.button === Qt.BackButton ? app.atras() : app.adelante()
         }
 
-        // --- Cabecera (58): la compartida de nuestras apps (Archivos v1.1 § 0) ----------------------
+        // --- Cabecera Borealis (48, Compacto 40; os-cabecera-borealis v1.1) ------------------------
         // Izquierda: Atrás · Adelante · ruta en pastillas. Centro de la ventana: "Buscar aquí" (30 %,
         // entre 240 y 420). Derecha: Cuadrícula/Lista y la píldora de controles.
         Cabecera {
@@ -582,12 +578,14 @@ Window {
                     anchors.verticalCenter: parent.verticalCenter
                     spacing: 10
                     BotonRedondo {
+                        lado: cabecera.compacto ? 32 : 36
                         camino: Iconos.atras
                         ayuda: "Atrás"
                         enabled: app.posicion > 0
                         onPulsado: app.atras()
                     }
                     BotonRedondo {
+                        lado: cabecera.compacto ? 32 : 36
                         camino: Iconos.adelante
                         ayuda: "Adelante"
                         enabled: app.posicion < app.historial.length - 1
@@ -600,7 +598,7 @@ Window {
                     id: migas
                     x: izquierda.width + 4
                     width: Math.max(0, cabecera.anchoIzquierda - x)
-                    height: 52
+                    height: cabecera.height
                     anchors.verticalCenter: parent.verticalCenter
                     clip: true
                     readonly property bool corta: filaMigas.width + 12 > width
@@ -679,8 +677,8 @@ Window {
                     function enfocar() { entrada.forceActiveFocus(); entrada.selectAll() }
                     width: parent.width
                     anchors.verticalCenter: parent.verticalCenter
-                    height: 36
-                    radius: 18
+                    height: cabecera.compacto ? 32 : 36
+                    radius: height / 2
                     color: Qt.rgba(1, 1, 1, 0.1)
                     visible: !app.enEquipo
                     Icono {
@@ -723,17 +721,20 @@ Window {
             ]
             derecha: [
                 BotonRedondo {
+                        lado: cabecera.compacto ? 32 : 36
                     visible: !app.enEquipo && !app.enPapelera
                     camino: Iconos.carpetaNueva
                     ayuda: "Carpeta nueva"
                     onPulsado: app.carpetaNueva()
                 },
                 BotonRedondo {
+                        lado: cabecera.compacto ? 32 : 36
                     camino: app.vista === "lista" ? Iconos.cuadricula : Iconos.lista
                     ayuda: app.vista === "lista" ? "Ver como cuadrícula" : "Ver como lista"
                     onPulsado: app.cambiarVista(app.vista === "lista" ? "cuadricula" : "lista")
                 },
                 BotonRedondo {
+                        lado: cabecera.compacto ? 32 : 36
                     camino: Iconos.detalles
                     ayuda: "Detalles"
                     activo: app.conDetalles
@@ -1202,8 +1203,6 @@ Window {
                             onPresion: (mods, boton, x, y) => { const p = mapToItem(app, x, y); app.presionEn(index, mods, boton, p.x, p.y) }
                             onClic: (mods) => app.clicEn(index, mods)
                             onAbrir: app.abrirFila(index)
-                            onRenombrar: (nuevo) => app.terminarNombre(ruta, nuevo)
-                            onNoRenombrar: app.cancelarNombre()
                             onSoltaron: (urls, copiar) => app.soltarEn(urls, ruta, copiar)
                         }
                     }
@@ -1240,9 +1239,32 @@ Window {
                             onPresion: (mods, boton, x, y) => { const p = mapToItem(app, x, y); app.presionEn(index, mods, boton, p.x, p.y) }
                             onClic: (mods) => app.clicEn(index, mods)
                             onAbrir: app.abrirFila(index)
-                            onRenombrar: (nuevo) => app.terminarNombre(ruta, nuevo)
-                            onNoRenombrar: app.cancelarNombre()
                             onSoltaron: (urls, copiar) => app.soltarEn(urls, ruta, copiar)
+                        }
+                    }
+
+                    // Cambiar nombre (F2) y Carpeta nueva: UN solo campo, de la ventana, puesto encima del
+                    // nombre del elemento (sigue al elemento al desplazar). Crece y se encoge con el texto.
+                    Loader {
+                        id: campoNombre
+                        active: app.renombrando !== ""
+                        z: 30
+                        readonly property var v: ventana.vistaActual()
+                        readonly property int fila: { app.revision; return active ? carpeta.filaDe(app.nombreDe(app.renombrando)) : -1 }
+                        readonly property var elemento: { v.contentY; v.count; return fila >= 0 ? v.itemAtIndex(fila) : null }
+                        readonly property point lugar: { v.contentY; v.contentX; return elemento ? elemento.mapToItem(parent, 0, 0) : Qt.point(-1000, -1000) }
+                        x: v === cuadricula ? lugar.x + (112 - width) / 2 : lugar.x + 44
+                        y: v === cuadricula ? lugar.y + 73 : lugar.y + 12
+                        visible: elemento !== null
+                        onVisibleChanged: if (visible && item) item.enfocar()
+                        sourceComponent: CampoNombre {
+                            texto: app.nombreDe(app.renombrando)
+                            carpeta: sistema.esCarpeta(app.renombrando)
+                            centrado: campoNombre.v === cuadricula
+                            maximo: campoNombre.v === cuadricula ? 200 : Math.max(120, lista.width - 44 - app.columnas.length * 116 - 120)
+                            acento: app.acento
+                            onListo: (nuevo) => app.terminarNombre(nuevo)
+                            onCancelado: app.cancelarNombre()
                         }
                     }
 

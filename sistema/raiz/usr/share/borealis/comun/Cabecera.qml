@@ -1,5 +1,6 @@
 /*
- * Borealis OS · cabecera de nuestras apps (alto 58). Una sola pieza para todas: así cada app acomoda
+ * Borealis OS · cabecera Borealis de nuestras apps (os-cabecera-borealis v1.1): alto 48 (Compacto 40),
+ * el mismo de la barra de título del sistema. Una sola pieza para todas: así cada app acomoda
  * su contenido con libertad y el sistema se ve consistente. Va con el marco SIN barra de título
  * (sistema/marco/marco.cpp › sinBarra): el marco pone radio, borde, sombra y bordes para estirar.
  *
@@ -26,8 +27,10 @@ Item {
     // Lo que queda libre para la zona izquierda (la app lo usa para cortar la ruta con "…")
     readonly property real anchoIzquierda: zonaIzquierda.width
 
+    // Ajustes › Ventanas › Compacto: lo lee la píldora (igual que el marco del sistema)
+    readonly property bool compacto: controles.compacto
     width: parent ? parent.width : 0
-    height: 58
+    height: controles.altoBarra
 
     // Espacio libre: mover y maximizar. Va debajo de las zonas: lo que está encima (botones, la
     // búsqueda) recibe sus clics y escribir o elegir texto no mueve la ventana.
@@ -67,14 +70,14 @@ Item {
         anchors.right: parent.right
         anchors.rightMargin: 10
         anchors.verticalCenter: parent.verticalCenter
-        onEtiqueta: (texto, desde) => {
+        onEtiquetaEn: (texto, cx, abajo) => {
             textoEtiqueta.text = texto
-            const p = desde.mapToItem(cabecera, desde.width / 2, desde.height)
+            const p = controles.mapToItem(cabecera, cx, abajo)
             etiqueta.x = Math.min(cabecera.width - etiqueta.width - 8, p.x - etiqueta.width / 2)
             etiqueta.y = p.y + 8
             etiqueta.visible = true
         }
-        onSinEtiqueta: etiqueta.visible = false
+        onSinEtiquetaYa: etiqueta.visible = false
     }
     // Etiqueta emergente, como la del marco: píldora #2A2430, borde Lily 65 %, Montserrat 13/600
     Rectangle {

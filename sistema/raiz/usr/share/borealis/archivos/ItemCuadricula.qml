@@ -29,8 +29,6 @@ Item {
     signal clic(int modificadores)
     signal abrir()
     signal empiezaArrastre()
-    signal renombrar(string nuevo)
-    signal noRenombrar()
     signal soltaron(var urls, bool copiar)
 
     width: 112
@@ -154,19 +152,4 @@ Item {
         }
     }
 
-    // Cambiar nombre (F2): campo en el lugar del nombre; crece y se encoge con el texto
-    Loader {
-        active: item.renombrando
-        x: (item.width - width) / 2
-        y: nombreTexto.y - 4
-        sourceComponent: CampoNombre {
-            texto: item.nombre
-            carpeta: item.carpeta
-            acento: item.acento
-            maximo: 200
-            centrado: true
-            onListo: (nuevo) => item.renombrar(nuevo)
-            onCancelado: item.noRenombrar()
-        }
-    }
 }

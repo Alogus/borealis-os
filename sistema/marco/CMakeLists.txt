@@ -12,6 +12,8 @@ find_package(KDecoration3 REQUIRED)
 find_package(KF6CoreAddons REQUIRED)
 
 add_library(org.borealis.marco MODULE marco.cpp)
+# La píldora compartida con nuestras apps (sistema/comun/pildora.h)
+target_include_directories(org.borealis.marco PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/../comun)
 set_target_properties(org.borealis.marco PROPERTIES PREFIX "")
 target_link_libraries(org.borealis.marco PRIVATE
     Qt6::Core Qt6::Gui Qt6::Widgets Qt6::DBus

@@ -1,14 +1,16 @@
 /*
  * Borealis OS · Ajustes v2.1 (ficha os-ajustes v2.1; el prototipo manda).
  * 🆕 v2.1: Ajustes es una ventana más de Borealis (se mueve, se acomoda, se maximiza, se minimiza a la
- * Barra). La barra de título es la del marco de Borealis, como en toda ventana. Ficha v3: "Busca un
+ * Barra). v3.1: cabecera Borealis compartida (48) con "Busca un ajuste" al centro. Ficha v3: "Busca un
  * ajuste" arriba de la columna, encima de Mi perfil; el panel empieza a su altura. Mi perfil es la
  * primera tarjeta; columna 300 + 32 + panel hasta 880 en un bloque centrado (revisión del 2026-11-29).
  * Fondo al 92 % con desenfoque detrás. Columna de 12 tarjetas (se desplaza si no cabe) y panel.
  * Tamaño al abrir: 90 % del ancho libre; mínimo 960 × 560 (si no cabe, abre maximizada); recuerda su tamaño.
  */
 import QtQuick
+import org.kde.kirigami as Kirigami
 import "iconos.js" as Iconos
+import "../comun"
 
 Window {
     id: ventana
@@ -85,7 +87,8 @@ Window {
         // Distribución según el espacio (ficha § 3): columna 300 + 32 + panel hasta 880, en bloque centrado
         readonly property bool ancha: width >= 1400
         readonly property int margen: ancha ? 32 : 24
-        readonly property int arriba: ancha ? 32 : 16          // aire entre la barra de título y el bloque
+        // El bloque empieza a 16 (ventana de menos de 1400) o 32 de la cabecera Borealis (v3.1 § 0.1)
+        readonly property int arriba: cabecera.height + (ancha ? 32 : 16)
         readonly property int anchoPanel: Math.max(320, Math.min(880, width - 2 * margen - 300 - 32))
         readonly property int xBloque: Math.max(margen, Math.round((width - (300 + 32 + anchoPanel)) / 2))
 
@@ -249,7 +252,6 @@ Window {
         Keys.onPressed: (e) => {
             porTeclado = true
             if (e.key === Qt.Key_F && (e.modifiers & Qt.ControlModifier)) {
-                columna.irA(0)
                 busqueda.enfocar("")
                 e.accepted = true
                 return
@@ -304,6 +306,44 @@ Window {
         // Clic fuera de todo: cierra la lista desplegable y los resultados de búsqueda
         MouseArea { anchors.fill: parent; onClicked: { ajustes.cerrarMenu(); busqueda.cerrar() } }
 
+        // --- Cabecera Borealis (48, Compacto 40; os-cabecera-borealis v1.1, Ajustes v3.1 § 0.1) -------
+        // Izquierda: icono (22) + "Ajustes" en Montserrat 13/600. Centro de la ventana: "Busca un ajuste"
+        // (30 %, entre 240 y 420; alto 36, Compacto 32). Derecha: la píldora.
+        Cabecera {
+            id: cabecera
+            z: 10
+            ventana: ventana
+            anchoCentro: Math.max(240, Math.min(420, Math.round(ventana.width * 0.3)))
+            izquierda: [
+                Row {
+                    anchors.verticalCenter: parent.verticalCenter
+                    spacing: 10
+                    Kirigami.Icon {
+                        width: 22
+                        height: 22
+                        anchors.verticalCenter: parent.verticalCenter
+                        source: "borealis-ajustes"
+                    }
+                    Text {
+                        anchors.verticalCenter: parent.verticalCenter
+                        text: "Ajustes"
+                        font.family: "Montserrat"
+                        font.pixelSize: 13
+                        font.weight: Font.DemiBold
+                        color: "white"
+                    }
+                }
+            ]
+            centro: [
+                Busqueda {
+                    id: busqueda
+                    width: parent.width
+                    height: cabecera.compacto ? 32 : 36
+                    anchors.verticalCenter: parent.verticalCenter
+                }
+            ]
+        }
+
         // --- Columna (300, con 8 de aire adentro): Mi perfil arriba y las 12 tarjetas ------------
         // Lo elegido: su color al 16 % y texto en su color, sin aro. El aro: ratón encima o teclado.
         Flickable {
@@ -339,15 +379,6 @@ Window {
                 y: 8
                 width: 300
                 spacing: 12
-
-                // Búsqueda (300 × 32), encima de Mi perfil
-                Busqueda {
-                    id: busqueda
-                    readonly property string idTarjeta: "busqueda"
-                    width: 300
-                    height: 32
-                }
-                Item { width: 1; height: 4 }        // Mi perfil va a 16 de la búsqueda
 
                 // Mi perfil: tarjeta de 52, radio 18, avatar 36, nombre 15/600 y "Mi perfil" 12/500
                 Rectangle {
@@ -577,9 +608,9 @@ Window {
             id: resultados
             visible: busqueda.abierta
             z: 15
-            // Sobre la columna, a 8 debajo del campo y de su ancho
-            x: columna.x + 8
-            y: columna.y + 8 - columna.contentY + busqueda.height + 8
+            // A 8 debajo del campo (en la cabecera, centrado en la ventana) y de su ancho
+            x: Math.round((ajustes.width - busqueda.width) / 2)
+            y: Math.round((cabecera.height + busqueda.height) / 2) + 8
             width: busqueda.width
             height: columnaResultados.implicitHeight + 16
             radius: 22
