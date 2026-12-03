@@ -1,6 +1,7 @@
 // Un elemento en la cuadrícula (ficha os-archivos § 2 y § 3): celda de 112, miniatura 72 × 56; fotos y
 // videos con su miniatura real (entra con fundido de 120 ms, en la misma celda: nada cambia de tamaño).
-// Elegido: tinte del énfasis; el aro solo en el que tiene el foco. Cortado: al 45 %.
+// Ratón encima: borde (aro). Elegido: tinte del énfasis; el elegido con el foco lleva además el borde.
+// Clic fuera: nada elegido. Cortado: al 45 %.
 // Se arrastra (lo elegido) y, si es carpeta, recibe lo que se suelta encima.
 import QtQuick
 import QtQuick.Effects
@@ -53,7 +54,7 @@ Item {
     }
     // El aro solo va en el elemento con el foco
     Aro {
-        visible: item.conFoco && !item.renombrando
+        visible: !item.renombrando && (zona.containsMouse || (item.conFoco && item.elegido))
         radio: 16
         aire: 2
     }
@@ -161,6 +162,7 @@ Item {
         sourceComponent: CampoNombre {
             texto: item.nombre
             carpeta: item.carpeta
+            acento: item.acento
             maximo: 200
             centrado: true
             onListo: (nuevo) => item.renombrar(nuevo)

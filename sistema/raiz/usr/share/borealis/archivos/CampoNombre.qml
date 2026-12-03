@@ -1,4 +1,5 @@
-// Campo para cambiar un nombre (ficha § 3; prototipo .rnw): alto 28, radio 14, blanco 12 %, 600/13.
+// Campo para cambiar un nombre (ficha § 3; prototipo .it input): alto 26, radio 13, fondo Night,
+// borde 2 del color de énfasis, 600/13.
 // Crece y se encoge en vivo con el texto (entre 44 y "maximo"). Al empezar queda elegido el nombre
 // sin la extensión. "Enter" guarda, "Esc" cancela; perder el foco guarda.
 import QtQuick
@@ -13,10 +14,13 @@ Rectangle {
     signal cancelado()
     property bool terminado: false
 
+    property color acento: "#b79cfe"
     width: Math.max(44, Math.min(maximo, medida.advanceWidth + 24))
-    height: 28
-    radius: 14
-    color: Qt.rgba(1, 1, 1, 0.12)
+    height: 26
+    radius: 13
+    color: "#171519"
+    border.width: 2
+    border.color: acento
 
     TextMetrics {
         id: medida
@@ -33,7 +37,7 @@ Rectangle {
         clip: true
         text: campo.texto
         color: "white"
-        selectionColor: "#b79cfe"
+        selectionColor: campo.acento
         selectedTextColor: "#171519"
         font.family: "Montserrat"
         font.pixelSize: 13
@@ -46,20 +50,9 @@ Rectangle {
             else
                 selectAll()
         }
-        Keys.onPressed: (e) => {
-            if (e.key === Qt.Key_Return || e.key === Qt.Key_Enter) {
-                campo.terminar(true)
-                e.accepted = true
-            } else if (e.key === Qt.Key_Escape) {
-                campo.terminar(false)
-                e.accepted = true
-            }
-        }
+        onAccepted: campo.terminar(true)
+        Keys.onEscapePressed: campo.terminar(false)
         onActiveFocusChanged: if (!activeFocus) campo.terminar(true)
-    }
-    Aro {
-        radio: 14
-        aire: 2
     }
     function terminar(guardar) {
         if (terminado)

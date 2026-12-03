@@ -275,9 +275,14 @@ Window {
             renombrando = carpeta.rutaDe(fila)
         }
         function terminarNombre(ruta, nuevo) {
-            if (renombrando !== ruta)
-                return
+            if (renombrando === "")
+                return                  // ya se canceló ("Esc") o ya se guardó
+            const original = renombrando
             renombrando = ""
+            if (original !== ruta) {
+                ventana.vistaActual().forceActiveFocus()
+                return
+            }
             const error = acciones.cambiarNombre(ruta, nuevo)
             if (error)
                 avisar(error)
@@ -540,10 +545,12 @@ Window {
             } else if (e.key === Qt.Key_F && (e.modifiers & Qt.ControlModifier)) {
                 buscar.enfocar()
             } else if (e.key === Qt.Key_Escape) {
-                if (franja.abierta)
+                if (franja.abierta) {
                     cerrarFranja(false)
-                else
+                } else {
                     carpeta.elegirNada()
+                    v.currentIndex = -1
+                }
             } else if (!teclear(e)) {
                 return
             }
@@ -1073,13 +1080,16 @@ Window {
                             menu.cerrar()
                             if (m.button === Qt.RightButton) {
                                 carpeta.elegirNada()
+                                v.currentIndex = -1
                                 const p = mapToItem(app, m.x, m.y)
                                 app.menuVacio(p.x, p.y)
                                 return
                             }
                             conCtrl = (m.modifiers & (Qt.ControlModifier | Qt.ShiftModifier)) !== 0
-                            if (!conCtrl)
+                            if (!conCtrl) {
                                 carpeta.elegirNada()
+                                v.currentIndex = -1
+                            }
                             carpeta.guardarBase()
                             inicio = contenido(m.x, m.y)
                             actual = Qt.point(m.x, m.y)
@@ -1243,14 +1253,15 @@ Window {
                         // En coordenadas de la vista, sin salirse de ella (al desplazar, el inicio queda fuera)
                         readonly property real ax: vacio.inicio.x - v.contentX
                         readonly property real ay: vacio.inicio.y - v.contentY
-                        readonly property real arriba: Math.max(-2, Math.min(ay, vacio.actual.y))
-                        readonly property real abajo: Math.min(parent.height + 2, Math.max(ay, vacio.actual.y))
-                        readonly property real izquierda: Math.max(-2, Math.min(ax, vacio.actual.x))
-                        readonly property real derecha: Math.min(parent.width + 2, Math.max(ax, vacio.actual.x))
-                        x: izquierda
-                        y: arriba
-                        width: Math.max(0, derecha - izquierda)
-                        height: Math.max(0, abajo - arriba)
+                        // (nombres propios: "izquierda" y "derecha" ya son piezas de la cabecera)
+                        readonly property real bordeArriba: Math.max(-2, Math.min(ay, vacio.actual.y))
+                        readonly property real bordeAbajo: Math.min(parent.height + 2, Math.max(ay, vacio.actual.y))
+                        readonly property real bordeIzq: Math.max(-2, Math.min(ax, vacio.actual.x))
+                        readonly property real bordeDer: Math.min(parent.width + 2, Math.max(ax, vacio.actual.x))
+                        x: bordeIzq
+                        y: bordeArriba
+                        width: Math.max(0, bordeDer - bordeIzq)
+                        height: Math.max(0, bordeAbajo - bordeArriba)
                         radius: 8
                         color: Qt.rgba(app.acento.r, app.acento.g, app.acento.b, 0.18)
                         border.width: 2
@@ -1437,6 +1448,12 @@ Window {
             else if (d)
                 app.ir(d.ruta)
         }
+    }
+    // "Esc" mientras se escribe un nombre: siempre cancela y deja el nombre anterior
+    Shortcut {
+        sequence: "Esc"
+        enabled: app.renombrando !== ""
+        onActivated: app.cancelarNombre()
     }
     Menu {
         id: menu

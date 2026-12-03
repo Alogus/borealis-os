@@ -1,6 +1,7 @@
 // Un elemento en la lista (ficha os-archivos § 2 y § 3): fila de 44 con radio completo. Tamaño y fechas
 // tienen su ancho reservado y entran con fundido (velocidad § 4.6): nada salta, sin "—".
-// Elegido: tinte del énfasis; el aro solo en el que tiene el foco. Cortado: al 45 %.
+// Ratón encima: borde (aro). Elegido: tinte del énfasis; el elegido con el foco lleva además el borde.
+// Clic fuera: nada elegido. Cortado: al 45 %.
 import QtQuick
 import org.kde.kirigami as Kirigami
 import "formato.js" as Formato
@@ -56,7 +57,7 @@ Item {
             Behavior on opacity { NumberAnimation { duration: 1200 } }
         }
         Aro {
-            visible: item.conFoco && !item.renombrando
+            visible: !item.renombrando && (zona.containsMouse || (item.conFoco && item.elegido))
             radio: 22
             aire: 2
         }
@@ -101,6 +102,7 @@ Item {
                     sourceComponent: CampoNombre {
                         texto: item.nombre
                         carpeta: item.carpeta
+                        acento: item.acento
                         maximo: celdaNombre.width + 10
                         onListo: (nuevo) => item.renombrar(nuevo)
                         onCancelado: item.noRenombrar()
