@@ -55,7 +55,7 @@ Window {
         property real anclaY: 0
         onModelAboutToBeReset: {
             const v = ventana.vistaActual()
-            const i = v.currentIndex >= 0 ? v.currentIndex : (v.contentY > 0 ? v.indexAt(8, v.contentY + 8) : -1)
+            const i = v.currentIndex >= 0 ? v.currentIndex : (v.contentY > -v.topMargin ? v.indexAt(8, v.contentY + 8) : -1)
             if (i >= 0 && listo === false) {
                 const it = v.itemAtIndex(i)
                 anclaNombre = it ? it.nombre : ""
@@ -77,13 +77,13 @@ Window {
                     v.positionViewAtIndex(fila, ListView.Beginning)
                     const it = v.itemAtIndex(fila)
                     if (it)
-                        v.contentY = Math.max(0, it.y - anclaY)
+                        v.contentY = Math.max(-v.topMargin, it.y - anclaY)
                     if (v.currentIndex >= 0)
                         v.currentIndex = fila
                 }
                 anclaNombre = ""
             } else {
-                v.contentY = 0
+                v.positionViewAtBeginning()
                 v.currentIndex = -1
             }
             if (tarde)
@@ -616,8 +616,9 @@ Window {
                     id: area
                     anchors.top: titulos.visible ? titulos.bottom : estado.bottom
                     anchors.bottom: parent.bottom
-                    x: 18
-                    width: parent.width - 36
+                    // 6 de aire alrededor dentro de la vista: el aro de foco sale 5 por fuera y no se corta
+                    x: 12
+                    width: parent.width - 24
                     opacity: 1
                     NumberAnimation on opacity { id: fundido; running: false; from: 0.35; to: 1; duration: 120 }
 
@@ -625,8 +626,11 @@ Window {
                         id: cuadricula
                         visible: app.vista !== "lista" || app.enEquipo
                         anchors.fill: parent
-                        anchors.topMargin: 10
                         clip: true
+                        leftMargin: 6
+                        rightMargin: 6
+                        topMargin: 16
+                        bottomMargin: 6
                         model: visible ? carpeta : null
                         cellWidth: 122
                         cellHeight: 136
@@ -659,6 +663,10 @@ Window {
                         visible: app.vista === "lista" && !app.enEquipo
                         anchors.fill: parent
                         clip: true
+                        leftMargin: 6
+                        rightMargin: 6
+                        topMargin: 6
+                        bottomMargin: 6
                         model: visible ? carpeta : null
                         currentIndex: -1
                         boundsBehavior: Flickable.StopAtBounds
@@ -668,7 +676,7 @@ Window {
                         onContentYChanged: app.avisarVisibles()
                         Keys.onPressed: (e) => app.teclas(e)
                         delegate: ItemLista {
-                            width: lista.width
+                            width: lista.width - 12
                             acento: app.acento
                             columnas: app.columnas
                             elegido: ListView.isCurrentItem
