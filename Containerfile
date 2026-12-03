@@ -20,6 +20,12 @@ RUN dnf5 -y install cmake gcc-c++ qt6-qtbase-devel qt6-qtdeclarative-devel kf6-k
 COPY sistema/ajustes/ /ajustes/
 RUN cmake -S /ajustes -B /ajustes/obra -DCMAKE_BUILD_TYPE=Release && cmake --build /ajustes/obra -j"$(nproc)"
 
+# Etapa 3b: Archivos (el motor que lee carpetas es C++; la interfaz es QML)
+FROM quay.io/fedora/fedora-kinoite:45 AS archivos
+RUN dnf5 -y install cmake gcc-c++ qt6-qtbase-devel qt6-qtdeclarative-devel kf6-kconfig-devel kf6-kwindowsystem-devel kf6-kio-devel && dnf5 clean all
+COPY sistema/archivos/ /archivos/
+RUN cmake -S /archivos -B /archivos/obra -DCMAKE_BUILD_TYPE=Release && cmake --build /archivos/obra -j"$(nproc)"
+
 # Etapa 4: Inicio de sesión. El gestor de Plasma (Plasma Login Manager) trae su pantalla dentro de su
 # programa; se recompila desde el código fuente exacto de Fedora con nuestra pantalla (sistema/ingreso)
 FROM quay.io/fedora/fedora-kinoite:45 AS ingreso
@@ -44,6 +50,7 @@ COPY --from=arte /salida/ /
 COPY --from=marco /marco/obra/org.borealis.marco.so /usr/lib64/qt6/plugins/org.kde.kdecoration3/org.borealis.marco.so
 COPY --from=ajustes /ajustes/obra/borealis-ajustes /usr/bin/borealis-ajustes
 COPY --from=ajustes /ajustes/obra/borealis-medir-icono /usr/libexec/borealis-medir-icono
+COPY --from=archivos /archivos/obra/borealis-archivos /usr/bin/borealis-archivos
 COPY --from=ingreso /plasma-login-greeter /usr/libexec/plasma-login-greeter
 COPY sistema/fuentes/Gloock-Regular.ttf /usr/share/fonts/borealis/Gloock-Regular.ttf
 COPY sistema/fuentes/OFL-Gloock.txt /usr/share/licenses/borealis-fuentes/OFL-Gloock.txt

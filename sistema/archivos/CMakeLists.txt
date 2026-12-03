@@ -1,0 +1,18 @@
+# Borealis OS · Archivos (fichas os-archivos v1 y os-archivos-velocidad): el motor en C++ y la
+# interfaz en QML (/usr/share/borealis/archivos)
+cmake_minimum_required(VERSION 3.20)
+project(borealis-archivos CXX)
+
+set(CMAKE_CXX_STANDARD 20)
+set(CMAKE_CXX_STANDARD_REQUIRED ON)
+set(CMAKE_AUTOMOC ON)
+
+find_package(Qt6 REQUIRED COMPONENTS Core Gui Qml Quick DBus)
+find_package(KF6Config REQUIRED)
+find_package(KF6WindowSystem REQUIRED)
+find_package(KF6KIO REQUIRED)
+
+add_executable(borealis-archivos main.cpp modelo.cpp lector.cpp miniaturas.cpp lugares.cpp)
+target_link_libraries(borealis-archivos PRIVATE
+    Qt6::Core Qt6::Gui Qt6::Qml Qt6::Quick Qt6::DBus
+    KF6::ConfigCore KF6::WindowSystem KF6::KIOCore KF6::KIOGui)

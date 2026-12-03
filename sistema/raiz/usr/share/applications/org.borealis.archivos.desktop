@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=Archivos
+Comment=Tus carpetas, tus discos y la Papelera
+Exec=borealis-archivos %U
+Icon=borealis-archivos
+Categories=System;FileManager;Utility;
+Keywords=archivos;carpetas;documentos;descargas;explorador;
+StartupNotify=false

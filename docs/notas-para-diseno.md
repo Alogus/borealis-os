@@ -597,3 +597,10 @@ Se terminan las fichas de la alfa probando en la máquina virtual. Esto se prueb
 - **Orbit v1.2 instalado** (sin recortes ni máscaras, sin sombra de piso, objeto llenando el lienzo). Las medidas guardadas de los iconos de la Barra y Todas las apps se rehacen solas (para que Ajustes tome su tamaño nuevo).
 - **Archivos:** todavía no hay app Archivos nuestra (se usa la del sistema mientras tanto), así que no existe su `.desktop`. `Icon=borealis-archivos` va en la ficha de Archivos (paso 7), apenas exista.
 - ✅ **Iconos cerrado (2026-12-02):** Orbit v1.2 y familia 1 validados por Andrés en la máquina virtual (escritorio y Barra).
+
+## Archivos · entrega 1: ver y moverse rápido (2026-12-02)
+- Archivos ya es **nuestra app** (`borealis-archivos`, icono `borealis-archivos` de Orbit). Esta entrega: ventana, panel izquierdo (ajustable de 170 a 360, doble clic vuelve a 206), ruta en pastillas, Atrás/Adelante, "Buscar aquí", cuadrícula y lista (con columnas a elegir y orden por columna), carpeta vacía, "Cargando… n", "Esta carpeta tarda en responder" y escribir para saltar a un nombre.
+- **Barra de título:** la pone el marco del sistema, como en Ajustes (decisión del 2026-11-29). El prototipo dibuja sus propios botones de ventana; Archivos no.
+- **Este PC:** muestra "Disco del equipo" (abre `/`) y las memorias USB conectadas; la barra de estado dice el espacio libre con una barra de uso con el degradado. El prototipo no define qué hay dentro de Este PC: **por confirmar** con diseño.
+- **Aún no (entregas 2 y 3):** elegir varios, copiar/mover/borrar, menú del clic derecho, "Nueva carpeta" (por eso no está el botón +), Archivos como app predeterminada (el escritorio y las apps aún abren el gestor del sistema), avance en Aura, expulsar, nube.
+- **Medición:** `herramientas/medir-archivos.sh` crea las carpetas de prueba (100.000 archivos; 10.000 imágenes) y mide. Las metas (300 ms / 500 ms) son del equipo real; en la máquina virtual se mide solo como referencia.
