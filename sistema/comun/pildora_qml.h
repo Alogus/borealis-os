@@ -1,7 +1,9 @@
 /*
  * Borealis OS · la píldora de controles para la cabecera de nuestras apps (QML: Borealis.Comun 1.0 › Pildora).
- * Dibuja con el MISMO código que el marco del sistema (pildora.h), con QPainter a la escala de la
- * pantalla: nítida a 100, 125 y 150 %. La app solo responde a minimizar / maximizar / cerrar.
+ * Dibuja con el MISMO código que el marco del sistema (pildora.h), con QPainter, en una imagen del
+ * tamaño EXACTO en píxeles de la pantalla y puesta sobre la rejilla de píxeles (sin suavizado al
+ * colocarla): nítida a 100, 125 y 150 %, como la del marco. La app solo responde a minimizar /
+ * maximizar / cerrar.
  * Registro (main.cpp): qmlRegisterType<Borealis::PildoraQml>("Borealis.Comun", 1, 0, "Pildora");
  */
 #pragma once
@@ -9,14 +11,20 @@
 #include "pildora.h"
 
 #include <QHoverEvent>
+#include <QImage>
 #include <QMouseEvent>
-#include <QQuickPaintedItem>
+#include <QQuickItem>
+#include <QQuickWindow>
+#include <QSGSimpleTextureNode>
+#include <QSGTexture>
 #include <QTimer>
+
+#include <cmath>
 
 namespace Borealis
 {
 
-class PildoraQml : public QQuickPaintedItem
+class PildoraQml : public QQuickItem
 {
     Q_OBJECT
     Q_PROPERTY(bool maximizada READ maximizada WRITE ponerMaximizada NOTIFY maximizadaChanged)
@@ -25,10 +33,10 @@ class PildoraQml : public QQuickPaintedItem
 
 public:
     explicit PildoraQml(QQuickItem *padre = nullptr)
-        : QQuickPaintedItem(padre)
+        : QQuickItem(padre)
         , m_compacto(Pildora::leerCompacto())
     {
-        setAntialiasing(true);
+        setFlag(ItemHasContents, true);
         setAcceptHoverEvents(true);
         setAcceptedMouseButtons(Qt::LeftButton);
         const Pildora::Medidas md = Pildora::medidas(m_compacto);
@@ -56,11 +64,50 @@ public:
     bool compacto() const { return m_compacto; }
     qreal altoBarra() const { return Pildora::medidas(m_compacto).barra; }
 
-    void paint(QPainter *p) override
+    QSGNode *updatePaintNode(QSGNode *viejo, UpdatePaintNodeData *) override
     {
-        Pildora::pintarFondo(p, QRectF(0, 0, width(), height()));
-        for (int i = 0; i < 3; ++i)
-            Pildora::pintarBoton(p, rectDe(i), Pildora::Boton(i), m_encima == i, m_presionado == i, m_maximizada);
+        auto *nodo = static_cast<QSGSimpleTextureNode *>(viejo);
+        if (!window() || width() <= 0 || height() <= 0) {
+            delete nodo;
+            return nullptr;
+        }
+        const qreal dpr = window()->effectiveDevicePixelRatio();
+        // Dónde cae la píldora en píxeles de la pantalla: se corre hasta el píxel entero más cercano
+        const QPointF enEscena = mapToScene(QPointF(0, 0));
+        const QPointF fisico(enEscena.x() * dpr, enEscena.y() * dpr);
+        const QPointF corrido(std::round(fisico.x()) - fisico.x(), std::round(fisico.y()) - fisico.y());
+        const QSize lado(int(std::ceil(width() * dpr)), int(std::ceil(height() * dpr)));
+
+        QImage img(lado, QImage::Format_ARGB32_Premultiplied);
+        img.fill(Qt::transparent);
+        {
+            QPainter p(&img);
+            p.scale(dpr, dpr);
+            Pildora::pintarFondo(&p, QRectF(0, 0, width(), height()));
+            for (int i = 0; i < 3; ++i)
+                Pildora::pintarBoton(&p, rectDe(i), Pildora::Boton(i), m_encima == i, m_presionado == i, m_maximizada);
+        }
+        if (!nodo) {
+            nodo = new QSGSimpleTextureNode;
+            nodo->setOwnsTexture(true);
+        }
+        nodo->setTexture(window()->createTextureFromImage(img));
+        nodo->setFiltering(QSGTexture::Nearest);       // 1 píxel de la imagen = 1 píxel de la pantalla
+        nodo->setRect(QRectF(corrido.x() / dpr, corrido.y() / dpr, lado.width() / dpr, lado.height() / dpr));
+        return nodo;
+    }
+
+protected:
+    void geometryChange(const QRectF &nueva, const QRectF &vieja) override
+    {
+        QQuickItem::geometryChange(nueva, vieja);
+        update();
+    }
+    void itemChange(ItemChange c, const ItemChangeData &d) override
+    {
+        QQuickItem::itemChange(c, d);
+        if (c == ItemDevicePixelRatioHasChanged || c == ItemSceneChange)
+            update();
     }
 
 Q_SIGNALS:
