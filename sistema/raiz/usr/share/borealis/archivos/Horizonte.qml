@@ -341,7 +341,9 @@ Flickable {
                     id: texto
                     visible: hz.forma !== "sm"
                     width: parent.width
-                    anchors.verticalCenter: hz.arriba ? undefined : parent.verticalCenter
+                    // Posición calculada (no con "anclas"): al cambiar de vista, un ancla que se suelta
+                    // deja el texto donde estaba y luego salta
+                    y: hz.arriba ? 0 : Math.round((parent.height - height) / 2)
                     spacing: hz.forma === "xl" ? 6 : hz.forma === "lg" ? 3 : 4
                     Row {
                         width: parent.width
