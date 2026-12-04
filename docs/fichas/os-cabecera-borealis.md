@@ -6,7 +6,7 @@
 ## 0. v1.1 · Un solo alto y una sola píldora para todas las ventanas (aprobado por Andrés, 2026-12-03)
 Dev encontró tres barras distintas (Konsole/Firefox 44, Ajustes 44 con Gloock, Archivos 58 con la píldora pixelada). Queda así, **para todas las ventanas, nuestras y de terceros**:
 - **Alto 48** (Compacto **40**). Reemplaza el 44/36 de `os-ventanas.md` § 2 y § 7 y el 56/48 de la v1 de esta ficha.
-- **Una sola píldora, dibujada por una sola pieza de código** que usan la decoración del sistema (KWin) y la cabecera de nuestras apps. Base: la de Ajustes (nítida). Medidas sin cambio: 32 de alto (Compacto 28), botones 34 × 26 (Compacto 32 × 22). Centrada en el alto.
+- **Una sola píldora, dibujada por una sola pieza de código** que usan la decoración del sistema (KWin) y la cabecera de nuestras apps. Base: la de Ajustes (nítida). Medidas sin cambio: 32 de alto (Compacto 28), botones 34 × 26 (Compacto 32 × 22). Centrada en el alto. 🆕 **Iconos de los botones más grandes** (Andrés, 2026-12-03, visto en su monitor 2K al 125 %: se sentían pequeños): **Minimizar y Cerrar 18, Maximizar y Restaurar 17** (antes 15 y 14), trazo 2; Compacto 16 y 15. La píldora y los botones no cambian de tamaño.
 - **Nuestras apps: todo en una fila** (la distribución de Archivos); **Ajustes también** (icono + "Ajustes" en **Montserrat 13/600, nunca Gloock** · búsqueda al centro · píldora).
 - **Fondo:** el mismo de la ventana, sin unión (`os-respuestas-ventanas.md` § 1); en nuestras apps, translúcido igual que su cuerpo.
 - Dentro de la fila de 48: botones redondos de 36 (Compacto 32) y búsqueda de 36 de alto (Compacto 32); 6 de aire arriba y abajo.
