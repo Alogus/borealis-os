@@ -26,4 +26,9 @@ fi
 
 shift
 echo "Modo prueba: $app con la interfaz de $carpeta"
-BOREALIS_PRUEBA="$carpeta" exec "$programa" "$@"
+# Se abre aparte: la terminal queda libre. Sus mensajes (p. ej. los de la tarjeta gráfica en la máquina
+# virtual) van a ~/.cache/borealis-prueba-$app.log por si hay que revisar un error.
+registro="${XDG_CACHE_HOME:-$HOME/.cache}/borealis-prueba-$app.log"
+mkdir -p "$(dirname "$registro")"
+BOREALIS_PRUEBA="$carpeta" setsid -f "$programa" "$@" > "$registro" 2>&1 < /dev/null
+echo "Si algo falla, los mensajes quedan en $registro"
