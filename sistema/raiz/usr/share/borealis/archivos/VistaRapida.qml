@@ -1,7 +1,8 @@
 /*
  * Vista rápida ("Espacio", ficha § 3; prototipo #quick): el archivo grande sobre un velo (Night 72 %,
  * con lo de atrás desenfocado), sin abrir ninguna app. Caja de hasta 760 × 428, radio 18, sombra
- * 0 28 70 negro 60 %; entra en 260 ms. Debajo, el nombre y la ayuda. "Espacio" o "Esc" cierran;
+ * 0 28 70 negro 60 %; entra en 260 ms. 🆕 Prueba de Andrés (2026-12-04, para diseño): caja de hasta
+ * 86 % × 78 % de la ventana, sombra más suave (negro 35 %, 14 abajo) y el ratón no toca lo de atrás. Debajo, el nombre y la ayuda. "Espacio" o "Esc" cierran;
  * "Enter" abre en su app; clic cierra.
  */
 import QtQuick
@@ -50,6 +51,7 @@ Item {
     MouseArea {
         anchors.fill: parent
         acceptedButtons: Qt.AllButtons
+        hoverEnabled: true             // el ratón encima no enciende nada de lo que está detrás
         onClicked: vista.ocultar()
         onWheel: {}
     }
@@ -60,8 +62,8 @@ Item {
         Item {
             id: caja
             anchors.horizontalCenter: parent.horizontalCenter
-            readonly property real maxAncho: Math.min(760, vista.width * 0.8)
-            readonly property real maxAlto: Math.min(428, vista.height * 0.7)
+            readonly property real maxAncho: Math.round(vista.width * 0.86)
+            readonly property real maxAlto: Math.round(vista.height * 0.78) - 60     // deja aire para el nombre
             // Fotos y videos: la caja toma la forma de la imagen; lo demás, su icono en grande
             readonly property bool conImagen: grande.status === Image.Ready
             width: conImagen ? Math.min(maxAncho, maxAlto * grande.implicitWidth / Math.max(1, grande.implicitHeight)) : maxAncho
@@ -74,9 +76,9 @@ Item {
                 layer.enabled: true
                 layer.effect: MultiEffect {
                     shadowEnabled: true
-                    shadowColor: Qt.rgba(0, 0, 0, 0.6)
-                    shadowBlur: 1
-                    shadowVerticalOffset: 28
+                    shadowColor: Qt.rgba(0, 0, 0, 0.35)
+                    shadowBlur: 0.8
+                    shadowVerticalOffset: 14
                 }
             }
             Kirigami.Icon {
@@ -93,7 +95,7 @@ Item {
                 visible: caja.conImagen
                 asynchronous: true
                 fillMode: Image.PreserveAspectFit
-                sourceSize: Qt.size(1520, 856)
+                sourceSize: Qt.size(2560, 1600)
                 // Fotos: el archivo mismo; videos: su miniatura grande
                 source: !vista.visible || !vista.datos || !vista.datos.miniatura ? ""
                       : vista.datos.icono.indexOf("video") === 0 ? "image://miniatura/" + encodeURIComponent(vista.datos.ruta)

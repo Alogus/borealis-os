@@ -76,6 +76,9 @@ void Lugares::leerDiscos()
         const QString r = v.rootPath();
         if (!v.isValid() || !v.isReady() || !(r.startsWith(QLatin1String("/run/media/")) || r.startsWith(QLatin1String("/media/"))))
             continue;
+        // Las carpetas compartidas de la máquina virtual (VirtualBox) no son discos
+        if (v.fileSystemType() == "vboxsf")
+            continue;
         QVariantMap u = lugar(v.displayName().isEmpty() ? QFileInfo(r).fileName() : v.displayName(), r,
                               QStringLiteral("drive-removable-media-usb"));
         u.insert(QStringLiteral("extraible"), true);

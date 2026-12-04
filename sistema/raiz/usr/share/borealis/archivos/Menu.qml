@@ -30,8 +30,8 @@ Item {
         if (actualInicial >= 0)
             actual = actualInicial
         visible = true
-        caja.x = Math.max(8, Math.min(x, width - caja.width - 8))
-        caja.y = y + caja.height + 8 <= height ? y : Math.max(8, y - caja.height)
+        caja.x = Math.round(Math.max(8, Math.min(x, width - caja.width - 8)))
+        caja.y = Math.round(y + caja.height + 8 <= height ? y : Math.max(8, y - caja.height))
         entrada.restart()
         teclado.forceActiveFocus()
     }
@@ -79,13 +79,16 @@ Item {
         }
     }
 
+    // La sombra va en una pieza aparte, detrás: el menú mismo no se vuelve imagen y queda nítido
     Rectangle {
-        id: caja
-        width: Math.max(220, menu.ancho + 16)
-        height: columna.height + 16
+        x: caja.x
+        y: caja.y
+        width: caja.width
+        height: caja.height
         radius: 20
         color: "#2a2430"
-        border.color: Qt.rgba(1, 1, 1, 0.14)
+        opacity: caja.opacity
+        scale: caja.scale
         transformOrigin: Item.TopLeft
         layer.enabled: menu.visible
         layer.effect: MultiEffect {
@@ -94,6 +97,15 @@ Item {
             shadowBlur: 1
             shadowVerticalOffset: 18
         }
+    }
+    Rectangle {
+        id: caja
+        width: Math.round(Math.max(220, menu.ancho + 16))
+        height: columna.height + 16
+        radius: 20
+        color: "#2a2430"
+        border.color: Qt.rgba(1, 1, 1, 0.14)
+        transformOrigin: Item.TopLeft
         ParallelAnimation {
             id: entrada
             NumberAnimation { target: caja; property: "opacity"; from: 0; to: 1; duration: 180; easing.type: Easing.BezierSpline; easing.bezierCurve: [0.22, 1, 0.36, 1, 1, 1] }
