@@ -15,6 +15,7 @@ COPY sistema/marco/ /marco/
 COPY sistema/ajustes/ /ajustes/
 COPY sistema/archivos/ /archivos/
 COPY sistema/comun/ /comun/
+COPY sistema/texto/ /texto/
 
 # Etapa 2: el marco de las ventanas, compilado sobre la misma base para que encaje con su KWin
 FROM quay.io/fedora/fedora-kinoite:45 AS marco
@@ -28,6 +29,16 @@ RUN dnf5 -y install cmake gcc-c++ qt6-qtbase-devel qt6-qtdeclarative-devel kf6-k
 COPY --from=fuentes / /fuente/
 ARG MODO_PRUEBA=ON
 RUN cmake -S /fuente/ajustes -B /ajustes/obra -DCMAKE_BUILD_TYPE=Release -DBOREALIS_MODO_PRUEBA=${MODO_PRUEBA} && cmake --build /ajustes/obra -j"$(nproc)"
+
+# Etapa 3c: Grosor del texto (módulo QML Borealis.Texto que usan todas nuestras piezas)
+FROM quay.io/fedora/fedora-kinoite:45 AS texto
+RUN dnf5 -y install cmake gcc-c++ qt6-qtbase-devel qt6-qtdeclarative-devel qt6-qtdeclarative && dnf5 clean all
+COPY --from=fuentes / /fuente/
+RUN cmake -S /fuente/texto -B /texto/obra -DCMAKE_BUILD_TYPE=Release && cmake --build /texto/obra -j"$(nproc)"
+# Si el módulo no carga, se detiene aquí (la Barra y Aura dependen de él)
+RUN ls -la /texto/obra/Borealis/Texto/ && QML=$(ls /usr/lib64/qt6/bin/qml /usr/bin/qml6 2>/dev/null | head -1) \
+    && if [ -n "$QML" ]; then HOME=/tmp QML_IMPORT_PATH=/texto/obra QT_QPA_PLATFORM=offscreen "$QML" /fuente/texto/prueba.qml; \
+       else echo "Sin la herramienta qml: no se pudo probar el módulo" && test -f /texto/obra/Borealis/Texto/qmldir; fi
 
 # Etapa 3b: Archivos (el motor que lee carpetas es C++; la interfaz es QML)
 FROM quay.io/fedora/fedora-kinoite:45 AS archivos
@@ -59,6 +70,7 @@ COPY --from=marco /marco/obra/org.borealis.marco.so /usr/lib64/qt6/plugins/org.k
 COPY --from=ajustes /ajustes/obra/borealis-ajustes /usr/bin/borealis-ajustes
 COPY --from=ajustes /ajustes/obra/borealis-medir-icono /usr/libexec/borealis-medir-icono
 COPY --from=archivos /archivos/obra/borealis-archivos /usr/bin/borealis-archivos
+COPY --from=texto /texto/obra/Borealis/Texto/ /usr/lib64/qt6/qml/Borealis/Texto/
 COPY --from=ingreso /plasma-login-greeter /usr/libexec/plasma-login-greeter
 COPY sistema/fuentes/Gloock-Regular.ttf /usr/share/fonts/borealis/Gloock-Regular.ttf
 COPY sistema/fuentes/OFL-Gloock.txt /usr/share/licenses/borealis-fuentes/OFL-Gloock.txt
