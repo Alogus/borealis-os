@@ -11,12 +11,8 @@ if [ "$MODO_PRUEBA" != "ON" ]; then
 fi
 
 # 1. Sin marcas de Fedora ---------------------------------------------------------
-dnf5 -y swap fedora-logos generic-logos
-dnf5 -y remove plasma-welcome plasma-welcome-fedora
-# Montserrat viene de Fedora; Gloock ya está copiada en /usr/share/fonts/borealis.
-# El tema de arranque usa el plugin "script" de Plymouth.
-dnf5 -y install julietaula-montserrat-fonts plymouth-plugin-script
-dnf5 clean all
+# Los paquetes (generic-logos, sin plasma-welcome, Montserrat, plugin "script" de Plymouth y greenboot)
+# se instalan en el Containerfile, antes de copiar nuestras piezas. Gloock está en /usr/share/fonts/borealis.
 
 # La Barra: el navegador fijado por defecto es el Firefox que trae Fedora
 NAVEGADOR=""
@@ -62,7 +58,6 @@ OSR
 plymouth-set-default-theme borealis
 # Volver a la versión anterior si la nueva no arranca 3 veces (greenboot). Su parte de GRUB va en
 # nuestro custom.cfg (borealis-arranque), que también esconde el menú: se quita la suya para no contar doble.
-dnf5 -y install greenboot
 rm -f /usr/lib/bootupd/grub2-static/configs.d/08_greenboot.cfg
 systemctl enable greenboot-healthcheck.service greenboot-set-rollback-trigger.service borealis-arranque.service
 KVER=$(ls /usr/lib/modules | head -n1)

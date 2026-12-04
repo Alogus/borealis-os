@@ -80,6 +80,12 @@ COPY sistema/construir.sh /usr/libexec/borealis-construir/construir.sh
 
 # Etapa 5: la imagen de Borealis OS (una sola copia sobre la base y un solo paso de construcción)
 FROM quay.io/fedora/fedora-kinoite:45
+# Paquetes (sin marcas de Fedora, Montserrat, arranque y greenboot): van antes que nuestras piezas, así
+# este paso se reusa mientras la base de Fedora no cambie. Lo nuestro se copia encima.
+RUN dnf5 -y swap fedora-logos generic-logos \
+    && dnf5 -y remove plasma-welcome plasma-welcome-fedora \
+    && dnf5 -y install julietaula-montserrat-fonts plymouth-plugin-script greenboot \
+    && dnf5 clean all
 ARG VERSION=0.1
 # Modo prueba: ON en las alfa; la beta y la estable se construyen con MODO_PRUEBA=OFF (sin él)
 ARG MODO_PRUEBA=ON

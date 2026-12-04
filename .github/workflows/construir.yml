@@ -12,6 +12,11 @@ on:
   schedule:
     - cron: "0 7 * * 0"   # cada domingo, para traer las correcciones de seguridad de Fedora
   workflow_dispatch:
+    inputs:
+      limpia:
+        description: "Construcción limpia (sin memoria): obligatoria para la beta, la estable y la imagen para disco"
+        type: boolean
+        default: false
 
 concurrency:
   group: construir
@@ -42,11 +47,25 @@ jobs:
         id: version
         run: echo "version=${ALFA}.$(date -u +%Y%m%d).${GITHUB_RUN_NUMBER}" >> "$GITHUB_OUTPUT"
 
+      - name: Entrar a ghcr.io (la memoria de la construcción vive ahí, privada)
+        env:
+          TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: echo "$TOKEN" | sudo podman login ghcr.io -u "${{ github.actor }}" --password-stdin
+
       - name: Construir la imagen
         run: |
+          # Memoria: reusa los pasos que no cambiaron (las herramientas de compilación de cada pieza, los
+          # paquetes de la imagen). Si la base de Fedora cambia, todo se rehace solo. La construcción del
+          # domingo y la "limpia" (a mano) van sin memoria: así salen las correcciones de seguridad y la beta.
+          if [ "${{ github.event_name }}" = "schedule" ] || [ "${{ inputs.limpia }}" = "true" ]; then
+            MEMORIA="--no-cache"
+            echo "Construcción limpia, sin memoria"
+          else
+            MEMORIA="--layers --cache-from $IMAGEN-memoria --cache-to $IMAGEN-memoria"
+          fi
           # --jobs=0: las etapas que no dependen entre sí (arte, marco, Ajustes, Archivos, Inicio de sesión)
           # se construyen a la vez
-          sudo podman build --pull=always --jobs=0 \
+          sudo podman build --pull=always --jobs=0 $MEMORIA \
             --build-arg VERSION=${{ steps.version.outputs.version }} \
             -t borealis-os:nueva .
 
