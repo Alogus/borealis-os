@@ -2,6 +2,9 @@
 // Filas de 30 con 8 entre ellas; nombres largos con "…"; la carpeta abierta en el color de énfasis.
 import QtQuick
 import Borealis.Texto
+import QtQuick.Shapes
+import QtQuick.Controls.Basic as C
+import "formato.js" as Formato
 import "iconos.js" as Iconos
 
 Flickable {
@@ -40,7 +43,9 @@ Flickable {
         property string ruta: ""
         property string icono: ""
         property string extra: ""          // a la derecha (número de la Papelera)
-        property real usado: -1            // Este PC: barra de espacio ocupado (0 a 1)
+        property real usado: -1            // discos: espacio ocupado (0 a 1), como un aro alrededor del icono
+        property string etiqueta: ""       // discos: "Este PC · 247 GB libres de 924 GB" (+ "· casi llena")
+        readonly property bool casiLlena: usado > 0.9
         readonly property bool esAbierta: lateral.abierta(ruta)
         width: columna.width
         height: 30
@@ -66,12 +71,38 @@ Flickable {
             anchors.rightMargin: 12
             anchors.verticalCenter: parent.verticalCenter
             spacing: 10
-            Icono {
+            Item {
+                width: 18
+                height: 18
                 anchors.verticalCenter: parent.verticalCenter
-                camino: Iconos.lugares[fila.icono] || Iconos.carpeta
-                lado: 18
-                trazo: 1.8
-                tinta: fila.esAbierta ? lateral.acento : "white"
+                Icono {
+                    anchors.centerIn: parent
+                    camino: Iconos.lugares[fila.icono] || Iconos.carpeta
+                    lado: fila.usado >= 0 ? 13 : 18
+                    trazo: fila.usado >= 0 ? 2 : 1.8
+                    tinta: fila.esAbierta ? lateral.acento : "white"
+                }
+                // Discos (v1.2): el espacio usado es un aro de 24, trazo 2,4, en el énfasis; Nova si pasa del 90 %
+                Shape {
+                    visible: fila.usado >= 0
+                    anchors.centerIn: parent
+                    width: 24
+                    height: 24
+                    preferredRendererType: Shape.CurveRenderer
+                    ShapePath {
+                        strokeColor: Qt.rgba(1, 1, 1, 0.16)
+                        strokeWidth: 2.4
+                        fillColor: "transparent"
+                        PathAngleArc { centerX: 12; centerY: 12; radiusX: 10.8; radiusY: 10.8; startAngle: 0; sweepAngle: 360 }
+                    }
+                    ShapePath {
+                        strokeColor: fila.casiLlena ? "#ff6f6f" : lateral.acento
+                        strokeWidth: 2.4
+                        fillColor: "transparent"
+                        capStyle: ShapePath.RoundCap
+                        PathAngleArc { centerX: 12; centerY: 12; radiusX: 10.8; radiusY: 10.8; startAngle: -90; sweepAngle: 360 * Math.max(0.001, Math.min(1, fila.usado)) }
+                    }
+                }
             }
             Text {
                 id: texto
@@ -86,8 +117,8 @@ Flickable {
             }
             Item {
                 id: derecha
-                visible: fila.extra !== "" || fila.usado >= 0
-                width: fila.usado >= 0 ? 34 : numero.implicitWidth
+                visible: fila.extra !== ""
+                width: numero.implicitWidth
                 height: 20
                 anchors.verticalCenter: parent.verticalCenter
                 Text {
@@ -101,24 +132,33 @@ Flickable {
                     font.weight: Grosor.contenido
                     color: Qt.rgba(1, 1, 1, 0.55)
                 }
-                Rectangle {
-                    visible: fila.usado >= 0
-                    anchors.verticalCenter: parent.verticalCenter
-                    width: parent.width
-                    height: 4
-                    radius: 2
-                    color: Qt.rgba(1, 1, 1, 0.14)
-                    Rectangle {
-                        width: parent.width * Math.max(0, Math.min(1, fila.usado))
-                        height: parent.height
-                        radius: 2
-                        color: lateral.acento
-                    }
-                }
             }
         }
         HoverHandler { id: encima }
         TapHandler { onTapped: lateral.ir(fila.ruta) }
+        // Etiqueta emergente de los discos (píldora #2A2430, borde Lily 65 %, 13)
+        C.ToolTip {
+            visible: fila.etiqueta !== "" && encima.hovered
+            delay: 350
+            text: fila.etiqueta
+            padding: 0
+            leftPadding: 16
+            rightPadding: 16
+            topPadding: 9
+            bottomPadding: 9
+            contentItem: Text {
+                text: fila.etiqueta
+                font.family: "Montserrat"
+                font.pixelSize: 13
+                font.weight: Grosor.boton
+                color: "white"
+            }
+            background: Rectangle {
+                radius: height / 2
+                color: "#2a2430"
+                border.color: Qt.rgba(183 / 255, 156 / 255, 254 / 255, 0.65)
+            }
+        }
         DropArea {
             id: soltarAqui
             anchors.fill: parent
@@ -156,7 +196,9 @@ Flickable {
                 nombre: modelData.nombre
                 ruta: modelData.ruta
                 icono: modelData.icono
-                usado: modelData.ruta === "equipo" && modelData.total > 0 ? 1 - modelData.libre / modelData.total : -1
+                usado: modelData.total > 0 ? 1 - modelData.libre / modelData.total : -1
+                etiqueta: modelData.total > 0 ? modelData.nombre + " · " + Formato.tamano(modelData.libre) + " libres de "
+                                                + Formato.tamano(modelData.total) + (usado > 0.9 ? " · casi llena" : "") : ""
             }
         }
         Item {

@@ -11,6 +11,8 @@
 #include <QFileInfo>
 #include <QGuiApplication>
 #include <QMimeData>
+#include <QProcess>
+#include <QStorageInfo>
 
 #include <dirent.h>
 #include <sys/stat.h>
@@ -340,4 +342,28 @@ void Acciones::seguir(KJob *trabajo, const QString &texto, const QString &listo)
             Q_EMIT aviso(listo);
     });
     // Los trabajos de KIO arrancan solos
+}
+
+void Acciones::expulsar(const QString &ruta, const QString &nombre)
+{
+    const QString disp = QString::fromUtf8(QStorageInfo(ruta).device());
+    if (!disp.startsWith(QLatin1String("/dev/"))) {
+        Q_EMIT aviso(QStringLiteral("No se pudo expulsar «%1».").arg(nombre));
+        return;
+    }
+    auto *desmontar = new QProcess(this);
+    connect(desmontar, &QProcess::finished, this, [this, desmontar, disp, nombre](int codigo, QProcess::ExitStatus estado) {
+        desmontar->deleteLater();
+        if (estado != QProcess::NormalExit || codigo != 0) {
+            Q_EMIT aviso(QStringLiteral("No se pudo expulsar «%1»: algo la está usando.").arg(nombre));
+            return;
+        }
+        // Apagar la memoria (si no se puede, igual ya es seguro sacarla)
+        QProcess::startDetached(QStringLiteral("udisksctl"),
+                                {QStringLiteral("power-off"), QStringLiteral("-b"), disp, QStringLiteral("--no-user-interaction")});
+        Q_EMIT aviso(QStringLiteral("Ya puedes sacar «%1».").arg(nombre));
+        Q_EMIT cambio();
+    });
+    desmontar->start(QStringLiteral("udisksctl"),
+                     {QStringLiteral("unmount"), QStringLiteral("-b"), disp, QStringLiteral("--no-user-interaction")});
 }

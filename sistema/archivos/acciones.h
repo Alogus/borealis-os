@@ -48,6 +48,9 @@ public:
     Q_INVOKABLE QString urisDe(const QStringList &rutas) const;
     // Dirección file:// bien escrita (nombres con #, ?, espacios…)
     Q_INVOKABLE QString urlDe(const QString &ruta) const;
+    // Expulsar una memoria USB: desmontar y apagar (udisks, sin pedir contraseña).
+    // Dice en la barra de estado si ya se puede sacar o si algo la está usando.
+    Q_INVOKABLE void expulsar(const QString &ruta, const QString &nombre);
 
 Q_SIGNALS:
     void portapapelesChanged();

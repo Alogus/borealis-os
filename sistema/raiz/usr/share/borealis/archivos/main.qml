@@ -472,6 +472,16 @@ Window {
             }
             ir(r.substring(0, r.lastIndexOf("/")) || "/")
         }
+        // Expulsar una memoria USB (si se está dentro, primero se vuelve a Este PC)
+        function expulsar(ruta, nombre) {
+            if (typeof acciones.expulsar !== "function") {
+                avisar("Expulsar llega con la próxima versión.")
+                return
+            }
+            if (carpeta.ruta === ruta || carpeta.ruta.indexOf(ruta + "/") === 0)
+                ir("equipo")
+            acciones.expulsar(ruta, nombre)
+        }
         function abrirFila(i) {
             if (i < 0)
                 return
@@ -1217,18 +1227,39 @@ Window {
                         onWheel: (w) => {
                             menu.cerrar()
                             if (w.modifiers & Qt.ControlModifier) {     // "Ctrl" + rueda: tamaño de los iconos
-                                if (!app.enEquipo && w.angleDelta.y !== 0)
+                                if (w.angleDelta.y !== 0)
                                     app.cambiarTamano(w.angleDelta.y > 0 ? 1 : -1)
                                 return
                             }
-                            const v = ventana.vistaActual()
+                            const v = app.enEquipo ? horizonte : ventana.vistaActual()
                             app.desplazar(v, w.pixelDelta.y !== 0 ? w.pixelDelta.y : w.angleDelta.y)
+                        }
+                    }
+
+                    // Este PC: los discos como "Horizonte" (ficha v1.2 § 0.1)
+                    Horizonte {
+                        id: horizonte
+                        visible: app.enEquipo
+                        anchors.fill: parent
+                        vista: app.vista
+                        acento: app.acento
+                        discos: lugares.discos
+                        onVisibleChanged: if (visible) { contentY = 0; animar() }
+                        onAbrir: (ruta) => app.ir(ruta === "equipo" ? "/" : ruta)
+                        onExpulsar: (ruta, nombre) => app.expulsar(ruta, nombre)
+                        onMenu: (ruta, x, y) => {
+                            const p = horizonte.mapToItem(app, x, y)
+                            let l = [{ t: "Abrir", atajo: "Enter", hacer: () => app.ir(ruta === "equipo" ? "/" : ruta) }]
+                            for (const d of lugares.discos)
+                                if (d.ruta === ruta && d.extraible)
+                                    l.push({ linea: true }, { t: "Expulsar", hacer: () => app.expulsar(ruta, d.nombre) })
+                            menu.abrir(l, p.x, p.y)
                         }
                     }
 
                     GridView {
                         id: cuadricula
-                        visible: !app.enLista || app.enEquipo
+                        visible: !app.enLista && !app.enEquipo
                         anchors.fill: parent
                         clip: true
                         leftMargin: 6

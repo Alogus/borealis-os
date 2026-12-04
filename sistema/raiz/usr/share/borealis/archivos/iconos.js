@@ -10,6 +10,7 @@ var columnas = "M5 5h4v14H5zM10.5 5h4v14h-4zM16 5h3.5v14H16z"
 var carpeta = "M3.5 7.5a2 2 0 0 1 2-2h3.6l2 2.3h7.4a2 2 0 0 1 2 2v7.7a2 2 0 0 1-2 2h-13a2 2 0 0 1-2-2z"
 var papelera = "M5 7h14M9.5 7V5a1 1 0 0 1 1-1h3a1 1 0 0 1 1 1v2M6.5 7l.8 11.5a1.5 1.5 0 0 0 1.5 1.5h6.4a1.5 1.5 0 0 0 1.5-1.5L17.5 7M10 11v5M14 11v5"
 var marca = "M5 12.5l4.5 4.5L19 7.5"
+var expulsar = "M12 5l7 8H5zM5 17.5h14"
 
 // Panel izquierdo (por nombre de icono del sistema)
 var lugares = {
