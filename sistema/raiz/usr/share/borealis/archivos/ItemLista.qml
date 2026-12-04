@@ -1,9 +1,12 @@
-// Un elemento en la lista (ficha os-archivos § 2 y § 3): fila de 44 con radio completo. Tamaño y fechas
+// Un elemento en la lista (ficha os-archivos § 2 y § 3): fila de 44 con radio completo (Detalles).
+// v1.2 Contenido: fila de 68 (radio 26) con icono 48 (o miniatura 56 × 48), nombre, "Tipo · EXT" debajo y
+// tamaño y fecha a la derecha. Tamaño y fechas
 // tienen su ancho reservado y entran con fundido (velocidad § 4.6): nada salta, sin "—".
 // Ratón encima: borde (aro). Elegido: tinte del énfasis; el elegido con el foco lleva además el borde.
 // Clic fuera: nada elegido. Cortado: al 45 %.
 import QtQuick
 import Borealis.Texto
+import QtQuick.Effects
 import org.kde.kirigami as Kirigami
 import "formato.js" as Formato
 
@@ -19,6 +22,7 @@ Item {
     required property bool nuevo
     required property bool elegido
     required property bool tieneDetalles
+    required property bool miniatura
     required property double tamano
     required property double cambiado
     required property double creado
@@ -30,34 +34,42 @@ Item {
     property bool soltable: true
     property string uris: ""
     property color acento: "#b79cfe"
+    property bool contenido: false          // vista Contenido
+    readonly property real radio: contenido ? 26 : 22
     signal presion(int modificadores, int boton, real x, real y)
     signal clic(int modificadores)
     signal abrir()
     signal empiezaArrastre()
     signal soltaron(var urls, bool copiar)
 
-    height: 50
-    readonly property real anchoNombre: width - 24 - 42 - columnas.length * 116 - 40
+    height: contenido ? 74 : 50
+    readonly property real anchoNombre: contenido ? width - 24 - 68 - 116 - 12 - 28
+                                                  : width - 24 - 42 - columnas.length * 116 - 40
+    // "Documento · PDF" (las carpetas, solo su tipo)
+    readonly property string tipoYExtension: {
+        const punto = nombre.lastIndexOf(".")
+        return carpeta || punto <= 0 ? tipo : tipo + " · " + nombre.slice(punto + 1).toUpperCase()
+    }
 
     Rectangle {
         id: fondo
         anchors.fill: parent
         anchors.topMargin: 3
         anchors.bottomMargin: 3
-        radius: 22
+        radius: item.radio
         color: soltar.containsDrag ? Qt.tint("#26212b", Qt.rgba(item.acento.r, item.acento.g, item.acento.b, 0.32))
              : item.elegido ? Qt.tint("#26212b", Qt.rgba(item.acento.r, item.acento.g, item.acento.b, 0.22))
              : (zona.containsMouse ? "#26212b" : "transparent")
         Rectangle {
             anchors.fill: parent
-            radius: 22
+            radius: item.radio
             color: item.acento
             opacity: item.nuevo ? 0.22 : 0
             Behavior on opacity { NumberAnimation { duration: 1200 } }
         }
         Aro {
             visible: !item.renombrando && (zona.containsMouse || (item.conFoco && item.elegido))
-            radio: 22
+            radio: item.radio
             aire: 2
         }
         Row {
@@ -67,23 +79,70 @@ Item {
             spacing: 12
             opacity: item.cortado ? 0.45 : 1
             Item {
-                width: 30
-                height: 30
+                width: item.contenido ? 56 : 30
+                height: item.contenido ? 48 : 30
                 anchors.verticalCenter: parent.verticalCenter
                 Kirigami.Icon {
                     anchors.centerIn: parent
-                    width: 22
-                    height: 22
+                    width: item.contenido ? 48 : 22
+                    height: width
                     source: item.icono
                     fallback: item.iconoRespaldo
+                    visible: !foto.visible || foto.status !== Image.Ready
+                }
+                Image {
+                    id: foto
+                    anchors.fill: parent
+                    visible: item.contenido && item.miniatura && status === Image.Ready
+                    source: item.contenido && item.miniatura ? "image://miniatura/" + encodeURIComponent(item.ruta) : ""
+                    sourceSize: Qt.size(112, 96)
+                    asynchronous: true
+                    cache: true
+                    fillMode: Image.PreserveAspectCrop
+                    layer.enabled: visible
+                    layer.effect: MultiEffect {
+                        maskEnabled: true
+                        maskSource: mascara
+                    }
+                }
+                Rectangle {
+                    id: mascara
+                    anchors.fill: parent
+                    radius: 10
+                    visible: false
+                    layer.enabled: true
                 }
             }
             Item {
                 id: celdaNombre
                 width: item.anchoNombre
                 height: parent.height
+                Column {
+                    visible: !item.renombrando && item.contenido
+                    width: parent.width
+                    anchors.verticalCenter: parent.verticalCenter
+                    spacing: 3
+                    Text {
+                        width: parent.width
+                        text: item.nombre
+                        elide: Text.ElideRight
+                        font.family: "Montserrat"
+                        font.pixelSize: 14
+                        font.weight: Grosor.contenido
+                        color: "white"
+                    }
+                    Text {
+                        width: parent.width
+                        text: item.tipoYExtension
+                        elide: Text.ElideRight
+                        font.family: "Montserrat"
+                        font.pixelSize: 12
+                        font.weight: Grosor.contenido
+                        color: Qt.rgba(1, 1, 1, 0.55)
+                    }
+                }
                 Text {
-                    visible: !item.renombrando
+                    visible: !item.renombrando && !item.contenido
                     width: parent.width
                     anchors.verticalCenter: parent.verticalCenter
                     text: item.nombre
@@ -94,8 +153,31 @@ Item {
                     color: "white"
                 }
             }
+            // Contenido: tamaño y fecha, uno debajo del otro, a la derecha
+            Column {
+                visible: item.contenido
+                width: 104
+                anchors.verticalCenter: parent.verticalCenter
+                spacing: 3
+                opacity: item.tieneDetalles ? 1 : 0
+                Behavior on opacity { NumberAnimation { duration: 120 } }
+                Repeater {
+                    model: [item.carpeta ? "" : Formato.tamano(item.tamano), Formato.fecha(item.cambiado)]
+                    Text {
+                        required property string modelData
+                        width: 104
+                        horizontalAlignment: Text.AlignRight
+                        elide: Text.ElideRight
+                        text: modelData
+                        font.family: "Montserrat"
+                        font.pixelSize: 12
+                        font.weight: Grosor.contenido
+                        color: Qt.rgba(1, 1, 1, 0.6)
+                    }
+                }
+            }
             Repeater {
-                model: item.columnas
+                model: item.contenido ? [] : item.columnas
                 delegate: Text {
                     required property string modelData
                     width: 104

@@ -51,7 +51,7 @@ Window {
     }
 
     function vistaActual() {
-        return app.vista === "lista" ? lista : cuadricula
+        return app.enLista ? lista : cuadricula
     }
 
     ModeloCarpeta {
@@ -108,6 +108,7 @@ Window {
         onEleccionChanged: app.revision++
         // Otra carpeta: se cierra lo que quedaba a medias
         onRutaChanged: {
+            app.vista = app.vistaDe(carpeta.ruta)      // cada carpeta recuerda su vista
             app.renombrando = ""
             franja.abierta = false
             app.alConfirmar = null
@@ -116,8 +117,8 @@ Window {
         onDataChanged: app.revision++
         // Lo nuevo que entra arriba de lo que se ve no empuja (en la lista se compensa la altura)
         onLlegaron: (primera, cantidad) => {
-            if (app.vista === "lista" && primera < lista.indexAt(8, lista.contentY + 8))
-                lista.contentY += 50 * cantidad
+            if (app.enLista && primera < lista.indexAt(8, lista.contentY + 8))
+                lista.contentY += app.altoFila * cantidad
         }
     }
     // Medición: la carpeta quedó pintada en el siguiente cuadro
@@ -138,7 +139,51 @@ Window {
         anchors.fill: parent
 
         readonly property color acento: "#b79cfe"       // énfasis de Ajustes › Apariencia (Lily por defecto)
-        property string vista: sistema.leer("Vista", "tipo", "cuadricula")
+        // Vistas (v1.2 § 0.1): xl · lg · md · sm (cuadrícula) · det · cont (lista). Se recuerda por carpeta.
+        property string vista: "md"
+        readonly property bool enLista: vista === "det" || vista === "cont"
+        // Medidas de cada vista (las usan el recuadro para elegir y el desplazamiento)
+        readonly property real anchoElemento: vista === "xl" ? 196 : vista === "lg" ? 136 : vista === "sm" ? 230 : 112
+        readonly property real altoElemento: vista === "xl" ? 194 : vista === "lg" ? 146 : vista === "sm" ? 40 : 122
+        readonly property real altoFila: vista === "cont" ? 74 : 50
+        readonly property var vistas: [
+            { v: "xl", t: "Iconos muy grandes" }, { v: "lg", t: "Iconos grandes" },
+            { v: "md", t: "Iconos medianos" }, { v: "sm", t: "Iconos pequeños" },
+            { v: "det", t: "Detalles" }, { v: "cont", t: "Contenido" }
+        ]
+        // La primera vez: Imágenes, Videos y Este PC en grandes; el resto en medianos (o lo que se eligió
+        // antes de la v1.2: cuadrícula = medianos, lista = Detalles)
+        function vistaPorDefecto(ruta) {
+            if (ruta === "equipo")
+                return "lg"
+            for (const c of lugares.carpetas)
+                if (c.ruta === ruta && (c.icono === "folder-pictures" || c.icono === "folder-videos"))
+                    return "lg"
+            return sistema.leer("Vista", "tipo", "cuadricula") === "lista" ? "det" : "md"
+        }
+        function vistaDe(ruta) {
+            const v = sistema.leer("Vistas", Qt.md5(ruta), "")
+            return vistas.some(x => x.v === v) ? v : vistaPorDefecto(ruta)
+        }
+        function menuVista(x, y) {
+            let l = []
+            for (let i = 0; i < vistas.length; ++i) {
+                if (i === 4)
+                    l.push({ linea: true })
+                const e = vistas[i]
+                l.push({ t: e.t, icono: Iconos.vistas[e.v], punto: vista === e.v, hacer: () => cambiarVista(e.v) })
+            }
+            l.push({ linea: true }, { nota: "\"Ctrl\" + rueda cambia el tamaño" })
+            menu.abrir(l, x, y)
+        }
+        // "Ctrl" + rueda: pequeños · medianos · grandes · muy grandes
+        function cambiarTamano(paso) {
+            const orden = ["sm", "md", "lg", "xl"]
+            const i = orden.indexOf(vista)
+            const j = i < 0 ? (paso > 0 ? 0 : -1) : Math.max(0, Math.min(orden.length - 1, i + paso))
+            if (j >= 0 && orden[j] !== vista)
+                cambiarVista(orden[j])
+        }
         property var columnas: JSON.parse(sistema.leer("Vista", "columnas", '["tamano","cambiado"]'))
         property int anchoLateral: parseInt(sistema.leer("Vista", "lateral", "206"))
         property var historial: []
@@ -365,11 +410,8 @@ Window {
             }
             if (!enEquipo && carpeta.total > 0)
                 l.push({ t: "Elegir todo", atajo: "Ctrl A", hacer: () => carpeta.elegirTodo() })
-            if (!enEquipo)
-                l.push({ t: vista === "lista" ? "Ver como cuadrícula" : "Ver como lista",
-                         hacer: () => cambiarVista(vista === "lista" ? "cuadricula" : "lista") })
-            if (l.length)
-                menu.abrir(l, x, y)
+            l.push({ t: "Cambiar la vista", hacer: () => Qt.callLater(() => menuVista(x, y)) })
+            menu.abrir(l, x, y)
         }
 
         // --- Desplazar con la rueda (las vistas no se arrastran con el ratón: arrastrar es para
@@ -445,7 +487,7 @@ Window {
         }
         function cambiarVista(v) {
             vista = v
-            sistema.escribir("Vista", "tipo", v)
+            sistema.escribir("Vistas", Qt.md5(carpeta.ruta), v)
             ventana.vistaActual().forceActiveFocus()
         }
         function avisarVisibles() {
@@ -485,8 +527,8 @@ Window {
             else if (paso === "abajo") i = i < 0 ? 0 : i + cols
             else if (paso === "inicio") i = 0
             else if (paso === "fin") i = n - 1
-            else if (paso === "pagArriba") i = i - cols * Math.max(1, Math.floor(v.height / (v === cuadricula ? v.cellHeight : 50)))
-            else if (paso === "pagAbajo") i = i + cols * Math.max(1, Math.floor(v.height / (v === cuadricula ? v.cellHeight : 50)))
+            else if (paso === "pagArriba") i = i - cols * Math.max(1, Math.floor(v.height / (v === cuadricula ? v.cellHeight : app.altoFila)))
+            else if (paso === "pagAbajo") i = i + cols * Math.max(1, Math.floor(v.height / (v === cuadricula ? v.cellHeight : app.altoFila)))
             i = Math.max(0, Math.min(n - 1, i))
             v.currentIndex = i
             v.positionViewAtIndex(i, ListView.Contain)
@@ -730,9 +772,14 @@ Window {
                 },
                 BotonRedondo {
                         lado: cabecera.compacto ? 32 : 36
-                    camino: app.vista === "lista" ? Iconos.cuadricula : Iconos.lista
-                    ayuda: app.vista === "lista" ? "Ver como cuadrícula" : "Ver como lista"
-                    onPulsado: app.cambiarVista(app.vista === "lista" ? "cuadricula" : "lista")
+                    id: botonVer
+                    // El icono muestra la vista actual; abre el menú de vistas debajo del botón
+                    camino: Iconos.vistas[app.vista]
+                    ayuda: "Ver"
+                    onPulsado: {
+                        const p = botonVer.mapToItem(app, botonVer.width, botonVer.height + 8)
+                        app.menuVista(p.x - 240, p.y)
+                    }
                 },
                 BotonRedondo {
                         lado: cabecera.compacto ? 32 : 36
@@ -983,7 +1030,7 @@ Window {
                 // Lista: títulos de columna (clic ordena; otro clic invierte). El Nombre siempre se queda.
                 Item {
                     id: titulos
-                    visible: app.vista === "lista" && !app.enEquipo
+                    visible: app.vista === "det" && !app.enEquipo
                     anchors.top: franja.bottom
                     x: 18
                     width: parent.width - 36
@@ -1126,14 +1173,15 @@ Window {
                                         if (i >= n)
                                             break
                                         const ix = c * v.cellWidth, iy = r * v.cellHeight
-                                        if (ix < x2 && ix + 112 > x1 && iy < y2 && iy + 122 > y1)
+                                        if (ix < x2 && ix + app.anchoElemento > x1 && iy < y2 && iy + app.altoElemento > y1)
                                             filas.push(i)
                                     }
                                 }
                             } else {
-                                const a = Math.max(0, Math.floor((y1 - 3) / 50)), z = Math.min(n - 1, Math.floor((y2 + 3) / 50))
+                                const h = app.altoFila
+                                const a = Math.max(0, Math.floor((y1 - 3) / h)), z = Math.min(n - 1, Math.floor((y2 + 3) / h))
                                 for (let i = a; i <= z; ++i) {
-                                    if (i * 50 + 3 < y2 && i * 50 + 47 > y1)
+                                    if (i * h + 3 < y2 && i * h + h - 3 > y1)
                                         filas.push(i)
                                 }
                             }
@@ -1168,6 +1216,11 @@ Window {
                         acceptedDevices: PointerDevice.Mouse | PointerDevice.TouchPad
                         onWheel: (w) => {
                             menu.cerrar()
+                            if (w.modifiers & Qt.ControlModifier) {     // "Ctrl" + rueda: tamaño de los iconos
+                                if (!app.enEquipo && w.angleDelta.y !== 0)
+                                    app.cambiarTamano(w.angleDelta.y > 0 ? 1 : -1)
+                                return
+                            }
                             const v = ventana.vistaActual()
                             app.desplazar(v, w.pixelDelta.y !== 0 ? w.pixelDelta.y : w.angleDelta.y)
                         }
@@ -1175,7 +1228,7 @@ Window {
 
                     GridView {
                         id: cuadricula
-                        visible: app.vista !== "lista" || app.enEquipo
+                        visible: !app.enLista || app.enEquipo
                         anchors.fill: parent
                         clip: true
                         leftMargin: 6
@@ -1183,8 +1236,9 @@ Window {
                         topMargin: 16
                         bottomMargin: 6
                         model: visible ? carpeta : null
-                        cellWidth: 122
-                        cellHeight: 136
+                        // Celda = elemento + 10 de aire (pequeños: filas de 40 con 4 entre filas y 8 entre columnas)
+                        cellWidth: app.anchoElemento + (app.vista === "sm" ? 8 : 10)
+                        cellHeight: app.altoElemento + (app.vista === "sm" ? 4 : 14)
                         currentIndex: -1
                         interactive: false             // la rueda y la barra desplazan; arrastrar elige
                         keyNavigationEnabled: false    // las flechas las maneja app.teclas (eligen)
@@ -1197,6 +1251,7 @@ Window {
                         C.ScrollBar.vertical: Desplazador {}
                         delegate: ItemCuadricula {
                             acento: app.acento
+                            tamano: app.enLista ? "md" : app.vista
                             conFoco: GridView.isCurrentItem && cuadricula.activeFocus
                             renombrando: app.renombrando !== "" && app.renombrando === ruta
                             cortado: acciones.cortados.length > 0 && acciones.cortados.indexOf(ruta) >= 0
@@ -1211,7 +1266,7 @@ Window {
                     }
                     ListView {
                         id: lista
-                        visible: app.vista === "lista" && !app.enEquipo
+                        visible: app.enLista && !app.enEquipo
                         anchors.fill: parent
                         clip: true
                         leftMargin: 6
@@ -1232,6 +1287,7 @@ Window {
                         delegate: ItemLista {
                             width: lista.width - 12
                             acento: app.acento
+                            contenido: app.vista === "cont"
                             columnas: app.columnas
                             conFoco: ListView.isCurrentItem && lista.activeFocus
                             renombrando: app.renombrando !== "" && app.renombrando === ruta
@@ -1256,15 +1312,20 @@ Window {
                         readonly property int fila: { app.revision; return active ? carpeta.filaDe(app.nombreDe(app.renombrando)) : -1 }
                         readonly property var elemento: { v.contentY; v.count; return fila >= 0 ? v.itemAtIndex(fila) : null }
                         readonly property point lugar: { v.contentY; v.contentX; return elemento ? elemento.mapToItem(parent, 0, 0) : Qt.point(-1000, -1000) }
-                        x: v === cuadricula ? lugar.x + (112 - width) / 2 : lugar.x + 44
-                        y: v === cuadricula ? lugar.y + 73 : lugar.y + 12
+                        readonly property real icono: app.vista === "xl" ? 128 : app.vista === "lg" ? 80 : 56
+                        readonly property real celda: app.vista === "xl" ? 196 : app.vista === "lg" ? 136 : 112
+                        x: v === cuadricula ? (app.vista === "sm" ? lugar.x + 46 : lugar.x + (celda - width) / 2)
+                                            : lugar.x + (app.vista === "cont" ? 76 : 44)
+                        y: v === cuadricula ? (app.vista === "sm" ? lugar.y + 7 : lugar.y + 10 + icono + 7)
+                                            : lugar.y + (app.vista === "cont" ? 13 : 12)
                         visible: elemento !== null
                         onVisibleChanged: if (visible && item) item.enfocar()
                         sourceComponent: CampoNombre {
                             texto: app.nombreDe(app.renombrando)
                             carpeta: sistema.esCarpeta(app.renombrando)
-                            centrado: campoNombre.v === cuadricula
-                            maximo: campoNombre.v === cuadricula ? 200 : Math.max(120, lista.width - 44 - app.columnas.length * 116 - 120)
+                            centrado: campoNombre.v === cuadricula && app.vista !== "sm"
+                            maximo: campoNombre.v === cuadricula ? (app.vista === "sm" ? 170 : Math.max(200, campoNombre.celda + 20))
+                                  : Math.max(120, lista.width - 44 - (app.vista === "cont" ? 116 : app.columnas.length * 116) - 120)
                             acento: app.acento
                             onListo: (nuevo) => app.terminarNombre(nuevo)
                             onCancelado: app.cancelarNombre()

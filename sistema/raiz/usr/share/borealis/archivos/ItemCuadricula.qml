@@ -1,4 +1,6 @@
-// Un elemento en la cuadrícula (ficha os-archivos § 2 y § 3): celda de 112, miniatura 72 × 56; fotos y
+// Un elemento en la cuadrícula (ficha os-archivos § 2 y § 3; v1.2 § 0.1 Vistas): muy grandes celda 196 /
+// icono 128 · grandes 136 / 80 · medianos 112 / 56 · pequeños = fila de 40 en columnas de 230, icono 28.
+// Fotos y
 // videos con su miniatura real (entra con fundido de 120 ms, en la misma celda: nada cambia de tamaño).
 // Ratón encima: borde (aro). Elegido: tinte del énfasis; el elegido con el foco lleva además el borde.
 // Clic fuera: nada elegido. Cortado: al 45 %.
@@ -26,19 +28,23 @@ Item {
     property bool soltable: true
     property string uris: ""                 // lo que se lleva al arrastrar (lo pone la ventana)
     property color acento: "#b79cfe"
+    property string tamano: "md"             // xl · lg · md · sm
+    readonly property bool enFila: tamano === "sm"
+    readonly property real ladoIcono: tamano === "xl" ? 128 : tamano === "lg" ? 80 : tamano === "sm" ? 28 : 56
+    readonly property real anchoDibujo: tamano === "xl" ? 172 : tamano === "lg" ? 112 : tamano === "sm" ? 28 : 72
     signal presion(int modificadores, int boton, real x, real y)
     signal clic(int modificadores)
     signal abrir()
     signal empiezaArrastre()
     signal soltaron(var urls, bool copiar)
 
-    width: 112
-    height: 122
+    width: tamano === "xl" ? 196 : tamano === "lg" ? 136 : tamano === "sm" ? 230 : 112
+    height: enFila ? 40 : 10 + ladoIcono + 8 + 36 + 12      // medianos: 122, como antes
     z: renombrando ? 10 : 0
 
     Rectangle {
         anchors.fill: parent
-        radius: 16
+        radius: item.enFila ? 20 : 16
         color: soltar.containsDrag ? Qt.tint("#26212b", Qt.rgba(item.acento.r, item.acento.g, item.acento.b, 0.32))
              : item.elegido ? Qt.tint("#26212b", Qt.rgba(item.acento.r, item.acento.g, item.acento.b, 0.22))
              : (zona.containsMouse ? "#26212b" : "transparent")
@@ -46,7 +52,7 @@ Item {
     // Llegó mientras mirabas: tinte suave que se apaga en 1,2 s (velocidad § 4.8)
     Rectangle {
         anchors.fill: parent
-        radius: 16
+        radius: item.enFila ? 20 : 16
         color: item.acento
         opacity: item.nuevo ? 0.22 : 0
         Behavior on opacity { NumberAnimation { duration: 1200 } }
@@ -54,21 +60,21 @@ Item {
     // El aro solo va en el elemento con el foco
     Aro {
         visible: !item.renombrando && (zona.containsMouse || (item.conFoco && item.elegido))
-        radio: 16
+        radio: item.enFila ? 20 : 16
         aire: 2
     }
 
     Item {
         id: dibujo
-        x: (parent.width - 72) / 2
-        y: 10
-        width: 72
-        height: 56
+        x: item.enFila ? 12 : (parent.width - width) / 2
+        y: item.enFila ? 6 : 10
+        width: item.anchoDibujo
+        height: item.ladoIcono
         opacity: item.cortado ? 0.45 : 1
         Kirigami.Icon {
             anchors.centerIn: parent
-            width: 56
-            height: 56
+            width: item.ladoIcono
+            height: item.ladoIcono
             source: item.icono
             fallback: item.iconoRespaldo
             visible: !foto.visible || foto.status !== Image.Ready
@@ -78,7 +84,7 @@ Item {
             anchors.fill: parent
             visible: item.miniatura && status === Image.Ready
             source: item.miniatura ? "image://miniatura/" + encodeURIComponent(item.ruta) : ""
-            sourceSize: Qt.size(144, 112)
+            sourceSize: Qt.size(item.anchoDibujo * 2, item.ladoIcono * 2)
             asynchronous: true
             cache: true
             fillMode: Image.PreserveAspectCrop
@@ -93,7 +99,7 @@ Item {
         Rectangle {
             id: mascara
             anchors.fill: parent
-            radius: 10
+            radius: item.enFila ? 6 : 10
             visible: false
             layer.enabled: true
         }
@@ -102,17 +108,17 @@ Item {
     Text {
         id: nombreTexto
         visible: !item.renombrando
-        x: 6
-        y: dibujo.y + dibujo.height + 8
-        width: parent.width - 12
-        horizontalAlignment: Text.AlignHCenter
+        x: item.enFila ? dibujo.x + dibujo.width + 10 : 6
+        y: item.enFila ? (parent.height - height) / 2 : dibujo.y + dibujo.height + 8
+        width: item.enFila ? parent.width - x - 12 : parent.width - 12
+        horizontalAlignment: item.enFila ? Text.AlignLeft : Text.AlignHCenter
         text: item.nombre
-        wrapMode: Text.Wrap
-        maximumLineCount: 2
+        wrapMode: item.enFila ? Text.NoWrap : Text.Wrap
+        maximumLineCount: item.enFila ? 1 : 2
         elide: Text.ElideRight
         lineHeight: 1.3
         font.family: "Montserrat"
-        font.pixelSize: 13
+        font.pixelSize: item.tamano === "xl" ? 14 : 13
         font.weight: Grosor.contenido
         color: "white"
         opacity: item.cortado ? 0.45 : 1

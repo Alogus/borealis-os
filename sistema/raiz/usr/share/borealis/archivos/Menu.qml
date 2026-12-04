@@ -3,6 +3,8 @@
  * 0 18 40 negro 55 %, relleno 8; filas de 38 (radio 19, 600/14), encima #3C3448; atajo a la derecha
  * en 12 al 50 %; líneas blanco 12 %; lo delicado en Melon. Entra en 180 ms (0,94 → 1).
  * Entradas: { t: "Copiar", atajo: "Ctrl C", hacer: function () {…}, cuidado: true } o { linea: true }.
+ * v1.2 (menú Ver): { icono: "<camino>", punto: true } pone el icono a la izquierda y un punto del énfasis
+ * en la elegida; { nota: "…" } es una línea de ayuda (12, blanco 55 %) que no se elige.
  * Flechas, "Enter" y "Esc"; clic fuera cierra.
  */
 import QtQuick
@@ -13,6 +15,7 @@ Item {
     id: menu
     property var entradas: []
     property int actual: -1
+    property color acento: "#b79cfe"
     signal cerrado()
 
     anchors.fill: parent
@@ -21,8 +24,11 @@ Item {
 
     function abrir(lista, x, y) {
         entradas = lista.filter((e, i, a) => !(e.linea && (i === 0 || i === a.length - 1 || a[i - 1].linea)))
+        actualInicial = entradas.findIndex(e => e.punto)
         ancho = medirAncho(entradas)
         actual = -1
+        if (actualInicial >= 0)
+            actual = actualInicial
         visible = true
         caja.x = Math.max(8, Math.min(x, width - caja.width - 8))
         caja.y = y + caja.height + 8 <= height ? y : Math.max(8, y - caja.height)
@@ -37,7 +43,7 @@ Item {
     }
     function elegir(i) {
         const e = entradas[i]
-        if (!e || e.linea)
+        if (!e || e.linea || e.nota)
             return
         cerrar()
         e.hacer()
@@ -46,7 +52,7 @@ Item {
         let i = actual
         for (let n = 0; n < entradas.length; ++n) {
             i = (i + paso + entradas.length) % entradas.length
-            if (!entradas[i].linea) {
+            if (!entradas[i].linea && !entradas[i].nota) {
                 actual = i
                 return
             }
@@ -105,7 +111,7 @@ Item {
                     required property var modelData
                     required property int index
                     width: columna.width
-                    height: modelData.linea ? 13 : 38
+                    height: modelData.linea ? 13 : modelData.nota ? 30 : 38
                     Rectangle {
                         visible: !!fila.modelData.linea
                         x: 10
@@ -114,14 +120,33 @@ Item {
                         anchors.verticalCenter: parent.verticalCenter
                         color: Qt.rgba(1, 1, 1, 0.12)
                     }
+                    Text {
+                        visible: !!fila.modelData.nota
+                        x: 14
+                        anchors.verticalCenter: parent.verticalCenter
+                        text: fila.modelData.nota || ""
+                        font.family: "Montserrat"
+                        font.pixelSize: 12
+                        font.weight: Grosor.contenido
+                        color: Qt.rgba(1, 1, 1, 0.55)
+                    }
                     Rectangle {
-                        visible: !fila.modelData.linea
+                        visible: !fila.modelData.linea && !fila.modelData.nota
                         anchors.fill: parent
                         radius: 19
                         color: menu.actual === fila.index ? "#3c3448" : "transparent"
+                        Icono {
+                            visible: !!fila.modelData.icono
+                            x: 14
+                            anchors.verticalCenter: parent.verticalCenter
+                            camino: fila.modelData.icono || ""
+                            lado: 18
+                            trazo: 1.7
+                            tinta: fila.modelData.punto ? menu.acento : Qt.rgba(1, 1, 1, 0.75)
+                        }
                         Text {
                             id: textoFila
-                            x: 14
+                            x: fila.modelData.icono ? 42 : 14
                             anchors.verticalCenter: parent.verticalCenter
                             text: fila.modelData.t || ""
                             font.family: "Montserrat"
@@ -140,6 +165,16 @@ Item {
                             font.weight: Grosor.contenido
                             color: Qt.rgba(1, 1, 1, 0.5)
                         }
+                        Rectangle {
+                            visible: !!fila.modelData.punto
+                            anchors.right: parent.right
+                            anchors.rightMargin: 14
+                            anchors.verticalCenter: parent.verticalCenter
+                            width: 8
+                            height: 8
+                            radius: 4
+                            color: menu.acento
+                        }
                         HoverHandler { onHoveredChanged: if (hovered) menu.actual = fila.index }
                         TapHandler { onTapped: menu.elegir(fila.index) }
                     }
@@ -155,15 +190,22 @@ Item {
     }
     // El ancho lo pone la fila más larga
     property real ancho: 0
+    property int actualInicial: -1
     TextMetrics { id: medir; font.family: "Montserrat"; font.weight: Grosor.contenido }
     function medirAncho(lista) {
         let m = 0
         for (const e of lista) {
             if (e.linea)
                 continue
+            if (e.nota) {
+                medir.font.pixelSize = 12
+                medir.text = e.nota
+                m = Math.max(m, medir.advanceWidth + 28)
+                continue
+            }
             medir.font.pixelSize = 14
             medir.text = e.t
-            let w = medir.advanceWidth + 28
+            let w = medir.advanceWidth + 28 + (e.icono ? 28 : 0) + (e.punto !== undefined ? 22 : 0)
             if (e.atajo) {
                 medir.font.pixelSize = 12
                 medir.text = e.atajo
