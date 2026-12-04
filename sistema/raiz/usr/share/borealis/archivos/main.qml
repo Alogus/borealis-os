@@ -933,7 +933,7 @@ Window {
                             if (carpeta.filtro)
                                 return Formato.numero(n) + (n === 1 ? " resultado" : " resultados") + " de «" + carpeta.filtro + "» en " + lugares.nombreDe(carpeta.ruta)
                             if (app.enEquipo)
-                                return "Disco del sistema · " + Formato.gb(lugares.libre) + " libres de " + Formato.gb(lugares.total)
+                                return ""
                             let base = n === 1 ? "1 elemento" : Formato.numero(n) + " elementos"
                             if (carpeta.elegidos > 0)
                                 base += " · " + Formato.numero(carpeta.elegidos) + (carpeta.elegidos === 1 ? " elegido" : " elegidos")
@@ -946,7 +946,7 @@ Window {
                     }
                     // Este PC: barra del espacio usado
                     Rectangle {
-                        visible: app.enEquipo && lugares.total > 0
+                        visible: false            // Este PC "Horizonte": cada tarjeta ya lo dice
                         anchors.verticalCenter: parent.verticalCenter
                         width: 220
                         height: 6

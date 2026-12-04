@@ -29,9 +29,18 @@ Flickable {
     readonly property int huecoFilas: forma === "sm" ? 8 : hueco
     readonly property int anchoUtil: width - 32
     // Columnas: grandes y muy grandes de ancho fijo; las demás se estiran entre un mínimo y un máximo
+    TextMetrics {
+        id: medidaEspacio
+        font.family: "Montserrat"
+        font.pixelSize: 12
+        font.weight: Font.Bold
+        text: "999 GB libres de 999 GB"
+    }
     readonly property int anchoTarjeta: {
         if (forma === "xl") return 270
         if (forma === "lg") return 210
+        // Medianos: fijo, con lugar para "999 GB libres de 999 GB" (de ahí pasa a TB)
+        if (forma === "md") return Math.max(330, 20 + 48 + 14 + Math.ceil(medidaEspacio.advanceWidth) + 8 + 14 + 104)
         const min = forma === "sm" ? 370 : 330, max = forma === "sm" ? 430 : 370
         const n = Math.max(1, Math.floor((anchoUtil + hueco) / (min + hueco)))
         return Math.max(Math.min(min, anchoUtil), Math.min(max, Math.floor((anchoUtil - hueco * (n - 1)) / n)))
@@ -340,10 +349,7 @@ Flickable {
                             width: parent.width - (t.extraible ? 36 : 0)
                             anchors.verticalCenter: parent.verticalCenter
                             text: t.modelData.nombre
-                            wrapMode: Text.Wrap
-                            maximumLineCount: hz.forma === "md" ? 1 : 2
-                            elide: Text.ElideRight
-                            lineHeight: 1.3
+                            elide: Text.ElideRight          // una sola línea: la tarjeta no crece
                             font.family: "Montserrat"
                             font.pixelSize: hz.forma === "xl" ? 17 : 15
                             font.weight: Grosor.titulo
