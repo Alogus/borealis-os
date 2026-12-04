@@ -128,8 +128,10 @@ Flickable {
         readonly property string tipo: modelData.ruta === "equipo" ? "Disco del sistema" : extraible ? "Memoria USB" : "Disco"
 
         width: hz.anchoTarjeta
-        height: hz.arriba ? cielo.height + texto.implicitHeight + (hz.forma === "xl" ? 70 : 54)
-              : hz.forma === "sm" ? 48 : Math.max(88, texto.implicitHeight + 24)
+        // Alto fijo por forma (todas iguales, con o sin Expulsar): cielo + aire + nombre 28 + tipo 16 + espacio 16
+        height: hz.forma === "xl" ? 150 + 52 + 28 + 6 + 16 + 6 + 16 + 18
+              : hz.forma === "lg" ? 110 + 40 + 28 + 3 + 16 + 3 + 16 + 14
+              : hz.forma === "sm" ? 48 : 88
         Accessible.role: Accessible.Button
         Accessible.name: modelData.nombre + ", " + pc + " % usado"
         activeFocusOnTab: true
@@ -343,6 +345,7 @@ Flickable {
                     spacing: hz.forma === "xl" ? 6 : hz.forma === "lg" ? 3 : 4
                     Row {
                         width: parent.width
+                        height: 28                        // el alto del botón Expulsar, lo tenga o no
                         spacing: 8
                         Text {
                             id: nombre
@@ -359,6 +362,8 @@ Flickable {
                     }
                     Text {
                         width: parent.width
+                        height: 16
+                        verticalAlignment: Text.AlignVCenter
                         text: t.tipo
                         elide: Text.ElideRight
                         font.family: "Montserrat"
@@ -368,6 +373,8 @@ Flickable {
                     }
                     Text {
                         width: parent.width
+                        height: 16
+                        verticalAlignment: Text.AlignVCenter
                         elide: Text.ElideRight
                         textFormat: Text.StyledText
                         text: "<b>" + Formato.tamano(t.modelData.libre) + " libres</b> de " + Formato.tamano(t.modelData.total)
