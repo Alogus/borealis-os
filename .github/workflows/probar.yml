@@ -1,0 +1,21 @@
+name: Probar una pieza
+# Construye solo una etapa de la receta (p. ej. "texto", "archivos", "marco") para saber si compila.
+# No publica ni firma nada. Se lanza a mano: gh workflow run probar.yml --ref <rama> -f etapa=<etapa>
+on:
+  workflow_dispatch:
+    inputs:
+      etapa:
+        description: Etapa del Containerfile que se construye
+        default: texto
+
+permissions:
+  contents: read
+
+jobs:
+  probar:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - name: Construir la etapa
+        run: sudo podman build --pull=always --jobs=0 --target "${{ inputs.etapa }}" -t borealis-prueba:etapa .
