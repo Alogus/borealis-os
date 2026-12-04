@@ -33,6 +33,8 @@
 #include <QPointer>
 #include <QSettings>
 #include <QStandardPaths>
+#include <QFileInfo>
+#include <QFileSystemWatcher>
 #include <QTimer>
 
 #include <cmath>
@@ -67,6 +69,55 @@ static void atajo(const QString &nombre)
     m << nombre;
     QDBusConnection::sessionBus().asyncCall(m);
 }
+
+// --- Grosor del texto (os-parche-grosor-texto; Ajustes › Accesibilidad) ----------------------------
+// Lo guarda Borealis.Texto en ~/.config/borealis-textorc ([Texto] grosor). Aquí se lee y se mira el
+// archivo para cambiar al instante: el título de la barra y las etiquetas van en la columna de botones
+// (Ligero 500 · Regular 600 · Negrita 700); las filas del menú, en la de contenido (300 · 400 · 700).
+class VigiaTexto : public QObject
+{
+    Q_OBJECT
+public:
+    static VigiaTexto *uno()
+    {
+        static VigiaTexto *v = new VigiaTexto(qApp);
+        return v;
+    }
+    QFont::Weight boton() const { return m_nivel == 0 ? QFont::Medium : m_nivel == 2 ? QFont::Bold : QFont::DemiBold; }
+    QFont::Weight contenido() const { return m_nivel == 0 ? QFont::Light : m_nivel == 2 ? QFont::Bold : QFont::Normal; }
+Q_SIGNALS:
+    void cambio();
+
+private:
+    explicit VigiaTexto(QObject *padre)
+        : QObject(padre)
+    {
+        connect(&m_vigia, &QFileSystemWatcher::fileChanged, this, &VigiaTexto::leer);
+        connect(&m_vigia, &QFileSystemWatcher::directoryChanged, this, &VigiaTexto::leer);
+        leer();
+    }
+    static QString archivo()
+    {
+        return QStandardPaths::writableLocation(QStandardPaths::GenericConfigLocation) + QStringLiteral("/borealis-textorc");
+    }
+    void leer()
+    {
+        const QString carpeta = QFileInfo(archivo()).absolutePath();
+        if (!m_vigia.directories().contains(carpeta))
+            m_vigia.addPath(carpeta);
+        if (QFileInfo::exists(archivo()) && !m_vigia.files().contains(archivo()))
+            m_vigia.addPath(archivo());
+        QSettings s(archivo(), QSettings::IniFormat);
+        const QString n = s.value(QStringLiteral("Texto/grosor"), QStringLiteral("regular")).toString();
+        const int nivel = n == QLatin1String("ligero") ? 0 : n == QLatin1String("negrita") ? 2 : 1;
+        if (nivel == m_nivel)
+            return;
+        m_nivel = nivel;
+        Q_EMIT cambio();
+    }
+    int m_nivel = 1;
+    QFileSystemWatcher m_vigia;
+};
 
 static QFont fuente(const QString &familia, int tamano, QFont::Weight peso)
 {
@@ -200,7 +251,7 @@ public:
         setAttribute(Qt::WA_TranslucentBackground);
         // Sin la sombra que el estilo de Plasma (Breeze) le pone a todo menú: la sombra es la nuestra
         setProperty("_KDE_NET_WM_SKIP_SHADOW", true);
-        setFont(fuente(QStringLiteral("Montserrat"), 14, QFont::DemiBold));
+        setFont(fuente(QStringLiteral("Montserrat"), 14, VigiaTexto::uno()->contenido()));
         setStyleSheet(QStringLiteral(
             // margen alrededor para dibujar la sombra (respuestas de diseño, 2026-11-30)
             "QMenu { background: transparent; border: none; padding: 8px; margin: 22px 26px 40px 26px; }"
@@ -237,7 +288,7 @@ protected:
         p.setPen(QPen(QColor(255, 255, 255, 36), 1));
         p.setBrush(kMenu);
         p.drawRoundedRect(caja, 20, 20);
-        const QFont chica = fuente(QStringLiteral("Montserrat"), 12, QFont::DemiBold);
+        const QFont chica = fuente(QStringLiteral("Montserrat"), 12, VigiaTexto::uno()->contenido());
         for (QAction *a : actions()) {
             const QRect g = actionGeometry(a);
             if (!a->isVisible() || g.isEmpty())
@@ -290,7 +341,7 @@ public:
         setProperty("_KDE_NET_WM_SKIP_SHADOW", true);
         setAttribute(Qt::WA_ShowWithoutActivating);
         setAttribute(Qt::WA_TransparentForMouseEvents);
-        setFont(fuente(QStringLiteral("Montserrat"), 13, QFont::DemiBold));
+        setFont(fuente(QStringLiteral("Montserrat"), 13, VigiaTexto::uno()->boton()));
     }
     void ponerTexto(const QString &t)
     {
@@ -404,6 +455,10 @@ public:
         connect(w, &DecoratedWindow::captionChanged, this, [this] {
             update();
         });
+        // Grosor del texto: el título cambia al instante
+        connect(VigiaTexto::uno(), &VigiaTexto::cambio, this, [this] {
+            update();
+        });
         connect(w, &DecoratedWindow::iconChanged, this, [this] {
             update();
         });
@@ -511,7 +566,7 @@ public:
             const QPixmap icono = w->icon().pixmap(QSize(22, 22), p->device() ? p->device()->devicePixelRatioF() : 1.0);
             p->drawPixmap(QRectF(x, (md.barra - 22) / 2, 22, 22), icono, QRectF(icono.rect()));
             x += 22 + 10;
-            p->setFont(fuente(QStringLiteral("Montserrat"), 13, QFont::DemiBold));
+            p->setFont(fuente(QStringLiteral("Montserrat"), 13, VigiaTexto::uno()->boton()));
         }
         if (limite > x) {
             const QString texto = QFontMetricsF(p->font()).elidedText(w->caption(), Qt::ElideRight, limite - x);

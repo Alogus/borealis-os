@@ -118,6 +118,10 @@ for f in /usr/share/applications/systemsettings.desktop /usr/share/applications/
     fi
 done
 
+# Grosor del texto: la Barra, Aura y las demás piezas importan Borealis.Texto; sin él no cargarían
+grep -q "^module Borealis.Texto" /usr/lib64/qt6/qml/Borealis/Texto/qmldir
+test -f /usr/lib64/qt6/qml/Borealis/Texto/libborealistexto.so
+
 # 4. Fuentes e iconos --------------------------------------------------------------
 fc-cache -f
 gtk-update-icon-cache -f /usr/share/icons/hicolor || true
