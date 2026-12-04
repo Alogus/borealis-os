@@ -8,6 +8,7 @@
  * - Teclado: flechas entre miniaturas, "Enter" elige, "Esc" deja el lado libre.
  */
 import QtQuick
+import Borealis.Texto
 import QtQuick.Window as QW
 import QtQuick.Shapes
 import org.kde.kwin
@@ -647,7 +648,7 @@ Item {
                     anchors.horizontalCenter: parent.horizontalCenter
                     text: "¿Qué ventana va aquí?"
                     font.family: "Montserrat"
-                    font.weight: Font.Bold
+                    font.weight: Grosor.titulo
                     font.pixelSize: 20
                     color: "white"
                 }
@@ -712,7 +713,7 @@ Item {
                                         elide: Text.ElideRight
                                         font.family: "Montserrat"
                                         font.pixelSize: 14
-                                        font.weight: Font.Bold
+                                        font.weight: Grosor.contenido
                                         color: "white"
                                     }
                                     Text {
@@ -722,7 +723,7 @@ Item {
                                         elide: Text.ElideRight
                                         font.family: "Montserrat"
                                         font.pixelSize: 12
-                                        font.weight: Font.Medium
+                                        font.weight: Grosor.contenido
                                         color: Qt.rgba(1, 1, 1, 0.6)
                                     }
                                 }
@@ -733,7 +734,7 @@ Item {
                                     text: "· minimizada"
                                     font.family: "Montserrat"
                                     font.pixelSize: 12
-                                    font.weight: Font.DemiBold
+                                    font.weight: Grosor.contenido
                                     color: Qt.rgba(1, 1, 1, 0.6)
                                 }
                             }
@@ -771,7 +772,7 @@ Item {
                     text: "Clic afuera o \"Esc\" deja este lado libre"
                     font.family: "Montserrat"
                     font.pixelSize: 13
-                    font.weight: Font.Medium
+                    font.weight: Grosor.contenido
                     color: Qt.rgba(1, 1, 1, 0.65)
                 }
             }

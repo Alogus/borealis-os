@@ -8,6 +8,7 @@
  * Usa por debajo la librería de tareas de Plasma (la misma del gestor de tareas).
  */
 import QtQuick
+import Borealis.Texto
 import QtQuick.Layouts
 import QtQuick.Effects
 import QtCore
@@ -513,7 +514,7 @@ PlasmoidItem {
                     text: raiz.etiquetaTexto
                     font.family: "Montserrat"
                     font.pixelSize: 13
-                    font.weight: Font.DemiBold
+                    font.weight: Grosor.contenido
                     color: "white"
                 }
             }
@@ -564,7 +565,7 @@ PlasmoidItem {
                 text: raiz.textoAviso
                 font.family: "Montserrat"
                 font.pixelSize: 15
-                font.weight: Font.DemiBold
+                font.weight: Grosor.contenido
                 color: "#fe9565"
                 Accessible.role: Accessible.AlertMessage
                 Accessible.name: text

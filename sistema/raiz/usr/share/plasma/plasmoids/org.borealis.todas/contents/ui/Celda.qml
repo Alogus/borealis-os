@@ -6,6 +6,7 @@
  */
 import QtQuick
 
+import Borealis.Texto
 Item {
     id: celda
     property var app                       // { id, nombre, icono, ruta } · { tv: true } = Modo TV
@@ -91,7 +92,7 @@ Item {
                 text: "oculta"
                 font.family: "Montserrat"
                 font.pixelSize: 10
-                font.weight: Font.Bold
+                font.weight: Grosor.boton
                 color: Qt.rgba(1, 1, 1, 0.8)
             }
         }
@@ -127,7 +128,7 @@ Item {
         text: celda.esTv ? "Modo TV · pronto" : (celda.app ? celda.app.nombre : "")
         font.family: "Montserrat"
         font.pixelSize: 14
-        font.weight: celda.encendida ? Font.Bold : Font.DemiBold
+        font.weight: Grosor.boton
         color: celda.esTv ? Qt.rgba(1, 1, 1, 0.4) : celda.encendida ? "white" : Qt.rgba(1, 1, 1, 0.74)
     }
 

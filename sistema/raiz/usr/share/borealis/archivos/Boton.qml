@@ -2,6 +2,7 @@
 // "p" = principal (degradado, texto Night 700); "w" = cuidado (Melon 18 %, texto Melon).
 import QtQuick
 
+import Borealis.Texto
 Rectangle {
     id: boton
     property string texto: ""
@@ -30,7 +31,7 @@ Rectangle {
         text: boton.texto
         font.family: "Montserrat"
         font.pixelSize: 13
-        font.weight: boton.estilo === "p" ? Font.Bold : Font.DemiBold
+        font.weight: Grosor.boton
         color: boton.estilo === "p" ? "#171519" : boton.estilo === "w" ? "#fe9565" : "white"
     }
     Aro {

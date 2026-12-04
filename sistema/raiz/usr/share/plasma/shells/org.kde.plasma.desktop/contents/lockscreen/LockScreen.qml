@@ -10,6 +10,7 @@
  * Basado en la pantalla de bloqueo de Plasma (GPL-2.0-or-later): usa su "authenticator".
  */
 import QtQuick
+import Borealis.Texto
 import QtQuick.Effects
 import QtCore
 
@@ -197,7 +198,7 @@ Item {
                 anchors.baseline: parent.children[0].baseline
                 text: root.ampm
                 font.family: "Montserrat"
-                font.weight: Font.DemiBold
+                font.weight: Grosor.contenido
                 font.pixelSize: (root.despierto ? 16 : 26) * root.k
                 color: Qt.rgba(1, 1, 1, 0.85)
             }
@@ -206,7 +207,7 @@ Item {
             anchors.horizontalCenter: parent.horizontalCenter
             text: root.fecha
             font.family: "Montserrat"
-            font.weight: Font.DemiBold
+            font.weight: Grosor.contenido
             font.pixelSize: (root.despierto ? 15 : 22) * root.k
             color: Qt.rgba(1, 1, 1, 0.9)
         }
@@ -237,7 +238,7 @@ Item {
                 Text {
                     anchors.verticalCenter: parent.verticalCenter
                     text: root.avisos + (root.avisos === 1 ? " aviso" : " avisos") + " · entra para verlos"
-                    font.family: "Montserrat"; font.weight: Font.DemiBold; font.pixelSize: 14 * root.k
+                    font.family: "Montserrat"; font.weight: Grosor.contenido; font.pixelSize: 14 * root.k
                     color: "white"
                 }
             }
@@ -251,7 +252,7 @@ Item {
         anchors.bottom: parent.bottom
         anchors.bottomMargin: 34
         text: "Pulsa cualquier tecla o haz clic para entrar"
-        font.family: "Montserrat"; font.weight: Font.DemiBold; font.pixelSize: 15 * root.k
+        font.family: "Montserrat"; font.weight: Grosor.contenido; font.pixelSize: 15 * root.k
         color: Qt.rgba(1, 1, 1, 0.8)
     }
 
@@ -290,7 +291,7 @@ Item {
                     visible: !foto.visible
                     anchors.centerIn: parent
                     text: String(kscreenlocker_userName || "?").charAt(0).toUpperCase()
-                    font.family: "Montserrat"; font.weight: Font.Bold; font.pixelSize: parent.width * 0.42
+                    font.family: "Montserrat"; font.weight: Grosor.titulo; font.pixelSize: parent.width * 0.42
                     color: "white"
                 }
                 Image {
@@ -360,7 +361,7 @@ Item {
                 enabled: !root.comprobando
                 echoMode: TextInput.Password
                 passwordCharacter: "•"
-                font.family: "Montserrat"; font.pixelSize: 17 * root.k; font.weight: Font.DemiBold
+                font.family: "Montserrat"; font.pixelSize: 17 * root.k; font.weight: Grosor.contenido
                 color: "white"
                 clip: true
                 Accessible.name: kscreenlocker_userName + ". Contraseña o PIN."
@@ -373,7 +374,7 @@ Item {
                 x: campo.x
                 anchors.verticalCenter: parent.verticalCenter
                 text: "Contraseña o PIN"
-                font.family: "Montserrat"; font.pixelSize: 17 * root.k; font.weight: Font.Medium
+                font.family: "Montserrat"; font.pixelSize: 17 * root.k; font.weight: Grosor.contenido
                 color: Qt.rgba(1, 1, 1, 0.55)
             }
             Rectangle {
@@ -426,7 +427,7 @@ Item {
             anchors.horizontalCenter: parent.horizontalCenter
             height: 22
             text: root.mensaje !== "" ? root.mensaje : mayusculas.locked ? "Mayúsculas activadas" : ""
-            font.family: "Montserrat"; font.pixelSize: 14 * root.k; font.weight: Font.DemiBold
+            font.family: "Montserrat"; font.pixelSize: 14 * root.k; font.weight: Grosor.contenido
             color: root.melon
             Accessible.role: Accessible.StaticText
             Accessible.name: text
@@ -437,7 +438,7 @@ Item {
             visible: sesion.canSwitchUser
             anchors.horizontalCenter: parent.horizontalCenter
             text: "Entrar con otra persona"
-            font.family: "Montserrat"; font.pixelSize: 14 * root.k; font.weight: Font.DemiBold
+            font.family: "Montserrat"; font.pixelSize: 14 * root.k; font.weight: Grosor.contenido
             font.underline: zonaOtra.containsMouse
             color: Qt.rgba(1, 1, 1, 0.8)
             MouseArea { id: zonaOtra; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: sesion.switchUser() }
@@ -493,7 +494,7 @@ Item {
             Text {
                 anchors.verticalCenter: parent.verticalCenter
                 text: p.texto
-                font.family: "Montserrat"; font.pixelSize: 14; font.weight: Font.DemiBold
+                font.family: "Montserrat"; font.pixelSize: 14; font.weight: Grosor.contenido
                 color: "white"
             }
         }
@@ -547,7 +548,7 @@ Item {
                     height: 44
                     radius: 22
                     color: zonaO.containsMouse ? "#3c3448" : "transparent"
-                    Text { x: 16; anchors.verticalCenter: parent.verticalCenter; text: modelData.texto; font.family: "Montserrat"; font.pixelSize: 15; font.weight: Font.DemiBold; color: "white" }
+                    Text { x: 16; anchors.verticalCenter: parent.verticalCenter; text: modelData.texto; font.family: "Montserrat"; font.pixelSize: 15; font.weight: Grosor.contenido; color: "white" }
                     Rectangle {
                         anchors.right: parent.right; anchors.rightMargin: 12; anchors.verticalCenter: parent.verticalCenter
                         width: 44; height: 26; radius: 13

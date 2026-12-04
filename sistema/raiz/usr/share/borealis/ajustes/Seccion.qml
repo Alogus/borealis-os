@@ -1,6 +1,7 @@
 // Título de sección del panel: 15/700 en su color (Lily, Peach, Melon); con separador arriba si no es la primera
 import QtQuick
 
+import Borealis.Texto
 Column {
     id: seccion
     property string titulo: ""
@@ -23,7 +24,7 @@ Column {
             text: seccion.titulo
             font.family: "Montserrat"
             font.pixelSize: seccion.tamano
-            font.weight: Font.Bold
+            font.weight: Grosor.titulo
             color: seccion.tinta
         }
     }

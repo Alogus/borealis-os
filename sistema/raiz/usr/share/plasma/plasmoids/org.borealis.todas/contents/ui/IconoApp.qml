@@ -9,6 +9,7 @@
  * El icono se mide una vez por app (/usr/libexec/borealis-medir-icono) y se guarda.
  */
 import QtQuick
+import Borealis.Texto
 import QtCore
 import org.kde.kirigami as Kirigami
 import org.kde.plasma.plasma5support as P5Support
@@ -113,7 +114,7 @@ Item {
             anchors.centerIn: parent
             text: (ia.nombre || "App").charAt(0).toUpperCase()
             font.family: "Montserrat"
-            font.weight: Font.Bold
+            font.weight: Grosor.titulo
             font.pixelSize: ia.tamanoFicha * 0.45
             color: "white"
         }

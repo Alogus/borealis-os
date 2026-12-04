@@ -1,5 +1,6 @@
 // EN CURSO · lo que suena: carátula 32 · canción 14/600 · artista 12/500 · Anterior · Pausar · Siguiente
 import QtQuick
+import Borealis.Texto
 import org.kde.kirigami as Kirigami
 
 Rectangle {
@@ -50,7 +51,7 @@ Rectangle {
             text: fila.aura.cancion
             font.family: "Montserrat"
             font.pixelSize: 14
-            font.weight: Font.DemiBold
+            font.weight: Grosor.contenido
             color: "white"
         }
         Text {
@@ -59,7 +60,7 @@ Rectangle {
             text: fila.aura.artista
             font.family: "Montserrat"
             font.pixelSize: 12
-            font.weight: Font.Medium
+            font.weight: Grosor.contenido
             color: Qt.rgba(1, 1, 1, 0.74)
         }
     }

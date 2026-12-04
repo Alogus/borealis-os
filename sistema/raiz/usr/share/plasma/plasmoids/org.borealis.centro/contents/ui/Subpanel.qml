@@ -4,6 +4,7 @@
  * Cubre el panel entero: radio 28, fondo #1b1720, relleno 18.
  */
 import QtQuick
+import Borealis.Texto
 import "iconos.js" as Iconos
 
 Item {
@@ -184,7 +185,7 @@ Item {
                     text: "Volver"
                     font.family: "Montserrat"
                     font.pixelSize: 13
-                    font.weight: Font.DemiBold
+                    font.weight: Grosor.contenido
                     color: "white"
                 }
             }
@@ -205,7 +206,7 @@ Item {
             text: sub.tipo === "wifi" ? "Wi-Fi" : sub.tipo === "bluetooth" ? "Bluetooth"
                 : (centro.appMenu ? centro.appMenu.nombre : "")
             font.family: "Montserrat"
-            font.weight: Font.Bold
+            font.weight: Grosor.titulo
             font.pixelSize: 19
             color: "white"
         }
@@ -287,7 +288,7 @@ Item {
                             text: datos.clase === "grupo" ? (datos.texto || "").toUpperCase() : (datos.texto || "")
                             font.family: "Montserrat"
                             font.pixelSize: 12
-                            font.weight: Font.Bold
+                            font.weight: Grosor.titulo
                             font.letterSpacing: datos.clase === "grupo" ? 12 * 0.08 : 0
                             color: datos.neptune || datos.clase === "buscando" ? "#7db8ff" : Qt.rgba(1, 1, 1, 0.6)
                         }
@@ -302,6 +303,7 @@ Item {
                         wrapMode: Text.WordWrap
                         text: datos.texto || ""
                         font.family: "Montserrat"
+                        font.weight: Grosor.contenido
                         font.pixelSize: 13
                         color: Qt.rgba(1, 1, 1, 0.7)
                     }
@@ -328,7 +330,7 @@ Item {
                             text: datos.texto || ""
                             font.family: "Montserrat"
                             font.pixelSize: 16
-                            font.weight: Font.Bold
+                            font.weight: Grosor.titulo
                             color: "white"
                         }
                         Text {
@@ -337,6 +339,7 @@ Item {
                             wrapMode: Text.WordWrap
                             text: "Si tu dispositivo muestra un código, revisa que sea el mismo que aparece en la pantalla."
                             font.family: "Montserrat"
+                            font.weight: Grosor.contenido
                             font.pixelSize: 13
                             color: Qt.rgba(1, 1, 1, 0.7)
                         }
@@ -367,7 +370,7 @@ Item {
                             text: datos.nombre || datos.texto || ""
                             font.family: "Montserrat"
                             font.pixelSize: 14
-                            font.weight: Font.DemiBold
+                            font.weight: Grosor.contenido
                             color: datos.modo === "antes" ? Qt.rgba(1, 1, 1, 0.85) : "white"
                         }
                         // A la derecha: "Conectada" · candado · "Abierta" · batería + "Desconectar" · "Conectar" · "Emparejar"
@@ -383,7 +386,7 @@ Item {
                                     : datos.modo === "antes" ? "Conectar" : ""
                                 font.family: "Montserrat"
                                 font.pixelSize: 12
-                                font.weight: Font.DemiBold
+                                font.weight: Grosor.contenido
                                 color: datos.clase === "red" ? (datos.conectada ? "#b79cfe" : "#fe9565") : Qt.rgba(1, 1, 1, 0.7)
                             }
                             Icono {
@@ -406,7 +409,7 @@ Item {
                                     text: datos.modo === "conectado" ? "Desconectar" : "Emparejar"
                                     font.family: "Montserrat"
                                     font.pixelSize: 12
-                                    font.weight: Font.DemiBold
+                                    font.weight: Grosor.contenido
                                     color: "white"
                                 }
                             }
@@ -422,7 +425,7 @@ Item {
                         text: datos.texto || ""
                         font.family: "Montserrat"
                         font.pixelSize: 14
-                        font.weight: Font.DemiBold
+                        font.weight: Grosor.contenido
                         color: "white"
                     }
                     Icono {
@@ -439,7 +442,7 @@ Item {
                         text: "Cancelar"
                         font.family: "Montserrat"
                         font.pixelSize: 14
-                        font.weight: Font.DemiBold
+                        font.weight: Grosor.contenido
                         color: Qt.rgba(1, 1, 1, 0.75)
                     }
 
@@ -483,7 +486,7 @@ Item {
             text: sub.tipo === "wifi" ? "Más ajustes de Wi‑Fi" : "Más ajustes de Bluetooth"
             font.family: "Montserrat"
             font.pixelSize: 13
-            font.weight: Font.DemiBold
+            font.weight: Grosor.contenido
             color: Qt.rgba(1, 1, 1, 0.8)
         }
         Aro { visible: mas.resaltada; radio: 14 }

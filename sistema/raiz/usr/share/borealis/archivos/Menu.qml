@@ -6,6 +6,7 @@
  * Flechas, "Enter" y "Esc"; clic fuera cierra.
  */
 import QtQuick
+import Borealis.Texto
 import QtQuick.Effects
 
 Item {
@@ -125,7 +126,7 @@ Item {
                             text: fila.modelData.t || ""
                             font.family: "Montserrat"
                             font.pixelSize: 14
-                            font.weight: Font.DemiBold
+                            font.weight: Grosor.contenido
                             color: fila.modelData.cuidado ? "#fe9565" : "white"
                         }
                         Text {
@@ -136,7 +137,7 @@ Item {
                             text: fila.modelData.atajo || ""
                             font.family: "Montserrat"
                             font.pixelSize: 12
-                            font.weight: Font.DemiBold
+                            font.weight: Grosor.contenido
                             color: Qt.rgba(1, 1, 1, 0.5)
                         }
                         HoverHandler { onHoveredChanged: if (hovered) menu.actual = fila.index }
@@ -154,7 +155,7 @@ Item {
     }
     // El ancho lo pone la fila más larga
     property real ancho: 0
-    TextMetrics { id: medir; font.family: "Montserrat"; font.weight: Font.DemiBold }
+    TextMetrics { id: medir; font.family: "Montserrat"; font.weight: Grosor.contenido }
     function medirAncho(lista) {
         let m = 0
         for (const e of lista) {

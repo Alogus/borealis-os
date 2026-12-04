@@ -5,6 +5,7 @@
  * Flechas para moverse, "Enter" abre, "Esc" borra y luego sale del campo.
  */
 import QtQuick
+import Borealis.Texto
 import "indice.js" as Indice
 
 Rectangle {
@@ -51,7 +52,7 @@ Rectangle {
         text: "Busca un ajuste"
         font.family: "Montserrat"
         font.pixelSize: 13
-        font.weight: Font.Medium
+        font.weight: Grosor.contenido
         color: Qt.rgba(1, 1, 1, 0.6)
     }
     TextInput {
@@ -62,7 +63,7 @@ Rectangle {
         clip: true
         font.family: "Montserrat"
         font.pixelSize: 13
-        font.weight: Font.DemiBold
+        font.weight: Grosor.contenido
         color: "white"
         selectionColor: "#3c3448"
         Keys.onPressed: (e) => {

@@ -17,6 +17,7 @@
  */
 import QtQuick
 
+import Borealis.Texto
 Item {
     id: cabecera
     required property var ventana
@@ -94,7 +95,7 @@ Item {
             anchors.centerIn: parent
             font.family: "Montserrat"
             font.pixelSize: 13
-            font.weight: Font.DemiBold
+            font.weight: Grosor.boton
             color: "white"
         }
     }

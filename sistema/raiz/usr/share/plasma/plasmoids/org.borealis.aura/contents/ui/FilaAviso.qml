@@ -1,6 +1,7 @@
 // Un aviso en la lista de Aura ampliada (alto 50): icono 32 · app 13/700 · texto 13/500 · hora 12/500.
 // Clic: abre la app y lo quita. Ratón encima: "×" para quitarlo.
 import QtQuick
+import Borealis.Texto
 import QtQuick.Shapes
 import org.kde.kirigami as Kirigami
 
@@ -70,7 +71,7 @@ Item {
             elide: Text.ElideRight
             font.family: "Montserrat"
             font.pixelSize: 13
-            font.weight: Font.Bold
+            font.weight: Grosor.titulo
             color: "white"
         }
         Text {
@@ -81,7 +82,7 @@ Item {
             textFormat: Text.PlainText
             font.family: "Montserrat"
             font.pixelSize: 13
-            font.weight: Font.Medium
+            font.weight: Grosor.contenido
             color: Qt.rgba(1, 1, 1, 0.74)
         }
     }
@@ -102,7 +103,7 @@ Item {
             text: fila.aura.haceCuanto(fila.model.created)
             font.family: "Montserrat"
             font.pixelSize: 12
-            font.weight: Font.Medium
+            font.weight: Grosor.contenido
             color: Qt.rgba(1, 1, 1, 0.6)
         }
         // "×" para quitar el aviso

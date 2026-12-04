@@ -5,6 +5,7 @@
  */
 import QtQuick
 
+import Borealis.Texto
 Item {
     id: boton
     property string nombre
@@ -61,7 +62,7 @@ Item {
                 elide: Text.ElideRight
                 font.family: "Montserrat"
                 font.pixelSize: 14
-                font.weight: boton.encendido ? Font.Bold : Font.DemiBold
+                font.weight: Grosor.boton
                 color: boton.encendido ? "white" : Qt.rgba(1, 1, 1, 0.62)
             }
             Text {
@@ -71,7 +72,7 @@ Item {
                 elide: Text.ElideRight
                 font.family: "Montserrat"
                 font.pixelSize: 12
-                font.weight: Font.Medium
+                font.weight: Grosor.contenido
                 color: boton.encendido ? Qt.rgba(1, 1, 1, 0.78) : Qt.rgba(1, 1, 1, 0.45)
             }
         }

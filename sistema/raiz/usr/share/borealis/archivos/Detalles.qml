@@ -5,6 +5,7 @@
  * Sin nada elegido: la carpeta abierta y "Elige un archivo para ver sus detalles."
  */
 import QtQuick
+import Borealis.Texto
 import QtQuick.Effects
 import org.kde.kirigami as Kirigami
 import "formato.js" as Formato
@@ -73,7 +74,7 @@ Item {
                 wrapMode: Text.Wrap
                 font.family: "Montserrat"
                 font.pixelSize: 15
-                font.weight: Font.Bold
+                font.weight: Grosor.titulo
                 color: "white"
                 text: detalles.cuantos > 1 ? Formato.numero(detalles.cuantos) + " elementos elegidos"
                     : detalles.datos ? detalles.datos.nombre : detalles.carpetaNombre
@@ -83,6 +84,7 @@ Item {
                 width: parent.width
                 wrapMode: Text.Wrap
                 font.family: "Montserrat"
+                font.weight: Grosor.contenido
                 font.pixelSize: 13
                 color: Qt.rgba(1, 1, 1, 0.6)
                 text: "Elige un archivo para ver sus detalles."
@@ -112,6 +114,7 @@ Item {
                         id: titulo
                         text: parent.modelData[0]
                         font.family: "Montserrat"
+                        font.weight: Grosor.contenido
                         font.pixelSize: 13
                         color: Qt.rgba(1, 1, 1, 0.55)
                     }
@@ -124,7 +127,7 @@ Item {
                         text: parent.modelData[1]
                         font.family: "Montserrat"
                         font.pixelSize: 13
-                        font.weight: Font.DemiBold
+                        font.weight: Grosor.contenido
                         color: "white"
                     }
                 }

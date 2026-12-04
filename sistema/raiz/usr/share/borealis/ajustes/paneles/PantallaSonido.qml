@@ -4,6 +4,7 @@
  * Varias pantallas (subpanel, solo con 2 o más) · SONIDO: Volumen (primero), Salida, Entrada.
  */
 import QtQuick
+import Borealis.Texto
 import org.kde.plasma.private.volume as Sonido
 import org.kde.plasma.private.brightnesscontrolplugin as Brillo
 import "../iconos.js" as Iconos
@@ -258,7 +259,7 @@ Item {
                         text: ps.confirmar ? ps.confirmar.texto : ""
                         font.family: "Montserrat"
                         font.pixelSize: 16
-                        font.weight: Font.Bold
+                        font.weight: Grosor.titulo
                         color: "white"
                     }
                     Text {
@@ -267,7 +268,7 @@ Item {
                         text: "Si no eliges, vuelve a la anterior en " + ps.quedan + " s."
                         font.family: "Montserrat"
                         font.pixelSize: 13
-                        font.weight: Font.Medium
+                        font.weight: Grosor.contenido
                         color: Qt.rgba(1, 1, 1, 0.74)
                     }
                 }
@@ -400,6 +401,7 @@ Item {
                 : subPantallas.modo === "solo" ? "Solo se usa la pantalla principal; la otra queda apagada."
                 : "Las dos pantallas forman un solo escritorio. La principal es donde viven la Barra y Aura."
             font.family: "Montserrat"
+            font.weight: Grosor.contenido
             font.pixelSize: 15
             color: Qt.rgba(1, 1, 1, 0.74)
             bottomPadding: 10

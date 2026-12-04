@@ -1,5 +1,6 @@
 // Tu avatar: la foto que elegiste, o tu inicial en Montserrat 700, con el aro Lily → Peach
 import QtQuick
+import Borealis.Texto
 import QtQuick.Effects
 
 Item {
@@ -26,7 +27,7 @@ Item {
             anchors.centerIn: parent
             text: sistema.nombre.charAt(0).toUpperCase()
             font.family: "Montserrat"
-            font.weight: Font.Bold
+            font.weight: Grosor.titulo
             font.pixelSize: avatar.lado * 0.42
             color: "white"
         }

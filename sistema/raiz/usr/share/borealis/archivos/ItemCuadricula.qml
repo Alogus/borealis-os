@@ -4,6 +4,7 @@
 // Clic fuera: nada elegido. Cortado: al 45 %.
 // Se arrastra (lo elegido) y, si es carpeta, recibe lo que se suelta encima.
 import QtQuick
+import Borealis.Texto
 import QtQuick.Effects
 import org.kde.kirigami as Kirigami
 
@@ -112,7 +113,7 @@ Item {
         lineHeight: 1.3
         font.family: "Montserrat"
         font.pixelSize: 13
-        font.weight: Font.DemiBold
+        font.weight: Grosor.contenido
         color: "white"
         opacity: item.cortado ? 0.45 : 1
     }

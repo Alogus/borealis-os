@@ -3,6 +3,7 @@
 // del sistema (6 por fuera, radio 32).
 import QtQuick
 
+import Borealis.Texto
 Item {
     id: fila
     property var caminos: []
@@ -43,7 +44,7 @@ Item {
             text: fila.principal
             font.family: "Montserrat"
             font.pixelSize: fila.tamanoPrincipal
-            font.weight: Font.DemiBold
+            font.weight: Grosor.contenido
             color: "white"
         }
         Text {
@@ -55,7 +56,7 @@ Item {
             text: fila.secundario
             font.family: "Montserrat"
             font.pixelSize: 13
-            font.weight: Font.Medium
+            font.weight: Grosor.contenido
             color: Qt.rgba(1, 1, 1, 0.65)
         }
     }

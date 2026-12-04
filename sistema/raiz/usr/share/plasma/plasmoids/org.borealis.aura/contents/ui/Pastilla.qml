@@ -1,5 +1,6 @@
 // Pastilla con acción (alto 36, fill-pill, 13/600). "principal" = degradado Borealis con texto Night.
 import QtQuick
+import Borealis.Texto
 import QtQuick.Shapes
 
 Item {
@@ -63,7 +64,7 @@ Item {
                 text: pastilla.atajo
                 font.family: "Montserrat"
                 font.pixelSize: 12
-                font.weight: Font.Bold
+                font.weight: Grosor.boton
                 color: "white"
             }
         }
@@ -72,7 +73,7 @@ Item {
             text: pastilla.texto
             font.family: "Montserrat"
             font.pixelSize: 13
-            font.weight: pastilla.principal ? Font.Bold : Font.DemiBold
+            font.weight: Grosor.boton
             color: pastilla.principal ? "#171519" : "white"
         }
     }

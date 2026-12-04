@@ -10,6 +10,7 @@
  * apaga a los 2 minutos (está dentro de su programa): se dice abajo.
  */
 import QtQuick
+import Borealis.Texto
 import QtQuick.Effects
 import QtQuick.Shapes
 import org.kde.layershell as LayerShell
@@ -272,7 +273,7 @@ Window {
                 text: b.texto
                 font.family: "Montserrat"
                 font.pixelSize: b.alto > 40 ? 16 : 13
-                font.weight: b.principal ? Font.Bold : Font.DemiBold
+                font.weight: Grosor.boton
                 color: b.principal ? "#171519" : "white"
             }
             MouseArea { id: zona; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: b.pulsar() }
@@ -315,7 +316,7 @@ Window {
                 Item { width: 1; height: 8 }
                 Text {
                     text: "Estas apps tienen cambios sin guardar:"
-                    font.family: "Montserrat"; font.pixelSize: 15; font.weight: Font.Medium
+                    font.family: "Montserrat"; font.pixelSize: 15; font.weight: Grosor.contenido
                     color: Qt.rgba(1, 1, 1, 0.75)
                 }
                 Item { width: 1; height: 10 }
@@ -354,7 +355,7 @@ Window {
                                     id: nombreApp
                                     anchors.verticalCenter: parent.verticalCenter
                                     text: app
-                                    font.family: "Montserrat"; font.pixelSize: 15; font.weight: Font.Bold
+                                    font.family: "Montserrat"; font.pixelSize: 15; font.weight: Grosor.contenido
                                     color: "white"
                                 }
                                 Text {
@@ -362,7 +363,7 @@ Window {
                                     width: columnaDialogo.width - 14 - 30 - 12 - nombreApp.implicitWidth - 12 - ver.width - 26
                                     text: titulo
                                     elide: Text.ElideRight
-                                    font.family: "Montserrat"; font.pixelSize: 14; font.weight: Font.Medium
+                                    font.family: "Montserrat"; font.pixelSize: 14; font.weight: Grosor.contenido
                                     color: Qt.rgba(1, 1, 1, 0.65)
                                 }
                             }
@@ -390,7 +391,7 @@ Window {
                         // Solo cuando Plasma ya está apagando (antes de pedirlo, no corre ningún tiempo)
                         visible: !ventana.soloMarcadas
                         text: "Si no eliges, se apaga en 2 minutos."
-                        font.family: "Montserrat"; font.pixelSize: 13; font.weight: Font.Medium
+                        font.family: "Montserrat"; font.pixelSize: 13; font.weight: Grosor.contenido
                         color: Qt.rgba(1, 1, 1, 0.55)
                     }
                     Row {

@@ -4,6 +4,7 @@
  */
 import QtQuick
 
+import Borealis.Texto
 Fila {
     id: fd
     property real valor100: 0
@@ -65,7 +66,7 @@ Fila {
         text: fd.disponible ? Math.round(fd.valor100) + " %" : "—"
         font.family: "Montserrat"
         font.pixelSize: 15
-        font.weight: Font.Medium
+        font.weight: Grosor.contenido
         color: Qt.rgba(1, 1, 1, 0.74)
     }
 }

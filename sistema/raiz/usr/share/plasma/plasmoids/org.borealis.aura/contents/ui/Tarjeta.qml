@@ -7,6 +7,7 @@
  */
 import QtQuick
 
+import Borealis.Texto
 Item {
     id: tarjeta
 
@@ -127,7 +128,7 @@ Item {
                 text: tarjeta.esApp ? tarjeta.app.nombre : (tarjeta.aviso.titulo || "")
                 font.family: "Montserrat"
                 font.pixelSize: 13
-                font.weight: Font.DemiBold
+                font.weight: Grosor.contenido
                 color: "white"
                 elide: Text.ElideRight
                 width: Math.min(implicitWidth, columna.width - 24 - 10 - cuando.implicitWidth - 10
@@ -140,7 +141,7 @@ Item {
                                     : (tarjeta.aviso.cuando ? tarjeta.aura.haceCuanto(tarjeta.aviso.cuando) : "ahora")
                 font.family: "Montserrat"
                 font.pixelSize: 12
-                font.weight: Font.Medium
+                font.weight: Grosor.contenido
                 color: Qt.rgba(1, 1, 1, 0.6)
             }
         }
@@ -162,7 +163,7 @@ Item {
                 lineHeight: 1.4
                 font.family: "Montserrat"
                 font.pixelSize: 15
-                font.weight: Font.Medium
+                font.weight: Grosor.contenido
                 color: Qt.rgba(1, 1, 1, 0.92)
             }
         }

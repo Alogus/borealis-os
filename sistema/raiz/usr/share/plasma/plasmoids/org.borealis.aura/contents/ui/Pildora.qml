@@ -8,6 +8,7 @@
  * En la Barra: alto 46 (Compacto 38); el ancho cambia según lo que muestra (línea: máx. 420).
  */
 import QtQuick
+import Borealis.Texto
 import QtQuick.Shapes
 import org.kde.kirigami as Kirigami
 
@@ -163,6 +164,7 @@ Item {
     }
     component Texto: Text {
         font.family: "Montserrat"
+        font.weight: Grosor.contenido
         font.features: { "tnum": 1 }       // números tabulares: el ancho no salta cada segundo
         color: "white"
         anchors.verticalCenter: parent ? parent.verticalCenter : undefined
@@ -260,7 +262,7 @@ Item {
                 Texto {
                     text: pildora.aura.hora
                     font.pixelSize: pildora.tamanoHora
-                    font.weight: Font.Bold
+                    font.weight: Grosor.titulo
                 }
                 // Avisos sin ver: campana + número
                 Rectangle {
@@ -284,7 +286,7 @@ Item {
                             text: pildora.aura.sinVer > 99 ? "99+" : pildora.aura.sinVer
                             font.family: "Montserrat"
                             font.pixelSize: 12
-                            font.weight: Font.Bold
+                            font.weight: Grosor.boton
                             color: "white"
                         }
                     }
@@ -298,14 +300,14 @@ Item {
                     visible: pildora.aura.noMolestar
                     text: pildora.aura.noMolestarQueda.replace("quedan ", "")
                     font.pixelSize: pildora.tamanoTexto
-                    font.weight: Font.DemiBold
+                    font.weight: Grosor.contenido
                     color: "#b79cfe"
                 }
                 Punto {}
                 Texto {
                     text: pildora.aura.fecha
                     font.pixelSize: pildora.tamanoTexto
-                    font.weight: Font.Medium
+                    font.weight: Grosor.contenido
                     color: Qt.rgba(1, 1, 1, 0.74)
                 }
             }
@@ -346,7 +348,7 @@ Item {
                                   + (pildora.aura.artista ? " · " + escapar(pildora.aura.artista) : "")
                             font.family: "Montserrat"
                             font.pixelSize: pildora.enBarra ? 13 : 14
-                            font.weight: Font.Medium
+                            font.weight: Grosor.contenido
                             color: Qt.rgba(1, 1, 1, 0.82)
                             function escapar(t) {
                                 return String(t || "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;")
@@ -361,7 +363,7 @@ Item {
                             font.family: "Montserrat"
                             font.features: { "tnum": 1 }
                             font.pixelSize: 11
-                            font.weight: Font.DemiBold
+                            font.weight: Grosor.contenido
                             color: Qt.rgba(1, 1, 1, 0.6)
                         }
                     }
@@ -430,13 +432,13 @@ Item {
                     id: tituloDescarga
                     text: "Descargando"
                     font.pixelSize: 15
-                    font.weight: Font.Bold
+                    font.weight: Grosor.titulo
                 }
                 Texto {
                     text: filaDescarga.d.nombre + " · " + filaDescarga.d.porcentaje + " %"
                           + (filaDescarga.d.queda ? " · " + filaDescarga.d.queda : "")
                     font.pixelSize: 14
-                    font.weight: Font.Medium
+                    font.weight: Grosor.contenido
                     color: Qt.rgba(1, 1, 1, 0.82)
                     elide: Text.ElideLeft
                     width: pildora.enBarra ? Math.min(implicitWidth, 330)
@@ -461,12 +463,12 @@ Item {
                     id: tituloApp
                     text: filaApp.a.nombre + (filaApp.a.cuantos > 1 ? " · " + filaApp.a.cuantos + " nuevos" : "")
                     font.pixelSize: 15
-                    font.weight: Font.Bold
+                    font.weight: Grosor.titulo
                 }
                 Texto {
                     text: filaApp.a.ultimo
                     font.pixelSize: 14
-                    font.weight: Font.Medium
+                    font.weight: Grosor.contenido
                     color: Qt.rgba(1, 1, 1, 0.82)
                     elide: Text.ElideRight
                     textFormat: Text.PlainText
@@ -497,7 +499,7 @@ Item {
                     id: quien
                     text: filaLinea.linea.quien
                     font.pixelSize: 15
-                    font.weight: Font.Bold
+                    font.weight: Grosor.titulo
                     elide: Text.ElideRight
                     width: Math.min(implicitWidth, filaLinea.width - cajaIcono.width - 9)
                 }
@@ -506,7 +508,7 @@ Item {
                     visible: text !== ""
                     text: filaLinea.linea.mensaje
                     font.pixelSize: 14
-                    font.weight: Font.Medium
+                    font.weight: Grosor.contenido
                     color: Qt.rgba(1, 1, 1, 0.82)
                     elide: Text.ElideRight
                     maximumLineCount: 1
@@ -528,7 +530,7 @@ Item {
                 elide: Text.ElideRight
                 text: pildora.aura.saludo
                 font.family: "Montserrat"
-                font.weight: Font.Bold
+                font.weight: Grosor.titulo
                 font.pixelSize: pildora.compacto || pildora.enBarra ? 14 : 18
                 color: "white"
             }
@@ -573,7 +575,7 @@ Item {
                 anchors.verticalCenter: undefined
                 text: modelData
                 font.pixelSize: 15
-                font.weight: Font.Bold
+                font.weight: Grosor.titulo
             }
         }
         Texto {
@@ -581,7 +583,7 @@ Item {
             anchors.verticalCenter: undefined
             text: pildora.aura.ahora.getDate()
             font.pixelSize: 11
-            font.weight: Font.Medium
+            font.weight: Grosor.contenido
             color: Qt.rgba(1, 1, 1, 0.74)
         }
     }

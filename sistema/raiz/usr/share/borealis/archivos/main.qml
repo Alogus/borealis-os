@@ -10,6 +10,7 @@
  * Fondo al 92 % con desenfoque (maximizada 97 %; sin desenfoque 100 %), como Ajustes.
  */
 import QtQuick
+import Borealis.Texto
 import QtQuick.Controls.Basic as C
 import QtQuick.Effects
 import Borealis.Archivos
@@ -610,7 +611,7 @@ Window {
                         text: "…"
                         font.family: "Montserrat"
                         font.pixelSize: 15
-                        font.weight: Font.DemiBold
+                        font.weight: Grosor.contenido
                         color: Qt.rgba(1, 1, 1, 0.75)
                     }
                     Item {
@@ -652,7 +653,7 @@ Window {
                                             text: miga.modelData.nombre
                                             font.family: "Montserrat"
                                             font.pixelSize: miga.ultima ? 18 : 15
-                                            font.weight: miga.ultima ? Font.Bold : Font.DemiBold
+                                            font.weight: miga.ultima ? Grosor.titulo : Grosor.contenido
                                             color: miga.ultima ? "white" : Qt.rgba(1, 1, 1, 0.75)
                                         }
                                         Aro {
@@ -701,7 +702,7 @@ Window {
                         selectionColor: app.acento
                         font.family: "Montserrat"
                         font.pixelSize: 14
-                        font.weight: Font.DemiBold
+                        font.weight: Grosor.contenido
                         onTextChanged: carpeta.filtro = text
                         Keys.onEscapePressed: { text = ""; ventana.vistaActual().forceActiveFocus() }
                         Keys.onDownPressed: ventana.vistaActual().forceActiveFocus()
@@ -853,7 +854,7 @@ Window {
                         anchors.verticalCenter: parent.verticalCenter
                         font.family: "Montserrat"
                         font.pixelSize: 13
-                        font.weight: Font.DemiBold
+                        font.weight: Grosor.contenido
                         color: Qt.rgba(1, 1, 1, 0.85)
                         Timer { id: olvidarAviso; interval: 4000; onTriggered: avisoTexto.visible = false }
                     }
@@ -861,6 +862,7 @@ Window {
                         visible: !avisoTexto.visible
                         anchors.verticalCenter: parent.verticalCenter
                         font.family: "Montserrat"
+                        font.weight: Grosor.contenido
                         font.pixelSize: 13
                         color: Qt.rgba(1, 1, 1, 0.65)
                         text: {
@@ -918,6 +920,7 @@ Window {
                         anchors.verticalCenter: parent.verticalCenter
                         text: acciones.textoTrabajo
                         font.family: "Montserrat"
+                        font.weight: Grosor.contenido
                         font.pixelSize: 13
                         color: Qt.rgba(1, 1, 1, 0.65)
                     }
@@ -956,7 +959,7 @@ Window {
                             text: franja.texto
                             font.family: "Montserrat"
                             font.pixelSize: 14
-                            font.weight: Font.DemiBold
+                            font.weight: Grosor.contenido
                             color: "#fe9565"
                         }
                         Boton {
@@ -996,7 +999,7 @@ Window {
                             verticalAlignment: Text.AlignVCenter
                             font.family: "Montserrat"
                             font.pixelSize: 12
-                            font.weight: Font.Bold
+                            font.weight: Grosor.titulo
                             font.letterSpacing: 12 * 0.06
                             font.capitalization: Font.AllUppercase
                             color: carpeta.orden === clave ? app.acento : (encimaT.hovered ? "white" : Qt.rgba(1, 1, 1, 0.6))
@@ -1307,7 +1310,7 @@ Window {
                             anchors.horizontalCenter: parent.horizontalCenter
                             font.family: "Montserrat"
                             font.pixelSize: 15
-                            font.weight: Font.Bold
+                            font.weight: Grosor.titulo
                             color: "white"
                             text: !carpeta.existe ? "No se pudo abrir esta carpeta"
                                 : carpeta.filtro ? "No encontramos nada con ese nombre"
@@ -1316,6 +1319,7 @@ Window {
                         Text {
                             anchors.horizontalCenter: parent.horizontalCenter
                             font.family: "Montserrat"
+                            font.weight: Grosor.contenido
                             font.pixelSize: 15
                             color: Qt.rgba(1, 1, 1, 0.65)
                             text: !carpeta.existe ? "Puede que ya no exista o que no tengas permiso para verla."
@@ -1342,7 +1346,7 @@ Window {
                                 text: "Esta carpeta tarda en responder"
                                 font.family: "Montserrat"
                                 font.pixelSize: 16
-                                font.weight: Font.Bold
+                                font.weight: Grosor.titulo
                                 color: "white"
                             }
                             Row {
@@ -1370,7 +1374,7 @@ Window {
                                             text: parent.modelData.t
                                             font.family: "Montserrat"
                                             font.pixelSize: 13
-                                            font.weight: parent.modelData.p ? Font.Bold : Font.DemiBold
+                                            font.weight: Grosor.boton
                                             color: parent.modelData.p ? "#171519" : "white"
                                         }
                                         Aro { visible: encimaB.hovered; radio: 18 }
@@ -1418,7 +1422,7 @@ Window {
                                     text: parent.modelData.t
                                     font.family: "Montserrat"
                                     font.pixelSize: 14
-                                    font.weight: Font.DemiBold
+                                    font.weight: Grosor.contenido
                                     color: "white"
                                 }
                                 Icono {

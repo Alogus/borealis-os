@@ -6,6 +6,7 @@
  */
 import QtQuick
 
+import Borealis.Texto
 Item {
     id: enUso
 
@@ -51,7 +52,7 @@ Item {
             text: "EN USO AHORA"
             font.family: "Montserrat"
             font.pixelSize: 12
-            font.weight: Font.Bold
+            font.weight: Grosor.titulo
             font.letterSpacing: 12 * 0.08
             color: enUso.tinta
         }
@@ -96,7 +97,7 @@ Item {
                     text: filaUso.modelData.app + (filaUso.modelData.sensor === "camara" ? " usa la cámara" : " usa el micrófono")
                     font.family: "Montserrat"
                     font.pixelSize: 13
-                    font.weight: Font.Medium
+                    font.weight: Grosor.contenido
                     color: "white"
                 }
                 MouseArea {

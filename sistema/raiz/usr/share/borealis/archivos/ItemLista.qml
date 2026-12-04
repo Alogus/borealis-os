@@ -3,6 +3,7 @@
 // Ratón encima: borde (aro). Elegido: tinte del énfasis; el elegido con el foco lleva además el borde.
 // Clic fuera: nada elegido. Cortado: al 45 %.
 import QtQuick
+import Borealis.Texto
 import org.kde.kirigami as Kirigami
 import "formato.js" as Formato
 
@@ -89,7 +90,7 @@ Item {
                     elide: Text.ElideRight
                     font.family: "Montserrat"
                     font.pixelSize: 13
-                    font.weight: Font.DemiBold
+                    font.weight: Grosor.contenido
                     color: "white"
                 }
             }
@@ -102,6 +103,7 @@ Item {
                     horizontalAlignment: Text.AlignRight
                     elide: Text.ElideRight
                     font.family: "Montserrat"
+                    font.weight: Grosor.contenido
                     font.pixelSize: 13
                     color: Qt.rgba(1, 1, 1, 0.6)
                     text: modelData === "tamano" ? (item.carpeta ? "" : Formato.tamano(item.tamano))

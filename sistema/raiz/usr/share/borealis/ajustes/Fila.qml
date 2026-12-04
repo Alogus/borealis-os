@@ -5,6 +5,7 @@
  * El teclado lo maneja Ajustes: izquierda()/derecha() devuelven true si la fila usó la tecla.
  */
 import QtQuick
+import Borealis.Texto
 import "iconos.js" as Iconos
 
 Item {
@@ -77,7 +78,7 @@ Item {
             elide: Text.ElideRight
             font.family: "Montserrat"
             font.pixelSize: fila.tamanoTitulo
-            font.weight: fila.tituloFuerte ? Font.Bold : Font.DemiBold
+            font.weight: fila.tituloFuerte ? Grosor.titulo : Grosor.contenido
             color: fila.tintaTitulo
         }
         Text {
@@ -87,7 +88,7 @@ Item {
             elide: Text.ElideRight
             font.family: "Montserrat"
             font.pixelSize: 13
-            font.weight: Font.Medium
+            font.weight: Grosor.contenido
             color: fila.tintaDetalle
         }
     }
@@ -103,7 +104,7 @@ Item {
             text: fila.valor
             font.family: "Montserrat"
             font.pixelSize: 15
-            font.weight: Font.Medium
+            font.weight: Grosor.contenido
             color: fila.tintaValor
         }
         Icono {

@@ -1,6 +1,7 @@
 // Botón píldora 44 (ficha § 4): blanco 10 %; el principal con el degradado y texto Night
 import QtQuick
 
+import Borealis.Texto
 Rectangle {
     id: boton
     readonly property bool esFila: true
@@ -30,7 +31,7 @@ Rectangle {
         text: boton.texto
         font.family: "Montserrat"
         font.pixelSize: 15
-        font.weight: boton.principal ? Font.Bold : Font.DemiBold
+        font.weight: Grosor.boton
         color: boton.principal ? "#171519" : "white"
     }
     Aro { visible: zona.containsMouse || boton.enfocada; radio: 22 }

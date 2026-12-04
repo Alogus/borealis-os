@@ -6,6 +6,7 @@
  * Cabecera (y 28): título, búsqueda, "Apps ocultas", "Esc" · Cerrar. Cuadrícula de la A a la Z (y 104).
  */
 import QtQuick
+import Borealis.Texto
 import QtQuick.Layouts
 import QtQuick.Effects
 
@@ -204,7 +205,7 @@ Item {
                 text: vista.modo === "ocultas" ? "Apps ocultas" : vista.fijando ? "Tus apps a la mano" : "Todas las apps"
                 // Tipografía (2026-11-29): Montserrat 700, 28 (antes Gloock 34)
                 font.family: "Montserrat"
-                font.weight: Font.Bold
+                font.weight: Grosor.titulo
                 font.pixelSize: 28
                 color: "white"
             }
@@ -247,7 +248,7 @@ Item {
                     anchors.verticalCenter: parent.verticalCenter
                     font.family: "Montserrat"
                     font.pixelSize: 16
-                    font.weight: Font.Medium
+                    font.weight: Grosor.contenido
                     color: "white"
                     selectionColor: Qt.rgba(183 / 255, 156 / 255, 254 / 255, 0.4)
                     clip: true
@@ -293,6 +294,7 @@ Item {
                 lineHeight: 1.3
                 text: "Haz clic en una app para fijarla en la Barra. Las que tienen check ya están fijadas."
                 font.family: "Montserrat"
+                font.weight: Grosor.contenido
                 font.pixelSize: 15
                 color: Qt.rgba(1, 1, 1, 0.74)
             }
@@ -300,6 +302,7 @@ Item {
                 visible: vista.modo === "ocultas"
                 text: "Clic derecho en una para volver a mostrarla."
                 font.family: "Montserrat"
+                font.weight: Grosor.contenido
                 font.pixelSize: 15
                 color: Qt.rgba(1, 1, 1, 0.74)
             }
@@ -320,7 +323,7 @@ Item {
                     text: vista.modo === "ocultas" ? "‹ Todas las apps" : "Apps ocultas"
                     font.family: "Montserrat"
                     font.pixelSize: 15
-                    font.weight: Font.DemiBold
+                    font.weight: Grosor.contenido
                     color: enlace.resaltado ? "white" : Qt.rgba(1, 1, 1, 0.74)
                 }
                 Aro { visible: enlace.activeFocus; radio: 10 }
@@ -367,7 +370,7 @@ Item {
                     text: "Listo"
                     font.family: "Montserrat"
                     font.pixelSize: 15
-                    font.weight: Font.Bold
+                    font.weight: Grosor.boton
                     color: "#171519"
                 }
                 Aro { visible: listo.resaltado; radio: 21 }
@@ -398,8 +401,8 @@ Item {
                     id: filaEsc
                     anchors.centerIn: parent
                     spacing: 6
-                    Text { text: "\"Esc\""; font.family: "Montserrat"; font.pixelSize: 14; font.weight: Font.Bold; color: "white" }
-                    Text { text: "· " + (vista.modo === "ocultas" ? "Volver" : "Cerrar"); font.family: "Montserrat"; font.pixelSize: 14; color: Qt.rgba(1, 1, 1, 0.74) }
+                    Text { text: "\"Esc\""; font.family: "Montserrat"; font.pixelSize: 14; font.weight: Grosor.boton; color: "white" }
+                    Text { text: "· " + (vista.modo === "ocultas" ? "Volver" : "Cerrar"); font.family: "Montserrat"; font.weight: Grosor.contenido; font.pixelSize: 14; color: Qt.rgba(1, 1, 1, 0.74) }
                 }
             }
         }
@@ -415,7 +418,7 @@ Item {
             text: (vista.modo === "ocultas" ? "Apps ocultas" : "Todas · de la A a la Z").toUpperCase()
             font.family: "Montserrat"
             font.pixelSize: 13
-            font.weight: Font.Bold
+            font.weight: Grosor.titulo
             font.letterSpacing: 13 * 0.08
             color: "#e99794"
         }
@@ -425,6 +428,7 @@ Item {
             y: seccion.y + 40
             text: "No tienes apps ocultas."
             font.family: "Montserrat"
+            font.weight: Grosor.contenido
             font.pixelSize: 15
             color: Qt.rgba(1, 1, 1, 0.6)
         }

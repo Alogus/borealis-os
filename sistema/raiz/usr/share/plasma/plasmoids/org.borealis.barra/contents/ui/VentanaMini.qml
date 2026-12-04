@@ -4,6 +4,7 @@
  * La ventana que está al frente lleva un borde Lily.
  */
 import QtQuick
+import Borealis.Texto
 import QtQuick.Shapes
 import org.kde.kirigami as Kirigami
 import org.kde.pipewire as PipeWire
@@ -108,7 +109,7 @@ Item {
         maximumLineCount: 1
         font.family: "Montserrat"
         font.pixelSize: 13
-        font.weight: Font.DemiBold
+        font.weight: Grosor.contenido
         color: "white"
     }
 

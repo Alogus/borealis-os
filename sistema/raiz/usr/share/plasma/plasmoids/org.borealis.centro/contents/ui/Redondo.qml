@@ -2,6 +2,7 @@
 // Con "etiqueta", su nombre aparece encima al pasar el ratón.
 import QtQuick
 
+import Borealis.Texto
 Item {
     id: redondo
     property int lado: 40
@@ -49,7 +50,7 @@ Item {
             text: redondo.nombre
             font.family: "Montserrat"
             font.pixelSize: 12
-            font.weight: Font.DemiBold
+            font.weight: Grosor.contenido
             color: "white"
         }
     }

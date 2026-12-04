@@ -8,6 +8,7 @@
  * Tamaño al abrir: 90 % del ancho libre; mínimo 960 × 560 (si no cabe, abre maximizada); recuerda su tamaño.
  */
 import QtQuick
+import Borealis.Texto
 import org.kde.kirigami as Kirigami
 import "iconos.js" as Iconos
 import "../comun"
@@ -67,7 +68,7 @@ Window {
             { id: "apps", titulo: "Apps", sub: "Instaladas, predeterminadas y avisos", tinta: lily, icono: "apps", panel: "" },
             { id: "cuentas", titulo: "Cuentas", sub: "Personas en este PC e invitado", tinta: peach, icono: "cuentas", panel: "" },
             { id: "privacidad", titulo: "Privacidad y seguridad", sub: "Permisos, bloqueo y cifrado", tinta: melon, icono: "privacidad", panel: "" },
-            { id: "accesibilidad", titulo: "Accesibilidad", sub: "Ver, oír y moverse", tinta: lily, icono: "accesibilidad", panel: "" },
+            { id: "accesibilidad", titulo: "Accesibilidad", sub: "Ver, oír y moverse", tinta: lily, icono: "accesibilidad", panel: "paneles/Accesibilidad.qml" },
             { id: "sistema", titulo: "Sistema", sub: "Idioma, hora y actualizaciones", tinta: peach, icono: "sistema", panel: "" },
             { id: "apoya", titulo: "Apoya a Borealis", sub: "Patrocinar, aportar o donar", tinta: peach, icono: "apoya", panel: "" }
         ]
@@ -329,7 +330,7 @@ Window {
                         text: "Ajustes"
                         font.family: "Montserrat"
                         font.pixelSize: 13
-                        font.weight: Font.DemiBold
+                        font.weight: Grosor.boton
                         color: "white"
                     }
                 }
@@ -405,14 +406,14 @@ Window {
                                 text: sistema.nombre
                                 font.family: "Montserrat"
                                 font.pixelSize: 15
-                                font.weight: Font.DemiBold
+                                font.weight: Grosor.contenido
                                 color: perfil.elegido ? ajustes.lily : "white"
                             }
                             Text {
                                 text: "Mi perfil"
                                 font.family: "Montserrat"
                                 font.pixelSize: 12
-                                font.weight: Font.Medium
+                                font.weight: Grosor.contenido
                                 color: Qt.rgba(1, 1, 1, 0.6)
                             }
                         }
@@ -469,7 +470,7 @@ Window {
                                     text: hueco.modelData.titulo
                                     font.family: "Montserrat"
                                     font.pixelSize: 15
-                                    font.weight: tarjeta.elegida ? Font.Bold : Font.DemiBold
+                                    font.weight: Grosor.contenido
                                     color: tarjeta.elegida ? hueco.modelData.tinta : "white"
                                 }
                             }
@@ -537,7 +538,7 @@ Window {
                         text: ajustes.seccion === "perfil" ? "Mi perfil" : (ajustes.tarjetaActual && ajustes.seccion !== "apoya" ? ajustes.tarjetaActual.titulo : "")
                         font.family: "Montserrat"
                         font.pixelSize: 24
-                        font.weight: Font.Bold
+                        font.weight: Grosor.titulo
                         color: "white"
                     }
                     Text {
@@ -545,7 +546,7 @@ Window {
                         text: ajustes.subtituloPanel
                         font.family: "Montserrat"
                         font.pixelSize: 14
-                        font.weight: Font.Medium
+                        font.weight: Grosor.contenido
                         color: Qt.rgba(1, 1, 1, 0.7)
                     }
                 }
@@ -566,7 +567,7 @@ Window {
                     text: ajustes.tituloSub
                     font.family: "Montserrat"
                     font.pixelSize: 19
-                    font.weight: Font.Bold
+                    font.weight: Grosor.titulo
                     color: "white"
                 }
             }
@@ -633,7 +634,7 @@ Window {
                     text: "No encontramos «" + busqueda.texto + "». Prueba con otra palabra."
                     font.family: "Montserrat"
                     font.pixelSize: 14
-                    font.weight: Font.Medium
+                    font.weight: Grosor.contenido
                     color: Qt.rgba(1, 1, 1, 0.74)
                 }
                 Repeater {
@@ -656,7 +657,7 @@ Window {
                                 text: resultado.modelData.nombre
                                 font.family: "Montserrat"
                                 font.pixelSize: 14
-                                font.weight: Font.DemiBold
+                                font.weight: Grosor.contenido
                                 color: "white"
                             }
                             Text {
@@ -664,7 +665,7 @@ Window {
                                 text: resultado.modelData.ruta
                                 font.family: "Montserrat"
                                 font.pixelSize: 12
-                                font.weight: Font.Medium
+                                font.weight: Grosor.contenido
                                 color: Qt.rgba(1, 1, 1, 0.6)
                             }
                         }
@@ -750,7 +751,7 @@ Window {
                                     text: opcionMenu.modelData.texto
                                     font.family: "Montserrat"
                                     font.pixelSize: 15
-                                    font.weight: Font.DemiBold
+                                    font.weight: Grosor.contenido
                                     color: "white"
                                 }
                             }
@@ -762,7 +763,7 @@ Window {
                                 text: opcionMenu.modelData.nota || ""
                                 font.family: "Montserrat"
                                 font.pixelSize: 12
-                                font.weight: Font.Medium
+                                font.weight: Grosor.contenido
                                 color: Qt.rgba(1, 1, 1, 0.6)
                             }
                             MouseArea {

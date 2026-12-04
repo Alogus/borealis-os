@@ -7,6 +7,7 @@
  */
 import QtQuick
 
+import Borealis.Texto
 Flickable {
     id: res
     property var vista
@@ -248,7 +249,7 @@ Flickable {
                 text: res.soloApps ? "No hay apps con «" + res.q + "»." : "No encontramos «" + res.q + "». Prueba con otra palabra."
                 font.family: "Montserrat"
                 font.pixelSize: 16
-                font.weight: Font.Medium
+                font.weight: Grosor.contenido
                 color: Qt.rgba(1, 1, 1, 0.74)
             }
             Item {
@@ -267,7 +268,7 @@ Flickable {
                     text: "Buscar en el navegador"
                     font.family: "Montserrat"
                     font.pixelSize: 14
-                    font.weight: Font.DemiBold
+                    font.weight: Grosor.contenido
                     color: "white"
                 }
                 Aro { visible: web.encendido; radio: 20 }

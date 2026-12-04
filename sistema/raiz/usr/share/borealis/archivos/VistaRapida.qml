@@ -5,6 +5,7 @@
  * "Enter" abre en su app; clic cierra.
  */
 import QtQuick
+import Borealis.Texto
 import QtQuick.Effects
 import org.kde.kirigami as Kirigami
 import "formato.js" as Formato
@@ -115,12 +116,13 @@ Item {
             text: vista.datos ? vista.datos.nombre : ""
             font.family: "Montserrat"
             font.pixelSize: 15
-            font.weight: Font.Bold
+            font.weight: Grosor.titulo
             color: "white"
         }
         Text {
             anchors.horizontalCenter: parent.horizontalCenter
             font.family: "Montserrat"
+            font.weight: Grosor.contenido
             font.pixelSize: 13
             color: Qt.rgba(1, 1, 1, 0.7)
             text: {

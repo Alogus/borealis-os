@@ -4,6 +4,7 @@
  * Clic: vuelven las dos juntas, cada una en su lado.
  */
 import QtQuick
+import Borealis.Texto
 import org.kde.kirigami as Kirigami
 import org.kde.pipewire as PipeWire
 import org.kde.taskmanager as TaskManager
@@ -95,7 +96,7 @@ Item {
         maximumLineCount: 1
         font.family: "Montserrat"
         font.pixelSize: 13
-        font.weight: Font.DemiBold
+        font.weight: Grosor.contenido
         color: "white"
     }
     Text {
@@ -106,7 +107,7 @@ Item {
         text: "Grupo"
         font.family: "Montserrat"
         font.pixelSize: 11
-        font.weight: Font.DemiBold
+        font.weight: Grosor.contenido
         color: Qt.rgba(1, 1, 1, 0.6)
     }
 

@@ -1,6 +1,7 @@
 // Campo de contraseña (52 de alto, píldora, blanco 12 %): el teclado escribe aquí cuando tiene el foco
 import QtQuick
 
+import Borealis.Texto
 Column {
     id: campo
     readonly property bool esFila: true
@@ -24,7 +25,7 @@ Column {
         text: campo.etiqueta
         font.family: "Montserrat"
         font.pixelSize: 13
-        font.weight: Font.DemiBold
+        font.weight: Grosor.contenido
         color: Qt.rgba(1, 1, 1, 0.6)
     }
     Rectangle {
@@ -41,6 +42,7 @@ Column {
             echoMode: TextInput.Password
             passwordCharacter: "•"
             font.family: "Montserrat"
+            font.weight: Grosor.contenido
             font.pixelSize: 17
             font.letterSpacing: 2
             color: "white"

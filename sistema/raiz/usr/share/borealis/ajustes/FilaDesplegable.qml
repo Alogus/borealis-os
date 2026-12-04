@@ -1,6 +1,7 @@
 // Fila con lista desplegable (ficha § 4): el valor en una pastilla con flecha; "Enter" o clic abre
 // el menú con check en la elegida y "Recomendada" donde aplique.
 import QtQuick
+import Borealis.Texto
 import "iconos.js" as Iconos
 
 Fila {
@@ -32,7 +33,7 @@ Fila {
                 text: fdd.textoActual
                 font.family: "Montserrat"
                 font.pixelSize: 15
-                font.weight: Font.Medium
+                font.weight: Grosor.contenido
                 color: "white"
             }
             Icono {

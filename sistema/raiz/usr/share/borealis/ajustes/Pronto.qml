@@ -1,6 +1,7 @@
 // "Esta sección llega en una próxima versión…" + "Abrir herramientas avanzadas" (ficha § 5)
 import QtQuick
 
+import Borealis.Texto
 Column {
     width: parent ? parent.width : 0
     spacing: 0
@@ -25,7 +26,7 @@ Column {
                 text: "Esta sección llega en una próxima versión.<br><font color='#bdbdbd'>Mientras tanto, puedes usar las herramientas avanzadas del sistema.</font>"
                 font.family: "Montserrat"
                 font.pixelSize: 17
-                font.weight: Font.DemiBold
+                font.weight: Grosor.contenido
                 color: "white"
             }
             Boton {

@@ -5,6 +5,7 @@
  * dispositivo) · Red (Cable, VPN). Subpanel "Conectarse" con contraseña.
  */
 import QtQuick
+import Borealis.Texto
 import org.kde.plasma.networkmanagement as PlasmaNM
 import org.kde.bluezqt as BluezQt
 import ".."
@@ -278,7 +279,7 @@ Item {
                   + " Si conectas un adaptador, aparecerá aquí."
             font.family: "Montserrat"
             font.pixelSize: 13
-            font.weight: Font.Medium
+            font.weight: Grosor.contenido
             color: Qt.rgba(1, 1, 1, 0.55)
         }
     }
@@ -299,6 +300,7 @@ Item {
             x: 20
             text: "La contraseña se guarda solo en este PC."
             font.family: "Montserrat"
+            font.weight: Grosor.contenido
             font.pixelSize: 13
             color: Qt.rgba(1, 1, 1, 0.6)
         }
@@ -322,6 +324,7 @@ Item {
             verticalAlignment: Text.AlignVCenter
             text: conexiones.nuevos.length ? "Elige el dispositivo para emparejarlo" : "Buscando dispositivos cerca… Ponlo en modo para emparejar."
             font.family: "Montserrat"
+            font.weight: Grosor.contenido
             font.pixelSize: 15
             color: Qt.rgba(1, 1, 1, 0.74)
         }

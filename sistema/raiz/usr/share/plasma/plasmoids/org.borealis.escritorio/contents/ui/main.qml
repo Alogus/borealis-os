@@ -9,6 +9,7 @@
  * Se dibuja en una capa propia sobre el fondo (debajo de las ventanas), pegada arriba a la derecha.
  */
 import QtQuick
+import Borealis.Texto
 import QtQuick.Effects
 import QtCore
 import Qt.labs.folderlistmodel
@@ -222,7 +223,7 @@ PlasmoidItem {
                         lineHeight: 1.25
                         font.family: "Montserrat"
                         font.pixelSize: 13
-                        font.weight: Font.DemiBold
+                        font.weight: Grosor.contenido
                         color: "white"
                         layer.enabled: true
                         layer.effect: MultiEffect {

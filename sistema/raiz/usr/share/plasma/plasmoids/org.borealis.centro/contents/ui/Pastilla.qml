@@ -2,6 +2,7 @@
 // Principal: degradado Borealis con texto oscuro.
 import QtQuick
 
+import Borealis.Texto
 Item {
     id: pastilla
     property string texto
@@ -35,7 +36,7 @@ Item {
         text: pastilla.texto
         font.family: "Montserrat"
         font.pixelSize: 13
-        font.weight: pastilla.principal ? Font.Bold : Font.DemiBold
+        font.weight: Grosor.boton
         color: pastilla.principal ? "#171519" : "white"
     }
     Aro { visible: pastilla.resaltada; radio: 19 }

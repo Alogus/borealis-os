@@ -1,6 +1,7 @@
 // Panel izquierdo de Archivos (ficha os-archivos § 1): TUS CARPETAS, DISCOS y la Papelera.
 // Filas de 30 con 8 entre ellas; nombres largos con "…"; la carpeta abierta en el color de énfasis.
 import QtQuick
+import Borealis.Texto
 import "iconos.js" as Iconos
 
 Flickable {
@@ -29,7 +30,7 @@ Flickable {
         topPadding: 12
         font.family: "Montserrat"
         font.pixelSize: 12
-        font.weight: Font.Bold
+        font.weight: Grosor.titulo
         font.letterSpacing: 12 * 0.08
     }
 
@@ -80,7 +81,7 @@ Flickable {
                 elide: Text.ElideRight
                 font.family: "Montserrat"
                 font.pixelSize: 14
-                font.weight: fila.esAbierta ? Font.Bold : Font.DemiBold
+                font.weight: Grosor.contenido
                 color: fila.esAbierta ? lateral.acento : "white"
             }
             Item {
@@ -97,7 +98,7 @@ Flickable {
                     text: fila.extra
                     font.family: "Montserrat"
                     font.pixelSize: 12
-                    font.weight: Font.DemiBold
+                    font.weight: Grosor.contenido
                     color: Qt.rgba(1, 1, 1, 0.55)
                 }
                 Rectangle {
@@ -137,7 +138,7 @@ Flickable {
         width: lateral.width - 24
         spacing: 8
 
-        Titulo { text: "TUS CARPETAS"; color: "#b79cfe" }
+        Titulo { text: "TUS CARPETAS"; color: lateral.acento }      // en el color de énfasis (grosor del texto § 3)
         Repeater {
             model: lugares.carpetas
             delegate: Fila {
@@ -147,7 +148,7 @@ Flickable {
                 icono: modelData.icono
             }
         }
-        Titulo { text: "DISCOS"; color: "#e99794" }
+        Titulo { text: "DISCOS"; color: lateral.acento }
         Repeater {
             model: lugares.discos
             delegate: Fila {

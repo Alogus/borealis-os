@@ -4,6 +4,7 @@
  * "Izquierda"/"Derecha" cambian la opción con el teclado.
  */
 import QtQuick
+import Borealis.Texto
 import "iconos.js" as Iconos
 
 Fila {
@@ -66,7 +67,7 @@ Fila {
                             text: opcion.modelData.texto
                             font.family: "Montserrat"
                             font.pixelSize: 14
-                            font.weight: Font.DemiBold
+                            font.weight: Grosor.contenido
                             color: opcion.elegida ? "white" : Qt.rgba(1, 1, 1, 0.78)
                         }
                     }

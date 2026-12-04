@@ -6,6 +6,7 @@
  * (la Barra no: queda afuera de la ventana y sigue funcionando).
  */
 import QtQuick
+import Borealis.Texto
 import org.kde.kirigami as Kirigami
 
 Item {
@@ -145,7 +146,7 @@ Item {
             text: amp.aura.fecha
             font.family: "Montserrat"
             font.pixelSize: amp.haciaArriba ? 14 : 16
-            font.weight: Font.Medium
+            font.weight: Grosor.contenido
             color: Qt.rgba(1, 1, 1, 0.74)
         }
 
@@ -158,7 +159,7 @@ Item {
             text: amp.aura.hora
             font.family: "Montserrat"
             font.pixelSize: Math.round(tamano)
-            font.weight: Font.Bold
+            font.weight: Grosor.titulo
             color: "white"
         }
 
@@ -179,7 +180,7 @@ Item {
                 text: amp.aura.fechaLarga
                 font.family: "Montserrat"
                 font.pixelSize: 15
-                font.weight: Font.Medium
+                font.weight: Grosor.contenido
                 color: Qt.rgba(1, 1, 1, 0.74)
             }
             Pastilla {
@@ -216,7 +217,7 @@ Item {
                         text: "TU DÍA"
                         font.family: "Montserrat"
                         font.pixelSize: 12
-                        font.weight: Font.Bold
+                        font.weight: Grosor.titulo
                         font.letterSpacing: 12 * 0.08
                         color: "#b79cfe"
                     }
@@ -224,7 +225,7 @@ Item {
                         text: "Hoy no tienes nada más en el calendario."
                         font.family: "Montserrat"
                         font.pixelSize: 16
-                        font.weight: Font.Bold
+                        font.weight: Grosor.titulo
                         color: "white"
                     }
                 }
@@ -250,7 +251,7 @@ Item {
                 text: "EN CURSO"
                 font.family: "Montserrat"
                 font.pixelSize: 13
-                font.weight: Font.Bold
+                font.weight: Grosor.titulo
                 font.letterSpacing: 13 * 0.08
                 color: "#e99794"
             }
@@ -292,7 +293,7 @@ Item {
                 text: "AVISOS · " + amp.aura.modeloAvisos.count
                 font.family: "Montserrat"
                 font.pixelSize: 13
-                font.weight: Font.Bold
+                font.weight: Grosor.titulo
                 font.letterSpacing: 13 * 0.08
                 color: "#fe9565"
             }
@@ -304,7 +305,7 @@ Item {
                 text: "Limpiar"
                 font.family: "Montserrat"
                 font.pixelSize: 13
-                font.weight: Font.DemiBold
+                font.weight: Grosor.contenido
                 color: zonaLimpiar.containsMouse || activeFocus ? "white" : Qt.rgba(1, 1, 1, 0.74)
                 activeFocusOnTab: true
                 Accessible.role: Accessible.Button
@@ -341,7 +342,7 @@ Item {
                 text: "No tienes avisos nuevos."
                 font.family: "Montserrat"
                 font.pixelSize: 14
-                font.weight: Font.Medium
+                font.weight: Grosor.contenido
                 color: Qt.rgba(1, 1, 1, 0.74)
             }
         }
@@ -378,7 +379,7 @@ Item {
                     text: amp.aura.modoCine ? "Modo Cine · solo pasan alarmas" : "Modo Cine"
                     font.family: "Montserrat"
                     font.pixelSize: 14
-                    font.weight: Font.DemiBold
+                    font.weight: Grosor.contenido
                     color: "white"
                 }
             }
@@ -418,7 +419,7 @@ Item {
                           : "No molestar"
                     font.family: "Montserrat"
                     font.pixelSize: 14
-                    font.weight: Font.DemiBold
+                    font.weight: Grosor.contenido
                     color: "white"
                 }
             }

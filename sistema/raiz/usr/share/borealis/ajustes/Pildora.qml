@@ -1,6 +1,7 @@
 // Pastilla 34 de la cabecera del panel: "Esc" · Cerrar / Volver (ficha § 3)
 import QtQuick
 
+import Borealis.Texto
 Rectangle {
     id: pildora
     property string tecla: ""
@@ -32,7 +33,7 @@ Rectangle {
             text: pildora.tecla
             font.family: "Montserrat"
             font.pixelSize: 13
-            font.weight: Font.Bold
+            font.weight: Grosor.boton
             color: "white"
         }
         Text {
@@ -40,6 +41,7 @@ Rectangle {
             anchors.verticalCenter: parent.verticalCenter
             text: "·"
             font.family: "Montserrat"
+            font.weight: Grosor.contenido
             font.pixelSize: 13
             color: Qt.rgba(1, 1, 1, 0.74)
         }
@@ -48,7 +50,7 @@ Rectangle {
             text: pildora.texto
             font.family: "Montserrat"
             font.pixelSize: 13
-            font.weight: pildora.icono ? Font.DemiBold : Font.Medium
+            font.weight: Grosor.boton
             color: pildora.icono ? "white" : Qt.rgba(1, 1, 1, 0.74)
         }
     }

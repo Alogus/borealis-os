@@ -1,5 +1,6 @@
 // EN CURSO · una tarea: "Instalando Krita · 62 %" 14/600 + barra con el degradado dúo
 import QtQuick
+import Borealis.Texto
 import org.kde.kirigami as Kirigami
 
 Rectangle {
@@ -43,7 +44,7 @@ Rectangle {
             text: (fila.model.summary || fila.model.applicationName || "Tarea") + " · " + fila.porcentaje + " %"
             font.family: "Montserrat"
             font.pixelSize: 14
-            font.weight: Font.DemiBold
+            font.weight: Grosor.contenido
             color: "white"
         }
         // BarraProgreso: riel `track` + degradado dúo

@@ -1,6 +1,7 @@
 // Botón de la tarjeta: alto 36, radio 18, 13/600. El principal (el último) lleva el degradado.
 import QtQuick
 
+import Borealis.Texto
 Item {
     id: boton
     property string texto
@@ -50,7 +51,7 @@ Item {
         text: boton.texto
         font.family: "Montserrat"
         font.pixelSize: 13
-        font.weight: boton.principal ? Font.Bold : Font.DemiBold
+        font.weight: Grosor.boton
         color: boton.principal ? "#171519" : "white"
     }
     MouseArea {

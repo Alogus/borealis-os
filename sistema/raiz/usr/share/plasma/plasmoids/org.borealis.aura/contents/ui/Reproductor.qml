@@ -6,6 +6,7 @@
  * "–" vuelve a Aura y la deja en el canal de música; "×" lo cierra. Nunca toma el foco.
  */
 import QtQuick
+import Borealis.Texto
 import org.kde.kirigami as Kirigami
 
 Item {
@@ -154,7 +155,7 @@ Item {
                     text: rep.aura.cancion
                     font.family: "Montserrat"
                     font.pixelSize: 16
-                    font.weight: Font.Bold
+                    font.weight: Grosor.titulo
                     color: "white"
                 }
                 Text {
@@ -163,7 +164,7 @@ Item {
                     text: rep.aura.artista
                     font.family: "Montserrat"
                     font.pixelSize: 13
-                    font.weight: Font.Medium
+                    font.weight: Grosor.contenido
                     color: Qt.rgba(1, 1, 1, 0.7)
                 }
                 Text {
@@ -173,7 +174,7 @@ Item {
                     text: "Música" + (rep.aura.reproductor && rep.aura.reproductor.identity ? " · " + rep.aura.reproductor.identity : "")
                     font.family: "Montserrat"
                     font.pixelSize: 12
-                    font.weight: Font.Medium
+                    font.weight: Grosor.contenido
                     color: Qt.rgba(1, 1, 1, 0.5)
                 }
             }
@@ -208,7 +209,7 @@ Item {
                 font.family: "Montserrat"
                 font.features: { "tnum": 1 }
                 font.pixelSize: 11
-                font.weight: Font.DemiBold
+                font.weight: Grosor.contenido
                 color: Qt.rgba(1, 1, 1, 0.6)
             }
             Text {
@@ -217,7 +218,7 @@ Item {
                 font.family: "Montserrat"
                 font.features: { "tnum": 1 }
                 font.pixelSize: 11
-                font.weight: Font.DemiBold
+                font.weight: Grosor.contenido
                 color: Qt.rgba(1, 1, 1, 0.6)
             }
         }

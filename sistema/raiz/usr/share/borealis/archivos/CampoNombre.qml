@@ -4,6 +4,7 @@
 // sin la extensión. "Enter" guarda, "Esc" cancela; perder el foco guarda.
 import QtQuick
 
+import Borealis.Texto
 Rectangle {
     id: campo
     property string texto: ""
@@ -41,7 +42,7 @@ Rectangle {
         selectedTextColor: "#171519"
         font.family: "Montserrat"
         font.pixelSize: 13
-        font.weight: Font.DemiBold
+        font.weight: Grosor.contenido
         Component.onCompleted: Qt.callLater(campo.enfocar)
         onAccepted: campo.terminar(true)
         Keys.onEscapePressed: campo.terminar(false)

@@ -5,6 +5,7 @@
  * Crece desde su esquina de la Barra (320 ms, curva de entrada) y se cierra al revés.
  */
 import QtQuick
+import Borealis.Texto
 import org.kde.kirigami as Kirigami
 import "iconos.js" as Iconos
 
@@ -202,7 +203,7 @@ Item {
                             text: centro.tituloBateria
                             font.family: "Montserrat"
                             font.pixelSize: 15
-                            font.weight: Font.Bold
+                            font.weight: Grosor.titulo
                             color: centro.colorBateria
                         }
                         Text {
@@ -210,7 +211,7 @@ Item {
                             text: centro.detalleBateria
                             font.family: "Montserrat"
                             font.pixelSize: 13
-                            font.weight: Font.Medium
+                            font.weight: Grosor.contenido
                             color: Qt.rgba(1, 1, 1, 0.7)
                         }
                     }
@@ -359,7 +360,7 @@ Item {
                             text: centro.nombreSalida
                             font.family: "Montserrat"
                             font.pixelSize: 12
-                            font.weight: Font.DemiBold
+                            font.weight: Grosor.contenido
                             color: "white"
                         }
                         Icono { anchors.verticalCenter: parent.verticalCenter; tamano: 14; caminos: Iconos.abajo() }
@@ -409,7 +410,7 @@ Item {
                             text: modelData.nombre
                             font.family: "Montserrat"
                             font.pixelSize: 14
-                            font.weight: Font.DemiBold
+                            font.weight: Grosor.contenido
                             color: "white"
                         }
                         Icono {
@@ -481,7 +482,7 @@ Item {
                     text: "APPS EN SEGUNDO PLANO"
                     font.family: "Montserrat"
                     font.pixelSize: 12
-                    font.weight: Font.Bold
+                    font.weight: Grosor.titulo
                     font.letterSpacing: 12 * 0.08
                     color: Qt.rgba(1, 1, 1, 0.6)
                 }
@@ -580,7 +581,7 @@ Item {
                             : "¿Cerrar sesión?"
                         font.family: "Montserrat"
                         font.pixelSize: 14
-                        font.weight: Font.DemiBold
+                        font.weight: Grosor.contenido
                         color: "white"
                     }
                     Pastilla {

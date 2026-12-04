@@ -5,6 +5,7 @@
  * filas de 40, radio 12, icono de 18.
  */
 import QtQuick
+import Borealis.Texto
 import org.kde.kirigami as Kirigami
 
 Rectangle {
@@ -62,7 +63,7 @@ Rectangle {
                 text: menu.app ? menu.app.nombre : ""
                 font.family: "Montserrat"
                 font.pixelSize: 14
-                font.weight: Font.Bold
+                font.weight: Grosor.titulo
                 color: "white"
             }
         }
@@ -91,7 +92,7 @@ Rectangle {
                         text: modelData.texto
                         font.family: "Montserrat"
                         font.pixelSize: 14
-                        font.weight: Font.DemiBold
+                        font.weight: Grosor.contenido
                         color: "white"
                     }
                 }
