@@ -8,6 +8,7 @@
  * Uso: borealis-ajustes [panel]   (conexiones, pantalla-y-sonido, …)
  */
 #include "pildora_qml.h"
+#include "prueba.h"
 
 #include <KConfig>
 #include <KConfigGroup>
@@ -172,7 +173,9 @@ int main(int argc, char *argv[])
     const QString panel = args.size() > 1 ? args.at(1) : QString();
 
     // Una sola Ajustes: si ya está abierta, se le pasa el panel y esta se va
-    const QString nombreServidor = QStringLiteral("borealis-ajustes-") + QString::number(getuid());
+    // (en modo prueba es otra: se abre al lado de la normal para comparar)
+    const QString nombreServidor = QStringLiteral("borealis-ajustes-") + QString::number(getuid())
+        + (Borealis::carpetaPrueba(QStringLiteral("ajustes")).isEmpty() ? QString() : QStringLiteral("-prueba"));
     {
         QLocalSocket otra;
         otra.connectToServer(nombreServidor);
@@ -199,7 +202,7 @@ int main(int argc, char *argv[])
     QQmlApplicationEngine motor;
     qmlRegisterType<Borealis::PildoraQml>("Borealis.Comun", 1, 0, "Pildora");
     motor.rootContext()->setContextProperty(QStringLiteral("sistema"), &sistema);
-    motor.load(QUrl::fromLocalFile(QStringLiteral("/usr/share/borealis/ajustes/main.qml")));
+    motor.load(QUrl::fromLocalFile(Borealis::carpetaInterfaz(QStringLiteral("ajustes")) + QStringLiteral("/ajustes/main.qml")));
     if (motor.rootObjects().isEmpty())
         return 1;
     // Ajustes v2.1 es una ventana: fondo al 92 % con desenfoque detrás (lo hace KWin)

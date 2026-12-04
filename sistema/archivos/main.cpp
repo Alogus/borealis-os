@@ -11,6 +11,7 @@
 #include "miniaturas.h"
 #include "modelo.h"
 #include "pildora_qml.h"
+#include "prueba.h"
 
 #include <KConfig>
 #include <KConfigGroup>
@@ -186,7 +187,7 @@ int main(int argc, char *argv[])
     motor.rootContext()->setContextProperty(QStringLiteral("sistema"), &sistema);
     motor.rootContext()->setContextProperty(QStringLiteral("lugares"), &lugares);
     motor.rootContext()->setContextProperty(QStringLiteral("acciones"), &acciones);
-    motor.load(QUrl::fromLocalFile(QStringLiteral("/usr/share/borealis/archivos/main.qml")));
+    motor.load(QUrl::fromLocalFile(Borealis::carpetaInterfaz(QStringLiteral("archivos")) + QStringLiteral("/archivos/main.qml")));
     if (motor.rootObjects().isEmpty())
         return 1;
     if (auto *ventana = qobject_cast<QQuickWindow *>(motor.rootObjects().constFirst())) {

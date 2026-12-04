@@ -54,6 +54,8 @@ USB en vivo y luego un segundo disco en el ROG (Windows no se toca). Driver de N
 - 5 a 10 probadores invitados, con hardware variado (incluido uno viejo para pensar en Lite).
 - Canal de actualizaciones "beta" aparte del estable.
 - Reportes de fallos **a mano** (formulario o GitHub), porque Borealis no tiene telemetría.
+- **Construcción limpia** (2026-12-04): la beta, la estable y la imagen para instalar en disco se construyen siempre **desde cero**, sin reusar pasos guardados de construcciones anteriores.
+- **Sin modo prueba** (2026-12-04): se construyen con `MODO_PRUEBA=OFF`; Archivos y Ajustes se compilan sin él y `borealis-prueba` no viene en la imagen. El modo prueba es solo para las alfa.
 
 ## Retomada 2026-11-15: fichas v2 con prototipos
 Diseño aprobó los prototipos (`docs/prototipos/`). Las fichas nuevas van en `docs/fichas/`, una a la vez; una ficha = una alfa. Orden: Barra v2 → Aura → Centro rápido → Todas las apps → Ventanas → Ajustes → Archivos → Entrar y salir → Bienvenida.

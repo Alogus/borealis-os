@@ -1,0 +1,29 @@
+#!/usr/bin/env bash
+# Borealis OS · modo prueba (solo versiones alfa).
+# Abre Archivos o Ajustes leyendo su interfaz de la carpeta compartida con el PC de trabajo, para ver
+# cambios visuales en segundos sin construir una imagen. Uso: borealis-prueba archivos | ajustes
+set -euo pipefail
+
+app="${1:-}"
+case "$app" in
+    archivos) programa=borealis-archivos ;;
+    ajustes) programa=borealis-ajustes ;;
+    *) echo "Uso: borealis-prueba archivos | ajustes" >&2; exit 2 ;;
+esac
+
+# La carpeta compartida de VirtualBox (o la que se indique en BOREALIS_PRUEBA)
+for c in "${BOREALIS_PRUEBA:-}" /media/sf_BorealisPrueba "/run/media/$USER/sf_BorealisPrueba" /mnt/BorealisPrueba "$HOME/BorealisPrueba"; do
+    if [ -n "$c" ] && [ -f "$c/$app/main.qml" ]; then
+        carpeta="$c"
+        break
+    fi
+done
+if [ -z "${carpeta:-}" ]; then
+    echo "No encuentro la carpeta de prueba con $app/main.qml." >&2
+    echo "Revisa que la carpeta compartida BorealisPrueba esté conectada en VirtualBox." >&2
+    exit 1
+fi
+
+shift
+echo "Modo prueba: $app con la interfaz de $carpeta"
+BOREALIS_PRUEBA="$carpeta" exec "$programa" "$@"

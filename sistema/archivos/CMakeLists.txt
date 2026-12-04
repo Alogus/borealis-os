@@ -16,6 +16,11 @@ add_executable(borealis-archivos main.cpp modelo.cpp lector.cpp miniaturas.cpp l
     ../comun/pildora_qml.h)
 # La píldora compartida con el marco del sistema (sistema/comun)
 target_include_directories(borealis-archivos PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/../comun)
+# Modo prueba (solo alfa; la beta y la estable se construyen con -DBOREALIS_MODO_PRUEBA=OFF)
+option(BOREALIS_MODO_PRUEBA "Leer la interfaz de la carpeta de prueba con borealis-prueba" ON)
+if(BOREALIS_MODO_PRUEBA)
+    target_compile_definitions(borealis-archivos PRIVATE BOREALIS_MODO_PRUEBA)
+endif()
 target_link_libraries(borealis-archivos PRIVATE
     Qt6::Core Qt6::Gui Qt6::Qml Qt6::Quick Qt6::DBus
     KF6::ConfigCore KF6::WindowSystem KF6::KIOCore KF6::KIOGui)

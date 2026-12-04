@@ -3,6 +3,12 @@
 # Los archivos de sistema/raiz/ y el arte generado ya están copiados cuando esto corre.
 set -euxo pipefail
 VERSION="${VERSION:?falta VERSION}"
+MODO_PRUEBA="${MODO_PRUEBA:-ON}"
+
+# 0. Modo prueba (borealis-prueba): solo en las alfa. En la beta y la estable no existe.
+if [ "$MODO_PRUEBA" != "ON" ]; then
+    rm -f /usr/bin/borealis-prueba
+fi
 
 # 1. Sin marcas de Fedora ---------------------------------------------------------
 dnf5 -y swap fedora-logos generic-logos
@@ -79,7 +85,7 @@ rm -f /usr/lib64/qt6/plugins/plasma/applets/org.kde.plasma.notifications.so
 # Plasma una pastilla propia (sistema/parches/pastilla-barra.qml) que solo se ve con el
 # estilo de Borealis. Si Plasma cambia ese archivo, la construcción se detiene aquí.
 PANEL=/usr/share/plasma/shells/org.kde.plasma.desktop/contents/views/Panel.qml
-python3 - "$PANEL" /tmp/pastilla-barra.qml <<'PY'
+python3 - "$PANEL" /usr/libexec/borealis-construir/pastilla-barra.qml <<'PY'
 import sys
 panel, pastilla = sys.argv[1], sys.argv[2]
 texto = open(panel).read()
@@ -101,7 +107,6 @@ texto = texto.replace(foco, "        visible: panel.active && panel.activeFocusI
 texto = texto.replace(toca, "    readonly property bool touchingWindowOrKeyboard: (touchingWindow && !borealisPastilla.estiloBorealis) || (bottomEdge && Keyboards.KWinVirtualKeyboard.visible)\n")
 open(panel, "w").write(texto)
 PY
-rm -f /tmp/pastilla-barra.qml
 # Plasma no renueva su copia del estilo cuando la imagen trae uno nuevo: la borra Borealis
 systemctl --global enable borealis-estilo.service
 
@@ -120,5 +125,5 @@ gtk-update-icon-cache -f /usr/share/icons/hicolor || true
 gtk-update-icon-cache -f -t /usr/share/icons/Orbit || true
 
 # 5. Limpieza y revisión final -------------------------------------------------------
-rm -rf /var/cache/* /var/log/* /tmp/* /var/tmp/*
+rm -rf /var/cache/* /var/log/* /tmp/* /var/tmp/* /usr/libexec/borealis-construir
 bootc container lint

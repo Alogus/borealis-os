@@ -44,7 +44,9 @@ jobs:
 
       - name: Construir la imagen
         run: |
-          sudo podman build --pull=always \
+          # --jobs=0: las etapas que no dependen entre sí (arte, marco, Ajustes, Archivos, Inicio de sesión)
+          # se construyen a la vez
+          sudo podman build --pull=always --jobs=0 \
             --build-arg VERSION=${{ steps.version.outputs.version }} \
             -t borealis-os:nueva .
 

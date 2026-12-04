@@ -8,26 +8,33 @@ COPY sistema/arte/generar.py /arte/generar.py
 COPY docs/marca/ /arte/marca/
 RUN python3 /arte/generar.py /arte/marca /salida
 
+# Etapa 1b: el código de nuestras piezas compiladas, juntado en una imagen vacía (copiar sobre la base
+# de Kinoite cuesta ~30 s por paso; aquí es casi instantáneo)
+FROM scratch AS fuentes
+COPY sistema/marco/ /marco/
+COPY sistema/ajustes/ /ajustes/
+COPY sistema/archivos/ /archivos/
+COPY sistema/comun/ /comun/
+
 # Etapa 2: el marco de las ventanas, compilado sobre la misma base para que encaje con su KWin
 FROM quay.io/fedora/fedora-kinoite:45 AS marco
 RUN dnf5 -y install cmake gcc-c++ extra-cmake-modules kdecoration-devel qt6-qtbase-devel kf6-kcoreaddons-devel && dnf5 clean all
-COPY sistema/marco/ /marco/
-COPY sistema/comun/ /comun/
-RUN cmake -S /marco -B /marco/obra -DCMAKE_BUILD_TYPE=Release && cmake --build /marco/obra -j"$(nproc)"
+COPY --from=fuentes / /fuente/
+RUN cmake -S /fuente/marco -B /marco/obra -DCMAKE_BUILD_TYPE=Release && cmake --build /marco/obra -j"$(nproc)"
 
 # Etapa 3: Ajustes (el arranque de la app; la interfaz es QML)
 FROM quay.io/fedora/fedora-kinoite:45 AS ajustes
 RUN dnf5 -y install cmake gcc-c++ qt6-qtbase-devel qt6-qtdeclarative-devel kf6-kconfig-devel kf6-kwindowsystem-devel && dnf5 clean all
-COPY sistema/ajustes/ /ajustes/
-COPY sistema/comun/ /comun/
-RUN cmake -S /ajustes -B /ajustes/obra -DCMAKE_BUILD_TYPE=Release && cmake --build /ajustes/obra -j"$(nproc)"
+COPY --from=fuentes / /fuente/
+ARG MODO_PRUEBA=ON
+RUN cmake -S /fuente/ajustes -B /ajustes/obra -DCMAKE_BUILD_TYPE=Release -DBOREALIS_MODO_PRUEBA=${MODO_PRUEBA} && cmake --build /ajustes/obra -j"$(nproc)"
 
 # Etapa 3b: Archivos (el motor que lee carpetas es C++; la interfaz es QML)
 FROM quay.io/fedora/fedora-kinoite:45 AS archivos
 RUN dnf5 -y install cmake gcc-c++ qt6-qtbase-devel qt6-qtdeclarative-devel kf6-kconfig-devel kf6-kwindowsystem-devel kf6-kio-devel && dnf5 clean all
-COPY sistema/archivos/ /archivos/
-COPY sistema/comun/ /comun/
-RUN cmake -S /archivos -B /archivos/obra -DCMAKE_BUILD_TYPE=Release && cmake --build /archivos/obra -j"$(nproc)"
+COPY --from=fuentes / /fuente/
+ARG MODO_PRUEBA=ON
+RUN cmake -S /fuente/archivos -B /archivos/obra -DCMAKE_BUILD_TYPE=Release -DBOREALIS_MODO_PRUEBA=${MODO_PRUEBA} && cmake --build /archivos/obra -j"$(nproc)"
 
 # Etapa 4: Inicio de sesión. El gestor de Plasma (Plasma Login Manager) trae su pantalla dentro de su
 # programa; se recompila desde el código fuente exacto de Fedora con nuestra pantalla (sistema/ingreso)
@@ -44,10 +51,8 @@ RUN principal=$(find /fuente/BUILD -path '*src/frontend/greeter/qml/Main.qml' | 
     && cmake --build /obra --target plasma-login-greeter -j"$(nproc)" \
     && cp "$(find /obra -type f -name plasma-login-greeter -perm -u+x | head -1)" /plasma-login-greeter
 
-# Etapa 5: la imagen de Borealis OS
-FROM quay.io/fedora/fedora-kinoite:45
-ARG VERSION=0.1
-
+# Etapa 4b: todo lo que entra a la imagen, juntado en una imagen vacía (mismo árbol que antes)
+FROM scratch AS piezas
 COPY sistema/raiz/ /
 COPY --from=arte /salida/ /
 COPY --from=marco /marco/obra/org.borealis.marco.so /usr/lib64/qt6/plugins/org.kde.kdecoration3/org.borealis.marco.so
@@ -58,9 +63,17 @@ COPY --from=ingreso /plasma-login-greeter /usr/libexec/plasma-login-greeter
 COPY sistema/fuentes/Gloock-Regular.ttf /usr/share/fonts/borealis/Gloock-Regular.ttf
 COPY sistema/fuentes/OFL-Gloock.txt /usr/share/licenses/borealis-fuentes/OFL-Gloock.txt
 COPY cosign.pub /etc/pki/containers/borealis-os.pub
-COPY sistema/parches/pastilla-barra.qml /tmp/pastilla-barra.qml
-COPY sistema/construir.sh /tmp/construir.sh
-RUN VERSION="${VERSION}" bash /tmp/construir.sh
+COPY sistema/parches/pastilla-barra.qml /usr/libexec/borealis-construir/pastilla-barra.qml
+COPY sistema/construir.sh /usr/libexec/borealis-construir/construir.sh
+
+# Etapa 5: la imagen de Borealis OS (una sola copia sobre la base y un solo paso de construcción)
+FROM quay.io/fedora/fedora-kinoite:45
+ARG VERSION=0.1
+# Modo prueba: ON en las alfa; la beta y la estable se construyen con MODO_PRUEBA=OFF (sin él)
+ARG MODO_PRUEBA=ON
+
+COPY --from=piezas / /
+RUN VERSION="${VERSION}" MODO_PRUEBA="${MODO_PRUEBA}" bash /usr/libexec/borealis-construir/construir.sh
 
 LABEL org.opencontainers.image.title="Borealis OS" \
       org.opencontainers.image.description="Borealis OS: gratis, ético y sin rastreadores." \
