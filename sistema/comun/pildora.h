@@ -6,6 +6,7 @@
  * Barra 48 (Compacto 40) · píldora 32 (28), radio completo, blanco 9 % · botones 34 × 26 (32 × 22),
  * radio completo · icono blanco 80 %, pleno encendido · encima blanco 24 %, presionado 32 % ·
  * Cerrar encendido en Nova con el icono en Night · maximizada: Restaurar.
+ * Iconos: Minimizar y Cerrar 18, Maximizar/Restaurar 17 (Compacto 16 y 15), trazo 2.
  */
 #pragma once
 
@@ -84,8 +85,11 @@ inline void pintarBoton(QPainter *p, const QRectF &g, Boton tipo, bool encima, b
         p->drawRoundedRect(g, g.height() / 2, g.height() / 2);
     }
     const QColor tinta = cerrar ? (encendido ? night : QColor(Qt::white)) : QColor(255, 255, 255, encendido ? 255 : 204);
-    const qreal lado = tipo == Minimizar ? 16 : 15;
-    const qreal trazo = tipo == Maximizar ? 2.0 : 2.2;
+    // Iconos (cabecera v1.1 § 0, 2026-12-03): Minimizar y Cerrar 18, Maximizar/Restaurar 17;
+    // Compacto (botones de 22) 16 y 15. Trazo 2 sobre la rejilla de 24, como los SVG del prototipo.
+    const bool compacto = g.height() < 24;
+    const qreal lado = tipo == Maximizar ? (compacto ? 15 : 17) : (compacto ? 16 : 18);
+    const qreal trazo = 2.0;
     p->translate(g.center().x() - lado / 2, g.center().y() - lado / 2);
     p->scale(lado / 24.0, lado / 24.0);
     QPen pluma(tinta, trazo);
