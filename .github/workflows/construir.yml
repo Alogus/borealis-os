@@ -57,7 +57,11 @@ jobs:
           # Memoria: reusa los pasos que no cambiaron (las herramientas de compilación de cada pieza, los
           # paquetes de la imagen). Si la base de Fedora cambia, todo se rehace solo. La construcción del
           # domingo y la "limpia" (a mano) van sin memoria: así salen las correcciones de seguridad y la beta.
-          if [ "${{ github.event_name }}" = "schedule" ] || [ "${{ inputs.limpia }}" = "true" ]; then
+          # APAGADA (2026-12-05): podman falló 3 veces seguidas con la memoria ("image not known" y al
+          # guardarla en ghcr). Se vuelve a la construcción de la 150 (piezas en paralelo, sin memoria).
+          # Para encenderla de nuevo: USAR_MEMORIA=si.
+          USAR_MEMORIA=no
+          if [ "$USAR_MEMORIA" != "si" ] || [ "${{ github.event_name }}" = "schedule" ] || [ "${{ inputs.limpia }}" = "true" ]; then
             MEMORIA="--no-cache"
             echo "Construcción limpia, sin memoria"
           else
