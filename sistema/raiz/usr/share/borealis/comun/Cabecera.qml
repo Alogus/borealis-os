@@ -6,7 +6,9 @@
  *
  * Trae lo que toda ventana necesita:
  *  - la píldora de controles (igual a la del marco) a 10 del borde derecho, con su etiqueta emergente;
- *  - arrastrar el espacio libre mueve la ventana; doble clic maximiza o restaura.
+ *  - arrastrar el espacio libre mueve la ventana; doble clic maximiza o restaura;
+ *  - clic derecho en el espacio libre: el menú de la ventana, con las mismas opciones del marco
+ *    (la app lo muestra con su Menu: onPedirMenu: (lista, x, y) => menu.abrir(lista, x, y)).
  * Cada app pone lo suyo en tres zonas:
  *  - izquierda: desde 14; termina 10 antes de la zona central (o de la derecha si no hay centro);
  *  - centro: centrado en la VENTANA (ancho lo decide la app con anchoCentro);
@@ -28,6 +30,37 @@ Item {
     // Lo que queda libre para la zona izquierda (la app lo usa para cortar la ruta con "…")
     readonly property real anchoIzquierda: zonaIzquierda.width
 
+    // Menú de la ventana: x, y en la ventana
+    signal pedirMenu(var lista, real x, real y)
+    property bool siempreEncima: false
+    readonly property bool conSistema: typeof ventanaSistema !== "undefined"
+    function menuVentana(x, y) {
+        const v = cabecera.ventana
+        const maxi = v.visibility === Window.Maximized
+        let l = [{ t: "Minimizar", hacer: () => v.showMinimized() },
+                 { t: maxi ? "Restaurar" : "Maximizar", hacer: () => maxi ? v.showNormal() : v.showMaximized() }]
+        if (conSistema) {
+            const espacios = ventanaSistema.espacios()
+            l.push({ linea: true },
+                   { t: "Acomodar a la izquierda", atajo: "Logo ←", hacer: () => ventanaSistema.atajo("Window Quick Tile Left") },
+                   { t: "Acomodar a la derecha", atajo: "Logo →", hacer: () => ventanaSistema.atajo("Window Quick Tile Right") },
+                   { t: "Siempre encima", punto: cabecera.siempreEncima,
+                     hacer: () => { cabecera.siempreEncima = !cabecera.siempreEncima; ventanaSistema.atajo("Window Above Other Windows") } })
+            if (espacios.length > 1)
+                l.push({ t: "Mover a otro Espacio", hacer: () => Qt.callLater(() => menuEspacios(espacios, x, y)) })
+        }
+        l.push({ linea: true }, { t: "Cerrar", atajo: "Alt F4", hacer: () => v.close() })
+        cabecera.pedirMenu(l, x, y)
+    }
+    function menuEspacios(espacios, x, y) {
+        let l = []
+        for (let i = 0; i < espacios.length; ++i) {
+            const n = i + 1
+            l.push({ t: espacios[i], hacer: () => ventanaSistema.atajo("Window to Desktop " + n) })
+        }
+        cabecera.pedirMenu(l, x, y)
+    }
+
     // Ajustes › Ventanas › Compacto: lo lee la píldora (igual que el marco del sistema)
     readonly property bool compacto: controles.compacto
     width: parent ? parent.width : 0
@@ -43,6 +76,13 @@ Item {
         }
         TapHandler {
             onDoubleTapped: cabecera.ventana.visibility === Window.Maximized ? cabecera.ventana.showNormal() : cabecera.ventana.showMaximized()
+        }
+        TapHandler {
+            acceptedButtons: Qt.RightButton
+            onTapped: (p) => {
+                const q = parent.mapToItem(null, p.position.x, p.position.y)
+                cabecera.menuVentana(q.x, q.y)
+            }
         }
     }
 

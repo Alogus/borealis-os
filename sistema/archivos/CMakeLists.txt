@@ -13,7 +13,7 @@ find_package(KF6WindowSystem REQUIRED)
 find_package(KF6KIO REQUIRED)
 
 add_executable(borealis-archivos main.cpp modelo.cpp lector.cpp miniaturas.cpp lugares.cpp acciones.cpp
-    ../comun/pildora_qml.h)
+    ../comun/pildora_qml.h ../comun/ventana_qml.h)
 # La píldora compartida con el marco del sistema (sistema/comun)
 target_include_directories(borealis-archivos PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/../comun)
 # Modo prueba (solo alfa; la beta y la estable se construyen con -DBOREALIS_MODO_PRUEBA=OFF)

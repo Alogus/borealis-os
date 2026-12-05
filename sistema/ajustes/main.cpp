@@ -9,6 +9,7 @@
  */
 #include "pildora_qml.h"
 #include "prueba.h"
+#include "ventana_qml.h"
 
 #include <KConfig>
 #include <KConfigGroup>
@@ -201,6 +202,8 @@ int main(int argc, char *argv[])
 
     QQmlApplicationEngine motor;
     qmlRegisterType<Borealis::PildoraQml>("Borealis.Comun", 1, 0, "Pildora");
+    Borealis::VentanaSistema ventanaSistema;
+    motor.rootContext()->setContextProperty(QStringLiteral("ventanaSistema"), &ventanaSistema);
     motor.rootContext()->setContextProperty(QStringLiteral("sistema"), &sistema);
     motor.load(QUrl::fromLocalFile(Borealis::carpetaInterfaz(QStringLiteral("ajustes")) + QStringLiteral("/ajustes/main.qml")));
     if (motor.rootObjects().isEmpty())

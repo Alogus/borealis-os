@@ -12,6 +12,7 @@
 #include "modelo.h"
 #include "pildora_qml.h"
 #include "prueba.h"
+#include "ventana_qml.h"
 
 #include <KConfig>
 #include <KConfigGroup>
@@ -181,8 +182,10 @@ int main(int argc, char *argv[])
     Acciones acciones(lugares.papelera());      // antes del motor: QML la usa hasta el final
     qmlRegisterType<ModeloCarpeta>("Borealis.Archivos", 1, 0, "ModeloCarpeta");
     qmlRegisterType<Borealis::PildoraQml>("Borealis.Comun", 1, 0, "Pildora");
+    Borealis::VentanaSistema ventanaSistema;     // antes del motor: QML la usa hasta el final
 
     QQmlApplicationEngine motor;
+    motor.rootContext()->setContextProperty(QStringLiteral("ventanaSistema"), &ventanaSistema);
     motor.addImageProvider(QStringLiteral("miniatura"), new ProveedorMiniaturas);
     motor.rootContext()->setContextProperty(QStringLiteral("sistema"), &sistema);
     motor.rootContext()->setContextProperty(QStringLiteral("lugares"), &lugares);

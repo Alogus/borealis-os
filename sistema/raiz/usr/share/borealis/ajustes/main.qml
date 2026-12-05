@@ -314,6 +314,7 @@ Window {
             id: cabecera
             z: 10
             ventana: ventana
+            onPedirMenu: (lista, x, y) => { const p = menuVentana.parent.mapFromItem(null, x, y); menuVentana.abrir(lista, p.x, p.y) }
             anchoCentro: Math.max(240, Math.min(420, Math.round(ventana.width * 0.3)))
             izquierda: [
                 Row {
@@ -778,5 +779,10 @@ Window {
                 }
             }
         }
+    }
+
+    // Menú de la ventana (clic derecho en la cabecera): el mismo menú de Archivos
+    Menu {
+        id: menuVentana
     }
 }

@@ -624,6 +624,7 @@ Window {
         Cabecera {
             id: cabecera
             ventana: ventana
+            onPedirMenu: (lista, x, y) => { const p = menu.parent.mapFromItem(null, x, y); menu.abrir(lista, p.x, p.y) }
             anchoCentro: app.enEquipo ? 0 : Math.max(240, Math.min(420, Math.round(ventana.width * 0.3)))
             izquierda: [
                 Row {
