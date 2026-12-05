@@ -63,9 +63,11 @@ jobs:
           else
             MEMORIA="--layers --cache-from $IMAGEN-memoria --cache-to $IMAGEN-memoria"
           fi
-          # --jobs=0: las etapas que no dependen entre sí (arte, marco, Ajustes, Archivos, Inicio de sesión)
-          # se construyen a la vez
-          sudo podman build --pull=always --jobs=0 $MEMORIA \
+          # Sin memoria: --jobs=0, las etapas que no dependen entre sí (arte, marco, Ajustes, Archivos,
+          # Inicio de sesión) se construyen a la vez. Con memoria: de a una (podman falla al mezclar las
+          # dos cosas: "image not known", 2026-12-05); lo que no cambió sale de la memoria al instante.
+          if [ "$MEMORIA" = "--no-cache" ]; then TANDAS="--jobs=0"; else TANDAS="--jobs=1"; fi
+          sudo podman build --pull=always $TANDAS $MEMORIA \
             --build-arg VERSION=${{ steps.version.outputs.version }} \
             -t borealis-os:nueva .
 
@@ -74,7 +76,7 @@ jobs:
         run: |
           sudo podman run --rm borealis-os:nueva bash -c '
             dnf5 -y -q install qt6-qtdeclarative-devel > /dev/null 2>&1
-            /usr/lib64/qt6/bin/qmllint -I /usr/lib64/qt6/qml /usr/share/plasma/plasmoids/org.borealis.barra/contents/ui/*.qml /usr/share/plasma/plasmoids/org.borealis.aura/contents/ui/*.qml /usr/share/plasma/plasmoids/org.borealis.centro/contents/ui/*.qml /usr/share/plasma/plasmoids/org.borealis.todas/contents/ui/*.qml /usr/share/plasma/plasmoids/org.borealis.escritorio/contents/ui/*.qml /usr/share/kwin/scripts/borealis_acomodar/contents/ui/*.qml /usr/share/borealis/ajustes/*.qml /usr/share/borealis/ajustes/paneles/*.qml /usr/share/plasma/shells/org.kde.plasma.desktop/contents/lockscreen/LockScreen.qml'
+            /usr/lib64/qt6/bin/qmllint -I /usr/lib64/qt6/qml /usr/share/plasma/plasmoids/org.borealis.barra/contents/ui/*.qml /usr/share/plasma/plasmoids/org.borealis.aura/contents/ui/*.qml /usr/share/plasma/plasmoids/org.borealis.centro/contents/ui/*.qml /usr/share/plasma/plasmoids/org.borealis.todas/contents/ui/*.qml /usr/share/plasma/plasmoids/org.borealis.escritorio/contents/ui/*.qml /usr/share/kwin/scripts/borealis_acomodar/contents/ui/*.qml /usr/share/borealis/ajustes/*.qml /usr/share/borealis/ajustes/paneles/*.qml /usr/share/borealis/archivos/*.qml /usr/share/borealis/comun/*.qml /usr/share/plasma/shells/org.kde.plasma.desktop/contents/lockscreen/LockScreen.qml'
 
       - name: Publicar en ghcr.io
         if: github.event_name != 'pull_request'
