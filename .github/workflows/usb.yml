@@ -1,11 +1,15 @@
 name: Imagen para USB
 # Tarea manual: convierte la imagen publicada de Borealis OS en un disco para copiar a una USB
 # (balenaEtcher o Rufus). Borealis corre desde la USB sin tocar el disco del equipo.
+# El disco NO se guarda como artefacto de Actions (ocupa el espacio de Actions de la cuenta): se
+# publica como una "Release" llamada "usb" (no cuenta en ese espacio) que se reemplaza cada vez.
+# Si pesa más de 2 GB va en partes; en Windows se juntan con:
+#   copy /b borealis-os-usb.raw.xz.part-aa + borealis-os-usb.raw.xz.part-ab borealis-os-usb.raw.xz
 on:
   workflow_dispatch:
 
 permissions:
-  contents: read
+  contents: write          # para publicar la Release "usb"
   packages: read
 
 env:
@@ -49,9 +53,18 @@ jobs:
           sudo xz -T0 -3 -c "$crudo" | sudo tee /mnt/borealis-os-usb.raw.xz > /dev/null
           ls -lh /mnt/borealis-os-usb.raw.xz
 
-      - uses: actions/upload-artifact@v4
-        with:
-          name: borealis-os-usb
-          path: /mnt/borealis-os-usb.raw.xz
-          compression-level: 0
-          retention-days: 7
+      - name: Publicar como Release "usb" (reemplaza la anterior)
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          cd /mnt
+          tam=$(stat -c %s borealis-os-usb.raw.xz)
+          if [ "$tam" -gt 2000000000 ]; then
+            sudo split -b 1900M borealis-os-usb.raw.xz borealis-os-usb.raw.xz.part-
+            sudo rm borealis-os-usb.raw.xz
+          fi
+          sudo sha256sum borealis-os-usb.raw.xz* | sudo tee borealis-os-usb.sha256
+          gh release delete usb --yes --cleanup-tag -R "$GITHUB_REPOSITORY" || true
+          gh release create usb /mnt/borealis-os-usb.* -R "$GITHUB_REPOSITORY" --prerelease \
+            --title "Borealis OS para USB" \
+            --notes "Disco para copiar a una USB con balenaEtcher o Rufus. Si viene en partes, júntalas antes (ver usb.yml)."
