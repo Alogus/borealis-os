@@ -89,7 +89,9 @@ PlasmoidItem {
     function abrir(icono) {
         raiz.elegido = ""
         const donde = icono.id === "pc" ? "equipo" : icono.abrir
-        ejecutar.connectSource("borealis-archivos '" + donde.replace(/'/g, "") + "'")
+        // "setsid -f": Archivos queda aparte y el comando termina al instante (si no, mientras la
+        // ventana sigue abierta, el mismo pedido no se vuelve a correr)
+        ejecutar.connectSource("setsid -f borealis-archivos '" + donde.replace(/'/g, "") + "'")
     }
 
     Window {

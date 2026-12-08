@@ -162,7 +162,7 @@ PlasmoidItem {
             Plasmoid.configuration.ocultas = ocultas.filter(x => x !== app.id)
             decir(app.nombre + " vuelve a la A a la Z")
         } else if (que === "carpeta") {
-            correr("borealis-archivos " + comillas(app.ruta))     // su carpeta, con el archivo elegido
+            correr("setsid -f borealis-archivos " + comillas(app.ruta))     // su carpeta, con el archivo elegido
             cerrar()
         } else if (que === "permisos") {
             // Hasta que exista Ajustes › Apps, responde Plasma
