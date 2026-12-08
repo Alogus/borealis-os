@@ -136,10 +136,10 @@ update-desktop-database /usr/share/applications || true
 # de la VM (31 GB) con un fallo repetido. Borealis no manda nada (cero telemetría): se apaga entero.
 # Los fallos siguen quedando en el registro del sistema (coredumpctl), con su límite de espacio.
 for u in /usr/lib/systemd/system/drkonqi*; do
-    [ -e "$u" ] && systemctl mask "$(basename "$u")"
+    if [ -e "$u" ]; then systemctl mask "$(basename "$u")"; fi
 done
 for u in /usr/lib/systemd/user/drkonqi*; do
-    [ -e "$u" ] && systemctl --global mask "$(basename "$u")"
+    if [ -e "$u" ]; then systemctl --global mask "$(basename "$u")"; fi
 done
 
 # Grosor del texto: la Barra, Aura y las demás piezas importan Borealis.Texto; sin él no cargarían
