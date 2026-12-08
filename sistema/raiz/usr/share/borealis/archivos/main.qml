@@ -202,6 +202,10 @@ Window {
                 if (d.extraible && (carpeta.ruta === d.ruta || carpeta.ruta.indexOf(d.ruta + "/") === 0))
                     return true
             }
+        // Fuera del disco de tu carpeta personal (USB, carpeta compartida de la máquina virtual, otro
+        // disco) no hay Papelera: "Mover a la Papelera" avisa que se borra para siempre
+        readonly property bool sinPapelera: enExtraible || (!enEquipo && !enPapelera && carpeta.ruta !== ""
+                                                            && !acciones.mismoDisco(carpeta.ruta, lugares.casa))
             return false
         }
         property string renombrando: ""            // la ruta que se está renombrando
@@ -277,9 +281,10 @@ Window {
                 eliminarParaSiempre()
                 return
             }
-            if (enExtraible) {
-                confirmar((r.length === 1 ? "En la memoria USB no hay Papelera: «" + nombreDe(r[0]) + "» se borra"
-                                          : "En la memoria USB no hay Papelera: " + Formato.numero(r.length) + " elementos se borran")
+            if (sinPapelera) {
+                const donde = enExtraible ? "En la memoria USB" : "En este disco"
+                confirmar((r.length === 1 ? donde + " no hay Papelera: «" + nombreDe(r[0]) + "» se borra"
+                                          : donde + " no hay Papelera: " + Formato.numero(r.length) + " elementos se borran")
                           + " para siempre.", "Eliminar", () => acciones.eliminar(r))
                 return
             }
