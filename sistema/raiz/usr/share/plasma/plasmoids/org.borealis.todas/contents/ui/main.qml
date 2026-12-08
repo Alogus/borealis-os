@@ -103,7 +103,7 @@ PlasmoidItem {
         correr("kioclient exec " + comillas(ruta))
         cerrar()
     }
-    // Hasta que exista la app Archivos de Borealis: Dolphin con la búsqueda
+    // Archivos todavía no busca en todo el equipo: "Ver todos" sigue con Dolphin (oculto en Todas las apps)
     function verTodos(q) {
         correr("kstart dolphin " + comillas("baloosearch:?json=" + encodeURIComponent(JSON.stringify({ searchString: q }))))
         cerrar()
@@ -162,7 +162,7 @@ PlasmoidItem {
             Plasmoid.configuration.ocultas = ocultas.filter(x => x !== app.id)
             decir(app.nombre + " vuelve a la A a la Z")
         } else if (que === "carpeta") {
-            correr("kstart dolphin --select " + comillas(app.ruta))
+            correr("borealis-archivos " + comillas(app.ruta))     // su carpeta, con el archivo elegido
             cerrar()
         } else if (que === "permisos") {
             // Hasta que exista Ajustes › Apps, responde Plasma

@@ -9,6 +9,7 @@
 #include <QUrl>
 
 class KJob;
+class KJobTrackerInterface;
 
 class Acciones : public QObject
 {
@@ -65,10 +66,13 @@ private:
     void seguir(KJob *trabajo, const QString &texto, const QString &listo = QString());
     void ponerEnPortapapeles(const QStringList &rutas, bool cortar);
     static QString cuantos(int n);
+    // Un aviso en Aura (servicio estándar de avisos; Aura los muestra)
+    static void avisarEnAura(const QString &titulo, const QString &texto);
 
     QString m_papelera;
     bool m_hayParaPegar = false;
     QStringList m_cortados;
     int m_trabajos = 0;
     QString m_texto;
+    KJobTrackerInterface *m_rastreador = nullptr;   // lleva el avance de las copias a Aura
 };

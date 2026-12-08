@@ -7,3 +7,4 @@ Icon=borealis-archivos
 Categories=System;FileManager;Utility;
 Keywords=archivos;carpetas;documentos;descargas;explorador;
 StartupNotify=false
+MimeType=inode/directory;

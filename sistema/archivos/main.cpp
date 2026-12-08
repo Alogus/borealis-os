@@ -2,7 +2,9 @@
  * Borealis OS · Archivos (fichas os-archivos v1 y os-archivos-velocidad). Arranque de la app.
  * La interfaz vive en /usr/share/borealis/archivos/main.qml; aquí está lo que QML no puede hacer
  * rápido: leer carpetas (modelo.cpp + lector.cpp), los discos (lugares.cpp) y las miniaturas.
- * Uso: borealis-archivos [carpeta | file:///… | trash:/ | equipo] [--medir]
+ * Uso: borealis-archivos [carpeta | archivo | file:///… | trash:/ | equipo] [--medir]
+ *      borealis-archivos --servicio   (gestor de archivos predeterminado; ver servicio.h)
+ * Si se pide un archivo, se abre su carpeta con ese archivo elegido.
  * --medir: abre la carpeta, escribe cuánto tardó en pintarse completa y se cierra
  *          (lo usa herramientas/medir-archivos.sh).
  */
@@ -12,6 +14,7 @@
 #include "modelo.h"
 #include "pildora_qml.h"
 #include "prueba.h"
+#include "servicio.h"
 #include "ventana_qml.h"
 
 #include <KConfig>
@@ -26,6 +29,9 @@
 #include <QDateTime>
 #include <QDir>
 #include <QFileInfo>
+#include <QFileSystemWatcher>
+#include <QSettings>
+#include <QStandardPaths>
 #include <QGuiApplication>
 #include <QQmlApplicationEngine>
 #include <QQmlContext>
@@ -51,6 +57,10 @@ class Sistema : public QObject
 {
     Q_OBJECT
     Q_PROPERTY(QString rutaInicial READ rutaInicial CONSTANT)
+    // El archivo que se pidió abrir (se abre su carpeta con él elegido)
+    Q_PROPERTY(QString elegirInicial READ elegirInicial CONSTANT)
+    // Color de énfasis de Ajustes › Apariencia (ficha § 4): lily, peach, melon, neptune o aurora
+    Q_PROPERTY(QString enfasis READ enfasis NOTIFY enfasisChanged)
     Q_PROPERTY(bool medir READ medir CONSTANT)
     Q_PROPERTY(bool hayDesenfoque READ hayDesenfoque NOTIFY hayDesenfoqueChanged)
 
@@ -63,6 +73,33 @@ public:
     {
         preguntarDesenfoque();
         QTimer::singleShot(2000, this, &Sistema::preguntarDesenfoque);
+        // El énfasis: se mira el archivo (y su carpeta, porque al guardarlo se reemplaza)
+        const QString config = QStandardPaths::writableLocation(QStandardPaths::GenericConfigLocation);
+        m_archivoEnfasis = config + QStringLiteral("/borealis-aparienciarc");
+        m_vigia.addPath(config);
+        if (QFileInfo::exists(m_archivoEnfasis))
+            m_vigia.addPath(m_archivoEnfasis);
+        const auto mirar = [this] {
+            if (QFileInfo::exists(m_archivoEnfasis) && !m_vigia.files().contains(m_archivoEnfasis))
+                m_vigia.addPath(m_archivoEnfasis);
+            leerEnfasis();
+        };
+        connect(&m_vigia, &QFileSystemWatcher::fileChanged, this, mirar);
+        connect(&m_vigia, &QFileSystemWatcher::directoryChanged, this, mirar);
+        leerEnfasis();
+    }
+
+    QString elegirInicial() const { return m_elegir; }
+    void ponerElegir(const QString &nombre) { m_elegir = nombre; }
+    QString enfasis() const { return m_enfasis; }
+    void leerEnfasis()
+    {
+        QSettings c(m_archivoEnfasis, QSettings::IniFormat);
+        const QString e = c.value(QStringLiteral("Apariencia/enfasis"), QStringLiteral("lily")).toString();
+        if (e != m_enfasis) {
+            m_enfasis = e;
+            Q_EMIT enfasisChanged();
+        }
     }
 
     QString rutaInicial() const { return m_ruta; }
@@ -136,9 +173,14 @@ public:
 
 Q_SIGNALS:
     void hayDesenfoqueChanged();
+    void enfasisChanged();
 
 private:
     QString m_ruta;
+    QString m_elegir;
+    QString m_enfasis;
+    QString m_archivoEnfasis;
+    QFileSystemWatcher m_vigia;
     bool m_medir = false;
     bool m_desenfoque = false;
     bool m_primerCuadro = false;
@@ -151,6 +193,15 @@ int main(int argc, char *argv[])
     app.setApplicationName(QStringLiteral("borealis-archivos"));
     app.setApplicationDisplayName(QStringLiteral("Archivos"));
     app.setDesktopFileName(QStringLiteral("org.borealis.archivos"));
+
+    // Gestor de archivos predeterminado: solo atiende pedidos, sin ventana
+    if (app.arguments().contains(QLatin1String("--servicio"))) {
+        app.setQuitOnLastWindowClosed(false);
+        ServicioArchivos servicio;
+        if (!servicio.registrar())
+            return 0;                 // ya hay uno atendiendo
+        return app.exec();
+    }
     // Lecturas lentas (una USB que no contesta) no deben dejar sin hilos a las demás
     QThreadPool::globalInstance()->setMaxThreadCount(std::max(8, QThread::idealThreadCount()));
 
@@ -172,13 +223,17 @@ int main(int argc, char *argv[])
         else
             ruta = QFileInfo(a).absoluteFilePath();
     }
-    // Si piden un archivo, se abre su carpeta
-    if (!ruta.isEmpty() && ruta != QLatin1String("equipo") && !QFileInfo(ruta).isDir())
+    // Si piden un archivo, se abre su carpeta con ese archivo elegido
+    QString elegir;
+    if (!ruta.isEmpty() && ruta != QLatin1String("equipo") && !QFileInfo(ruta).isDir()) {
+        elegir = QFileInfo(ruta).fileName();
         ruta = QFileInfo(ruta).absolutePath();
+    }
     if (ruta.isEmpty())
         ruta = QDir::homePath();
 
     Sistema sistema(ruta, medir);
+    sistema.ponerElegir(elegir);
     Acciones acciones(lugares.papelera());      // antes del motor: QML la usa hasta el final
     qmlRegisterType<ModeloCarpeta>("Borealis.Archivos", 1, 0, "ModeloCarpeta");
     qmlRegisterType<Borealis::PildoraQml>("Borealis.Comun", 1, 0, "Pildora");

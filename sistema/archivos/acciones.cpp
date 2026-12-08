@@ -5,7 +5,11 @@
 #include <KIO/DeleteJob>
 #include <KIO/EmptyTrashJob>
 
+#include <KUiServerV2JobTracker>
+
 #include <QClipboard>
+#include <QDBusConnection>
+#include <QDBusMessage>
 #include <QDir>
 #include <QFile>
 #include <QFileInfo>
@@ -56,6 +60,7 @@ QString nombreLibre(const QString &ruta, const QString &marca)
 Acciones::Acciones(const QString &papelera, QObject *padre)
     : QObject(padre)
     , m_papelera(papelera)
+    , m_rastreador(new KUiServerV2JobTracker(this))
 {
     connect(QGuiApplication::clipboard(), &QClipboard::dataChanged, this, &Acciones::leerPortapapeles);
     leerPortapapeles();
@@ -324,6 +329,8 @@ int Acciones::contar(const QString &ruta) const
 void Acciones::seguir(KJob *trabajo, const QString &texto, const QString &listo)
 {
     ++m_trabajos;
+    // Copias largas: el avance va en Aura con su aro (ficha § 3), nunca una ventana aparte
+    m_rastreador->registerJob(trabajo);
     m_texto = texto + QStringLiteral("…");
     Q_EMIT trabajoChanged();
     connect(trabajo, &KJob::percentChanged, this, [this, texto](KJob *, unsigned long p) {
@@ -361,9 +368,22 @@ void Acciones::expulsar(const QString &ruta, const QString &nombre)
         // Apagar la memoria (si no se puede, igual ya es seguro sacarla)
         QProcess::startDetached(QStringLiteral("udisksctl"),
                                 {QStringLiteral("power-off"), QStringLiteral("-b"), disp, QStringLiteral("--no-user-interaction")});
-        Q_EMIT aviso(QStringLiteral("Ya puedes sacar «%1».").arg(nombre));
+        avisarEnAura(QStringLiteral("Ya puedes retirar «%1»").arg(nombre), QString());
+        Q_EMIT aviso(QStringLiteral("Ya puedes retirar «%1».").arg(nombre));
         Q_EMIT cambio();
     });
     desmontar->start(QStringLiteral("udisksctl"),
                      {QStringLiteral("unmount"), QStringLiteral("-b"), disp, QStringLiteral("--no-user-interaction")});
+}
+
+void Acciones::avisarEnAura(const QString &titulo, const QString &texto)
+{
+    QDBusMessage m = QDBusMessage::createMethodCall(QStringLiteral("org.freedesktop.Notifications"),
+                                                    QStringLiteral("/org/freedesktop/Notifications"),
+                                                    QStringLiteral("org.freedesktop.Notifications"), QStringLiteral("Notify"));
+    QVariantMap pistas;
+    pistas.insert(QStringLiteral("desktop-entry"), QStringLiteral("org.borealis.archivos"));
+    m << QStringLiteral("Archivos") << uint(0) << QStringLiteral("borealis-archivos") << titulo << texto << QStringList()
+      << pistas << int(-1);
+    QDBusConnection::sessionBus().asyncCall(m);
 }

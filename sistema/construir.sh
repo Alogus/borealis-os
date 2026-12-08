@@ -113,6 +113,24 @@ for f in /usr/share/applications/systemsettings.desktop /usr/share/applications/
     fi
 done
 
+# Archivos es el gestor de archivos predeterminado (ficha os-archivos § 10): las carpetas se abren
+# ahí y el pedido "mostrar en la carpeta" de otras apps (org.freedesktop.FileManager1) también.
+# Dolphin se queda solo para "Ver todos en Archivos" de Todas las apps (buscar en todo el equipo),
+# oculto y sin atender ese pedido.
+for f in /etc/xdg/mimeapps.list /etc/xdg/kde-mimeapps.list; do
+    if [ -f "$f" ] && grep -q '^\[Default Applications\]' "$f"; then
+        sed -i '/^inode\/directory=/d; s/^\[Default Applications\]$/[Default Applications]\ninode\/directory=org.borealis.archivos.desktop/' "$f"
+    else
+        printf '[Default Applications]\ninode/directory=org.borealis.archivos.desktop\n' >> "$f"
+    fi
+done
+rm -f /usr/share/dbus-1/services/org.kde.dolphin.FileManager1.service
+f=/usr/share/applications/org.kde.dolphin.desktop
+if [ -f "$f" ] && ! grep -q '^NoDisplay=true' "$f"; then
+    sed -i '0,/^\[Desktop Entry\]/s//[Desktop Entry]\nNoDisplay=true/' "$f"
+fi
+update-desktop-database /usr/share/applications || true
+
 # Grosor del texto: la Barra, Aura y las demás piezas importan Borealis.Texto; sin él no cargarían
 grep -q "^module Borealis.Texto" /usr/lib64/qt6/qml/Borealis/Texto/qmldir
 test -f /usr/lib64/qt6/qml/Borealis/Texto/libborealistexto.so

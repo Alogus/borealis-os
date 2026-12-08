@@ -39,6 +39,8 @@ Window {
         if (sistema.medir)
             sistema.empiezaCarpeta()
         app.ir(sistema.rutaInicial)
+        if (sistema.elegirInicial)                    // pidieron un archivo: su carpeta, con él elegido
+            carpeta.elegirAlLlegar(sistema.elegirInicial, false)
         vistaActual().forceActiveFocus()
     }
     onClosing: {
@@ -138,7 +140,10 @@ Window {
         id: app
         anchors.fill: parent
 
-        readonly property color acento: "#b79cfe"       // énfasis de Ajustes › Apariencia (Lily por defecto)
+        // Énfasis de Ajustes › Apariencia (ficha § 4; Lily por defecto). Cambia en vivo.
+        // (Sin la versión nueva del motor, "sistema.enfasis" no existe: queda Lily)
+        readonly property color acento: ({ lily: "#b79cfe", peach: "#e99794", melon: "#fe9565",
+                                           neptune: "#7db8ff", aurora: "#7fe3b0" })[sistema.enfasis || "lily"] || "#b79cfe"
         // Vistas (v1.2 § 0.1): xl · lg · md · sm (cuadrícula) · det · cont (lista). Se recuerda por carpeta.
         property string vista: "md"
         readonly property bool enLista: vista === "det" || vista === "cont"

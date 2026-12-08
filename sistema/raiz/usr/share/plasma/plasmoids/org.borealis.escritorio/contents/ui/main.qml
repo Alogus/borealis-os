@@ -85,10 +85,11 @@ PlasmoidItem {
         connectedSources: []
         onNewData: (fuente, datos) => disconnectSource(fuente)
     }
-    // Abre en Archivos (Dolphin mientras no exista la app Archivos de Borealis)
+    // Abre en Archivos (Este PC abre la vista de discos)
     function abrir(icono) {
         raiz.elegido = ""
-        ejecutar.connectSource("dolphin --new-window '" + icono.abrir.replace(/'/g, "") + "'")
+        const donde = icono.id === "pc" ? "equipo" : icono.abrir
+        ejecutar.connectSource("borealis-archivos '" + donde.replace(/'/g, "") + "'")
     }
 
     Window {

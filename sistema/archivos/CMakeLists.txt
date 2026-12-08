@@ -11,9 +11,10 @@ find_package(Qt6 REQUIRED COMPONENTS Core Gui Qml Quick DBus)
 find_package(KF6Config REQUIRED)
 find_package(KF6WindowSystem REQUIRED)
 find_package(KF6KIO REQUIRED)
+find_package(KF6JobWidgets REQUIRED)
 
 add_executable(borealis-archivos main.cpp modelo.cpp lector.cpp miniaturas.cpp lugares.cpp acciones.cpp
-    ../comun/pildora_qml.h ../comun/ventana_qml.h)
+    servicio.cpp ../comun/pildora_qml.h ../comun/ventana_qml.h)
 # La píldora compartida con el marco del sistema (sistema/comun)
 target_include_directories(borealis-archivos PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/../comun)
 # Modo prueba (solo alfa; la beta y la estable se construyen con -DBOREALIS_MODO_PRUEBA=OFF)
@@ -23,4 +24,4 @@ if(BOREALIS_MODO_PRUEBA)
 endif()
 target_link_libraries(borealis-archivos PRIVATE
     Qt6::Core Qt6::Gui Qt6::Qml Qt6::Quick Qt6::DBus
-    KF6::ConfigCore KF6::WindowSystem KF6::KIOCore KF6::KIOGui)
+    KF6::ConfigCore KF6::WindowSystem KF6::KIOCore KF6::KIOGui KF6::JobWidgets)

@@ -125,7 +125,9 @@ Flickable {
         readonly property bool llena: pc > 90
         readonly property bool extraible: modelData.extraible === true
         readonly property bool nueva: hz.recien === modelData.ruta
-        readonly property string tipo: modelData.ruta === "equipo" ? "Disco del sistema" : extraible ? "Memoria USB" : "Disco"
+        readonly property bool nube: modelData.nube === true
+        readonly property string tipo: modelData.ruta === "equipo" ? "Disco del sistema" : nube ? modelData.servicio
+                                     : extraible ? "Memoria USB" : "Disco"
 
         width: hz.anchoTarjeta
         // Alto fijo por forma (todas iguales, con o sin Expulsar): cielo + aire + nombre 28 + tipo 16 + espacio 16
@@ -272,6 +274,7 @@ Flickable {
                 height: cielo.height
                 // Porcentaje: encima de la línea; si la aurora pasa de la mitad, debajo
                 Row {
+                    visible: !t.nube                  // la nube no dice su espacio: solo cielo
                     x: hz.forma === "md" ? 14 : 12
                     y: Math.round(hz.forma === "sm" ? (parent.height - height) / 2
                        : t.pc > 55 ? parent.height * (1 - t.nivel) + 30 - height
@@ -379,7 +382,8 @@ Flickable {
                         verticalAlignment: Text.AlignVCenter
                         elide: Text.ElideRight
                         textFormat: Text.StyledText
-                        text: "<b>" + Formato.tamano(t.modelData.libre) + " libres</b> de " + Formato.tamano(t.modelData.total)
+                        text: t.nube ? "Se sincroniza con su app"
+                              : "<b>" + Formato.tamano(t.modelData.libre) + " libres</b> de " + Formato.tamano(t.modelData.total)
                         font.family: "Montserrat"
                         font.pixelSize: 12
                         font.weight: Grosor.contenido
@@ -407,7 +411,7 @@ Flickable {
                         id: espacioFila
                         anchors.verticalCenter: parent.verticalCenter
                         textFormat: Text.StyledText
-                        text: "<b>" + Formato.tamano(t.modelData.libre) + "</b> de " + Formato.tamano(t.modelData.total)
+                        text: t.nube ? "Nube" : "<b>" + Formato.tamano(t.modelData.libre) + "</b> de " + Formato.tamano(t.modelData.total)
                         font.family: "Montserrat"
                         font.pixelSize: 12
                         font.weight: Grosor.contenido

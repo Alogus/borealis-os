@@ -44,9 +44,12 @@ Lugares::Lugares(QObject *padre)
     if (QFileInfo(medios).isDir())
         m_vigia.addPath(medios);
     m_vigia.addPath(m_papelera);
+    m_vigia.addPath(casa());          // una app de nube crea su carpeta
     connect(&m_vigia, &QFileSystemWatcher::directoryChanged, this, [this, medios](const QString &r) {
         if (r == m_papelera)
             contarPapelera();
+        else if (r == casa())
+            QTimer::singleShot(800, this, &Lugares::leerDiscos);
         else
             QTimer::singleShot(800, this, &Lugares::leerDiscos);   // dar tiempo a que termine de montarse
     });
@@ -86,6 +89,24 @@ void Lugares::leerDiscos()
         u.insert(QStringLiteral("total"), double(v.bytesTotal()));
         discos.append(u);
     }
+    // Nube (ficha § 7): Borealis no se conecta solo; si la app oficial del servicio creó su carpeta,
+    // aparece aquí con el icono de nube y el nombre del servicio
+    static const QList<QPair<QString, QString>> nubes = {
+        {QStringLiteral("Dropbox"), QStringLiteral("Dropbox")},     {QStringLiteral("Nextcloud"), QStringLiteral("Nextcloud")},
+        {QStringLiteral("pCloudDrive"), QStringLiteral("pCloud")},  {QStringLiteral("MEGA"), QStringLiteral("MEGA")},
+        {QStringLiteral("MEGAsync"), QStringLiteral("MEGA")},
+    };
+    for (const auto &n : nubes) {
+        const QString r = casa() + QLatin1Char('/') + n.first;
+        if (!QFileInfo(r).isDir())
+            continue;
+        QVariantMap c = lugar(n.second, r, QStringLiteral("folder-cloud"));
+        c.insert(QStringLiteral("nube"), true);
+        c.insert(QStringLiteral("servicio"), n.second);
+        discos.append(c);
+    }
+    if (discos == m_discos)
+        return;                       // nada cambió: no rehacer la lista
     m_discos = discos;
     Q_EMIT discosChanged();
 }
