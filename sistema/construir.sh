@@ -131,6 +131,17 @@ if [ -f "$f" ] && ! grep -q '^NoDisplay=true' "$f"; then
 fi
 update-desktop-database /usr/share/applications || true
 
+# El ayudante de fallos de KDE (DrKonqi) guarda una copia de la memoria de cada programa que se
+# cierra por un error (800 MB cada una) y puede mandar informes a KDE. El 2026-12-08 llenó el disco
+# de la VM (31 GB) con un fallo repetido. Borealis no manda nada (cero telemetría): se apaga entero.
+# Los fallos siguen quedando en el registro del sistema (coredumpctl), con su límite de espacio.
+for u in /usr/lib/systemd/system/drkonqi*; do
+    [ -e "$u" ] && systemctl mask "$(basename "$u")"
+done
+for u in /usr/lib/systemd/user/drkonqi*; do
+    [ -e "$u" ] && systemctl --global mask "$(basename "$u")"
+done
+
 # Grosor del texto: la Barra, Aura y las demás piezas importan Borealis.Texto; sin él no cargarían
 grep -q "^module Borealis.Texto" /usr/lib64/qt6/qml/Borealis/Texto/qmldir
 test -f /usr/lib64/qt6/qml/Borealis/Texto/libborealistexto.so

@@ -13,6 +13,7 @@
  */
 import QtQuick
 import QtQuick.Layouts
+import QtQml.Models
 import QtCore
 import org.kde.plasma.plasmoid
 import org.kde.plasma.core as PlasmaCore
@@ -576,14 +577,31 @@ PlasmoidItem {
         seg = Math.max(1, Math.round(seg))
         return seg < 60 ? seg + " s" : Math.round(seg / 60) + " min"
     }
+    // Cada tarea se sigue con un objeto atado a su fila (como hace la vista de Plasma). Antes se
+    // le pedía cada dato a la lista con un índice cada segundo: si Plasma quitaba la tarea justo en
+    // ese momento, la lista entregaba una tarea ya borrada y Plasma se cerraba (2026-12-08).
+    Instantiator {
+        id: vigiaTareas
+        model: trabajos
+        delegate: QtObject {
+            readonly property var tid: model.notificationId
+            readonly property int estado: model.jobState || 0
+            readonly property var detalles: model.jobDetails || null
+            readonly property string resumen: model.summary || ""
+            readonly property int pct: Math.round(model.percentage || 0)
+            readonly property bool fallo: !!model.jobError
+        }
+    }
     function revisarDescargas() {
         let actual = null
-        for (let i = 0; i < trabajos.rowCount(); i++) {
-            const idx = trabajos.index(i, 0)
-            const id = trabajos.data(idx, NotificationManager.Notifications.IdRole)
-            const estado = trabajos.data(idx, NotificationManager.Notifications.JobStateRole)
-            const j = trabajos.data(idx, NotificationManager.Notifications.JobDetailsRole)
-            const resumen = textoLimpio(trabajos.data(idx, NotificationManager.Notifications.SummaryRole))
+        for (let i = 0; i < vigiaTareas.count; i++) {
+            const o = vigiaTareas.objectAt(i)
+            if (!o)
+                continue
+            const id = o.tid
+            const estado = o.estado
+            const j = o.detalles
+            const resumen = textoLimpio(o.resumen)
             let nombre = ""
             if (j)
                 // Primero el archivo que se copia o descarga (Fuente); el destino suele ser solo la carpeta
@@ -597,7 +615,7 @@ PlasmoidItem {
                 if (j && j.destUrl && j.destUrl.toString() !== "")
                     seguimiento[id].carpeta = j.destUrl.toString()
                 if (!actual) {
-                    const pct = Math.round(trabajos.data(idx, NotificationManager.Notifications.PercentageRole) || 0)
+                    const pct = o.pct
                     let queda = ""
                     if (j && j.speed > 0 && j.totalBytes > 0)
                         queda = "quedan " + duracionTexto((j.totalBytes - j.processedBytes) / j.speed)
@@ -606,7 +624,7 @@ PlasmoidItem {
             } else if (seguimiento[id]) {
                 const s = seguimiento[id]
                 delete seguimiento[id]
-                if (!trabajos.data(idx, NotificationManager.Notifications.JobErrorRole) && atiende && !noMolestar) {
+                if (!o.fallo && atiende && !noMolestar) {
                     const tardo = duracionTexto((Date.now() - s.inicio) / 1000)
                     fila = fila.concat([{ app: "", quien: "Descarga terminada",
                                           mensaje: s.nombre + " · tardó " + tardo,
@@ -619,6 +637,16 @@ PlasmoidItem {
                 }
             }
         }
+        // Una tarea que desapareció sin terminar (la app se cerró): se deja de seguir
+        let vivas = {}
+        for (let k = 0; k < vigiaTareas.count; k++) {
+            const o = vigiaTareas.objectAt(k)
+            if (o)
+                vivas[o.tid] = true
+        }
+        for (const id of Object.keys(seguimiento))
+            if (!vivas[id])
+                delete seguimiento[id]
         descarga = actual
     }
     Timer {
@@ -631,6 +659,7 @@ PlasmoidItem {
     Connections {
         target: trabajos
         function onRowsInserted() { Qt.callLater(raiz.revisarDescargas) }
+        function onRowsRemoved() { Qt.callLater(raiz.revisarDescargas) }
         function onDataChanged() { Qt.callLater(raiz.revisarDescargas) }
     }
 
