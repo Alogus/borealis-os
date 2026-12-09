@@ -143,7 +143,7 @@ Flickable {
         readonly property bool extraible: modelData.extraible === true
         readonly property bool nueva: hz.recien === modelData.ruta
         readonly property bool nube: modelData.nube === true
-        readonly property bool editando: hz.editando !== "" && hz.editando === modelData.ruta
+        readonly property bool editando: hz.visible && hz.editando !== "" && hz.editando === modelData.ruta
         readonly property string nombreVisto: hz.nombrando !== "" && hz.nombrando === modelData.ruta
                                               ? modelData.nombre + puntos.texto : modelData.nombre
         readonly property string tipo: modelData.ruta === "equipo" ? "Disco del sistema" : nube ? modelData.servicio
@@ -295,7 +295,9 @@ Flickable {
                 // Porcentaje: encima de la línea; si la aurora pasa de la mitad, debajo
                 Row {
                     visible: !t.nube                  // la nube no dice su espacio: solo cielo
-                    x: hz.forma === "md" ? 14 : 12
+                    // Grandes y muy grandes: a la derecha (a la izquierda queda el icono del disco y lo tapaba
+                    // con poco uso). Casi llena: a la izquierda, porque "Casi llena" va arriba a la derecha.
+                    x: hz.arriba && !t.llena ? parent.width - width - 14 : hz.forma === "md" ? 14 : 12
                     y: Math.round(hz.forma === "sm" ? (parent.height - height) / 2
                        : t.pc > 55 ? parent.height * (1 - t.nivel) + 30 - height
                        : parent.height * (1 - t.nivel) - 6 - height)
@@ -385,7 +387,7 @@ Flickable {
                             font.weight: Grosor.titulo
                             color: t.editando ? "transparent" : "white"
                             Loader {
-                                active: t.editando
+                                active: t.editando && hz.forma !== "sm"      // una sola tarjeta y un solo campo a la vez
                                 anchors.verticalCenter: parent.verticalCenter
                                 x: -6
                                 sourceComponent: CampoNombre {
@@ -449,7 +451,7 @@ Flickable {
                         font.weight: Grosor.titulo
                         color: t.editando ? "transparent" : "white"
                         Loader {
-                                active: t.editando
+                                active: t.editando && hz.forma === "sm"
                                 anchors.verticalCenter: parent.verticalCenter
                                 x: -6
                                 sourceComponent: CampoNombre {

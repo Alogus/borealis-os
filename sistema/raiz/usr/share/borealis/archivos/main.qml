@@ -448,11 +448,14 @@ Window {
         }
         // --- Discos: clic derecho y cambiar el nombre (entrega 3 § 4) ---------------------------
         property string discoEditando: ""
+        property bool discoEnLateral: true          // el campo va en un solo lugar: el lateral o la tarjeta
         // La lista de discos se rehace cuando cambia el espacio libre (cada 30 s): mientras se edita
         // un nombre se congela, para que el campo no desaparezca a mitad de escribir
         property var discosVistos: lugares.discos
-        onDiscoEditandoChanged: if (discoEditando === "") discosVistos = Qt.binding(() => lugares.discos)
-                                else discosVistos = lugares.discos
+        onDiscoEditandoChanged: {
+            if (discoEditando === "") discosVistos = Qt.binding(() => lugares.discos)
+            else discosVistos = lugares.discos
+        }
         // ¿Se le puede cambiar el nombre? "" = sí; si no, por qué (para el menú apagado)
         function porQueNoNombrar(d) {
             if (d.soloLectura) return "Este disco es de solo lectura"
@@ -929,9 +932,10 @@ Window {
                 onIr: (ruta) => { app.ir(ruta); ventana.vistaActual().forceActiveFocus() }
                 onSoltaron: (urls, ruta, copiar) => app.soltarEn(urls, ruta, copiar)
                 editando: app.discoEditando
+                editandoAqui: app.discoEnLateral
                 discos: app.discosVistos
                 nombrando: "nombrando" in acciones ? acciones.nombrando : ""
-                onMenuDisco: (d, x, y) => { const p = lateral.mapToItem(app, x, y); app.menuDisco(d, p.x, p.y) }
+                onMenuDisco: (d, x, y) => { const p = lateral.mapToItem(app, x, y); app.discoEnLateral = true; app.menuDisco(d, p.x, p.y) }
                 onNombrado: (ruta, nuevo) => app.nombrarDisco(ruta, nuevo)
                 onSinNombrar: app.discoEditando = ""
             }
@@ -1388,13 +1392,14 @@ Window {
                         onExpulsar: (ruta, nombre) => app.expulsar(ruta, nombre)
                         onMenu: (ruta, x, y) => {
                             const p = horizonte.mapToItem(app, x, y)
+                            app.discoEnLateral = false
                             app.menuDisco(lugares.discos.find(d => d.ruta === ruta), p.x, p.y)
                         }
-                        editando: app.discoEditando
+                        editando: app.discoEnLateral ? "" : app.discoEditando
                         nombrando: "nombrando" in acciones ? acciones.nombrando : ""
                         onNombrado: (ruta, nuevo) => app.nombrarDisco(ruta, nuevo)
                         onSinNombrar: app.discoEditando = ""
-                        onPedirNombre: (ruta) => app.empezarNombreDisco(lugares.discos.find(d => d.ruta === ruta))
+                        onPedirNombre: (ruta) => { app.discoEnLateral = false; app.empezarNombreDisco(lugares.discos.find(d => d.ruta === ruta)) }
                     }
 
                     GridView {

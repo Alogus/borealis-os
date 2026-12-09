@@ -15,6 +15,7 @@ Flickable {
     // Discos (entrega 3 § 4): clic derecho, cambiar el nombre en el lugar
     property var discos: lugares.discos
     property string editando: ""           // ruta del disco cuyo nombre se edita
+    property bool editandoAqui: true       // false si el nombre se edita en su tarjeta de Este PC
     property string nombrando: ""          // ruta del disco que está cambiando de nombre (tres puntos)
     signal menuDisco(var disco, real x, real y)
     signal nombrado(string ruta, string nuevo)
@@ -66,7 +67,7 @@ Flickable {
         property real usado: -1            // discos: espacio ocupado (0 a 1), como un aro alrededor del icono
         property string etiqueta: ""       // discos: "Este PC · 247 GB libres de 924 GB" (+ "· casi llena")
         property var disco: null           // discos: su entrada de lugares.discos
-        readonly property bool editando: disco !== null && lateral.editando === ruta && ruta !== ""
+        readonly property bool editando: disco !== null && lateral.editando === ruta && ruta !== "" && lateral.editandoAqui
         readonly property bool esperando: disco !== null && lateral.nombrando === ruta && ruta !== ""
         readonly property bool casiLlena: usado > 0.9
         readonly property bool esAbierta: lateral.abierta(ruta)
