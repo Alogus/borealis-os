@@ -451,10 +451,18 @@ Window {
         property bool discoEnLateral: true          // el campo va en un solo lugar: el lateral o la tarjeta
         // La lista de discos se rehace cuando cambia el espacio libre (cada 30 s): mientras se edita
         // un nombre se congela, para que el campo no desaparezca a mitad de escribir
-        property var discosVistos: lugares.discos
+        // El nombre nuevo se ve al instante: el sistema tarda un momento en informar la etiqueta nueva,
+        // así que mientras tanto se muestra el que se puso (ruta → nombre)
+        property var nombresNuevos: ({})
+        property var pedidoNombre: null
+        function conNombresNuevos(lista) {
+            return lista.map(d => nombresNuevos[d.ruta] && nombresNuevos[d.ruta] !== d.nombre
+                                  ? Object.assign({}, d, { nombre: nombresNuevos[d.ruta] }) : d)
+        }
+        property var discosVistos: conNombresNuevos(lugares.discos)
         onDiscoEditandoChanged: {
-            if (discoEditando === "") discosVistos = Qt.binding(() => lugares.discos)
-            else discosVistos = lugares.discos
+            if (discoEditando === "") discosVistos = Qt.binding(() => conNombresNuevos(lugares.discos))
+            else discosVistos = conNombresNuevos(lugares.discos)
         }
         // ¿Se le puede cambiar el nombre? "" = sí; si no, por qué (para el menú apagado)
         function porQueNoNombrar(d) {
@@ -488,6 +496,10 @@ Window {
         }
         function nombrarDisco(ruta, nuevo) {
             discoEditando = ""
+            const d = lugares.discos.find(x => x.ruta === ruta)
+            const fat = d && /^(vfat|msdos|fat)/i.test(d.formato || "")
+            const limpio = nuevo.trim()
+            pedidoNombre = { ruta: ruta, nombre: limpio === "" ? "Memoria USB" : (fat ? limpio.toUpperCase() : limpio) }
             acciones.nombrarDisco(ruta, nuevo)
             ventana.vistaActual().forceActiveFocus()
         }
@@ -1724,11 +1736,28 @@ Window {
         target: acciones
         ignoreUnknownSignals: true
         function onDiscoNombrado(ruta, nuevaRuta) {
+            if (app.pedidoNombre && app.pedidoNombre.ruta === ruta) {
+                let n = Object.assign({}, app.nombresNuevos)
+                n[nuevaRuta] = app.pedidoNombre.nombre
+                app.nombresNuevos = n
+                app.pedidoNombre = null
+            }
+            // Que el sistema confirme la etiqueta nueva (tarda un instante)
+            if (typeof lugares.releer === "function")
+                for (const ms of [300, 1200, 3000])
+                    releerLuego.createObject(app, { interval: ms })
             if (nuevaRuta === ruta)
                 return
             const r = carpeta.ruta
             if (r === ruta || r.indexOf(ruta + "/") === 0)
                 app.ir(nuevaRuta + r.substring(ruta.length))
+        }
+    }
+    Component {
+        id: releerLuego
+        Timer {
+            running: true
+            onTriggered: { lugares.releer(); destroy() }
         }
     }
     Binding {

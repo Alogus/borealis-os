@@ -35,6 +35,8 @@ public:
     Q_INVOKABLE QVariantList migas(const QString &ruta) const;
     // Espacio de un disco (para la barra de estado dentro de una USB)
     Q_INVOKABLE QVariantMap espacioDe(const QString &ruta) const;
+    // Volver a mirar los discos ya (por ejemplo, tras cambiarle el nombre a uno)
+    Q_INVOKABLE void releer() { leerDiscos(); }
 
 Q_SIGNALS:
     void discosChanged();
