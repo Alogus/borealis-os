@@ -125,12 +125,13 @@ Item {
         }
         HoverHandler { id: sobreCancelar }
         TapHandler { onTapped: fila.aura.cancelarTarea(fila.index) }
-        // Etiqueta emergente "Cancelar"
+        // Etiqueta emergente "Cancelar": a la izquierda del botón, dentro de la fila (la lista recorta
+        // lo que sale por arriba). Tapa el final del texto solo mientras el ratón está encima.
         Rectangle {
             visible: sobreCancelar.hovered
-            anchors.right: parent.right
-            anchors.bottom: parent.top
-            anchors.bottomMargin: 6
+            anchors.right: parent.left
+            anchors.rightMargin: 8
+            anchors.verticalCenter: parent.verticalCenter
             width: textoCancelar.implicitWidth + 30
             height: 30
             radius: 15

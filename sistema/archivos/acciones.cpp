@@ -85,6 +85,7 @@ public:
         connect(trabajo, &KJob::finished, this, [this, trabajo] {
             m_titulos.remove(trabajo);
             m_esperando.remove(trabajo);
+            QTimer::singleShot(0, this, [this, trabajo] { m_destinos.remove(trabajo); });
         });
         QPointer<KJob> vivo = trabajo;
         QTimer::singleShot(500, this, [this, vivo] {
@@ -112,6 +113,8 @@ protected:
     void description(KJob *trabajo, const QString &titulo, const std::pair<QString, QString> &campo1,
                      const std::pair<QString, QString> &campo2) override
     {
+        if (campo2.second.startsWith(QLatin1Char('/')) || campo2.second.startsWith(QLatin1String("file:")))
+            m_destinos.insert(trabajo, QUrl::fromUserInput(campo2.second).toLocalFile());
         if (m_esperando.contains(trabajo))
             KUiServerV2JobTracker::description(trabajo, QStringLiteral("Esperando tu respuesta"), {}, {});
         else
@@ -122,6 +125,11 @@ private:
     QHash<KJob *, QString> m_titulos;
     QSet<KJob *> m_mostrados;
     QSet<KJob *> m_esperando;
+    QHash<KJob *, QString> m_destinos;
+
+public:
+    // El archivo que KIO decía estar copiando (por si no llegó la señal "copying")
+    QString destinoActual(KJob *trabajo) { return m_destinos.take(trabajo); }
 };
 
 // Nombre del destino como lo ve la persona: "Inicio", "Este PC", la etiqueta del disco o la carpeta
@@ -596,20 +604,33 @@ void Acciones::seguir(KJob *trabajo, const QString &texto, const QString &listo,
     if (!destino.isEmpty()) {
         // El archivo que se está copiando ahora: si se cancela, no queda a medias
         auto aMedias = std::make_shared<QString>();
+        auto completos = std::make_shared<QSet<QString>>();
         if (auto *copia = qobject_cast<KIO::CopyJob *>(trabajo)) {
             connect(copia, &KIO::CopyJob::copying, this, [aMedias](KIO::Job *, const QUrl &, const QUrl &a) {
                 *aMedias = a.isLocalFile() ? a.toLocalFile() : QString();
             });
-            connect(copia, &KIO::CopyJob::copyingDone, this, [aMedias](KIO::Job *, const QUrl &, const QUrl &a, const QDateTime &, bool, bool) {
-                if (a.isLocalFile() && a.toLocalFile() == *aMedias)
+            connect(copia, &KIO::CopyJob::copyingDone, this, [aMedias, completos](KIO::Job *, const QUrl &, const QUrl &a, const QDateTime &, bool, bool) {
+                if (!a.isLocalFile())
+                    return;
+                completos->insert(a.toLocalFile());
+                if (a.toLocalFile() == *aMedias)
                     aMedias->clear();
             });
         }
-        connect(trabajo, &KJob::result, this, [this, rastreador, destino, esCopia, aMedias](KJob *j) {
+        connect(trabajo, &KJob::result, this, [this, rastreador, destino, esCopia, aMedias, completos](KJob *j) {
             const bool seVio = rastreador->mostrado(j);
+            const QString segunKde = rastreador->destinoActual(j);
             if (j->error() == KJob::KilledJobError) {
-                if (!aMedias->isEmpty() && QFileInfo(*aMedias).isFile())
-                    QFile::remove(*aMedias);
+                // El archivo a medias se borra. El que copia puede tardar un momento en soltarlo (en las
+                // carpetas compartidas no se puede borrar mientras está abierto): se insiste unos segundos.
+                const QString medio = !aMedias->isEmpty() ? *aMedias : segunKde;
+                if (!medio.isEmpty() && !completos->contains(medio)) {
+                    for (int ms : { 0, 400, 1200, 3000, 6000 })
+                        QTimer::singleShot(ms, this, [medio] {
+                            if (QFileInfo(medio).isFile())
+                                QFile::remove(medio);
+                        });
+                }
                 // Cancelar no deja nada a medias: lo que llegó completo se queda (respuestas de diseño § 5)
                 const qulonglong hechos = j->processedAmount(KJob::Files);
                 const qulonglong total = j->totalAmount(KJob::Files);
