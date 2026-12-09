@@ -17,7 +17,8 @@ var filas = [
     { nombre: "Volumen", ruta: "Pantalla y sonido › Sonido", seccion: "pantalla-y-sonido", fila: "Volumen", claves: "sonido audio" },
     { nombre: "Salida de sonido", ruta: "Pantalla y sonido › Sonido", seccion: "pantalla-y-sonido", fila: "Salida", claves: "parlantes audifonos" },
     { nombre: "Micrófono", ruta: "Pantalla y sonido › Sonido", seccion: "pantalla-y-sonido", fila: "Entrada (micrófono)", claves: "entrada microfono" },
-    { nombre: "Grosor del texto", ruta: "Accesibilidad › Texto", seccion: "accesibilidad", fila: "Grosor del texto", claves: "letra negrita gruesa delgada ligera fuente" }
+    { nombre: "Grosor del texto", ruta: "Accesibilidad › Texto", seccion: "accesibilidad", fila: "Grosor del texto", claves: "letra negrita gruesa delgada ligera fuente" },
+    { nombre: "Color de énfasis", ruta: "Apariencia › Color", seccion: "apariencia", fila: "Color de énfasis", claves: "color acento lily peach melon neptune aurora verde carpetas" }
 ];
 function sinTildes(t) {
     return String(t).normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase();

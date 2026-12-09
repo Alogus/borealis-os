@@ -354,6 +354,8 @@ Flickable {
                         spacing: 8
                         Text {
                             id: nombre
+                            HoverHandler { id: sobreNombre }
+                            Etiqueta { visible: nombre.truncated && sobreNombre.hovered; text: t.modelData.nombre; acento: hz.acento }
                             width: parent.width - (t.extraible ? 36 : 0)
                             anchors.verticalCenter: parent.verticalCenter
                             text: t.modelData.nombre
@@ -397,6 +399,9 @@ Flickable {
                     width: parent.width
                     spacing: 10
                     Text {
+                        id: nombreFila
+                        HoverHandler { id: sobreNombreFila }
+                        Etiqueta { visible: nombreFila.truncated && sobreNombreFila.hovered; text: t.modelData.nombre; acento: hz.acento }
                         width: parent.width - espacioFila.width - (t.extraible ? 36 : 0) - 10
                         anchors.verticalCenter: parent.verticalCenter
                         text: t.modelData.nombre
@@ -461,8 +466,6 @@ Flickable {
             gesturePolicy: TapHandler.WithinBounds     // que no abra el disco por detrás
             onTapped: hz.expulsar(ej.ruta, ej.nombre)
         }
-        C.ToolTip.visible: sobre.hovered
-        C.ToolTip.delay: 350
-        C.ToolTip.text: "Expulsar"
+        Etiqueta { visible: sobre.hovered; text: "Expulsar"; acento: hz.acento }
     }
 }

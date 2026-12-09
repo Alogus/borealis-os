@@ -29,6 +29,8 @@ Item {
     property alias derecha: filaDerecha.data
     // Lo que queda libre para la zona izquierda (la app lo usa para cortar la ruta con "…")
     readonly property real anchoIzquierda: zonaIzquierda.width
+    // Color de énfasis de la app (borde de la etiqueta emergente al 65 %)
+    property color acento: "#b79cfe"
 
     // Menú de la ventana: x, y en la ventana
     signal pedirMenu(var lista, real x, real y)
@@ -129,7 +131,7 @@ Item {
         height: Math.ceil(textoEtiqueta.implicitHeight) + 18
         radius: height / 2
         color: "#2a2430"
-        border.color: Qt.rgba(183 / 255, 156 / 255, 254 / 255, 0.65)
+        border.color: Qt.rgba(cabecera.acento.r, cabecera.acento.g, cabecera.acento.b, 0.65)
         Text {
             id: textoEtiqueta
             anchors.centerIn: parent

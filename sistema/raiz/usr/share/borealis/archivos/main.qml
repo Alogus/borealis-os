@@ -634,6 +634,7 @@ Window {
         Cabecera {
             id: cabecera
             ventana: ventana
+            acento: app.acento
             onPedirMenu: (lista, x, y) => { const p = menu.parent.mapFromItem(null, x, y); menu.abrir(lista, p.x, p.y) }
             anchoCentro: app.enEquipo ? 0 : Math.max(240, Math.min(420, Math.round(ventana.width * 0.3)))
             izquierda: [
@@ -1363,6 +1364,7 @@ Window {
                         visible: elemento !== null
                         onVisibleChanged: if (visible && item) item.enfocar()
                         sourceComponent: CampoNombre {
+                            acento: app.acento
                             texto: app.nombreDe(app.renombrando)
                             carpeta: sistema.esCarpeta(app.renombrando)
                             centrado: campoNombre.v === cuadricula && app.vista !== "sm"
@@ -1586,6 +1588,7 @@ Window {
     }
     Menu {
         id: menu
+        acento: app.acento
         onCerrado: if (!app.renombrando && !franja.abierta) ventana.vistaActual().forceActiveFocus()
     }
     Connections {

@@ -156,7 +156,7 @@ Flickable {
             background: Rectangle {
                 radius: height / 2
                 color: "#2a2430"
-                border.color: Qt.rgba(183 / 255, 156 / 255, 254 / 255, 0.65)
+                border.color: Qt.rgba(lateral.acento.r, lateral.acento.g, lateral.acento.b, 0.65)
             }
         }
         DropArea {
