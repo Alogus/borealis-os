@@ -16,8 +16,14 @@
 #include <QFileInfo>
 #include <QGuiApplication>
 #include <QMimeData>
+#include <QHash>
+#include <QPointer>
+#include <QSet>
 #include <QProcess>
 #include <QStorageInfo>
+#include <QTimer>
+
+#include <memory>
 
 #include <dirent.h>
 #include <sys/stat.h>
@@ -56,12 +62,76 @@ QString nombreLibre(const QString &ruta, const QString &marca)
     return ruta;
 }
 
+// El avance de las tareas va a Aura con NUESTRO texto ("Copiando 248 archivos a «USB»"), no el de KDE.
+// Regla de la ficha (entrega 3 § 3): lo que dura menos de 1 s no aparece. KDE ya espera 0,5 s antes de
+// mostrar una tarea; aquí se espera otro medio segundo antes de dársela.
+class RastreadorAura : public KUiServerV2JobTracker
+{
+public:
+    using KUiServerV2JobTracker::KUiServerV2JobTracker;
+
+    void seguir(KJob *trabajo, const QString &titulo)
+    {
+        m_titulos.insert(trabajo, titulo);
+        connect(trabajo, &KJob::finished, this, [this, trabajo] { m_titulos.remove(trabajo); });
+        QPointer<KJob> vivo = trabajo;
+        QTimer::singleShot(500, this, [this, vivo] {
+            if (!vivo || !m_titulos.contains(vivo.data()))
+                return;
+            m_mostrados.insert(vivo.data());
+            registerJob(vivo.data());
+            description(vivo.data(), m_titulos.value(vivo.data()), {}, {});
+        });
+    }
+    // ¿Llegó a verse en Aura? (si no, fue una tarea instantánea)
+    bool mostrado(KJob *trabajo) { return m_mostrados.remove(trabajo); }
+
+protected:
+    void description(KJob *trabajo, const QString &titulo, const std::pair<QString, QString> &campo1,
+                     const std::pair<QString, QString> &campo2) override
+    {
+        KUiServerV2JobTracker::description(trabajo, m_titulos.value(trabajo, titulo), campo1, campo2);
+    }
+
+private:
+    QHash<KJob *, QString> m_titulos;
+    QSet<KJob *> m_mostrados;
+};
+
+// Nombre del destino como lo ve la persona: "Inicio", "Este PC", la etiqueta del disco o la carpeta
+QString nombreDestino(const QString &destino)
+{
+    const QString d = destino.endsWith(QLatin1Char('/')) && destino.size() > 1 ? destino.chopped(1) : destino;
+    if (d == QDir::homePath())
+        return QStringLiteral("Inicio");
+    if (d == QLatin1String("/"))
+        return QStringLiteral("Este PC");
+    const QStorageInfo disco(d);
+    if (disco.isValid() && disco.rootPath() == d && !disco.displayName().isEmpty())
+        return disco.displayName();
+    return QFileInfo(d).fileName();
+}
+
+// "«foto.jpg»" con uno; "248 archivos" o "12 elementos" (si hay carpetas) con varios
+QString queCosa(const QList<QUrl> &urls)
+{
+    if (urls.size() == 1)
+        return QStringLiteral("«%1»").arg(urls.first().fileName());
+    bool carpetas = false;
+    for (const QUrl &u : urls)
+        if (u.isLocalFile() && QFileInfo(u.toLocalFile()).isDir()) {
+            carpetas = true;
+            break;
+        }
+    return QStringLiteral("%1 %2").arg(urls.size()).arg(carpetas ? QStringLiteral("elementos") : QStringLiteral("archivos"));
+}
+
 } // namespace
 
 Acciones::Acciones(const QString &papelera, QObject *padre)
     : QObject(padre)
     , m_papelera(papelera)
-    , m_rastreador(new KUiServerV2JobTracker(this))
+    , m_rastreador(new RastreadorAura(this))
 {
     connect(QGuiApplication::clipboard(), &QClipboard::dataChanged, this, &Acciones::leerPortapapeles);
     leerPortapapeles();
@@ -137,12 +207,12 @@ void Acciones::pegar(const QString &destino)
             return;
         auto *t = KIO::move(mover, a, KIO::HideProgressInfo);
         t->setAutoRename(true);
-        seguir(t, QStringLiteral("Moviendo ") + cuantos(int(mover.size())));
+        seguir(t, QStringLiteral("Moviendo %1 a «%2»").arg(queCosa(mover), nombreDestino(destino)), {}, destino, false);
         QGuiApplication::clipboard()->clear();      // lo cortado se pega una sola vez
     } else {
         auto *t = KIO::copy(urls, a, KIO::HideProgressInfo);
         t->setAutoRename(true);                   // "Foto (1).jpg" en vez de preguntar
-        seguir(t, QStringLiteral("Copiando ") + cuantos(int(urls.size())));
+        seguir(t, QStringLiteral("Copiando %1 a «%2»").arg(queCosa(urls), nombreDestino(destino)), {}, destino, true);
     }
 }
 
@@ -152,7 +222,7 @@ void Acciones::moverAPapelera(const QStringList &rutas)
 {
     if (rutas.isEmpty())
         return;
-    seguir(KIO::trash(aUrls(rutas), KIO::HideProgressInfo), QStringLiteral("Moviendo a la Papelera"),
+    seguir(KIO::trash(aUrls(rutas), KIO::HideProgressInfo), QStringLiteral("Moviendo %1 a la Papelera").arg(queCosa(aUrls(rutas))),
            rutas.size() == 1 ? QStringLiteral("«%1» fue a la Papelera").arg(QFileInfo(rutas.first()).fileName())
                              : QStringLiteral("%1 fueron a la Papelera").arg(cuantos(int(rutas.size()))));
 }
@@ -173,7 +243,7 @@ void Acciones::eliminar(const QStringList &rutas)
                 QFile::remove(info + QFileInfo(r).fileName() + QStringLiteral(".trashinfo"));
         }
     });
-    seguir(t, QStringLiteral("Eliminando ") + cuantos(int(rutas.size())));
+    seguir(t, QStringLiteral("Eliminando %1").arg(queCosa(aUrls(rutas))));
 }
 
 void Acciones::vaciarPapelera()
@@ -208,7 +278,7 @@ void Acciones::restaurar(const QStringList &rutas)
             if (!j->error())
                 QFile::remove(info);
         });
-        seguir(t, QStringLiteral("Restaurando"),
+        seguir(t, QStringLiteral("Restaurando «%1»").arg(QFileInfo(destino).fileName()),
                rutas.size() == 1 ? QStringLiteral("«%1» volvió a su lugar").arg(QFileInfo(destino).fileName()) : QString());
     }
     if (sinLugar > 0)
@@ -284,7 +354,7 @@ void Acciones::soltar(const QStringList &urlsTexto, const QString &destino, bool
     if (copia) {
         auto *t = KIO::copy(aUrls(rutas), a, KIO::HideProgressInfo);
         t->setAutoRename(true);
-        seguir(t, QStringLiteral("Copiando ") + cuantos(int(rutas.size())));
+        seguir(t, QStringLiteral("Copiando %1 a «%2»").arg(queCosa(aUrls(rutas)), nombreDestino(destino)), {}, destino, true);
         return;
     }
     QStringList mover;
@@ -296,7 +366,7 @@ void Acciones::soltar(const QStringList &urlsTexto, const QString &destino, bool
         return;
     auto *t = KIO::move(aUrls(mover), a, KIO::HideProgressInfo);
     t->setAutoRename(true);
-    seguir(t, QStringLiteral("Moviendo ") + cuantos(int(mover.size())));
+    seguir(t, QStringLiteral("Moviendo %1 a «%2»").arg(queCosa(aUrls(mover)), nombreDestino(destino)), {}, destino, false);
 }
 
 QString Acciones::urisDe(const QStringList &rutas) const
@@ -327,11 +397,48 @@ int Acciones::contar(const QString &ruta) const
 
 // --- Seguir un trabajo: su avance va en la barra de estado (en Aura en la entrega 3) ------------------
 
-void Acciones::seguir(KJob *trabajo, const QString &texto, const QString &listo)
+void Acciones::seguir(KJob *trabajo, const QString &texto, const QString &listo, const QString &destino, bool esCopia)
 {
     ++m_trabajos;
-    // Copias largas: el avance va en Aura con su aro (ficha § 3), nunca una ventana aparte
-    m_rastreador->registerJob(trabajo);
+    // Tareas largas: el avance va en Aura (entrega 3 § 3), nunca una ventana aparte
+    auto *rastreador = static_cast<RastreadorAura *>(m_rastreador);
+    rastreador->seguir(trabajo, texto);
+    if (!destino.isEmpty()) {
+        // El archivo que se está copiando ahora: si se cancela, no queda a medias
+        auto aMedias = std::make_shared<QString>();
+        if (auto *copia = qobject_cast<KIO::CopyJob *>(trabajo)) {
+            connect(copia, &KIO::CopyJob::copying, this, [aMedias](KIO::Job *, const QUrl &, const QUrl &a) {
+                *aMedias = a.isLocalFile() ? a.toLocalFile() : QString();
+            });
+            connect(copia, &KIO::CopyJob::copyingDone, this, [aMedias](KIO::Job *, const QUrl &, const QUrl &a, const QDateTime &, bool, bool) {
+                if (a.isLocalFile() && a.toLocalFile() == *aMedias)
+                    aMedias->clear();
+            });
+        }
+        connect(trabajo, &KJob::result, this, [this, rastreador, destino, esCopia, aMedias](KJob *j) {
+            const bool seVio = rastreador->mostrado(j);
+            if (j->error() == KJob::KilledJobError) {
+                if (!aMedias->isEmpty() && QFileInfo(*aMedias).isFile())
+                    QFile::remove(*aMedias);
+                // Cancelar no deja nada a medias: lo que llegó completo se queda (respuestas de diseño § 5)
+                const qulonglong hechos = j->processedAmount(KJob::Files);
+                const qulonglong total = j->totalAmount(KJob::Files);
+                if (total > 1)
+                    avisarEnAura(QStringLiteral("Se %1 %2 de %3. Cancelaste el resto")
+                                     .arg(esCopia ? QStringLiteral("copiaron") : QStringLiteral("movieron"))
+                                     .arg(hechos).arg(total), QString());
+                else
+                    avisarEnAura(esCopia ? QStringLiteral("Cancelaste la copia") : QStringLiteral("Cancelaste el movimiento"), QString());
+                return;
+            }
+            // Instantánea y hacia una carpeta que no está a la vista: una línea corta (respuestas § 6)
+            if (!j->error() && !seVio && destino != m_carpetaVista)
+                avisarEnAura(QStringLiteral("%1 en «%2»").arg(esCopia ? QStringLiteral("Copiado") : QStringLiteral("Movido"),
+                                                               nombreDestino(destino)), QString());
+        });
+    } else {
+        connect(trabajo, &KJob::result, this, [rastreador](KJob *j) { rastreador->mostrado(j); });
+    }
     m_texto = texto + QStringLiteral("…");
     Q_EMIT trabajoChanged();
     connect(trabajo, &KJob::percentChanged, this, [this, texto](KJob *, unsigned long p) {

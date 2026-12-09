@@ -1626,6 +1626,13 @@ Window {
         enabled: app.renombrando !== ""
         onActivated: app.cancelarNombre()
     }
+    // Para Aura: una copia instantánea hacia una carpeta que no está a la vista avisa "Copiado en «…»"
+    Binding {
+        target: acciones
+        property: "carpetaVista"
+        value: carpeta.ruta
+        when: "carpetaVista" in acciones
+    }
     ElegirApp {
         id: elegirApp
         transientParent: ventana

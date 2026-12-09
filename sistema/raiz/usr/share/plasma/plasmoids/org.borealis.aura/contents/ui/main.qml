@@ -581,6 +581,35 @@ PlasmoidItem {
         if (/^(elimin|borr)/i.test(r)) return "Borrando"
         return "Descargando"
     }
+    // Archivos manda su propio texto: "Copiando 248 archivos a «USB»" (entrega 3 § 3).
+    // Se parte en verbo ("Copiando") y el resto ("248 archivos a «USB»") para la píldora.
+    function partesDe(resumen) {
+        const m = /^(Copiando|Moviendo|Vaciando|Eliminando|Restaurando)\s+(.+)$/.exec(String(resumen || "").trim())
+        return m ? { verbo: m[1], resto: m[2] } : null
+    }
+    // Al terminar una tarea de Archivos: "Listo: 248 archivos en «USB»" (+ Abrir carpeta)
+    function listoDe(resumen) {
+        const r = String(resumen || "").trim()
+        if (/^Moviendo .+ a la Papelera$/.test(r))
+            return { texto: "Listo", carpeta: false }
+        let m = /^(?:Copiando|Moviendo) (.+) a «(.+)»$/.exec(r)
+        if (m)
+            return { texto: "Listo: " + m[1] + " en «" + m[2] + "»", carpeta: true }
+        if (/^Vaciando la Papelera/.test(r))
+            return { texto: "La Papelera está vacía", carpeta: false }
+        return null
+    }
+    // Botones de EN CURSO (respuestas de diseño § 5: "×" sin confirmar; Pausar en el detalle)
+    function cancelarTarea(fila) {
+        trabajos.killJob(trabajos.index(fila, 0))
+    }
+    function pausarTarea(fila, pausar) {
+        const i = trabajos.index(fila, 0)
+        if (pausar)
+            trabajos.suspendJob(i)
+        else
+            trabajos.resumeJob(i)
+    }
     function terminadoDe(verbo) {
         return ({ Copiando: "Copia terminada", Moviendo: "Ya se movió", Borrando: "Borrado terminado" })[verbo] || "Descarga terminada"
     }
@@ -605,6 +634,7 @@ PlasmoidItem {
     }
     function revisarDescargas() {
         let actual = null
+        let enMarcha = 0
         for (let i = 0; i < vigiaTareas.count; i++) {
             const o = vigiaTareas.objectAt(i)
             if (!o)
@@ -618,25 +648,40 @@ PlasmoidItem {
                 // Primero el archivo que se copia o descarga (Fuente); el destino suele ser solo la carpeta
                 nombre = nombreDe(j.descriptionValue1) || nombreDe(j.destUrl ? j.destUrl.toString() : "") || nombreDe(j.descriptionValue2)
             nombre = nombre || resumen || "Tarea"
+            const partes = partesDe(resumen)
             if (estado === NotificationManager.Notifications.JobStateRunning
                     || estado === NotificationManager.Notifications.JobStateSuspended) {
+                ++enMarcha
                 if (!seguimiento[id])
-                    seguimiento[id] = { nombre: nombre, inicio: Date.now(), carpeta: "", verbo: "" }
+                    seguimiento[id] = { nombre: nombre, inicio: Date.now(), carpeta: "", verbo: "", resumen: "" }
                 seguimiento[id].nombre = nombre
                 seguimiento[id].verbo = verboDe(resumen)
+                seguimiento[id].resumen = resumen
                 if (j && j.destUrl && j.destUrl.toString() !== "")
                     seguimiento[id].carpeta = j.destUrl.toString()
                 if (!actual) {
                     const pct = o.pct
                     let queda = ""
                     if (j && j.speed > 0 && j.totalBytes > 0)
-                        queda = "quedan " + duracionTexto((j.totalBytes - j.processedBytes) / j.speed)
-                    actual = { nombre: nombre, porcentaje: pct, queda: queda, verbo: verboDe(resumen) }
+                        queda = (partes ? "faltan " : "quedan ") + duracionTexto((j.totalBytes - j.processedBytes) / j.speed)
+                    actual = partes ? { nombre: partes.resto, porcentaje: pct, queda: queda, verbo: partes.verbo }
+                                    : { nombre: nombre, porcentaje: pct, queda: queda, verbo: verboDe(resumen) }
                 }
             } else if (seguimiento[id]) {
                 const s = seguimiento[id]
                 delete seguimiento[id]
-                if (!o.fallo && atiende && !noMolestar) {
+                const deArchivos = listoDe(s.resumen)
+                if (!o.fallo && atiende && !noMolestar && deArchivos) {
+                    const tardo = duracionTexto((Date.now() - s.inicio) / 1000)
+                    fila = fila.concat([{ app: "", quien: deArchivos.texto,
+                                          mensaje: "Tardó " + tardo,
+                                          titulo: deArchivos.texto,
+                                          completo: deArchivos.texto + ". Tardó " + tardo + ".",
+                                          acciones: deArchivos.carpeta && s.carpeta ? [{ id: "carpeta:" + s.carpeta, etiqueta: "Abrir carpeta" }] : [],
+                                          cuando: new Date(), terminado: true,
+                                          icono: "", camino: "M5 12.5l4.5 4.5L19 7.5" }])
+                    juntar.restart()
+                } else if (!o.fallo && atiende && !noMolestar) {
                     const tardo = duracionTexto((Date.now() - s.inicio) / 1000)
                     const listo = terminadoDe(s.verbo)
                     fila = fila.concat([{ app: "", quien: listo,
@@ -660,6 +705,10 @@ PlasmoidItem {
         for (const id of Object.keys(seguimiento))
             if (!vivas[id])
                 delete seguimiento[id]
+        // Varias tareas a la vez: se agrupan ("2 tareas · 61 %")
+        if (enMarcha > 1)
+            actual = { nombre: "", porcentaje: Math.round(trabajos.jobsPercentage || 0), queda: "",
+                       verbo: enMarcha + " tareas", varias: true }
         descarga = actual
     }
     Timer {

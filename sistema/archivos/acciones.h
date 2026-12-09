@@ -18,6 +18,8 @@ class Acciones : public QObject
     Q_PROPERTY(QStringList cortados READ cortados NOTIFY portapapelesChanged)
     Q_PROPERTY(bool trabajando READ trabajando NOTIFY trabajoChanged)
     Q_PROPERTY(QString textoTrabajo READ textoTrabajo NOTIFY trabajoChanged)
+    // La carpeta que se ve ahora (para saber si una copia instantánea necesita aviso en Aura)
+    Q_PROPERTY(QString carpetaVista MEMBER m_carpetaVista)
 
 public:
     explicit Acciones(const QString &papelera, QObject *padre = nullptr);
@@ -63,7 +65,9 @@ Q_SIGNALS:
 
 private:
     void leerPortapapeles();
-    void seguir(KJob *trabajo, const QString &texto, const QString &listo = QString());
+    // destino + esCopia: copias y movimientos (aviso al cancelar y "Copiado en «…»" si no está a la vista)
+    void seguir(KJob *trabajo, const QString &texto, const QString &listo = QString(),
+                const QString &destino = QString(), bool esCopia = true);
     void ponerEnPortapapeles(const QStringList &rutas, bool cortar);
     static QString cuantos(int n);
     // Un aviso en Aura (servicio estándar de avisos; Aura los muestra)
@@ -74,5 +78,6 @@ private:
     QStringList m_cortados;
     int m_trabajos = 0;
     QString m_texto;
+    QString m_carpetaVista;
     KJobTrackerInterface *m_rastreador = nullptr;   // lleva el avance de las copias a Aura
 };

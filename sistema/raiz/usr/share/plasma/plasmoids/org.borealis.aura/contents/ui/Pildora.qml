@@ -437,7 +437,7 @@ Item {
                     font.weight: Grosor.titulo
                 }
                 Texto {
-                    text: filaDescarga.d.nombre + " · " + filaDescarga.d.porcentaje + " %"
+                    text: (filaDescarga.d.nombre ? filaDescarga.d.nombre + " · " : "") + filaDescarga.d.porcentaje + " %"
                           + (filaDescarga.d.queda ? " · " + filaDescarga.d.queda : "")
                     font.pixelSize: 14
                     font.weight: Grosor.contenido

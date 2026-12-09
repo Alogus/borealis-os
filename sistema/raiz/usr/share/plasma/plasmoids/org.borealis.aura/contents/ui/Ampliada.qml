@@ -236,11 +236,10 @@ Item {
         Seccion {
             id: enCurso
             readonly property bool hay: amp.aura.tareasActivas > 0 || amp.aura.hayMusica
-            readonly property int filas: Math.min(amp.aura.tareasActivas, 2) + (amp.aura.hayMusica ? 1 : 0)
             x: 22
             y: 216
             width: amp.ancho - 44
-            height: hay ? 22 + 12 + filas * 52 + Math.max(0, filas - 1) * 12 : 0
+            height: hay ? 22 + 12 + columnaEnCurso.height : 0
             visible: hay
             mostrar: amp.abierta && hay
             retraso: 220
@@ -256,18 +255,28 @@ Item {
                 color: "#e99794"
             }
             Column {
+                id: columnaEnCurso
                 anchors.top: tituloEnCurso.bottom
                 anchors.topMargin: 12
                 width: parent.width
                 spacing: 12
+                // Una fila por tarea (las que ya terminaron no ocupan lugar); con muchas, se desplaza
                 ListView {
                     width: parent.width
-                    height: Math.min(amp.aura.tareasActivas, 2) * 52 + (Math.min(amp.aura.tareasActivas, 2) > 1 ? 12 : 0)
+                    height: Math.max(0, Math.min(contentHeight - 12, 3 * 52 + 2 * 12 + 60))
                     visible: amp.aura.tareasActivas > 0
-                    interactive: false
-                    spacing: 12
+                    interactive: contentHeight > height
+                    clip: true
+                    spacing: 0
                     model: amp.aura.modeloTareas
-                    delegate: FilaTarea { aura: amp.aura }
+                    delegate: Item {
+                        id: envoltura
+                        required property var model
+                        required property int index
+                        width: ListView.view.width
+                        height: tarea.visible ? tarea.height + 12 : 0
+                        FilaTarea { id: tarea; width: envoltura.width; model: envoltura.model; index: envoltura.index; aura: amp.aura }
+                    }
                 }
                 FilaMusica {
                     width: parent.width
