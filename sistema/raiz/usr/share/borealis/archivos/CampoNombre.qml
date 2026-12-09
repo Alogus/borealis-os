@@ -95,21 +95,29 @@ Rectangle {
         color: Qt.rgba(1, 1, 1, 0.55)
     }
     // Avisos debajo del campo
-    Text {
-        id: ayuda
-        y: campo.height + 4
-        x: 4
-        visible: text !== ""
-        text: noAdmite.running ? noAdmite.texto
-              : campo.mayusculas && entrada.text.trim() !== "" && entrada.text !== entrada.text.toUpperCase()
-                ? "Se verá como «" + entrada.text.toUpperCase() + "»"
-              : campo.avisarTildes && /[^\x00-\x7f]/.test(entrada.text) ? "En otros equipos podría verse sin tildes" : ""
-        font.family: "Montserrat"
-        font.pixelSize: 12
-        font.weight: Grosor.contenido
-        color: noAdmite.running ? "#fe9565" : Qt.rgba(1, 1, 1, 0.7)
-        style: Text.Outline
-        styleColor: "#171519"
+    // Avisos debajo del campo, en una píldora con fondo propio (no se mezcla con lo que haya debajo)
+    Rectangle {
+        y: campo.height + 6
+        x: 0
+        z: 10
+        visible: ayuda.text !== ""
+        width: ayuda.implicitWidth + 24
+        height: 28
+        radius: 14
+        color: "#2a2430"
+        border.color: Qt.rgba(1, 1, 1, 0.14)
+        Text {
+            id: ayuda
+            anchors.centerIn: parent
+            text: noAdmite.running ? noAdmite.texto
+                  : campo.mayusculas && entrada.text.trim() !== "" && entrada.text !== entrada.text.toUpperCase()
+                    ? "Se verá como «" + entrada.text.toUpperCase() + "»"
+                  : campo.avisarTildes && /[^\x00-\x7f]/.test(entrada.text) ? "En otros equipos podría verse sin tildes" : ""
+            font.family: "Montserrat"
+            font.pixelSize: 12
+            font.weight: Grosor.contenido
+            color: noAdmite.running ? "#fe9565" : "white"
+        }
     }
     Timer {
         id: noAdmite

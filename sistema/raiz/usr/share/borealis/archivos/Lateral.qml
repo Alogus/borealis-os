@@ -73,6 +73,7 @@ Flickable {
         readonly property bool esAbierta: lateral.abierta(ruta)
         width: columna.width
         height: 30
+        z: editando ? 2 : 0                // el aviso del campo de nombre va encima de la fila de abajo
         Accessible.role: Accessible.Button
         Accessible.name: nombre
         activeFocusOnTab: true

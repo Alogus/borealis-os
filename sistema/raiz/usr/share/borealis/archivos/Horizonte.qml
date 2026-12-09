@@ -371,6 +371,7 @@ Flickable {
                     y: hz.arriba ? 0 : Math.round((parent.height - height) / 2)
                     spacing: hz.forma === "xl" ? 6 : hz.forma === "lg" ? 3 : 4
                     Row {
+                        z: 2                              // el aviso del campo de nombre va encima de lo de abajo
                         width: parent.width
                         height: 28                        // el alto del botón Expulsar, lo tenga o no
                         spacing: 8
