@@ -619,6 +619,10 @@ Window {
                 cortar()
             } else if (ctrl && e.key === Qt.Key_V) {
                 pegar()
+            } else if (ctrl && e.key === Qt.Key_Z) {
+                // Deshacer lo último (entrega 3 § 3.3)
+                if (typeof acciones.deshacer === "function")
+                    acciones.deshacer()
             } else if (ctrl && (e.modifiers & Qt.ShiftModifier) && e.key === Qt.Key_N) {
                 carpetaNueva()
             } else if (e.key === Qt.Key_Menu || (e.key === Qt.Key_F10 && (e.modifiers & Qt.ShiftModifier))) {

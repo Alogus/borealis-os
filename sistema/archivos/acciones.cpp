@@ -13,6 +13,8 @@
 #include <QDBusConnection>
 #include <QDBusMessage>
 #include <QDBusPendingCall>
+#include <QDBusPendingCallWatcher>
+#include <QDBusPendingReply>
 #include <KFileUtils>
 
 #include <QDir>
@@ -241,9 +243,28 @@ void Acciones::moverAPapelera(const QStringList &rutas)
 {
     if (rutas.isEmpty())
         return;
-    seguir(KIO::trash(aUrls(rutas), KIO::HideProgressInfo), QStringLiteral("Moviendo %1 a la Papelera").arg(queCosa(aUrls(rutas))),
-           rutas.size() == 1 ? QStringLiteral("«%1» fue a la Papelera").arg(QFileInfo(rutas.first()).fileName())
-                             : QStringLiteral("%1 fueron a la Papelera").arg(cuantos(int(rutas.size()))));
+    const QString listo = rutas.size() == 1 ? QStringLiteral("«%1» fue a la Papelera").arg(QFileInfo(rutas.first()).fileName())
+                                            : QStringLiteral("%1 fueron a la Papelera").arg(cuantos(int(rutas.size())));
+    KIO::CopyJob *t = KIO::trash(aUrls(rutas), KIO::HideProgressInfo);
+    // Para Deshacer: lo que quedó en la Papelera de Inicio ("trash:/0-foto.jpg" → …/Trash/files/foto.jpg)
+    auto enPapelera = std::make_shared<QStringList>();
+    connect(t, &KIO::CopyJob::copyingDone, this, [this, enPapelera](KIO::Job *, const QUrl &, const QUrl &a, const QDateTime &, bool, bool) {
+        const QString n = a.path().section(QLatin1Char('/'), 1, 1);
+        if (n.startsWith(QLatin1String("0-")) && !n.contains(QLatin1Char('/')))
+            enPapelera->append(m_papelera + QLatin1Char('/') + n.mid(2));
+    });
+    connect(t, &KJob::result, this, [this, enPapelera, listo](KJob *j) {
+        if (enPapelera->isEmpty())
+            return;
+        Paso p;
+        p.tipo = Paso::Papelera;
+        for (const QString &x : std::as_const(*enPapelera))
+            p.pares.append({ x, QString() });
+        const quint64 n = anotar(p);
+        if (!j->error())
+            avisarConDeshacer(listo, n, QString());
+    });
+    seguir(t, QStringLiteral("Moviendo %1 a la Papelera").arg(queCosa(aUrls(rutas))), listo);
 }
 
 void Acciones::eliminar(const QStringList &rutas)
@@ -316,6 +337,10 @@ QString Acciones::carpetaNueva(const QString &destino)
         Q_EMIT aviso(QStringLiteral("No se pudo crear la carpeta aquí."));
         return {};
     }
+    Paso p;
+    p.tipo = Paso::Carpeta;
+    p.pares.append({ destino + QLatin1Char('/') + nombre, QString() });
+    anotar(p);
     Q_EMIT cambio();
     return nombre;
 }
@@ -336,6 +361,10 @@ QString Acciones::cambiarNombre(const QString &ruta, const QString &nuevoPedido)
         return QStringLiteral("Ya hay algo llamado «%1» aquí.").arg(nuevo);
     if (!QFile::rename(ruta, destino))
         return QStringLiteral("No se pudo cambiar el nombre.");
+    Paso p;
+    p.tipo = Paso::Mover;
+    p.pares.append({ destino, ruta });
+    anotar(p);
     Q_EMIT cambio();
     return {};
 }
@@ -489,6 +518,23 @@ void Acciones::lanzar(const QList<QUrl> &urls, const QString &destino, bool esCo
 {
     const QUrl a = QUrl::fromLocalFile(destino);
     KIO::CopyJob *t = esCopia ? KIO::copy(urls, a, KIO::HideProgressInfo) : KIO::move(urls, a, KIO::HideProgressInfo);
+    // Para Deshacer: lo que llegó a la carpeta (solo lo de arriba, no lo de adentro de cada carpeta)
+    auto llegados = std::make_shared<QList<QPair<QString, QString>>>();
+    connect(t, &KIO::CopyJob::copyingDone, this, [llegados, destino](KIO::Job *, const QUrl &de, const QUrl &a, const QDateTime &, bool, bool) {
+        if (a.isLocalFile() && QFileInfo(a.toLocalFile()).absolutePath() == QFileInfo(destino).absoluteFilePath())
+            llegados->append({ a.toLocalFile(), de.isLocalFile() ? de.toLocalFile() : QString() });
+    });
+    connect(t, &KJob::result, this, [this, llegados, esCopia, destino, urls](KJob *j) {
+        if (llegados->isEmpty())
+            return;
+        Paso p;
+        p.tipo = esCopia ? Paso::Copia : Paso::Mover;
+        p.pares = *llegados;
+        const quint64 n = anotar(p);
+        // Mover: Aura ofrece Deshacer 6 s (entrega 3 § 3.3)
+        if (!esCopia && !j->error())
+            avisarConDeshacer(QStringLiteral("Listo: %1 en «%2»").arg(queCosa(urls), nombreDestino(destino)), n, destino);
+    });
     // Conflictos (§ 3.2): la ventanita de Archivos decide; nunca un diálogo de KDE
     auto *delegado = new KJobUiDelegate(KJobUiDelegate::Flags{});
     auto *preguntador = new Preguntador(delegado);
@@ -576,7 +622,7 @@ void Acciones::seguir(KJob *trabajo, const QString &texto, const QString &listo,
                 return;
             }
             // Instantánea y hacia una carpeta que no está a la vista: una línea corta (respuestas § 6)
-            if (!j->error() && !seVio && destino != m_carpetaVista)
+            if (esCopia && !j->error() && !seVio && destino != m_carpetaVista)
                 avisarEnAura(QStringLiteral("%1 en «%2»").arg(esCopia ? QStringLiteral("Copiado") : QStringLiteral("Movido"),
                                                                nombreDestino(destino)), QString());
         });
@@ -626,6 +672,129 @@ void Acciones::expulsar(const QString &ruta, const QString &nombre)
     });
     desmontar->start(QStringLiteral("udisksctl"),
                      {QStringLiteral("unmount"), QStringLiteral("-b"), disp, QStringLiteral("--no-user-interaction")});
+}
+
+// --- Deshacer (entrega 3 § 3.3): una pila propia de las últimas 10 acciones ---------------------------
+
+quint64 Acciones::anotar(Paso paso)
+{
+    paso.n = ++m_serie;
+    m_pasos.append(paso);
+    while (m_pasos.size() > 10)
+        m_pasos.removeFirst();
+    return paso.n;
+}
+
+void Acciones::deshacer()
+{
+    if (m_pasos.isEmpty()) {
+        Q_EMIT aviso(QStringLiteral("No hay nada para deshacer."));
+        return;
+    }
+    deshacerPaso(m_pasos.takeLast());
+}
+
+void Acciones::deshacerSerie(quint64 n)
+{
+    for (int i = m_pasos.size() - 1; i >= 0; --i) {
+        if (m_pasos.at(i).n == n) {
+            deshacerPaso(m_pasos.takeAt(i));
+            return;
+        }
+    }
+}
+
+void Acciones::deshacerPaso(const Paso &p)
+{
+    switch (p.tipo) {
+    case Paso::Mover: {
+        // Cada cosa vuelve a donde estaba (si allí ya hay algo con ese nombre, no se pisa)
+        int fallos = 0;
+        for (const auto &[ahora, antes] : p.pares) {
+            if (antes.isEmpty() || !QFileInfo::exists(ahora) || QFileInfo::exists(antes)) {
+                ++fallos;
+                continue;
+            }
+            if (mismoDisco(ahora, QFileInfo(antes).absolutePath()) && QFile::rename(ahora, antes))
+                continue;
+            auto *t = KIO::moveAs(QUrl::fromLocalFile(ahora), QUrl::fromLocalFile(antes), KIO::HideProgressInfo);
+            seguir(t, QStringLiteral("Deshaciendo"));
+        }
+        Q_EMIT aviso(fallos ? QStringLiteral("Deshecho, salvo %1 que ya no se podía mover.").arg(cuantos(fallos))
+                            : QStringLiteral("Deshecho."));
+        break;
+    }
+    case Paso::Copia: {
+        // Las copias se van a la Papelera (por si acaso, no se borran del todo)
+        QStringList copias;
+        for (const auto &par : p.pares)
+            if (QFileInfo::exists(par.first))
+                copias << par.first;
+        if (!copias.isEmpty())
+            seguir(KIO::trash(aUrls(copias), KIO::HideProgressInfo), QStringLiteral("Deshaciendo"));
+        Q_EMIT aviso(QStringLiteral("Deshecho: las copias fueron a la Papelera."));
+        break;
+    }
+    case Paso::Papelera: {
+        QStringList rutas;
+        for (const auto &par : p.pares)
+            if (QFileInfo::exists(par.first))
+                rutas << par.first;
+        if (!rutas.isEmpty())
+            restaurar(rutas);
+        Q_EMIT aviso(QStringLiteral("Deshecho: volvió de la Papelera."));
+        break;
+    }
+    case Paso::Carpeta: {
+        const QString c = p.pares.isEmpty() ? QString() : p.pares.first().first;
+        if (!c.isEmpty() && QDir().rmdir(c))
+            Q_EMIT aviso(QStringLiteral("Deshecho."));
+        else if (!c.isEmpty())
+            Q_EMIT aviso(QStringLiteral("La carpeta ya tiene cosas: no se quita."));
+        break;
+    }
+    }
+    Q_EMIT cambio();
+}
+
+// Aviso en Aura con "Deshacer" (6 s) y, si hay carpeta, "Abrir carpeta"
+void Acciones::avisarConDeshacer(const QString &titulo, quint64 serie, const QString &carpeta)
+{
+    if (!m_escuchaAura) {
+        m_escuchaAura = true;
+        QDBusConnection::sessionBus().connect(QStringLiteral("org.freedesktop.Notifications"),
+                                              QStringLiteral("/org/freedesktop/Notifications"),
+                                              QStringLiteral("org.freedesktop.Notifications"), QStringLiteral("ActionInvoked"),
+                                              this, SLOT(accionEnAura(uint, QString)));
+    }
+    QDBusMessage m = QDBusMessage::createMethodCall(QStringLiteral("org.freedesktop.Notifications"),
+                                                    QStringLiteral("/org/freedesktop/Notifications"),
+                                                    QStringLiteral("org.freedesktop.Notifications"), QStringLiteral("Notify"));
+    QVariantMap pistas;
+    pistas.insert(QStringLiteral("desktop-entry"), QStringLiteral("org.borealis.archivos"));
+    QStringList acciones{ QStringLiteral("deshacer"), QStringLiteral("Deshacer") };
+    if (!carpeta.isEmpty())
+        acciones << QStringLiteral("carpeta") << QStringLiteral("Abrir carpeta");
+    m << QStringLiteral("Archivos") << uint(0) << QStringLiteral("borealis-archivos") << titulo << QString() << acciones
+      << pistas << int(6000);
+    auto *espera = new QDBusPendingCallWatcher(QDBusConnection::sessionBus().asyncCall(m), this);
+    connect(espera, &QDBusPendingCallWatcher::finished, this, [this, serie, carpeta](QDBusPendingCallWatcher *w) {
+        w->deleteLater();
+        QDBusPendingReply<uint> r = *w;
+        if (!r.isError())
+            m_avisosAura.insert(r.value(), { serie, carpeta });
+    });
+}
+
+void Acciones::accionEnAura(uint id, const QString &accion)
+{
+    if (!m_avisosAura.contains(id))
+        return;
+    const auto [serie, carpeta] = m_avisosAura.take(id);
+    if (accion == QLatin1String("deshacer"))
+        deshacerSerie(serie);
+    else if (accion == QLatin1String("carpeta") && !carpeta.isEmpty())
+        QProcess::startDetached(QStringLiteral("borealis-archivos"), { carpeta });
 }
 
 QVariantMap Acciones::conflicto() const

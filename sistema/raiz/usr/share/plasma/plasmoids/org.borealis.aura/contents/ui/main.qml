@@ -584,15 +584,16 @@ PlasmoidItem {
     // Archivos manda su propio texto: "Copiando 248 archivos a «USB»" (entrega 3 § 3).
     // Se parte en verbo ("Copiando") y el resto ("248 archivos a «USB»") para la píldora.
     function partesDe(resumen) {
-        const m = /^(Copiando|Moviendo|Vaciando|Eliminando|Restaurando)\s+(.+)$/.exec(String(resumen || "").trim())
+        const m = /^(Copiando|Moviendo|Vaciando|Eliminando|Restaurando|Deshaciendo)\s*(.*)$/.exec(String(resumen || "").trim())
         return m ? { verbo: m[1], resto: m[2] } : null
     }
     // Al terminar una tarea de Archivos: "Listo: 248 archivos en «USB»" (+ Abrir carpeta)
     function listoDe(resumen) {
         const r = String(resumen || "").trim()
-        if (/^Moviendo .+ a la Papelera$/.test(r))
-            return { texto: "Listo", carpeta: false }
-        let m = /^(?:Copiando|Moviendo) (.+) a «(.+)»$/.exec(r)
+        // Moviendo (también a la Papelera): Archivos avisa por su cuenta con "Deshacer" (§ 3.3)
+        if (/^Moviendo /.test(r) || /^Deshaciendo/.test(r))
+            return { texto: "", nada: true }
+        let m = /^Copiando (.+) a «(.+)»$/.exec(r)
         if (m)
             return { texto: "Listo: " + m[1] + " en «" + m[2] + "»", carpeta: true }
         if (/^Vaciando la Papelera/.test(r))
@@ -671,7 +672,9 @@ PlasmoidItem {
                 const s = seguimiento[id]
                 delete seguimiento[id]
                 const deArchivos = listoDe(s.resumen)
-                if (!o.fallo && atiende && !noMolestar && deArchivos) {
+                if (deArchivos && deArchivos.nada) {
+                    // nada: Archivos ya lo dice
+                } else if (!o.fallo && atiende && !noMolestar && deArchivos) {
                     const tardo = duracionTexto((Date.now() - s.inicio) / 1000)
                     fila = fila.concat([{ app: "", quien: deArchivos.texto,
                                           mensaje: "Tardó " + tardo,

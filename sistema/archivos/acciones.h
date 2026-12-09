@@ -5,6 +5,8 @@
 #pragma once
 
 #include <QObject>
+#include <QHash>
+#include <QPair>
 #include <QPointer>
 #include <QVariantMap>
 #include <QStringList>
@@ -62,6 +64,8 @@ public:
     QVariantMap conflicto() const;
     // Respuesta a la ventanita: "reemplazar", "ambos", "saltar" o "cancelar"; todos = "Hacer lo mismo…"
     Q_INVOKABLE void responder(const QString &que, bool todos);
+    // "Ctrl" + "Z": deshace lo último (mover, cambiar nombre, Papelera, carpeta nueva o pegar)
+    Q_INVOKABLE void deshacer();
 
 Q_SIGNALS:
     void portapapelesChanged();
@@ -72,7 +76,20 @@ Q_SIGNALS:
     void cambio();
     void conflictoChanged();
 
+private Q_SLOTS:
+    void accionEnAura(uint id, const QString &accion);
+
 private:
+    struct Paso {
+        enum Tipo { Mover, Copia, Papelera, Carpeta } tipo = Mover;
+        // Mover: (dónde quedó, dónde estaba) · Copia: (la copia, —) · Papelera: (en la Papelera, —) · Carpeta: (la carpeta, —)
+        QList<QPair<QString, QString>> pares;
+        quint64 n = 0;
+    };
+    quint64 anotar(Paso paso);
+    void deshacerSerie(quint64 n);
+    void deshacerPaso(const Paso &p);
+    void avisarConDeshacer(const QString &titulo, quint64 serie, const QString &carpeta);
     void leerPortapapeles();
     // destino + esCopia: copias y movimientos (aviso al cancelar y "Copiado en «…»" si no está a la vista)
     void seguir(KJob *trabajo, const QString &texto, const QString &listo = QString(),
@@ -97,5 +114,9 @@ private:
         QVariantMap datos;
     };
     QList<Pregunta> m_preguntas;
+    QList<Paso> m_pasos;
+    quint64 m_serie = 0;
+    bool m_escuchaAura = false;
+    QHash<uint, QPair<quint64, QString>> m_avisosAura;   // aviso de Aura → (paso, carpeta)
     KJobTrackerInterface *m_rastreador = nullptr;   // lleva el avance de las copias a Aura
 };
