@@ -1135,11 +1135,45 @@ Window {
                     }
                 }
 
+                // Raíz del disco del sistema (respuestas de diseño § 1): franja fija, no se cierra,
+                // solo en "/" (no en sus subcarpetas)
+                Rectangle {
+                    id: franjaSistema
+                    readonly property bool hay: carpeta.ruta === "/" && !app.enEquipo
+                    anchors.top: franja.bottom
+                    width: parent.width
+                    height: hay ? 52 : 0
+                    visible: hay
+                    color: Qt.rgba(app.acento.r, app.acento.g, app.acento.b, 0.1)
+                    Row {
+                        x: 18
+                        width: parent.width - 36
+                        height: 52
+                        spacing: 10
+                        Text {
+                            width: parent.width - irInicio.width - 10
+                            anchors.verticalCenter: parent.verticalCenter
+                            elide: Text.ElideRight
+                            text: "Estos son archivos del sistema. Tus cosas están en Inicio"
+                            font.family: "Montserrat"
+                            font.pixelSize: 14
+                            font.weight: Grosor.contenido
+                            color: "white"
+                        }
+                        Boton {
+                            id: irInicio
+                            anchors.verticalCenter: parent.verticalCenter
+                            texto: "Ir a Inicio"
+                            onPulsado: { app.ir(lugares.casa); ventana.vistaActual().forceActiveFocus() }
+                        }
+                    }
+                }
+
                 // Lista: títulos de columna (clic ordena; otro clic invierte). El Nombre siempre se queda.
                 Item {
                     id: titulos
                     visible: app.vista === "det" && !app.enEquipo
-                    anchors.top: franja.bottom
+                    anchors.top: franjaSistema.bottom
                     x: 18
                     width: parent.width - 36
                     height: visible ? 38 : 0
@@ -1212,7 +1246,7 @@ Window {
                 // --- Los archivos ------------------------------------------------------------------
                 Item {
                     id: area
-                    anchors.top: titulos.visible ? titulos.bottom : franja.bottom
+                    anchors.top: titulos.visible ? titulos.bottom : franjaSistema.bottom
                     anchors.bottom: parent.bottom
                     // 6 de aire alrededor dentro de la vista: el aro de foco sale 5 por fuera y no se corta
                     x: 12
