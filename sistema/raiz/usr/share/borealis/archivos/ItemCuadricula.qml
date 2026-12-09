@@ -37,6 +37,8 @@ Item {
     signal abrir()
     signal empiezaArrastre()
     signal soltaron(var urls, bool copiar)
+    signal arrastreSobre(var urls, real x, real y)       // para la píldora "Copiar"/"Mover"
+    signal arrastreFuera()
 
     width: tamano === "xl" ? 196 : tamano === "lg" ? 136 : tamano === "sm" ? 230 : 112
     height: enFila ? 40 : 10 + ladoIcono + 8 + 36 + 12      // medianos: 122, como antes
@@ -45,7 +47,7 @@ Item {
     Rectangle {
         anchors.fill: parent
         radius: item.enFila ? 20 : 16
-        color: soltar.containsDrag ? Qt.tint("#26212b", Qt.rgba(item.acento.r, item.acento.g, item.acento.b, 0.32))
+        color: soltar.resaltada ? Qt.tint("#26212b", Qt.rgba(item.acento.r, item.acento.g, item.acento.b, 0.32))
              : item.elegido ? Qt.tint("#26212b", Qt.rgba(item.acento.r, item.acento.g, item.acento.b, 0.22))
              : (zona.containsMouse ? "#26212b" : "transparent")
     }
@@ -149,14 +151,15 @@ Item {
         Drag.mimeData: ({ "text/uri-list": item.uris })
         Drag.onActiveChanged: if (Drag.active) item.empiezaArrastre()
     }
-    DropArea {
+    SoltarAqui {
         id: soltar
         anchors.fill: parent
         enabled: item.carpeta && item.soltable
-        onDropped: (d) => {
-            item.soltaron(d.urls.map(u => String(u)), (d.modifiers & Qt.ControlModifier) !== 0)
-            d.accept(Qt.CopyAction)
-        }
+        ruta: item.ruta
+        onAbrir: item.abrir()
+        onSoltaron: (urls) => item.soltaron(urls, false)
+        onSobre: (urls, x, y) => item.arrastreSobre(urls, x, y)
+        onFuera: item.arrastreFuera()
     }
 
 }

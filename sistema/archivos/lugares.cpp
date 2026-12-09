@@ -135,6 +135,7 @@ void Lugares::leerDiscos()
     const QVariantList ocultasAntes = m_nubesOcultas;
     m_nubesOcultas.clear();
     QVariantList discos;
+    QHash<QString, QPair<QString, QString>> extraibles;
     const QStorageInfo sistema(casa());
     m_libre = double(sistema.bytesAvailable());
     m_total = double(sistema.bytesTotal());
@@ -158,6 +159,7 @@ void Lugares::leerDiscos()
         u.insert(QStringLiteral("libre"), double(v.bytesAvailable()));
         u.insert(QStringLiteral("total"), double(v.bytesTotal()));
         discos.append(u);
+        extraibles.insert(r, { QString::fromUtf8(v.device()), u.value(QStringLiteral("nombre")).toString() });
     }
     // Nube (ficha § 7; entrega 3 § 5): Borealis no se conecta solo; si la app oficial del servicio creó su
     // carpeta, aparece aquí como "Carpeta de nube". Si la carpeta es un disco aparte (pCloud y MEGA se
@@ -217,6 +219,26 @@ void Lugares::leerDiscos()
         }
         discos.append(c);
     }
+    // ¿Algún disco se fue? Si su dispositivo ya no existe, se sacó sin expulsar (al expulsar, primero se
+    // desmonta y el dispositivo sigue ahí un momento)
+    for (auto it = m_extraibles.cbegin(); it != m_extraibles.cend(); ++it) {
+        if (extraibles.contains(it.key()))
+            continue;
+        const QString disp = it.value().first;
+        bool sigue = disp.startsWith(QLatin1String("/dev/")) && QFileInfo::exists(disp);
+        // Los discos de prueba (loop) dejan el dispositivo: se mira si aún tiene algo detrás
+        const QString nombreDisp = QFileInfo(disp).fileName();
+        if (sigue && nombreDisp.startsWith(QLatin1String("loop"))) {
+            QString base = nombreDisp;
+            const int p = base.indexOf(QLatin1Char('p'), 4);
+            if (p > 0)
+                base.truncate(p);
+            sigue = QFileInfo::exists(QStringLiteral("/sys/class/block/") + base + QStringLiteral("/loop/backing_file"));
+        }
+        if (!sigue && disp.startsWith(QLatin1String("/dev/")))
+            Q_EMIT retirado(it.value().second);
+    }
+    m_extraibles = extraibles;
     if (m_nubesOcultas != ocultasAntes)
         Q_EMIT nubesOcultasChanged();
     if (discos == m_discos)

@@ -3,7 +3,9 @@
 #pragma once
 
 #include <QFileSystemWatcher>
+#include <QHash>
 #include <QObject>
+#include <QPair>
 #include <QTimer>
 #include <QVariantList>
 
@@ -49,6 +51,8 @@ Q_SIGNALS:
     void discosChanged();
     void enPapeleraChanged();
     void nubesOcultasChanged();
+    // Un disco desapareció sin expulsarlo (se sacó de golpe)
+    void retirado(const QString &nombre);
 
 private:
     void leerDiscos();
@@ -59,6 +63,7 @@ private:
     QVariantList m_carpetas;
     QVariantList m_discos;
     QVariantList m_nubesOcultas;
+    QHash<QString, QPair<QString, QString>> m_extraibles;   // ruta → (dispositivo, nombre)
     int m_enPapelera = 0;
     double m_libre = 0;
     double m_total = 0;

@@ -55,6 +55,10 @@ public:
     // Lo que se soltó en "destino": a otra carpeta del mismo disco, mueve; a otro disco, copia.
     // "copiar" = se soltó con "Ctrl" (siempre copia). A la Papelera: la manda allá.
     Q_INVOKABLE void soltar(const QStringList &urls, const QString &destino, bool copiar);
+    // Igual, pero diciendo qué hacer: "copiar" (Ctrl), "mover" (Shift) o "" (según el disco)
+    Q_INVOKABLE void soltarComo(const QStringList &urls, const QString &destino, const QString &modo);
+    // Aura: "Retiraste «USB» sin expulsarla…" (lo avisa Lugares cuando un disco desaparece de golpe)
+    void avisarRetirado(const QString &nombre);
     // Cuántos elementos visibles hay dentro de una carpeta (para Detalles; hasta 100.000)
     Q_INVOKABLE int contar(const QString &ruta) const;
     // ¿Estas rutas están en el mismo disco que "destino"?

@@ -391,6 +391,19 @@ bool Acciones::mismoDisco(const QString &a, const QString &b) const
 
 void Acciones::soltar(const QStringList &urlsTexto, const QString &destino, bool copiar)
 {
+    soltarComo(urlsTexto, destino, copiar ? QStringLiteral("copiar") : QString());
+}
+
+void Acciones::avisarRetirado(const QString &nombre)
+{
+    avisarEnAura(QStringLiteral("Retiraste «%1» sin expulsarla").arg(nombre),
+                 QStringLiteral("La próxima vez, expúlsala primero para no perder nada."), true);
+}
+
+void Acciones::soltarComo(const QStringList &urlsTexto, const QString &destino, const QString &modo)
+{
+    const bool copiar = modo == QLatin1String("copiar");
+    const bool forzarMover = modo == QLatin1String("mover");
     if (destino.isEmpty() || destino == QLatin1String("equipo"))
         return;
     QStringList rutas;
@@ -407,7 +420,9 @@ void Acciones::soltar(const QStringList &urlsTexto, const QString &destino, bool
         moverAPapelera(rutas);
         return;
     }
-    const bool copia = copiar || !mismoDisco(rutas.first(), destino);
+    // Lo que llega de internet (una imagen del navegador) siempre se copia
+    const bool remoto = rutas.first().contains(QLatin1String("://"));
+    const bool copia = copiar || remoto || (!forzarMover && !mismoDisco(rutas.first(), destino));
     if (copia) {
         empezar(aUrls(rutas), destino, true);
         return;

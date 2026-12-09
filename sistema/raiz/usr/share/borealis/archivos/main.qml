@@ -250,10 +250,33 @@ Window {
         function elegidas() {
             return carpeta.rutasElegidas()
         }
-        function avisar(texto) {
+        // Aviso en la barra de estado; con "boton", una salida (entrega 3 § 8: los errores siempre la tienen)
+        property string avisoBoton: ""
+        property var avisoHacer: null
+        function avisar(texto, boton, hacer) {
             avisoTexto.text = texto
+            avisoBoton = boton || ""
+            avisoHacer = hacer || null
             avisoTexto.visible = true
+            olvidarAviso.interval = boton ? 8000 : 4000
             olvidarAviso.restart()
+        }
+        // ¿Se puede abrir? Si no, lo dice con su salida y devuelve false
+        function sePuedeAbrir(r) {
+            if (enEquipo || typeof sistema.acceso !== "function")
+                return true
+            const a = sistema.acceso(r)
+            const n = nombreDe(r)
+            if (!a.existe) {
+                avisar("«" + n + "» ya no está. Puede que se haya movido o borrado", "Actualizar", () => carpeta.recargar())
+                return false
+            }
+            if (!a.legible) {
+                avisar("No tienes permiso para abrir «" + n + "»", "Detalles",
+                       () => avisar("«" + n + "» es de la cuenta «" + a.dueno + "». Solo esa cuenta puede abrirlo."))
+                return false
+            }
+            return true
         }
         function copiar() {
             const r = elegidas()
@@ -358,8 +381,42 @@ Window {
             conDetalles = !conDetalles
             sistema.escribir("Vista", "detalles", conDetalles ? "true" : "false")
         }
+        // --- Arrastrar y soltar (entrega 3 § 7) -----------------------------------------------
+        // Entre discos distintos se copia; en el mismo, se mueve. "Ctrl" fuerza copiar y "Shift", mover.
+        // Junto al cursor, una píldora dice "Copiar" o "Mover".
+        property var arrastre: ({ ruta: "", modo: "", x: 0, y: 0, nada: false })
+        property string arrastreBase: ""
+        property bool arrastreMisma: false
+        function rutaDeUrl(u) {
+            return u.startsWith("file://") ? decodeURIComponent(u.slice(7)) : ""
+        }
+        function teclasAhora() {
+            return typeof sistema.teclas === "function" ? sistema.teclas() : 0
+        }
+        function arrastreSobre(urls, destino, x, y) {
+            if (arrastre.ruta !== destino) {
+                const r = urls.length ? rutaDeUrl(urls[0]) : ""
+                arrastreBase = r === "" ? "copiar" : (acciones.mismoDisco(r, destino) ? "mover" : "copiar")
+                // Soltar en su misma carpeta no hace nada: sin píldora
+                arrastreMisma = r !== "" && urls.every(u => { const x = rutaDeUrl(u); return x.slice(0, x.lastIndexOf("/")) === destino })
+            }
+            const t = teclasAhora()
+            const modo = (t & Qt.ControlModifier) ? "copiar" : (t & Qt.ShiftModifier) ? "mover" : arrastreBase
+            const p = app.mapFromItem(null, x, y)
+            arrastre = { ruta: destino, modo: modo, x: p.x, y: p.y, nada: arrastreMisma && modo === "mover" }
+        }
+        function arrastreFuera(destino) {
+            if (arrastre.ruta === destino)
+                arrastre = { ruta: "", modo: "", x: 0, y: 0, nada: false }
+        }
         function soltarEn(urls, destino, copiar) {
-            acciones.soltar(urls, destino, copiar)
+            const t = teclasAhora()
+            const modo = copiar || (t & Qt.ControlModifier) ? "copiar" : (t & Qt.ShiftModifier) ? "mover" : ""
+            arrastre = { ruta: "", modo: "", x: 0, y: 0, nada: false }
+            if (typeof acciones.soltarComo === "function")
+                acciones.soltarComo(urls, destino, modo)
+            else
+                acciones.soltar(urls, destino, modo === "copiar")
         }
 
         // --- Franja para confirmar lo que no tiene vuelta atrás (Melon; foco en "Cancelar") ---------
@@ -546,9 +603,15 @@ Window {
             const it = v.currentIndex >= 0 ? v.itemAtIndex(v.currentIndex) : null
             historial[posicion] = { ruta: carpeta.ruta, y: v.contentY, nombre: it ? it.nombre : "" }
         }
-        function ir(ruta) {
+        function ir(ruta, aunAsi) {
             if (!ruta || ruta === carpeta.ruta)
                 return
+            // Disco con errores: el sistema lo dejó solo para leer (entrega 3 § 8)
+            const disco = lugares.discos.find(x => x.ruta === ruta)
+            if (disco && disco.extraible && disco.soloLectura && !aunAsi) {
+                avisar("«" + disco.nombre + "» tiene errores y solo se puede leer", "Abrir de todas formas", () => ir(ruta, true))
+                return
+            }
             recordarPosicion()
             historial = historial.slice(0, posicion + 1).concat([{ ruta: ruta, y: 0, nombre: "" }])
             posicion = historial.length - 1
@@ -606,6 +669,8 @@ Window {
                 return
             }
             const r = carpeta.rutaDe(i)
+            if (!sePuedeAbrir(r))
+                return
             if (enEquipo || sistema.esCarpeta(r))
                 ir(r)
             else
@@ -953,6 +1018,8 @@ Window {
                 acento: app.acento
                 onIr: (ruta) => { app.ir(ruta); ventana.vistaActual().forceActiveFocus() }
                 onSoltaron: (urls, ruta, copiar) => app.soltarEn(urls, ruta, copiar)
+                onArrastreSobre: (urls, ruta, x, y) => app.arrastreSobre(urls, ruta, x, y)
+                onArrastreFuera: (ruta) => app.arrastreFuera(ruta)
                 editando: app.discoEditando
                 editandoAqui: app.discoEnLateral
                 discos: app.discosVistos
@@ -1045,6 +1112,26 @@ Window {
                         font.weight: Grosor.contenido
                         color: Qt.rgba(1, 1, 1, 0.85)
                         Timer { id: olvidarAviso; interval: 4000; onTriggered: avisoTexto.visible = false }
+                    }
+                    Text {
+                        visible: avisoTexto.visible && app.avisoBoton !== ""
+                        anchors.verticalCenter: parent.verticalCenter
+                        text: app.avisoBoton
+                        font.family: "Montserrat"
+                        font.pixelSize: 13
+                        font.weight: Grosor.boton
+                        color: app.acento
+                        Accessible.role: Accessible.Button
+                        Accessible.name: text
+                        HoverHandler { cursorShape: Qt.PointingHandCursor }
+                        TapHandler {
+                            onTapped: {
+                                const f = app.avisoHacer
+                                avisoTexto.visible = false
+                                if (f)
+                                    f()
+                            }
+                        }
                     }
                     Text {
                         visible: !avisoTexto.visible
@@ -1380,10 +1467,19 @@ Window {
                     }
                     // Soltar en el espacio vacío: a la carpeta abierta (también desde otras apps)
                     DropArea {
+                        id: soltarVista
                         anchors.fill: parent
                         enabled: !app.enEquipo
+                        property var urlsAhora: []
+                        function avisarPosicion(d) {
+                            const p = mapToItem(null, d.x, d.y)
+                            app.arrastreSobre(urlsAhora, carpeta.ruta, p.x, p.y)
+                        }
+                        onEntered: (d) => { urlsAhora = d.urls.map(u => String(u)); avisarPosicion(d) }
+                        onPositionChanged: (d) => avisarPosicion(d)
+                        onExited: app.arrastreFuera(carpeta.ruta)
                         onDropped: (d) => {
-                            app.soltarEn(d.urls.map(u => String(u)), carpeta.ruta, (d.modifiers & Qt.ControlModifier) !== 0)
+                            app.soltarEn(d.urls.map(u => String(u)), carpeta.ruta, false)
                             d.accept(Qt.CopyAction)
                         }
                     }
@@ -1461,6 +1557,8 @@ Window {
                             onClic: (mods) => app.clicEn(index, mods)
                             onAbrir: app.abrirFila(index)
                             onSoltaron: (urls, copiar) => app.soltarEn(urls, ruta, copiar)
+                            onArrastreSobre: (urls, x, y) => app.arrastreSobre(urls, ruta, x, y)
+                            onArrastreFuera: app.arrastreFuera(ruta)
                         }
                     }
                     ListView {
@@ -1498,6 +1596,8 @@ Window {
                             onClic: (mods) => app.clicEn(index, mods)
                             onAbrir: app.abrirFila(index)
                             onSoltaron: (urls, copiar) => app.soltarEn(urls, ruta, copiar)
+                            onArrastreSobre: (urls, x, y) => app.arrastreSobre(urls, ruta, x, y)
+                            onArrastreFuera: app.arrastreFuera(ruta)
                         }
                     }
 
@@ -1522,6 +1622,8 @@ Window {
                         sourceComponent: CampoNombre {
                             texto: app.nombreDe(app.renombrando)
                             carpeta: sistema.esCarpeta(app.renombrando)
+                            prohibidos: "/"
+                            textoNoAdmite: "Los nombres no pueden llevar"
                             centrado: campoNombre.v === cuadricula && app.vista !== "sm"
                             maximo: campoNombre.v === cuadricula ? (app.vista === "sm" ? 170 : Math.max(200, campoNombre.celda + 20))
                                   : Math.max(120, lista.width - 44 - (app.vista === "cont" ? 116 : app.columnas.length * 116) - 120)
@@ -1556,9 +1658,17 @@ Window {
 
                     // Vacío: solo cuando de verdad terminó de leer (velocidad § 4.4)
                     Column {
+                        id: vacio2
                         anchors.centerIn: parent
                         visible: carpeta.listo && carpeta.total === 0 && !carpeta.lenta
                         spacing: 8
+                        // Por qué no se abrió (entrega 3 § 8)
+                        readonly property var acceso: { carpeta.ruta; carpeta.existe
+                            return !carpeta.existe && typeof sistema.acceso === "function" ? sistema.acceso(carpeta.ruta) : null }
+                        readonly property bool yaNoEsta: acceso !== null && !acceso.existe
+                        readonly property bool sinPermiso: acceso !== null && acceso.existe && !acceso.legible
+                        property bool verDueno: false
+                        Connections { target: carpeta; function onRutaChanged() { vacio2.verDueno = false } }
                         Icono {
                             anchors.horizontalCenter: parent.horizontalCenter
                             camino: app.enPapelera ? Iconos.papelera : Iconos.carpeta
@@ -1572,7 +1682,9 @@ Window {
                             font.pixelSize: 15
                             font.weight: Grosor.titulo
                             color: "white"
-                            text: !carpeta.existe ? "No se pudo abrir esta carpeta"
+                            text: vacio2.yaNoEsta ? "«" + app.nombreDe(carpeta.ruta) + "» ya no está"
+                                : vacio2.sinPermiso ? "No tienes permiso para abrir «" + app.nombreDe(carpeta.ruta) + "»"
+                                : !carpeta.existe ? "No se pudo abrir esta carpeta"
                                 : carpeta.filtro ? "No encontramos nada con ese nombre"
                                 : app.enPapelera ? "La Papelera está vacía" : "Esta carpeta está vacía"
                         }
@@ -1582,10 +1694,19 @@ Window {
                             font.weight: Grosor.contenido
                             font.pixelSize: 15
                             color: Qt.rgba(1, 1, 1, 0.65)
-                            text: !carpeta.existe ? "Puede que ya no exista o que no tengas permiso para verla."
+                            text: vacio2.yaNoEsta ? "Puede que se haya movido o borrado."
+                                : vacio2.sinPermiso ? (vacio2.verDueno ? "Es de la cuenta «" + vacio2.acceso.dueno + "». Solo esa cuenta puede abrirla."
+                                                                        : "Esta carpeta es de otra cuenta.")
+                                : !carpeta.existe ? "Puede que ya no exista o que no tengas permiso para verla."
                                 : carpeta.filtro ? "Prueba con otra palabra."
                                 : app.enPapelera ? "Lo que borres llega aquí y se puede recuperar."
                                 : "Arrastra archivos aquí o crea una carpeta con el botón de arriba."
+                        }
+                        Boton {
+                            anchors.horizontalCenter: parent.horizontalCenter
+                            visible: vacio2.yaNoEsta || (vacio2.sinPermiso && !vacio2.verDueno)
+                            texto: vacio2.yaNoEsta ? "Actualizar" : "Detalles"
+                            onPulsado: vacio2.yaNoEsta ? carpeta.recargar() : vacio2.verDueno = true
                         }
                     }
 
@@ -1711,6 +1832,28 @@ Window {
                         }
                     }
                 }
+            }
+        }
+
+        // Píldora junto al cursor mientras se arrastra: "Copiar" o "Mover" (entrega 3 § 7)
+        Rectangle {
+            z: 1000
+            visible: app.arrastre.ruta !== "" && !app.arrastre.nada
+            x: app.arrastre.x + 18
+            y: app.arrastre.y + 16
+            width: textoArrastre.implicitWidth + 24
+            height: 26
+            radius: 13
+            color: "#2a2430"
+            border.color: Qt.rgba(app.acento.r, app.acento.g, app.acento.b, 0.65)
+            Text {
+                id: textoArrastre
+                anchors.centerIn: parent
+                text: app.arrastre.modo === "mover" ? "Mover" : "Copiar"
+                font.family: "Montserrat"
+                font.pixelSize: 12
+                font.weight: Grosor.boton
+                color: "white"
             }
         }
 

@@ -22,6 +22,8 @@ Flickable {
     signal sinNombrar()
     // Soltaron algo sobre una fila (mueve, copia a otro disco o manda a la Papelera)
     signal soltaron(var urls, string ruta, bool copiar)
+    signal arrastreSobre(var urls, string ruta, real x, real y)
+    signal arrastreFuera(string ruta)
 
     contentHeight: columna.height + 8
     clip: true
@@ -81,7 +83,7 @@ Flickable {
         Rectangle {
             anchors.fill: parent
             radius: 15
-            color: soltarAqui.containsDrag ? Qt.tint("#26212b", Qt.rgba(lateral.acento.r, lateral.acento.g, lateral.acento.b, 0.32))
+            color: soltarAqui.resaltada ? Qt.tint("#26212b", Qt.rgba(lateral.acento.r, lateral.acento.g, lateral.acento.b, 0.32))
                  : fila.esAbierta || encima.hovered ? "#26212b" : "transparent"
         }
         Aro {
@@ -213,14 +215,15 @@ Flickable {
                 border.color: Qt.rgba(lateral.acento.r, lateral.acento.g, lateral.acento.b, 0.65)
             }
         }
-        DropArea {
+        SoltarAqui {
             id: soltarAqui
             anchors.fill: parent
             enabled: fila.ruta !== "equipo"
-            onDropped: (d) => {
-                lateral.soltaron(d.urls.map(u => String(u)), fila.ruta, (d.modifiers & Qt.ControlModifier) !== 0)
-                d.accept(Qt.CopyAction)
-            }
+            ruta: fila.ruta
+            onAbrir: lateral.ir(fila.ruta)
+            onSoltaron: (urls) => lateral.soltaron(urls, fila.ruta, false)
+            onSobre: (urls, x, y) => lateral.arrastreSobre(urls, fila.ruta, x, y)
+            onFuera: lateral.arrastreFuera(fila.ruta)
         }
         Keys.onReturnPressed: lateral.ir(fila.ruta)
         Keys.onSpacePressed: lateral.ir(fila.ruta)

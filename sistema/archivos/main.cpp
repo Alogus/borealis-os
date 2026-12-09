@@ -244,6 +244,22 @@ public:
         return QFileInfo(ruta).isDir();
     }
 
+    // Teclas que se mantienen ahora (Ctrl, Shift…): para "Copiar"/"Mover" mientras se arrastra
+    Q_INVOKABLE int teclas() const
+    {
+        return int(QGuiApplication::queryKeyboardModifiers());
+    }
+
+    // ¿Existe? ¿Se puede abrir? ¿De quién es? (mensajes de error, entrega 3 § 8)
+    Q_INVOKABLE QVariantMap acceso(const QString &ruta) const
+    {
+        const QFileInfo f(ruta);
+        const bool existe = f.exists();
+        const bool legible = existe && f.isReadable() && (!f.isDir() || f.isExecutable());
+        return { { QStringLiteral("existe"), existe }, { QStringLiteral("legible"), legible },
+                 { QStringLiteral("dueno"), f.owner() } };
+    }
+
     // --- Medición (herramientas/medir-archivos.sh) ---------------------------------------------
     Q_INVOKABLE void primerCuadro()
     {
@@ -341,6 +357,7 @@ int main(int argc, char *argv[])
     motor.rootContext()->setContextProperty(QStringLiteral("sistema"), &sistema);
     motor.rootContext()->setContextProperty(QStringLiteral("lugares"), &lugares);
     motor.rootContext()->setContextProperty(QStringLiteral("acciones"), &acciones);
+    QObject::connect(&lugares, &Lugares::retirado, &acciones, &Acciones::avisarRetirado);
     motor.load(QUrl::fromLocalFile(Borealis::carpetaInterfaz(QStringLiteral("archivos")) + QStringLiteral("/archivos/main.qml")));
     if (motor.rootObjects().isEmpty())
         return 1;

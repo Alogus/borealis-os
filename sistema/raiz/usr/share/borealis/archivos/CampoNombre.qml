@@ -18,6 +18,7 @@ Rectangle {
     property color acento: "#b79cfe"
     // Discos (entrega 3 § 4.3): límite del formato, caracteres que no admite y avisos debajo del campo
     property int limite: 0                 // 0 = sin límite
+    property string textoNoAdmite: "Este disco no admite"   // archivos: "Los nombres no pueden llevar"
     property string prohibidos: ""         // estos no se escriben ("Este disco no admite «:»")
     property bool mayusculas: false        // FAT32: "Se verá como «FOTOS 2026»"
     property bool avisarTildes: false      // FAT y exFAT: "En otros equipos podría verse sin tildes"
@@ -59,7 +60,7 @@ Rectangle {
                 const pos = cursorPosition - (text.length - limpio.length)
                 text = limpio
                 cursorPosition = Math.max(0, pos)
-                noAdmite.texto = "Este disco no admite «" + malo + "»"
+                noAdmite.texto = campo.textoNoAdmite + " «" + malo + "»"
                 noAdmite.restart()
             }
         }
