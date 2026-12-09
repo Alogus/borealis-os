@@ -20,6 +20,23 @@ Flickable {
     signal abrir(string ruta)
     signal expulsar(string ruta, string nombre)
     signal menu(string ruta, real x, real y)
+    // Cambiar el nombre del disco en su tarjeta (entrega 3 § 4)
+    property string editando: ""
+    property string nombrando: ""
+    signal nombrado(string ruta, string nuevo)
+    signal sinNombrar()
+    signal pedirNombre(string ruta)
+    QtObject {
+        id: puntos
+        property int n: 0
+        readonly property string texto: [" ·", " ··", " ···"][n]
+    }
+    Timer {
+        interval: 350
+        repeat: true
+        running: hz.nombrando !== ""
+        onTriggered: puntos.n = (puntos.n + 1) % 3
+    }
 
     // xl · lg · md · sm
     readonly property string forma: vista === "xl" ? "xl" : vista === "lg" ? "lg"
@@ -126,6 +143,9 @@ Flickable {
         readonly property bool extraible: modelData.extraible === true
         readonly property bool nueva: hz.recien === modelData.ruta
         readonly property bool nube: modelData.nube === true
+        readonly property bool editando: hz.editando !== "" && hz.editando === modelData.ruta
+        readonly property string nombreVisto: hz.nombrando !== "" && hz.nombrando === modelData.ruta
+                                              ? modelData.nombre + puntos.texto : modelData.nombre
         readonly property string tipo: modelData.ruta === "equipo" ? "Disco del sistema" : nube ? modelData.servicio
                                      : extraible ? "Memoria USB" : "Disco"
 
@@ -358,12 +378,30 @@ Flickable {
                             Etiqueta { visible: nombre.truncated && sobreNombre.hovered; text: t.modelData.nombre; acento: hz.acento }
                             width: parent.width - (t.extraible ? 36 : 0)
                             anchors.verticalCenter: parent.verticalCenter
-                            text: t.modelData.nombre
+                            text: t.nombreVisto
                             elide: Text.ElideRight          // una sola línea: la tarjeta no crece
                             font.family: "Montserrat"
                             font.pixelSize: hz.forma === "xl" ? 17 : 15
                             font.weight: Grosor.titulo
-                            color: "white"
+                            color: t.editando ? "transparent" : "white"
+                            Loader {
+                                active: t.editando
+                                anchors.verticalCenter: parent.verticalCenter
+                                x: -6
+                                sourceComponent: CampoNombre {
+                                    readonly property var reglas: Formato.reglasDisco(t.modelData.formato)
+                                    texto: t.modelData.nombre !== "Memoria USB" ? t.modelData.nombre : ""
+                                    carpeta: true
+                                    acento: hz.acento
+                                    maximo: Math.max(120, t.width - 60)
+                                    limite: reglas.limite
+                                    prohibidos: reglas.prohibidos
+                                    mayusculas: reglas.mayusculas
+                                    avisarTildes: reglas.tildes
+                                    onListo: (nuevo) => hz.nombrado(t.modelData.ruta, nuevo)
+                                    onCancelado: hz.sinNombrar()
+                                }
+                            }
                         }
                         BotonExpulsar { visible: t.extraible; lado: 28; ruta: t.modelData.ruta; nombre: t.modelData.nombre }
                     }
@@ -404,12 +442,30 @@ Flickable {
                         Etiqueta { visible: nombreFila.truncated && sobreNombreFila.hovered; text: t.modelData.nombre; acento: hz.acento }
                         width: parent.width - espacioFila.width - (t.extraible ? 36 : 0) - 10
                         anchors.verticalCenter: parent.verticalCenter
-                        text: t.modelData.nombre
+                        text: t.nombreVisto
                         elide: Text.ElideRight
                         font.family: "Montserrat"
                         font.pixelSize: 14
                         font.weight: Grosor.titulo
-                        color: "white"
+                        color: t.editando ? "transparent" : "white"
+                        Loader {
+                                active: t.editando
+                                anchors.verticalCenter: parent.verticalCenter
+                                x: -6
+                                sourceComponent: CampoNombre {
+                                    readonly property var reglas: Formato.reglasDisco(t.modelData.formato)
+                                    texto: t.modelData.nombre !== "Memoria USB" ? t.modelData.nombre : ""
+                                    carpeta: true
+                                    acento: hz.acento
+                                    maximo: Math.max(120, t.width - 60)
+                                    limite: reglas.limite
+                                    prohibidos: reglas.prohibidos
+                                    mayusculas: reglas.mayusculas
+                                    avisarTildes: reglas.tildes
+                                    onListo: (nuevo) => hz.nombrado(t.modelData.ruta, nuevo)
+                                    onCancelado: hz.sinNombrar()
+                                }
+                            }
                     }
                     BotonExpulsar { visible: t.extraible; lado: 26; ruta: t.modelData.ruta; nombre: t.modelData.nombre }
                     Text {
@@ -432,9 +488,17 @@ Flickable {
 
         HoverHandler { id: encima }
         TapHandler {
+            enabled: !t.editando
             acceptedButtons: Qt.LeftButton
             onTapped: t.forceActiveFocus()
             onDoubleTapped: hz.abrir(t.modelData.ruta)
+        }
+        // "F2" con la tarjeta elegida: cambiar el nombre
+        Keys.onPressed: (e) => {
+            if (e.key === Qt.Key_F2) {
+                hz.pedirNombre(t.modelData.ruta)
+                e.accepted = true
+            }
         }
         TapHandler {
             acceptedButtons: Qt.RightButton

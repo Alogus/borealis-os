@@ -272,7 +272,6 @@ Item {
                             visible: !fila.modelData.linea && !fila.modelData.nota
                             anchors.fill: parent
                             radius: 19
-                            opacity: fila.modelData.apagada ? 0.4 : 1
                             color: !fila.modelData.apagada && (cj.actualFila === fila.index || cj.filaConSub === fila.index) ? "#3c3448" : "transparent"
                             Icono {
                                 visible: !!fila.modelData.icono
@@ -293,6 +292,7 @@ Item {
                                 fallback: "application-x-executable"
                             }
                             Row {
+                                opacity: fila.modelData.apagada ? 0.4 : 1
                                 x: fila.modelData.icono || fila.modelData.app ? 42 : 14
                                 anchors.verticalCenter: parent.verticalCenter
                                 spacing: 6
@@ -314,6 +314,7 @@ Item {
                                 }
                             }
                             Text {
+                                opacity: fila.modelData.apagada ? 0.4 : 1
                                 anchors.right: parent.right
                                 anchors.rightMargin: 14
                                 anchors.verticalCenter: parent.verticalCenter
@@ -333,7 +334,27 @@ Item {
                                 radius: 4
                                 color: menu.acento
                             }
-                            HoverHandler { onHoveredChanged: if (hovered && !fila.modelData.apagada) cj.sobre(fila.index) }
+                            HoverHandler { id: sobreFila; onHoveredChanged: if (hovered && !fila.modelData.apagada) cj.sobre(fila.index) }
+                            // Apagada con motivo: etiqueta emergente al lado ("Este disco es de solo lectura")
+                            Rectangle {
+                                visible: !!fila.modelData.apagada && !!fila.modelData.ayuda && sobreFila.hovered
+                                x: parent.width + 14
+                                anchors.verticalCenter: parent.verticalCenter
+                                width: textoAyuda.implicitWidth + 30
+                                height: 30
+                                radius: 15
+                                color: "#2a2430"
+                                border.color: Qt.rgba(menu.acento.r, menu.acento.g, menu.acento.b, 0.65)
+                                Text {
+                                    id: textoAyuda
+                                    anchors.centerIn: parent
+                                    text: fila.modelData.ayuda || ""
+                                    font.family: "Montserrat"
+                                    font.pixelSize: 13
+                                    font.weight: Grosor.boton
+                                    color: "white"
+                                }
+                            }
                             TapHandler { onTapped: cj.toque(fila.index) }
                         }
                     }

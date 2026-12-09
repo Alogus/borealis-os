@@ -43,3 +43,20 @@ function fecha(ms) {
 function gb(b) {
     return (b / 1e9).toFixed(b >= 1e11 ? 0 : 1).replace(".", ",").replace(",0", "") + " GB"
 }
+
+// Nombre de un disco según su formato (entrega 3 § 4.3): cuántos caracteres admite, cuáles no,
+// si se guarda en mayúsculas (FAT32) y si las tildes podrían verse mal en otros equipos
+function reglasDisco(formato) {
+    const f = String(formato || "").toLowerCase()
+    if (f === "vfat" || f === "msdos" || f === "fat" || f === "fat32")
+        return { limite: 11, prohibidos: "*?/\\|:\"<>.+,;=[]", mayusculas: true, tildes: true }
+    if (f === "exfat")
+        return { limite: 15, prohibidos: "*?/\\|:\"<>.", mayusculas: false, tildes: true }
+    if (f === "ntfs" || f === "ntfs3" || f === "fuseblk")
+        return { limite: 32, prohibidos: "*?/\\|:\"<>", mayusculas: false, tildes: false }
+    if (f === "ext2" || f === "ext3" || f === "ext4")
+        return { limite: 16, prohibidos: "/", mayusculas: false, tildes: false }
+    if (f === "xfs")
+        return { limite: 12, prohibidos: "/", mayusculas: false, tildes: false }
+    return { limite: 32, prohibidos: "/", mayusculas: false, tildes: false }   // btrfs y los demás (32 por diseño)
+}

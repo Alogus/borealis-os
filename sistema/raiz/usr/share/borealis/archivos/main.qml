@@ -446,6 +446,42 @@ Window {
             const p = sistema.predeterminadaPara(t.mime)
             return { nombre: p.nombre || "", icono: p.icono || "", ruta: d.ruta, tipo: t }
         }
+        // --- Discos: clic derecho y cambiar el nombre (entrega 3 § 4) ---------------------------
+        property string discoEditando: ""
+        // ¿Se le puede cambiar el nombre? "" = sí; si no, por qué (para el menú apagado)
+        function porQueNoNombrar(d) {
+            if (d.soloLectura) return "Este disco es de solo lectura"
+            if (acciones.trabajando) return "Espera a que termine la copia"
+            return ""
+        }
+        function menuDisco(d, x, y) {
+            if (!d)
+                return
+            let l = [{ t: "Abrir", atajo: "Enter", hacer: () => ir(d.ruta === "equipo" ? "/" : d.ruta) }]
+            // Este PC se queda fijo y la nube lleva el nombre de su servicio: sin "Cambiar nombre"
+            if (d.extraible && typeof acciones.nombrarDisco === "function") {
+                const no = porQueNoNombrar(d)
+                l.push({ t: "Cambiar nombre", atajo: "F2", apagada: no !== "", ayuda: no, hacer: () => empezarNombreDisco(d) })
+            }
+            if (d.extraible)
+                l.push({ linea: true }, { t: "Expulsar", hacer: () => expulsar(d.ruta, d.nombre) })
+            menu.abrir(l, x, y)
+        }
+        function empezarNombreDisco(d) {
+            if (!d || !d.extraible || typeof acciones.nombrarDisco !== "function")
+                return
+            const no = porQueNoNombrar(d)
+            if (no !== "") {
+                avisar(no + ".")
+                return
+            }
+            discoEditando = d.ruta
+        }
+        function nombrarDisco(ruta, nuevo) {
+            discoEditando = ""
+            acciones.nombrarDisco(ruta, nuevo)
+            ventana.vistaActual().forceActiveFocus()
+        }
         function menuVacio(x, y) {
             let l = []
             if (enPapelera) {
@@ -886,6 +922,11 @@ Window {
                 acento: app.acento
                 onIr: (ruta) => { app.ir(ruta); ventana.vistaActual().forceActiveFocus() }
                 onSoltaron: (urls, ruta, copiar) => app.soltarEn(urls, ruta, copiar)
+                editando: app.discoEditando
+                nombrando: "nombrando" in acciones ? acciones.nombrando : ""
+                onMenuDisco: (d, x, y) => { const p = lateral.mapToItem(app, x, y); app.menuDisco(d, p.x, p.y) }
+                onNombrado: (ruta, nuevo) => app.nombrarDisco(ruta, nuevo)
+                onSinNombrar: app.discoEditando = ""
             }
             // Ancho ajustable: 170 a 360; doble clic vuelve a 206; se recuerda
             Item {
@@ -1306,12 +1347,13 @@ Window {
                         onExpulsar: (ruta, nombre) => app.expulsar(ruta, nombre)
                         onMenu: (ruta, x, y) => {
                             const p = horizonte.mapToItem(app, x, y)
-                            let l = [{ t: "Abrir", atajo: "Enter", hacer: () => app.ir(ruta === "equipo" ? "/" : ruta) }]
-                            for (const d of lugares.discos)
-                                if (d.ruta === ruta && d.extraible)
-                                    l.push({ linea: true }, { t: "Expulsar", hacer: () => app.expulsar(ruta, d.nombre) })
-                            menu.abrir(l, p.x, p.y)
+                            app.menuDisco(lugares.discos.find(d => d.ruta === ruta), p.x, p.y)
                         }
+                        editando: app.discoEditando
+                        nombrando: "nombrando" in acciones ? acciones.nombrando : ""
+                        onNombrado: (ruta, nuevo) => app.nombrarDisco(ruta, nuevo)
+                        onSinNombrar: app.discoEditando = ""
+                        onPedirNombre: (ruta) => app.empezarNombreDisco(lugares.discos.find(d => d.ruta === ruta))
                     }
 
                     GridView {
@@ -1631,6 +1673,18 @@ Window {
         onActivated: app.cancelarNombre()
     }
     // Para Aura: una copia instantánea hacia una carpeta que no está a la vista avisa "Copiado en «…»"
+    // Si el disco cambió de ruta al ponerle el nombre, Archivos sigue dentro
+    Connections {
+        target: acciones
+        ignoreUnknownSignals: true
+        function onDiscoNombrado(ruta, nuevaRuta) {
+            if (nuevaRuta === ruta)
+                return
+            const r = carpeta.ruta
+            if (r === ruta || r.indexOf(ruta + "/") === 0)
+                app.ir(nuevaRuta + r.substring(ruta.length))
+        }
+    }
     Binding {
         target: acciones
         property: "carpetaVista"

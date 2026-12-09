@@ -12,6 +12,12 @@ Flickable {
     property string actual: ""             // la carpeta abierta
     property color acento: "#b79cfe"
     signal ir(string ruta)
+    // Discos (entrega 3 § 4): clic derecho, cambiar el nombre en el lugar
+    property string editando: ""           // ruta del disco cuyo nombre se edita
+    property string nombrando: ""          // ruta del disco que está cambiando de nombre (tres puntos)
+    signal menuDisco(var disco, real x, real y)
+    signal nombrado(string ruta, string nuevo)
+    signal sinNombrar()
     // Soltaron algo sobre una fila (mueve, copia a otro disco o manda a la Papelera)
     signal soltaron(var urls, string ruta, bool copiar)
 
@@ -26,6 +32,19 @@ Flickable {
         if (ruta === lugares.casa || ruta === "equipo")
             return false
         return actual.indexOf(ruta + "/") === 0
+    }
+
+    // "…" animado mientras el disco cambia de nombre
+    QtObject {
+        id: puntos
+        property int n: 0
+        readonly property string texto: [" ·", " ··", " ···"][n]
+    }
+    Timer {
+        interval: 350
+        repeat: true
+        running: lateral.nombrando !== ""
+        onTriggered: puntos.n = (puntos.n + 1) % 3
     }
 
     component Titulo: Text {
@@ -45,6 +64,9 @@ Flickable {
         property string extra: ""          // a la derecha (número de la Papelera)
         property real usado: -1            // discos: espacio ocupado (0 a 1), como un aro alrededor del icono
         property string etiqueta: ""       // discos: "Este PC · 247 GB libres de 924 GB" (+ "· casi llena")
+        property var disco: null           // discos: su entrada de lugares.discos
+        readonly property bool editando: disco !== null && lateral.editando === ruta && ruta !== ""
+        readonly property bool esperando: disco !== null && lateral.nombrando === ruta && ruta !== ""
         readonly property bool casiLlena: usado > 0.9
         readonly property bool esAbierta: lateral.abierta(ruta)
         width: columna.width
@@ -108,12 +130,31 @@ Flickable {
                 id: texto
                 width: parent.width - 28 - (derecha.visible ? derecha.width + 10 : 0)
                 anchors.verticalCenter: parent.verticalCenter
-                text: fila.nombre
+                text: fila.esperando ? fila.nombre + puntos.texto : fila.nombre
                 elide: Text.ElideRight
                 font.family: "Montserrat"
                 font.pixelSize: 14
                 font.weight: Grosor.contenido
-                color: fila.esAbierta ? lateral.acento : "white"
+                color: fila.editando ? "transparent" : fila.esAbierta ? lateral.acento : "white"
+                // Cambiar el nombre en el lugar (como un archivo): "Enter" guarda, "Esc" cancela
+                Loader {
+                    active: fila.editando
+                    anchors.verticalCenter: parent.verticalCenter
+                    x: -6
+                    sourceComponent: CampoNombre {
+                        readonly property var reglas: Formato.reglasDisco(fila.disco ? fila.disco.formato : "")
+                        texto: fila.disco && fila.disco.nombre !== "Memoria USB" ? fila.disco.nombre : ""
+                        carpeta: true
+                        acento: lateral.acento
+                        maximo: columna.width - 40
+                        limite: reglas.limite
+                        prohibidos: reglas.prohibidos
+                        mayusculas: reglas.mayusculas
+                        avisarTildes: reglas.tildes
+                        onListo: (nuevo) => lateral.nombrado(fila.ruta, nuevo)
+                        onCancelado: lateral.sinNombrar()
+                    }
+                }
             }
             Item {
                 id: derecha
@@ -135,7 +176,15 @@ Flickable {
             }
         }
         HoverHandler { id: encima }
-        TapHandler { onTapped: lateral.ir(fila.ruta) }
+        TapHandler { onTapped: if (!fila.editando) lateral.ir(fila.ruta) }
+        TapHandler {
+            enabled: fila.disco !== null
+            acceptedButtons: Qt.RightButton
+            onTapped: (p) => {
+                const q = fila.mapToItem(lateral, p.position.x, p.position.y)
+                lateral.menuDisco(fila.disco, q.x, q.y)
+            }
+        }
         // Etiqueta emergente de los discos (píldora #2A2430, borde Lily 65 %, 13)
         C.ToolTip {
             visible: fila.etiqueta !== "" && encima.hovered
@@ -196,6 +245,7 @@ Flickable {
                 nombre: modelData.nombre
                 ruta: modelData.ruta
                 icono: modelData.icono
+                disco: modelData
                 usado: modelData.total > 0 ? 1 - modelData.libre / modelData.total : -1
                 etiqueta: modelData.total > 0 ? modelData.nombre + " · " + Formato.tamano(modelData.libre) + " libres de "
                                                 + Formato.tamano(modelData.total) + (usado > 0.9 ? " · casi llena" : "") : ""

@@ -16,6 +16,12 @@ Rectangle {
     property bool terminado: false
 
     property color acento: "#b79cfe"
+    // Discos (entrega 3 § 4.3): límite del formato, caracteres que no admite y avisos debajo del campo
+    property int limite: 0                 // 0 = sin límite
+    property string prohibidos: ""         // estos no se escriben ("Este disco no admite «:»")
+    property bool mayusculas: false        // FAT32: "Se verá como «FOTOS 2026»"
+    property bool avisarTildes: false      // FAT y exFAT: "En otros equipos podría verse sin tildes"
+    readonly property int quedan: limite > 0 ? limite - entrada.text.length : 99
     width: Math.max(44, Math.min(maximo, medida.advanceWidth + 24))
     height: 26
     radius: 13
@@ -26,17 +32,36 @@ Rectangle {
     TextMetrics {
         id: medida
         font: entrada.font
-        text: entrada.text
+        text: entrada.text + (campo.quedan <= 5 ? "   00" : "")
     }
     TextInput {
         id: entrada
         anchors.fill: parent
         anchors.leftMargin: 10
-        anchors.rightMargin: 10
         verticalAlignment: TextInput.AlignVCenter
         horizontalAlignment: campo.centrado && medida.advanceWidth + 24 <= campo.maximo ? TextInput.AlignHCenter : TextInput.AlignLeft
+        anchors.rightMargin: campo.quedan <= 5 ? 30 : 10
         clip: true
+        maximumLength: campo.limite > 0 ? campo.limite : 32767
         text: campo.texto
+        // Lo que el disco no admite no se escribe
+        onTextEdited: {
+            if (campo.prohibidos === "")
+                return
+            let limpio = ""
+            let malo = ""
+            for (const c of text) {
+                if (campo.prohibidos.indexOf(c) >= 0) malo = c
+                else limpio += c
+            }
+            if (malo !== "") {
+                const pos = cursorPosition - (text.length - limpio.length)
+                text = limpio
+                cursorPosition = Math.max(0, pos)
+                noAdmite.texto = "Este disco no admite «" + malo + "»"
+                noAdmite.restart()
+            }
+        }
         color: "white"
         selectionColor: campo.acento
         selectedTextColor: "#171519"
@@ -47,6 +72,40 @@ Rectangle {
         onAccepted: campo.terminar(true)
         Keys.onEscapePressed: campo.terminar(false)
         onActiveFocusChanged: if (!activeFocus) campo.terminar(true)
+    }
+    // Contador discreto cuando quedan 5 o menos
+    Text {
+        visible: campo.quedan <= 5
+        anchors.right: parent.right
+        anchors.rightMargin: 10
+        anchors.verticalCenter: parent.verticalCenter
+        text: String(Math.max(0, campo.quedan))
+        font.family: "Montserrat"
+        font.pixelSize: 12
+        font.weight: Grosor.contenido
+        color: Qt.rgba(1, 1, 1, 0.55)
+    }
+    // Avisos debajo del campo
+    Text {
+        id: ayuda
+        y: campo.height + 4
+        x: 4
+        visible: text !== ""
+        text: noAdmite.running ? noAdmite.texto
+              : campo.mayusculas && entrada.text.trim() !== "" && entrada.text !== entrada.text.toUpperCase()
+                ? "Se verá como «" + entrada.text.toUpperCase() + "»"
+              : campo.avisarTildes && /[^\x00-\x7f]/.test(entrada.text) ? "En otros equipos podría verse sin tildes" : ""
+        font.family: "Montserrat"
+        font.pixelSize: 12
+        font.weight: Grosor.contenido
+        color: noAdmite.running ? "#fe9565" : Qt.rgba(1, 1, 1, 0.7)
+        style: Text.Outline
+        styleColor: "#171519"
+    }
+    Timer {
+        id: noAdmite
+        property string texto: ""
+        interval: 1800
     }
     // Toma el foco con el nombre elegido sin la extensión
     function enfocar() {

@@ -82,9 +82,12 @@ void Lugares::leerDiscos()
         // Las carpetas compartidas de la máquina virtual (VirtualBox) no son discos
         if (v.fileSystemType() == "vboxsf")
             continue;
-        QVariantMap u = lugar(v.displayName().isEmpty() ? QFileInfo(r).fileName() : v.displayName(), r,
+        // Sin etiqueta: "Memoria USB" (el nombre de fábrica; entrega 3 § 4.3)
+        QVariantMap u = lugar(v.name().isEmpty() ? QStringLiteral("Memoria USB") : v.name(), r,
                               QStringLiteral("drive-removable-media-usb"));
         u.insert(QStringLiteral("extraible"), true);
+        u.insert(QStringLiteral("formato"), QString::fromLatin1(v.fileSystemType()));
+        u.insert(QStringLiteral("soloLectura"), v.isReadOnly());
         u.insert(QStringLiteral("libre"), double(v.bytesAvailable()));
         u.insert(QStringLiteral("total"), double(v.bytesTotal()));
         discos.append(u);

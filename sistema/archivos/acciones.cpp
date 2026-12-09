@@ -12,6 +12,8 @@
 #include <QClipboard>
 #include <QDBusConnection>
 #include <QDBusMessage>
+#include <QDBusMetaType>
+#include <QDBusObjectPath>
 #include <QDBusPendingCall>
 #include <QDBusPendingCallWatcher>
 #include <QDBusPendingReply>
@@ -851,6 +853,114 @@ void Acciones::responder(const QString &que, bool todos)
         Q_EMIT p.quien->askUserRenameResult(r, nuevo, p.trabajo.data());
     }
     Q_EMIT conflictoChanged();
+}
+
+// --- Cambiar el nombre de un disco (entrega 3 § 4): la etiqueta real, guardada en el disco ---------------
+// udisks2: Filesystem.SetLabel. Si el formato no deja cambiarla montado (NTFS, a veces FAT):
+// Unmount → SetLabel → Mount, y Archivos sigue la nueva ruta.
+
+namespace {
+const QString kUDisks = QStringLiteral("org.freedesktop.UDisks2");
+
+QDBusMessage llamadaUDisks(const QString &objeto, const QString &interfaz, const QString &metodo, const QVariantList &args)
+{
+    QDBusMessage m = QDBusMessage::createMethodCall(kUDisks, objeto, interfaz, metodo);
+    m.setArguments(args);
+    m.setInteractiveAuthorizationAllowed(true);     // discos internos: pide la contraseña una vez
+    return m;
+}
+} // namespace
+
+void Acciones::pedirUDisks(const QDBusMessage &m, std::function<void(const QDBusMessage &)> listo)
+{
+    auto *w = new QDBusPendingCallWatcher(QDBusConnection::systemBus().asyncCall(m, 60000), this);
+    connect(w, &QDBusPendingCallWatcher::finished, this, [w, listo] {
+        w->deleteLater();
+        listo(w->reply());
+    });
+}
+
+void Acciones::nombrarDisco(const QString &ruta, const QString &pedido)
+{
+    qDBusRegisterMetaType<QList<QDBusObjectPath>>();
+    QStorageInfo disco(ruta);
+    const QString dispositivo = QString::fromUtf8(disco.device());
+    const QString viejo = disco.name().isEmpty() ? QStringLiteral("Memoria USB") : disco.name();
+    const QString formato = QString::fromLatin1(disco.fileSystemType()).toLower();
+    QString nombre = pedido.trimmed();
+    if (formato == QLatin1String("vfat") || formato == QLatin1String("msdos"))
+        nombre = nombre.toUpper();                     // FAT32 lo guarda en mayúsculas
+    if (!dispositivo.startsWith(QLatin1String("/dev/")) || nombre == disco.name())
+        return;
+    if (m_trabajos > 0) {
+        Q_EMIT aviso(QStringLiteral("Espera a que termine la copia."));
+        return;
+    }
+    m_nombrando = ruta;
+    Q_EMIT nombrandoChanged();
+    const auto fallo = [this, viejo](const QString &texto) {
+        m_nombrando.clear();
+        Q_EMIT nombrandoChanged();
+        Q_EMIT aviso(texto.isEmpty() ? QStringLiteral("No se pudo cambiar el nombre de «%1».").arg(viejo) : texto);
+    };
+    const auto terminar = [this, ruta, nombre](const QString &nuevaRuta) {
+        m_nombrando.clear();
+        Q_EMIT nombrandoChanged();
+        avisarEnAura(QStringLiteral("Ahora se llama «%1»").arg(nombre.isEmpty() ? QStringLiteral("Memoria USB") : nombre), QString());
+        Q_EMIT discoNombrado(ruta, nuevaRuta.isEmpty() ? ruta : nuevaRuta);
+        Q_EMIT cambio();
+    };
+    // 1) Qué objeto de udisks es este disco
+    QVariantMap espec;
+    espec.insert(QStringLiteral("path"), dispositivo);
+    pedirUDisks(llamadaUDisks(QStringLiteral("/org/freedesktop/UDisks2/Manager"), QStringLiteral("org.freedesktop.UDisks2.Manager"),
+                              QStringLiteral("ResolveDevice"), { espec, QVariantMap() }),
+                [this, nombre, viejo, fallo, terminar](const QDBusMessage &r) {
+        const QList<QDBusObjectPath> objetos = r.arguments().isEmpty() ? QList<QDBusObjectPath>()
+                                                : qdbus_cast<QList<QDBusObjectPath>>(r.arguments().first());
+        if (r.type() == QDBusMessage::ErrorMessage || objetos.isEmpty()) {
+            fallo(QString());
+            return;
+        }
+        const QString obj = objetos.first().path();
+        const QString fs = QStringLiteral("org.freedesktop.UDisks2.Filesystem");
+        // 2) Poner la etiqueta con el disco montado
+        pedirUDisks(llamadaUDisks(obj, fs, QStringLiteral("SetLabel"), { nombre, QVariantMap() }),
+                    [this, obj, fs, nombre, viejo, fallo, terminar](const QDBusMessage &r2) {
+            if (r2.type() != QDBusMessage::ErrorMessage) {
+                terminar(QString());
+                return;
+            }
+            if (r2.errorName().contains(QLatin1String("NotAuthorized"))) {
+                fallo(QStringLiteral("No tienes permiso para cambiar el nombre de «%1».").arg(viejo));
+                return;
+            }
+            // 3) Este formato pide soltar el disco un instante: desmontar, poner la etiqueta y montar
+            pedirUDisks(llamadaUDisks(obj, fs, QStringLiteral("Unmount"), { QVariantMap() }),
+                        [this, obj, fs, nombre, viejo, fallo, terminar](const QDBusMessage &r3) {
+                if (r3.type() == QDBusMessage::ErrorMessage) {
+                    fallo(r3.errorName().contains(QLatin1String("DeviceBusy"))
+                              ? QStringLiteral("Algo está usando «%1». Ciérralo y vuelve a intentarlo.").arg(viejo)
+                              : QString());
+                    return;
+                }
+                pedirUDisks(llamadaUDisks(obj, fs, QStringLiteral("SetLabel"), { nombre, QVariantMap() }),
+                            [this, obj, fs, viejo, fallo, terminar](const QDBusMessage &r4) {
+                    const bool bien = r4.type() != QDBusMessage::ErrorMessage;
+                    // Se vuelve a montar siempre (aunque la etiqueta no se haya podido poner)
+                    pedirUDisks(llamadaUDisks(obj, fs, QStringLiteral("Mount"), { QVariantMap() }),
+                                [bien, viejo, fallo, terminar](const QDBusMessage &r5) {
+                        const QString nueva = r5.type() != QDBusMessage::ErrorMessage && !r5.arguments().isEmpty()
+                                                  ? r5.arguments().first().toString() : QString();
+                        if (bien)
+                            terminar(nueva);
+                        else
+                            fallo(QString());
+                    });
+                });
+            });
+        });
+    });
 }
 
 void Acciones::avisarEnAura(const QString &titulo, const QString &texto, bool problema)

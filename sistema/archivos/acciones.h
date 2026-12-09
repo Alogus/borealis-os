@@ -4,7 +4,10 @@
 // (la misma que usa el resto del sistema).
 #pragma once
 
+#include <QDBusMessage>
 #include <QObject>
+
+#include <functional>
 #include <QHash>
 #include <QPair>
 #include <QPointer>
@@ -27,6 +30,8 @@ class Acciones : public QObject
     Q_PROPERTY(QString carpetaVista MEMBER m_carpetaVista)
     // Conflicto que espera respuesta (vacío si no hay): { nombre, carpeta, origen, existente, varios }
     Q_PROPERTY(QVariantMap conflicto READ conflicto NOTIFY conflictoChanged)
+    // El disco al que se le está cambiando el nombre (tres puntos mientras tanto)
+    Q_PROPERTY(QString nombrando READ nombrando NOTIFY nombrandoChanged)
 
 public:
     explicit Acciones(const QString &papelera, QObject *padre = nullptr);
@@ -66,6 +71,9 @@ public:
     Q_INVOKABLE void responder(const QString &que, bool todos);
     // "Ctrl" + "Z": deshace lo último (mover, cambiar nombre, Papelera, carpeta nueva o pegar)
     Q_INVOKABLE void deshacer();
+    // Cambiar el nombre real de un disco (su etiqueta). "" = vuelve a "Memoria USB"
+    Q_INVOKABLE void nombrarDisco(const QString &ruta, const QString &nombre);
+    QString nombrando() const { return m_nombrando; }
 
 Q_SIGNALS:
     void portapapelesChanged();
@@ -75,6 +83,9 @@ Q_SIGNALS:
     // Algo cambió en estas carpetas (para mirarlas ya, sin esperar al vigía)
     void cambio();
     void conflictoChanged();
+    void nombrandoChanged();
+    // El disco cambió de nombre; si hubo que montarlo de nuevo, su ruta también (Archivos la sigue)
+    void discoNombrado(const QString &ruta, const QString &nuevaRuta);
 
 private Q_SLOTS:
     void accionEnAura(uint id, const QString &accion);
@@ -90,6 +101,7 @@ private:
     void deshacerSerie(quint64 n);
     void deshacerPaso(const Paso &p);
     void avisarConDeshacer(const QString &titulo, quint64 serie, const QString &carpeta);
+    void pedirUDisks(const QDBusMessage &m, std::function<void(const QDBusMessage &)> listo);
     void leerPortapapeles();
     // destino + esCopia: copias y movimientos (aviso al cancelar y "Copiado en «…»" si no está a la vista)
     void seguir(KJob *trabajo, const QString &texto, const QString &listo = QString(),
@@ -117,6 +129,7 @@ private:
     QList<Paso> m_pasos;
     quint64 m_serie = 0;
     bool m_escuchaAura = false;
+    QString m_nombrando;
     QHash<uint, QPair<quint64, QString>> m_avisosAura;   // aviso de Aura → (paso, carpeta)
     KJobTrackerInterface *m_rastreador = nullptr;   // lleva el avance de las copias a Aura
 };

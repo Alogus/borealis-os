@@ -1,0 +1,11 @@
+// Borealis OS · cambiar el nombre de una memoria USB, tarjeta SD o disco externo sin contraseña
+// (Archivos, entrega 3 § 4.5). Solo la persona sentada frente al equipo (sesión local y activa) y solo
+// discos extraíbles; los discos internos siguen pidiendo la contraseña de administrador.
+polkit.addRule(function (action, subject) {
+    if ((action.id == "org.freedesktop.udisks2.modify-device" ||
+         action.id == "org.freedesktop.udisks2.filesystem-mount") &&
+        subject.local && subject.active &&
+        action.lookup("drive.removable") == "true") {
+        return polkit.Result.YES;
+    }
+});
