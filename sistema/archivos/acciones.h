@@ -5,11 +5,14 @@
 #pragma once
 
 #include <QObject>
+#include <QPointer>
+#include <QVariantMap>
 #include <QStringList>
 #include <QUrl>
 
 class KJob;
 class KJobTrackerInterface;
+class Preguntador;
 
 class Acciones : public QObject
 {
@@ -20,6 +23,8 @@ class Acciones : public QObject
     Q_PROPERTY(QString textoTrabajo READ textoTrabajo NOTIFY trabajoChanged)
     // La carpeta que se ve ahora (para saber si una copia instantánea necesita aviso en Aura)
     Q_PROPERTY(QString carpetaVista MEMBER m_carpetaVista)
+    // Conflicto que espera respuesta (vacío si no hay): { nombre, carpeta, origen, existente, varios }
+    Q_PROPERTY(QVariantMap conflicto READ conflicto NOTIFY conflictoChanged)
 
 public:
     explicit Acciones(const QString &papelera, QObject *padre = nullptr);
@@ -54,6 +59,9 @@ public:
     // Expulsar una memoria USB: desmontar y apagar (udisks, sin pedir contraseña).
     // Dice en la barra de estado si ya se puede sacar o si algo la está usando.
     Q_INVOKABLE void expulsar(const QString &ruta, const QString &nombre);
+    QVariantMap conflicto() const;
+    // Respuesta a la ventanita: "reemplazar", "ambos", "saltar" o "cancelar"; todos = "Hacer lo mismo…"
+    Q_INVOKABLE void responder(const QString &que, bool todos);
 
 Q_SIGNALS:
     void portapapelesChanged();
@@ -62,6 +70,7 @@ Q_SIGNALS:
     void aviso(const QString &texto);
     // Algo cambió en estas carpetas (para mirarlas ya, sin esperar al vigía)
     void cambio();
+    void conflictoChanged();
 
 private:
     void leerPortapapeles();
@@ -82,5 +91,11 @@ private:
     int m_trabajos = 0;
     QString m_texto;
     QString m_carpetaVista;
+    struct Pregunta {
+        QPointer<KJob> trabajo;
+        QPointer<Preguntador> quien;
+        QVariantMap datos;
+    };
+    QList<Pregunta> m_preguntas;
     KJobTrackerInterface *m_rastreador = nullptr;   // lleva el avance de las copias a Aura
 };

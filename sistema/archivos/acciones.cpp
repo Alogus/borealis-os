@@ -1,16 +1,20 @@
 // Borealis OS · Archivos · lo que se hace con los archivos (ver acciones.h)
 #include "acciones.h"
+#include "conflictos.h"
 
 #include <KIO/CopyJob>
 #include <KIO/DeleteJob>
 #include <KIO/EmptyTrashJob>
 
+#include <KJobUiDelegate>
 #include <KUiServerV2JobTracker>
 
 #include <QClipboard>
 #include <QDBusConnection>
 #include <QDBusMessage>
 #include <QDBusPendingCall>
+#include <KIO/Global>
+
 #include <QDir>
 #include <QDirIterator>
 #include <QFile>
@@ -76,7 +80,10 @@ public:
     void seguir(KJob *trabajo, const QString &titulo)
     {
         m_titulos.insert(trabajo, titulo);
-        connect(trabajo, &KJob::finished, this, [this, trabajo] { m_titulos.remove(trabajo); });
+        connect(trabajo, &KJob::finished, this, [this, trabajo] {
+            m_titulos.remove(trabajo);
+            m_esperando.remove(trabajo);
+        });
         QPointer<KJob> vivo = trabajo;
         QTimer::singleShot(500, this, [this, vivo] {
             if (!vivo || !m_titulos.contains(vivo.data()))
@@ -88,17 +95,31 @@ public:
     }
     // ¿Llegó a verse en Aura? (si no, fue una tarea instantánea)
     bool mostrado(KJob *trabajo) { return m_mostrados.remove(trabajo); }
+    // Mientras la ventanita de conflictos espera, Aura dice "Esperando tu respuesta"
+    void esperando(KJob *trabajo, bool si)
+    {
+        if (si)
+            m_esperando.insert(trabajo);
+        else
+            m_esperando.remove(trabajo);
+        if (m_mostrados.contains(trabajo))
+            description(trabajo, m_titulos.value(trabajo), {}, {});
+    }
 
 protected:
     void description(KJob *trabajo, const QString &titulo, const std::pair<QString, QString> &campo1,
                      const std::pair<QString, QString> &campo2) override
     {
-        KUiServerV2JobTracker::description(trabajo, m_titulos.value(trabajo, titulo), campo1, campo2);
+        if (m_esperando.contains(trabajo))
+            KUiServerV2JobTracker::description(trabajo, QStringLiteral("Esperando tu respuesta"), {}, {});
+        else
+            KUiServerV2JobTracker::description(trabajo, m_titulos.value(trabajo, titulo), campo1, campo2);
     }
 
 private:
     QHash<KJob *, QString> m_titulos;
     QSet<KJob *> m_mostrados;
+    QSet<KJob *> m_esperando;
 };
 
 // Nombre del destino como lo ve la persona: "Inicio", "Este PC", la etiqueta del disco o la carpeta
@@ -468,7 +489,25 @@ void Acciones::lanzar(const QList<QUrl> &urls, const QString &destino, bool esCo
 {
     const QUrl a = QUrl::fromLocalFile(destino);
     KIO::CopyJob *t = esCopia ? KIO::copy(urls, a, KIO::HideProgressInfo) : KIO::move(urls, a, KIO::HideProgressInfo);
-    t->setAutoRename(true);                       // "Foto (1).jpg" en vez de preguntar (conflictos: 3c)
+    // Conflictos (§ 3.2): la ventanita de Archivos decide; nunca un diálogo de KDE
+    auto *delegado = new KJobUiDelegate(KJobUiDelegate::Flags{});
+    auto *preguntador = new Preguntador(delegado);
+    t->setUiDelegate(delegado);
+    connect(preguntador, &Preguntador::pregunta, this, [this, preguntador](KJob *j, const QVariantMap &datos) {
+        QVariantMap d = datos;
+        d.insert(QStringLiteral("carpeta"), nombreDestino(datos.value(QStringLiteral("carpetaRuta")).toString()));
+        m_preguntas.append({ QPointer<KJob>(j), QPointer<Preguntador>(preguntador), d });
+        // Si la tarea termina (por ejemplo, se canceló en Aura), su pregunta se va
+        connect(j, &KJob::finished, this, [this, j] {
+            const bool eraLaActual = !m_preguntas.isEmpty() && m_preguntas.first().trabajo == j;
+            m_preguntas.removeIf([j](const Pregunta &p) { return !p.trabajo || p.trabajo == j; });
+            if (eraLaActual)
+                Q_EMIT conflictoChanged();
+        });
+        static_cast<RastreadorAura *>(m_rastreador)->esperando(j, true);
+        if (m_preguntas.size() == 1)
+            Q_EMIT conflictoChanged();
+    });
     seguir(t, QStringLiteral("%1 %2 a «%3»").arg(esCopia ? QStringLiteral("Copiando") : QStringLiteral("Moviendo"),
                                                  queCosa(urls), nombreDestino(destino)),
            {}, destino, esCopia);
@@ -587,6 +626,41 @@ void Acciones::expulsar(const QString &ruta, const QString &nombre)
     });
     desmontar->start(QStringLiteral("udisksctl"),
                      {QStringLiteral("unmount"), QStringLiteral("-b"), disp, QStringLiteral("--no-user-interaction")});
+}
+
+QVariantMap Acciones::conflicto() const
+{
+    return m_preguntas.isEmpty() ? QVariantMap() : m_preguntas.first().datos;
+}
+
+void Acciones::responder(const QString &que, bool todos)
+{
+    if (m_preguntas.isEmpty())
+        return;
+    const Pregunta p = m_preguntas.takeFirst();
+    if (p.trabajo && p.quien) {
+        static_cast<RastreadorAura *>(m_rastreador)->esperando(p.trabajo.data(), false);
+        KIO::RenameDialog_Result r = KIO::Result_Cancel;
+        QUrl nuevo;
+        if (que == QLatin1String("reemplazar")) {
+            r = todos ? KIO::Result_OverwriteAll : KIO::Result_Overwrite;
+        } else if (que == QLatin1String("saltar")) {
+            r = todos ? KIO::Result_AutoSkip : KIO::Result_Skip;
+        } else if (que == QLatin1String("ambos")) {
+            if (todos) {
+                r = KIO::Result_AutoRename;
+            } else {
+                // La que llega queda como "foto (1).jpg"
+                const QUrl dest = p.datos.value(QStringLiteral("destUrl")).toUrl();
+                const QUrl carpeta = dest.adjusted(QUrl::RemoveFilename);
+                nuevo = carpeta;
+                nuevo.setPath(carpeta.path() + KIO::suggestName(carpeta, dest.fileName()));
+                r = KIO::Result_Rename;
+            }
+        }
+        Q_EMIT p.quien->askUserRenameResult(r, nuevo, p.trabajo.data());
+    }
+    Q_EMIT conflictoChanged();
 }
 
 void Acciones::avisarEnAura(const QString &titulo, const QString &texto, bool problema)

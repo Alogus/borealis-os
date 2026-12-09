@@ -1633,6 +1633,13 @@ Window {
         value: carpeta.ruta
         when: "carpetaVista" in acciones
     }
+    // "«foto.jpg» ya existe en «Imágenes»" (entrega 3 § 3.2)
+    Conflicto {
+        acento: app.acento
+        datos: "conflicto" in acciones ? acciones.conflicto : ({})
+        onRespuesta: (que, todos) => acciones.responder(que, todos)
+        onAbiertoChanged: if (!abierto) ventana.vistaActual().forceActiveFocus()
+    }
     ElegirApp {
         id: elegirApp
         transientParent: ventana
