@@ -82,6 +82,17 @@ jobs:
             dnf5 -y -q install qt6-qtdeclarative-devel > /dev/null 2>&1
             /usr/lib64/qt6/bin/qmllint -I /usr/lib64/qt6/qml /usr/share/plasma/plasmoids/org.borealis.barra/contents/ui/*.qml /usr/share/plasma/plasmoids/org.borealis.aura/contents/ui/*.qml /usr/share/plasma/plasmoids/org.borealis.centro/contents/ui/*.qml /usr/share/plasma/plasmoids/org.borealis.todas/contents/ui/*.qml /usr/share/plasma/plasmoids/org.borealis.escritorio/contents/ui/*.qml /usr/share/kwin/scripts/borealis_acomodar/contents/ui/*.qml /usr/share/borealis/ajustes/*.qml /usr/share/borealis/ajustes/paneles/*.qml /usr/share/borealis/archivos/*.qml /usr/share/borealis/comun/*.qml /usr/share/plasma/shells/org.kde.plasma.desktop/contents/lockscreen/LockScreen.qml'
 
+      - name: Comprobar que el QML se pueda leer (si no, no se publica)
+        run: |
+          # Un error de escritura (una llave fuera de lugar) deja una app sin abrir: eso para la construcción.
+          # Las advertencias de estilo no paran nada (las muestra el paso de arriba).
+          sudo podman run --rm borealis-os:nueva bash -c '
+            dnf5 -y -q install qt6-qtdeclarative-devel > /dev/null 2>&1
+            /usr/lib64/qt6/bin/qmllint -I /usr/lib64/qt6/qml \
+              /usr/share/borealis/archivos/*.qml /usr/share/borealis/ajustes/*.qml /usr/share/borealis/ajustes/paneles/*.qml \
+              /usr/share/borealis/comun/*.qml /usr/share/plasma/plasmoids/org.borealis.*/contents/ui/*.qml 2>&1 \
+              | grep -E "Expected token|Unexpected token|Syntax error|Unexpected character|Expected a qualified name" && exit 1 || exit 0'
+
       - name: Publicar en ghcr.io
         if: github.event_name != 'pull_request'
         env:

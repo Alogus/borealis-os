@@ -202,12 +202,12 @@ Window {
                 if (d.extraible && (carpeta.ruta === d.ruta || carpeta.ruta.indexOf(d.ruta + "/") === 0))
                     return true
             }
+            return false
+        }
         // Fuera del disco de tu carpeta personal (USB, carpeta compartida de la máquina virtual, otro
         // disco) no hay Papelera: "Mover a la Papelera" avisa que se borra para siempre
         readonly property bool sinPapelera: enExtraible || (!enEquipo && !enPapelera && carpeta.ruta !== ""
                                                             && !acciones.mismoDisco(carpeta.ruta, lugares.casa))
-            return false
-        }
         property string renombrando: ""            // la ruta que se está renombrando
         property bool conDetalles: sistema.leer("Vista", "detalles", "false") === "true"
         property int revision: 0                   // sube cuando cambia lo elegido o sus datos
