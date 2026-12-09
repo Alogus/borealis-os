@@ -91,7 +91,7 @@ jobs:
             /usr/lib64/qt6/bin/qmllint -I /usr/lib64/qt6/qml \
               /usr/share/borealis/archivos/*.qml /usr/share/borealis/ajustes/*.qml /usr/share/borealis/ajustes/paneles/*.qml \
               /usr/share/borealis/comun/*.qml /usr/share/plasma/plasmoids/org.borealis.*/contents/ui/*.qml 2>&1 \
-              | grep -E "Expected token|Unexpected token|Syntax error|Unexpected character|Expected a qualified name" && exit 1 || exit 0'
+              | grep -E "Expected token|Unexpected token|Syntax error|Unexpected character|Expected a qualified name|uplicate binding|set multiple times" && exit 1 || exit 0'
 
       - name: Publicar en ghcr.io
         if: github.event_name != 'pull_request'

@@ -30,5 +30,6 @@ echo "Modo prueba: $app con la interfaz de $carpeta"
 # virtual) van a ~/.cache/borealis-prueba-$app.log por si hay que revisar un error.
 registro="${XDG_CACHE_HOME:-$HOME/.cache}/borealis-prueba-$app.log"
 mkdir -p "$(dirname "$registro")"
-BOREALIS_PRUEBA="$carpeta" setsid -f "$programa" "$@" > "$registro" 2>&1 < /dev/null
+# QT_FORCE_STDERR_LOGGING: sin esto Qt manda sus errores al registro del sistema y el archivo queda vacío
+QT_FORCE_STDERR_LOGGING=1 BOREALIS_PRUEBA="$carpeta" setsid -f "$programa" "$@" > "$registro" 2>&1 < /dev/null
 echo "Si algo falla, los mensajes quedan en $registro"

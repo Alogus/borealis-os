@@ -1364,7 +1364,6 @@ Window {
                         visible: elemento !== null
                         onVisibleChanged: if (visible && item) item.enfocar()
                         sourceComponent: CampoNombre {
-                            acento: app.acento
                             texto: app.nombreDe(app.renombrando)
                             carpeta: sistema.esCarpeta(app.renombrando)
                             centrado: campoNombre.v === cuadricula && app.vista !== "sm"
