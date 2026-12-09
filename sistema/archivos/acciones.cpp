@@ -12,6 +12,7 @@
 #include <QDBusMessage>
 #include <QDBusPendingCall>
 #include <QDir>
+#include <QDirIterator>
 #include <QFile>
 #include <QFileInfo>
 #include <QGuiApplication>
@@ -21,8 +22,10 @@
 #include <QSet>
 #include <QProcess>
 #include <QStorageInfo>
+#include <QThreadPool>
 #include <QTimer>
 
+#include <algorithm>
 #include <memory>
 
 #include <dirent.h>
@@ -195,7 +198,6 @@ void Acciones::pegar(const QString &destino)
         return;
     const QList<QUrl> urls = datos->urls();
     const bool cortado = datos->data(QStringLiteral("application/x-kde-cutselection")) == "1";
-    const QUrl a = QUrl::fromLocalFile(destino);
     if (cortado) {
         // Pegar lo cortado en su misma carpeta no hace nada
         QList<QUrl> mover;
@@ -205,14 +207,10 @@ void Acciones::pegar(const QString &destino)
         }
         if (mover.isEmpty())
             return;
-        auto *t = KIO::move(mover, a, KIO::HideProgressInfo);
-        t->setAutoRename(true);
-        seguir(t, QStringLiteral("Moviendo %1 a «%2»").arg(queCosa(mover), nombreDestino(destino)), {}, destino, false);
+        empezar(mover, destino, false);
         QGuiApplication::clipboard()->clear();      // lo cortado se pega una sola vez
     } else {
-        auto *t = KIO::copy(urls, a, KIO::HideProgressInfo);
-        t->setAutoRename(true);                   // "Foto (1).jpg" en vez de preguntar
-        seguir(t, QStringLiteral("Copiando %1 a «%2»").arg(queCosa(urls), nombreDestino(destino)), {}, destino, true);
+        empezar(urls, destino, true);
     }
 }
 
@@ -349,12 +347,9 @@ void Acciones::soltar(const QStringList &urlsTexto, const QString &destino, bool
         moverAPapelera(rutas);
         return;
     }
-    const QUrl a = QUrl::fromLocalFile(destino);
     const bool copia = copiar || !mismoDisco(rutas.first(), destino);
     if (copia) {
-        auto *t = KIO::copy(aUrls(rutas), a, KIO::HideProgressInfo);
-        t->setAutoRename(true);
-        seguir(t, QStringLiteral("Copiando %1 a «%2»").arg(queCosa(aUrls(rutas)), nombreDestino(destino)), {}, destino, true);
+        empezar(aUrls(rutas), destino, true);
         return;
     }
     QStringList mover;
@@ -364,9 +359,119 @@ void Acciones::soltar(const QStringList &urlsTexto, const QString &destino, bool
     }
     if (mover.isEmpty())
         return;
-    auto *t = KIO::move(aUrls(mover), a, KIO::HideProgressInfo);
-    t->setAutoRename(true);
-    seguir(t, QStringLiteral("Moviendo %1 a «%2»").arg(queCosa(aUrls(mover)), nombreDestino(destino)), {}, destino, false);
+    empezar(aUrls(mover), destino, false);
+}
+
+// --- Antes de empezar (entrega 3 § 3.1): que se pueda guardar, que quepa y que la memoria lo admita ----
+
+namespace {
+struct Medida {
+    qint64 total = 0;              // lo que pesa todo
+    QStringList grandes;           // archivos de 4 GB o más (FAT32 no los admite)
+    QList<QUrl> sinGrandes;        // lo de arriba sin los archivos grandes sueltos
+    qint64 pesoGrandesSueltos = 0;
+};
+constexpr qint64 kLimiteFat = 4294967295LL;   // 4 GB menos 1 byte
+
+Medida medir(const QList<QUrl> &urls)
+{
+    Medida m;
+    for (const QUrl &u : urls) {
+        if (!u.isLocalFile()) {
+            m.sinGrandes << u;
+            continue;
+        }
+        const QFileInfo fi(u.toLocalFile());
+        if (fi.isDir() && !fi.isSymLink()) {
+            QDirIterator it(fi.absoluteFilePath(), QDir::Files | QDir::Hidden | QDir::System | QDir::NoDotAndDotDot,
+                            QDirIterator::Subdirectories);
+            while (it.hasNext()) {
+                it.next();
+                const QFileInfo f = it.fileInfo();
+                if (f.isSymLink())
+                    continue;
+                m.total += f.size();
+                if (f.size() > kLimiteFat)
+                    m.grandes << f.fileName();
+            }
+            m.sinGrandes << u;
+        } else {
+            m.total += fi.size();
+            if (fi.size() > kLimiteFat) {
+                m.grandes << fi.fileName();
+                m.pesoGrandesSueltos += fi.size();
+            } else {
+                m.sinGrandes << u;
+            }
+        }
+    }
+    return m;
+}
+
+QString tamanoTexto(qint64 b)
+{
+    const double gb = double(b) / 1e9;
+    if (gb >= 1)
+        return QString::number(gb, 'f', gb >= 10 ? 0 : 1).replace(QLatin1Char('.'), QLatin1Char(',')) + QStringLiteral(" GB");
+    const double mb = double(b) / 1e6;
+    return QString::number(std::max(1.0, mb), 'f', 0) + QStringLiteral(" MB");
+}
+} // namespace
+
+void Acciones::empezar(const QList<QUrl> &urls, const QString &destino, bool esCopia)
+{
+    const QString nombre = nombreDestino(destino);
+    if (!QFileInfo(destino).isWritable()) {
+        avisarEnAura(QStringLiteral("No puedes guardar en «%1»").arg(nombre), QString(), true);
+        Q_EMIT aviso(QStringLiteral("No puedes guardar en «%1».").arg(nombre));
+        return;
+    }
+    // Mover dentro del mismo disco no ocupa espacio nuevo: empieza ya
+    const bool ocupa = esCopia || (urls.first().isLocalFile() && !mismoDisco(urls.first().toLocalFile(), destino));
+    if (!ocupa) {
+        lanzar(urls, destino, esCopia);
+        return;
+    }
+    // Medir puede tardar con carpetas grandes: se hace aparte, sin trabar la ventana
+    QThreadPool::globalInstance()->start([this, urls, destino, esCopia, nombre] {
+        const Medida m = medir(urls);
+        QMetaObject::invokeMethod(this, [this, m, urls, destino, esCopia, nombre] {
+            QStorageInfo disco(destino);
+            const QString fs = QString::fromLatin1(disco.fileSystemType()).toLower();
+            const bool fat = fs == QLatin1String("vfat") || fs == QLatin1String("msdos") || fs == QLatin1String("fat");
+            QList<QUrl> lista = urls;
+            qint64 total = m.total;
+            if (fat && !m.grandes.isEmpty()) {
+                avisarEnAura(m.grandes.size() == 1
+                                 ? QStringLiteral("«%1» pesa más de 4 GB y «%2» no admite archivos tan grandes").arg(m.grandes.first(), nombre)
+                                 : QStringLiteral("%1 archivos pesan más de 4 GB y «%2» no admite archivos tan grandes").arg(m.grandes.size()).arg(nombre),
+                             QString(), true);
+                // El resto de la copia sigue
+                lista = m.sinGrandes;
+                total -= m.pesoGrandesSueltos;
+                if (lista.isEmpty())
+                    return;
+            }
+            disco.refresh();
+            const qint64 libre = disco.bytesAvailable();
+            if (libre >= 0 && total > libre) {
+                avisarEnAura(QStringLiteral("No cabe en «%1»: faltan %2").arg(nombre, tamanoTexto(total - libre)), QString(), true);
+                Q_EMIT aviso(QStringLiteral("No cabe en «%1».").arg(nombre));
+                return;
+            }
+            lanzar(lista, destino, esCopia);
+        }, Qt::QueuedConnection);
+    });
+}
+
+void Acciones::lanzar(const QList<QUrl> &urls, const QString &destino, bool esCopia)
+{
+    const QUrl a = QUrl::fromLocalFile(destino);
+    KIO::CopyJob *t = esCopia ? KIO::copy(urls, a, KIO::HideProgressInfo) : KIO::move(urls, a, KIO::HideProgressInfo);
+    t->setAutoRename(true);                       // "Foto (1).jpg" en vez de preguntar (conflictos: 3c)
+    seguir(t, QStringLiteral("%1 %2 a «%3»").arg(esCopia ? QStringLiteral("Copiando") : QStringLiteral("Moviendo"),
+                                                 queCosa(urls), nombreDestino(destino)),
+           {}, destino, esCopia);
 }
 
 QString Acciones::urisDe(const QStringList &rutas) const
@@ -484,13 +589,16 @@ void Acciones::expulsar(const QString &ruta, const QString &nombre)
                      {QStringLiteral("unmount"), QStringLiteral("-b"), disp, QStringLiteral("--no-user-interaction")});
 }
 
-void Acciones::avisarEnAura(const QString &titulo, const QString &texto)
+void Acciones::avisarEnAura(const QString &titulo, const QString &texto, bool problema)
 {
     QDBusMessage m = QDBusMessage::createMethodCall(QStringLiteral("org.freedesktop.Notifications"),
                                                     QStringLiteral("/org/freedesktop/Notifications"),
                                                     QStringLiteral("org.freedesktop.Notifications"), QStringLiteral("Notify"));
     QVariantMap pistas;
     pistas.insert(QStringLiteral("desktop-entry"), QStringLiteral("org.borealis.archivos"));
+    // Problemas (no cabe, sin permiso…): por ahora un aviso normal. El "urgente" de Aura abre una
+    // tarjeta que no se va sola, demasiado para esto; el color Nova queda anotado para diseño.
+    Q_UNUSED(problema)
     m << QStringLiteral("Archivos") << uint(0) << QStringLiteral("borealis-archivos") << titulo << texto << QStringList()
       << pistas << int(-1);
     QDBusConnection::sessionBus().asyncCall(m);

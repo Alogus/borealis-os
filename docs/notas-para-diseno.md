@@ -644,3 +644,7 @@ Se terminan las fichas de la alfa probando en la máquina virtual. Esto se prueb
 ## Archivos · Abrir con (entrega 3 § 2) — 2026-12-08
 - **"Buscar en la Tienda"** todavía no tiene a dónde ir, porque la Tienda de Borealis no existe aún. Mientras tanto, abre el buscador de apps que trae el sistema, ya filtrado por ese tipo de archivo. Cuando exista la Tienda, se cambia ahí.
 - La ventanita "Elegir otra app…" no tiene un diseño dibujado en el prototipo. Se armó con lo que dice la ficha (cabecera de 48, solo cerrar, lista con icono y nombre, "Otras apps" plegado, casilla y botones). Lo elegido lleva el tinte del énfasis al 20 %. Conviene que diseño la mire.
+
+## Archivos · Tareas en Aura (entrega 3 § 3a y 3b) — 2026-12-09
+- **"No cabe en «USB»: faltan 3,2 GB"**, "No puedes guardar en «…»" y el aviso de los archivos de más de 4 GB salen en Aura como un aviso normal, todavía no en Nova. En Aura, lo único que hoy sale en rojo es un aviso "urgente", y ese abre una tarjeta que no se va sola, demasiado para esto. Falta decidir cómo se ve un **aviso de problema que no es urgente**: por ejemplo, el título en Nova con la duración normal.
+- Si una carpeta que copias trae dentro un archivo de más de 4 GB, ese archivo no se puede sacar de la copia, así que la memoria lo rechaza a mitad de camino. Los archivos grandes que eliges sueltos sí se dejan fuera antes de empezar, y el resto se copia.

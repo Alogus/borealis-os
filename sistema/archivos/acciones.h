@@ -71,7 +71,10 @@ private:
     void ponerEnPortapapeles(const QStringList &rutas, bool cortar);
     static QString cuantos(int n);
     // Un aviso en Aura (servicio estándar de avisos; Aura los muestra)
-    static void avisarEnAura(const QString &titulo, const QString &texto);
+    static void avisarEnAura(const QString &titulo, const QString &texto, bool problema = false);
+    // Copiar o mover con las revisiones de antes de empezar (permiso, espacio, FAT32) y luego lanzar
+    void empezar(const QList<QUrl> &urls, const QString &destino, bool esCopia);
+    void lanzar(const QList<QUrl> &urls, const QString &destino, bool esCopia);
 
     QString m_papelera;
     bool m_hayParaPegar = false;
