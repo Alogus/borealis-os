@@ -26,6 +26,7 @@ Flickable {
     signal nombrado(string ruta, string nuevo)
     signal sinNombrar()
     signal pedirNombre(string ruta)
+    signal abrirApp(string programa)
     QtObject {
         id: puntos
         property int n: 0
@@ -143,10 +144,14 @@ Flickable {
         readonly property bool extraible: modelData.extraible === true
         readonly property bool nueva: hz.recien === modelData.ruta
         readonly property bool nube: modelData.nube === true
+        // Nube sin cuota (Dropbox, Nextcloud): solo cielo. Con cuota (pCloud, MEGA): tarjeta normal
+        readonly property bool sinCuota: nube && !(modelData.total > 0)
+        // La app del servicio está cerrada: no se sincroniza
+        readonly property bool dormida: nube && modelData.abierta === false
         readonly property bool editando: hz.visible && hz.editando !== "" && hz.editando === modelData.ruta
         readonly property string nombreVisto: hz.nombrando !== "" && hz.nombrando === modelData.ruta
                                               ? modelData.nombre + puntos.texto : modelData.nombre
-        readonly property string tipo: modelData.ruta === "equipo" ? "Disco del sistema" : nube ? modelData.servicio
+        readonly property string tipo: modelData.ruta === "equipo" ? "Disco del sistema" : nube ? "Carpeta de nube"
                                      : extraible ? "Memoria USB" : "Disco"
 
         width: hz.anchoTarjeta
@@ -294,7 +299,7 @@ Flickable {
                 height: cielo.height
                 // Porcentaje: encima de la línea; si la aurora pasa de la mitad, debajo
                 Row {
-                    visible: !t.nube                  // la nube no dice su espacio: solo cielo
+                    visible: !t.sinCuota              // la nube sin cuota no dice su espacio: solo cielo
                     // Grandes y muy grandes: a la derecha (a la izquierda queda el icono del disco y lo tapaba
                     // con poco uso). Casi llena: a la izquierda, porque "Casi llena" va arriba a la derecha.
                     x: hz.arriba && !t.llena ? parent.width - width - 14 : hz.forma === "md" ? 14 : 12
@@ -319,6 +324,30 @@ Flickable {
                         font.weight: Font.Bold
                         color: "white"
                     }
+                }
+                // Nube con su app cerrada: "Abrir Dropbox" sobre el cielo (grandes y muy grandes; en los
+                // demás tamaños está en el clic derecho)
+                Rectangle {
+                    visible: t.dormida && !!t.modelData.abrirCon && hz.arriba
+                    x: parent.width - width - 12
+                    y: parent.height - height - 12
+                    width: textoAbrirNube.implicitWidth + 28
+                    height: 32
+                    radius: 16
+                    color: sobreAbrirNube.hovered ? Qt.rgba(1, 1, 1, 0.22) : Qt.rgba(1, 1, 1, 0.14)
+                    Accessible.role: Accessible.Button
+                    Accessible.name: textoAbrirNube.text
+                    Text {
+                        id: textoAbrirNube
+                        anchors.centerIn: parent
+                        text: "Abrir " + (t.modelData.servicio || "")
+                        font.family: "Montserrat"
+                        font.pixelSize: 13
+                        font.weight: Grosor.boton
+                        color: "white"
+                    }
+                    HoverHandler { id: sobreAbrirNube; cursorShape: Qt.PointingHandCursor }
+                    TapHandler { onTapped: hz.abrirApp(t.modelData.abrirCon) }
                 }
                 // "Casi llena" sobre el cielo (grandes, muy grandes y medianos)
                 Rectangle {
@@ -350,8 +379,10 @@ Flickable {
                 height: lado
                 x: hz.arriba ? 14 + (hz.forma === "xl" ? 4 : 0) : hz.forma === "sm" ? 12 : 20
                 y: hz.arriba ? (hz.forma === "xl" ? 116 : 82) : (parent.height - lado) / 2
-                source: t.modelData.ruta === "equipo" ? "drive-harddisk" : t.modelData.icono
-                fallback: "drive-harddisk"
+                // La nube lleva el icono de su servicio (regla de terceros); en gris si su app está cerrada
+                source: t.modelData.ruta === "equipo" ? "drive-harddisk" : t.nube ? (t.modelData.iconoApp || "folder-cloud") : t.modelData.icono
+                fallback: t.nube ? "folder-cloud" : "drive-harddisk"
+                opacity: t.dormida ? 0.45 : 1
             }
 
             // --- Nombre, tipo y espacio ----------------------------------------------------
@@ -426,7 +457,8 @@ Flickable {
                         verticalAlignment: Text.AlignVCenter
                         elide: Text.ElideRight
                         textFormat: Text.StyledText
-                        text: t.nube ? "Se sincroniza con su app"
+                        text: t.dormida ? "Abre " + t.modelData.servicio + " para sincronizar"
+                              : t.sinCuota ? "Se sincroniza con su app"
                               : "<b>" + Formato.tamano(t.modelData.libre) + " libres</b> de " + Formato.tamano(t.modelData.total)
                         font.family: "Montserrat"
                         font.pixelSize: 12
@@ -477,7 +509,7 @@ Flickable {
                         id: espacioFila
                         anchors.verticalCenter: parent.verticalCenter
                         textFormat: Text.StyledText
-                        text: t.nube ? "Nube" : "<b>" + Formato.tamano(t.modelData.libre) + "</b> de " + Formato.tamano(t.modelData.total)
+                        text: t.dormida ? "Sin sincronizar" : t.sinCuota ? "Nube" : "<b>" + Formato.tamano(t.modelData.libre) + "</b> de " + Formato.tamano(t.modelData.total)
                         font.family: "Montserrat"
                         font.pixelSize: 12
                         font.weight: Grosor.contenido

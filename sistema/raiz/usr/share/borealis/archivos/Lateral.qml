@@ -105,7 +105,8 @@ Flickable {
                     camino: Iconos.lugares[fila.icono] || Iconos.carpeta
                     lado: fila.usado >= 0 ? 13 : 18
                     trazo: fila.usado >= 0 ? 2 : 1.8
-                    tinta: fila.esAbierta ? lateral.acento : "white"
+                    tinta: fila.esAbierta ? lateral.acento
+                         : fila.disco && fila.disco.nube && fila.disco.abierta === false ? Qt.rgba(1, 1, 1, 0.4) : "white"
                 }
                 // Discos (v1.2): el espacio usado es un aro de 24, trazo 2,4, en el énfasis; Nova si pasa del 90 %
                 Shape {

@@ -481,6 +481,12 @@ Window {
             }
             if (d.extraible)
                 l.push({ linea: true }, { t: "Expulsar", hacer: () => expulsar(d.ruta, d.nombre) })
+            // Nube (entrega 3 § 5): abrir su app si está cerrada; ocultarla de DISCOS sin borrar nada
+            if (d.nube && typeof lugares.ocultarNube === "function") {
+                if (d.abierta === false && d.abrirCon)
+                    l.push({ t: "Abrir " + d.servicio, hacer: () => lugares.abrirNube(d.abrirCon) })
+                l.push({ linea: true }, { t: "Ocultar de Discos", hacer: () => lugares.ocultarNube(d.ruta) })
+            }
             menu.abrir(l, x, y)
         }
         function empezarNombreDisco(d) {
@@ -516,6 +522,10 @@ Window {
             }
             if (!enEquipo && carpeta.total > 0)
                 l.push({ t: "Elegir todo", atajo: "Ctrl A", hacer: () => carpeta.elegirTodo() })
+            // Este PC: volver a mostrar las nubes ocultas (mientras no existan los Ajustes de Archivos)
+            if (enEquipo && lugares.nubesOcultas)
+                for (const n of lugares.nubesOcultas)
+                    l.push({ t: "Mostrar " + n.nombre + " en Discos", hacer: () => lugares.mostrarNube(n.ruta) })
             l.push({ t: "Cambiar la vista", hacer: () => Qt.callLater(() => menuVista(x, y)) })
             menu.abrir(l, x, y)
         }
@@ -1411,6 +1421,7 @@ Window {
                         nombrando: "nombrando" in acciones ? acciones.nombrando : ""
                         onNombrado: (ruta, nuevo) => app.nombrarDisco(ruta, nuevo)
                         onSinNombrar: app.discoEditando = ""
+                        onAbrirApp: (programa) => { if (typeof lugares.abrirNube === "function") lugares.abrirNube(programa) }
                         onPedirNombre: (ruta) => { app.discoEnLateral = false; app.empezarNombreDisco(lugares.discos.find(d => d.ruta === ruta)) }
                     }
 

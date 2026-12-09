@@ -17,6 +17,8 @@ class Lugares : public QObject
     Q_PROPERTY(int enPapelera READ enPapelera NOTIFY enPapeleraChanged)
     Q_PROPERTY(double libre READ libre NOTIFY discosChanged)
     Q_PROPERTY(double total READ total NOTIFY discosChanged)
+    // Nubes que la persona ocultó de DISCOS ({ nombre, ruta }); se pueden volver a mostrar
+    Q_PROPERTY(QVariantList nubesOcultas READ nubesOcultas NOTIFY nubesOcultasChanged)
 
 public:
     explicit Lugares(QObject *padre = nullptr);
@@ -37,18 +39,26 @@ public:
     Q_INVOKABLE QVariantMap espacioDe(const QString &ruta) const;
     // Volver a mirar los discos ya (por ejemplo, tras cambiarle el nombre a uno)
     Q_INVOKABLE void releer() { leerDiscos(); }
+    // Nube: "Ocultar de Discos" (no borra nada), volver a mostrarla y abrir la app del servicio
+    Q_INVOKABLE void ocultarNube(const QString &ruta);
+    Q_INVOKABLE void mostrarNube(const QString &ruta);
+    Q_INVOKABLE void abrirNube(const QString &programa);
+    QVariantList nubesOcultas() const { return m_nubesOcultas; }
 
 Q_SIGNALS:
     void discosChanged();
     void enPapeleraChanged();
+    void nubesOcultasChanged();
 
 private:
     void leerDiscos();
+    static QStringList procesos();
     void contarPapelera();
 
     QString m_papelera;
     QVariantList m_carpetas;
     QVariantList m_discos;
+    QVariantList m_nubesOcultas;
     int m_enPapelera = 0;
     double m_libre = 0;
     double m_total = 0;

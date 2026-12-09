@@ -1,7 +1,11 @@
 // Borealis OS · Archivos · el panel izquierdo (ver lugares.h)
 #include "lugares.h"
 
+#include <KConfig>
+#include <KConfigGroup>
+
 #include <QDir>
+#include <QProcess>
 #include <QFile>
 #include <QFileInfo>
 #include <QStandardPaths>
@@ -79,8 +83,57 @@ QString Lugares::casa() const
     return QDir::homePath();
 }
 
+// Nombres de los programas que están corriendo (para saber si la app de una nube está abierta)
+QStringList Lugares::procesos()
+{
+    QStringList l;
+    QDir proc(QStringLiteral("/proc"));
+    for (const QString &d : proc.entryList(QDir::Dirs | QDir::NoDotAndDotDot)) {
+        if (!d.front().isDigit())
+            continue;
+        QFile f(QStringLiteral("/proc/") + d + QStringLiteral("/comm"));
+        if (f.open(QIODevice::ReadOnly))
+            l << QString::fromUtf8(f.readAll()).trimmed();
+    }
+    return l;
+}
+
+void Lugares::ocultarNube(const QString &ruta)
+{
+    KConfig c(QStringLiteral("borealis-archivosrc"));
+    QStringList o = c.group(QStringLiteral("Nube")).readEntry(QStringLiteral("ocultas"), QStringList());
+    if (!o.contains(ruta))
+        o << ruta;
+    c.group(QStringLiteral("Nube")).writeEntry(QStringLiteral("ocultas"), o);
+    c.sync();
+    leerDiscos();
+}
+
+void Lugares::mostrarNube(const QString &ruta)
+{
+    KConfig c(QStringLiteral("borealis-archivosrc"));
+    QStringList o = c.group(QStringLiteral("Nube")).readEntry(QStringLiteral("ocultas"), QStringList());
+    o.removeAll(ruta);
+    c.group(QStringLiteral("Nube")).writeEntry(QStringLiteral("ocultas"), o);
+    c.sync();
+    leerDiscos();
+}
+
+void Lugares::abrirNube(const QString &programa)
+{
+    if (programa.isEmpty())
+        return;
+    if (programa.contains(QLatin1Char('.')))        // Flatpak (com.dropbox.Client…)
+        QProcess::startDetached(QStringLiteral("flatpak"), { QStringLiteral("run"), programa });
+    else
+        QProcess::startDetached(programa, {});
+    QTimer::singleShot(4000, this, &Lugares::leerDiscos);
+}
+
 void Lugares::leerDiscos()
 {
+    const QVariantList ocultasAntes = m_nubesOcultas;
+    m_nubesOcultas.clear();
     QVariantList discos;
     const QStorageInfo sistema(casa());
     m_libre = double(sistema.bytesAvailable());
@@ -106,22 +159,66 @@ void Lugares::leerDiscos()
         u.insert(QStringLiteral("total"), double(v.bytesTotal()));
         discos.append(u);
     }
-    // Nube (ficha § 7): Borealis no se conecta solo; si la app oficial del servicio creó su carpeta,
-    // aparece aquí con el icono de nube y el nombre del servicio
-    static const QList<QPair<QString, QString>> nubes = {
-        {QStringLiteral("Dropbox"), QStringLiteral("Dropbox")},     {QStringLiteral("Nextcloud"), QStringLiteral("Nextcloud")},
-        {QStringLiteral("pCloudDrive"), QStringLiteral("pCloud")},  {QStringLiteral("MEGA"), QStringLiteral("MEGA")},
-        {QStringLiteral("MEGAsync"), QStringLiteral("MEGA")},
+    // Nube (ficha § 7; entrega 3 § 5): Borealis no se conecta solo; si la app oficial del servicio creó su
+    // carpeta, aparece aquí como "Carpeta de nube". Si la carpeta es un disco aparte (pCloud y MEGA se
+    // montan), se lee su espacio; si no, no se inventa ninguna cifra.
+    struct Nube { const char *carpeta; const char *servicio; const char *icono; QStringList procesos; QStringList abrir; };
+    static const QList<Nube> nubes = {
+        { "Dropbox", "Dropbox", "dropbox", { QStringLiteral("dropbox") }, { QStringLiteral("dropbox"), QStringLiteral("com.dropbox.Client") } },
+        { "Nextcloud", "Nextcloud", "Nextcloud", { QStringLiteral("nextcloud") },
+          { QStringLiteral("nextcloud"), QStringLiteral("com.nextcloud.desktopclient.nextcloud") } },
+        { "pCloudDrive", "pCloud", "pcloud", { QStringLiteral("pcloud") }, { QStringLiteral("pcloud") } },
+        { "MEGA", "MEGA", "mega", { QStringLiteral("megasync"), QStringLiteral("MEGAsync") }, { QStringLiteral("megasync"), QStringLiteral("nz.mega.MEGAsync") } },
+        { "MEGAsync", "MEGA", "mega", { QStringLiteral("megasync"), QStringLiteral("MEGAsync") }, { QStringLiteral("megasync"), QStringLiteral("nz.mega.MEGAsync") } },
+        { "Google Drive", "Google Drive", "google-drive", { QStringLiteral("insync"), QStringLiteral("rclone") }, { QStringLiteral("insync") } },
+        { "GoogleDrive", "Google Drive", "google-drive", { QStringLiteral("insync"), QStringLiteral("rclone") }, { QStringLiteral("insync") } },
+        { "Insync", "Google Drive", "google-drive", { QStringLiteral("insync") }, { QStringLiteral("insync") } },
     };
-    for (const auto &n : nubes) {
-        const QString r = casa() + QLatin1Char('/') + n.first;
-        if (!QFileInfo(r).isDir())
+    const QStringList vivos = procesos();
+    const QStringList ocultas = KConfig(QStringLiteral("borealis-archivosrc")).group(QStringLiteral("Nube"))
+                                    .readEntry(QStringLiteral("ocultas"), QStringList());
+    QStringList vistas;
+    for (const Nube &n : nubes) {
+        const QString r = casa() + QLatin1Char('/') + QString::fromUtf8(n.carpeta);
+        const QString servicio = QString::fromUtf8(n.servicio);
+        if (!QFileInfo(r).isDir() || vistas.contains(servicio))
             continue;
-        QVariantMap c = lugar(n.second, r, QStringLiteral("folder-cloud"));
+        vistas << servicio;
+        const bool oculta = ocultas.contains(r);
+        if (oculta) {
+            m_nubesOcultas << QVariantMap{ { QStringLiteral("nombre"), servicio }, { QStringLiteral("ruta"), r } };
+            continue;
+        }
+        QVariantMap c = lugar(servicio, r, QStringLiteral("folder-cloud"));
         c.insert(QStringLiteral("nube"), true);
-        c.insert(QStringLiteral("servicio"), n.second);
+        c.insert(QStringLiteral("servicio"), servicio);
+        c.insert(QStringLiteral("iconoApp"), QString::fromUtf8(n.icono));
+        // ¿Está abierta la app del servicio? (si no, sus archivos no se sincronizan)
+        bool abierta = false;
+        for (const QString &p : n.procesos)
+            if (vivos.contains(p, Qt::CaseInsensitive))
+                abierta = true;
+        c.insert(QStringLiteral("abierta"), abierta);
+        // ¿Con qué se abre? (programa o Flatpak instalado); vacío si la app no está
+        QString abrir;
+        for (const QString &a : n.abrir) {
+            if (!QStandardPaths::findExecutable(a).isEmpty() || QFileInfo::exists(QStringLiteral("/var/lib/flatpak/app/") + a)
+                || QFileInfo::exists(casa() + QStringLiteral("/.local/share/flatpak/app/") + a)) {
+                abrir = a;
+                break;
+            }
+        }
+        c.insert(QStringLiteral("abrirCon"), abrir);
+        // Cuota: solo si la carpeta es un disco aparte (montada)
+        const QStorageInfo v(r);
+        if (v.isValid() && v.isReady() && v.rootPath() == r && v.bytesTotal() > 0) {
+            c.insert(QStringLiteral("libre"), double(v.bytesAvailable()));
+            c.insert(QStringLiteral("total"), double(v.bytesTotal()));
+        }
         discos.append(c);
     }
+    if (m_nubesOcultas != ocultasAntes)
+        Q_EMIT nubesOcultasChanged();
     if (discos == m_discos)
         return;                       // nada cambió: no rehacer la lista
     m_discos = discos;
