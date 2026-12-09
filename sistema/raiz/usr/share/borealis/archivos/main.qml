@@ -1753,6 +1753,21 @@ Window {
                 app.ir(nuevaRuta + r.substring(ruta.length))
         }
     }
+    // Cuando el sistema ya informa el nombre nuevo (o el disco se fue), se deja de mostrar el propio
+    Connections {
+        target: lugares
+        function onDiscosChanged() {
+            let n = {}
+            let cambio = false
+            for (const r in app.nombresNuevos) {
+                const d = lugares.discos.find(x => x.ruta === r)
+                if (d && d.nombre !== app.nombresNuevos[r]) n[r] = app.nombresNuevos[r]
+                else cambio = true
+            }
+            if (cambio)
+                app.nombresNuevos = n
+        }
+    }
     Component {
         id: releerLuego
         Timer {
