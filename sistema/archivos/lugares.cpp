@@ -6,6 +6,10 @@
 #include <QFileInfo>
 #include <QStandardPaths>
 #include <QStorageInfo>
+#include <QSocketNotifier>
+
+#include <fcntl.h>
+#include <unistd.h>
 #include <QVariantMap>
 
 #include <dirent.h>
@@ -53,6 +57,16 @@ Lugares::Lugares(QObject *padre)
         else
             QTimer::singleShot(800, this, &Lugares::leerDiscos);   // dar tiempo a que termine de montarse
     });
+    // Cualquier disco que se monte o se desmonte, al instante: Linux avisa por /proc/self/mounts.
+    // (La carpeta /run/media/<persona> no existe hasta la primera memoria de cada arranque, así que
+    // vigilarla no alcanzaba: la primera memoria no aparecía hasta abrir Archivos de nuevo.)
+    const int montajes = ::open("/proc/self/mounts", O_RDONLY | O_CLOEXEC);
+    if (montajes >= 0) {
+        auto *aviso = new QSocketNotifier(montajes, QSocketNotifier::Exception, this);
+        connect(aviso, &QSocketNotifier::activated, this, [this] {
+            QTimer::singleShot(300, this, &Lugares::leerDiscos);
+        });
+    }
     m_espacio.setInterval(30000);
     connect(&m_espacio, &QTimer::timeout, this, &Lugares::leerDiscos);
     m_espacio.start();
