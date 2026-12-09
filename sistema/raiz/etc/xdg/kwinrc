@@ -28,6 +28,9 @@ BorderSize=None
 [MouseBindings]
 CommandActiveTitlebar3=Raise
 CommandInactiveTitlebar3=Activate and raise
+# Clic derecho dentro de una ventana de atrás: la trae al frente y su menú se ve completo
+# (KWin trae "Activate and pass click", que la activa pero la deja detrás de las demás)
+CommandWindow3=Activate, raise and pass click
 
 # Vista previa al acomodar ventanas: la de Borealis
 [Outline]
