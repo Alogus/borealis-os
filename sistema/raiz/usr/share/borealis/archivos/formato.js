@@ -49,14 +49,14 @@ function gb(b) {
 function reglasDisco(formato) {
     const f = String(formato || "").toLowerCase()
     if (f === "vfat" || f === "msdos" || f === "fat" || f === "fat32")
-        return { limite: 11, prohibidos: "*?/\\|:\"<>.+,;=[]", mayusculas: true, tildes: true }
+        return { limite: 11, prohibidos: "*?/\\|:\"<>.+,;=[]", mayusculas: true, tildes: true, nombre: "FAT32" }
     if (f === "exfat")
-        return { limite: 15, prohibidos: "*?/\\|:\"<>.", mayusculas: false, tildes: true }
+        return { limite: 15, prohibidos: "*?/\\|:\"<>.", mayusculas: false, tildes: true, nombre: "exFAT" }
     if (f === "ntfs" || f === "ntfs3" || f === "fuseblk")
-        return { limite: 32, prohibidos: "*?/\\|:\"<>", mayusculas: false, tildes: false }
+        return { limite: 32, prohibidos: "*?/\\|:\"<>", mayusculas: false, tildes: false, nombre: "NTFS" }
     if (f === "ext2" || f === "ext3" || f === "ext4")
-        return { limite: 16, prohibidos: "/", mayusculas: false, tildes: false }
+        return { limite: 16, prohibidos: "/", mayusculas: false, tildes: false, nombre: "ext4" }
     if (f === "xfs")
-        return { limite: 12, prohibidos: "/", mayusculas: false, tildes: false }
-    return { limite: 32, prohibidos: "/", mayusculas: false, tildes: false }   // btrfs y los demás (32 por diseño)
+        return { limite: 12, prohibidos: "/", mayusculas: false, tildes: false, nombre: "XFS" }
+    return { limite: 32, prohibidos: "/", mayusculas: false, tildes: false, nombre: "" }   // btrfs y los demás (32 por diseño)
 }

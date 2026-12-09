@@ -154,6 +154,7 @@ Flickable {
                         prohibidos: reglas.prohibidos
                         mayusculas: reglas.mayusculas
                         avisarTildes: reglas.tildes
+                        formato: reglas.nombre
                         onListo: (nuevo) => lateral.nombrado(fila.ruta, nuevo)
                         onCancelado: lateral.sinNombrar()
                     }

@@ -401,6 +401,7 @@ Flickable {
                                     prohibidos: reglas.prohibidos
                                     mayusculas: reglas.mayusculas
                                     avisarTildes: reglas.tildes
+                        formato: reglas.nombre
                                     onListo: (nuevo) => hz.nombrado(t.modelData.ruta, nuevo)
                                     onCancelado: hz.sinNombrar()
                                 }
@@ -465,6 +466,7 @@ Flickable {
                                     prohibidos: reglas.prohibidos
                                     mayusculas: reglas.mayusculas
                                     avisarTildes: reglas.tildes
+                        formato: reglas.nombre
                                     onListo: (nuevo) => hz.nombrado(t.modelData.ruta, nuevo)
                                     onCancelado: hz.sinNombrar()
                                 }

@@ -21,6 +21,7 @@ Rectangle {
     property string prohibidos: ""         // estos no se escriben ("Este disco no admite «:»")
     property bool mayusculas: false        // FAT32: "Se verá como «FOTOS 2026»"
     property bool avisarTildes: false      // FAT y exFAT: "En otros equipos podría verse sin tildes"
+    property string formato: ""            // "FAT32", "exFAT"… para explicar el límite
     readonly property int quedan: limite > 0 ? limite - entrada.text.length : 99
     width: Math.max(44, Math.min(maximo, medida.advanceWidth + 24))
     height: 26
@@ -70,6 +71,12 @@ Rectangle {
         font.weight: Grosor.contenido
         Component.onCompleted: Qt.callLater(campo.enfocar)
         onAccepted: campo.terminar(true)
+        // Quiso escribir más de lo que el disco admite: se explica por qué (en Melon, como alerta suave)
+        Keys.onPressed: (e) => {
+            if (campo.limite > 0 && text.length >= campo.limite && selectedText === "" && e.text !== ""
+                    && e.text.charCodeAt(0) >= 32 && !(e.modifiers & Qt.ControlModifier))
+                alLimite.restart()
+        }
         Keys.onEscapePressed: campo.terminar(false)
         // Perder el foco guarda. En el primer momento no: al abrirse desde un menú, el menú que se
         // cierra o la lista que se rehace pueden quitárselo un instante; se le devuelve.
@@ -109,15 +116,21 @@ Rectangle {
         Text {
             id: ayuda
             anchors.centerIn: parent
-            text: noAdmite.running ? noAdmite.texto
+            text: alLimite.running ? (campo.formato ? "En " + campo.formato + " el nombre admite hasta " : "El nombre admite hasta ")
+                                     + campo.limite + " caracteres"
+                  : noAdmite.running ? noAdmite.texto
                   : campo.mayusculas && entrada.text.trim() !== "" && entrada.text !== entrada.text.toUpperCase()
                     ? "Se verá como «" + entrada.text.toUpperCase() + "»"
                   : campo.avisarTildes && /[^\x00-\x7f]/.test(entrada.text) ? "En otros equipos podría verse sin tildes" : ""
             font.family: "Montserrat"
             font.pixelSize: 12
             font.weight: Grosor.contenido
-            color: noAdmite.running ? "#fe9565" : "white"
+            color: noAdmite.running || alLimite.running ? "#fe9565" : "white"
         }
+    }
+    Timer {
+        id: alLimite
+        interval: 2600
     }
     Timer {
         id: noAdmite
