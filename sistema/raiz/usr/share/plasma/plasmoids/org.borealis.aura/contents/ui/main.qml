@@ -510,7 +510,15 @@ PlasmoidItem {
         avisos.close(idx)
     }
     function quitarAviso(fila) { avisos.close(avisos.index(fila, 0)) }
-    function limpiarAvisos() { avisos.clear(NotificationManager.Notifications.ClearExpired) }
+    // "Limpiar" quita TODOS los avisos. clear(ClearExpired) solo quitaba los vencidos, y los que Aura
+    // muestra no vencen nunca (no hay globos de Plasma que los hagan vencer): por eso no hacía nada.
+    function limpiarAvisos() {
+        avisos.clear(NotificationManager.Notifications.ClearExpired)
+        for (let i = avisos.count - 1; i >= 0; i--) {
+            if (i < avisos.count)
+                avisos.close(avisos.index(i, 0))
+        }
+    }
 
     function haceCuanto(fecha) {
         const min = Math.floor((ahora - fecha) / 60000)
@@ -584,7 +592,7 @@ PlasmoidItem {
     // Archivos manda su propio texto: "Copiando 248 archivos a «USB»" (entrega 3 § 3).
     // Se parte en verbo ("Copiando") y el resto ("248 archivos a «USB»") para la píldora.
     function partesDe(resumen) {
-        const m = /^(Copiando|Moviendo|Vaciando|Eliminando|Restaurando|Deshaciendo)\s*(.*)$/.exec(String(resumen || "").trim())
+        const m = /^(Copiando|Moviendo|Vaciando|Eliminando|Restaurando|Deshaciendo|Esperando)\s*(.*)$/.exec(String(resumen || "").trim())
         return m ? { verbo: m[1], resto: m[2] } : null
     }
     // Al terminar una tarea de Archivos: "Listo: 248 archivos en «USB»" (+ Abrir carpeta)

@@ -166,10 +166,14 @@ Item {
             y: 42
             width: 110
             height: 110
+            // El icono de su tipo (como en la cuadrícula); una foto o un video llevan su miniatura encima
             Kirigami.Icon {
-                anchors.fill: parent
+                anchors.centerIn: parent
+                width: 96
+                height: 96
                 visible: miniatura.status !== Image.Ready
-                source: "text-x-generic"
+                source: v.lado.icono || "text-x-generic"
+                fallback: v.lado.iconoRespaldo || "text-x-generic"
             }
             Image {
                 id: miniatura
@@ -177,7 +181,8 @@ Item {
                 fillMode: Image.PreserveAspectFit
                 asynchronous: true
                 sourceSize: Qt.size(220, 220)
-                source: v.lado.ruta ? "image://miniatura/" + encodeURIComponent(v.lado.ruta) : ""
+                readonly property bool conVista: /^(image|video)-/.test(v.lado.iconoRespaldo || "") || /^(image|video)-/.test(v.lado.icono || "")
+                source: v.lado.ruta && conVista ? "image://miniatura/" + encodeURIComponent(v.lado.ruta) : ""
             }
         }
         Column {

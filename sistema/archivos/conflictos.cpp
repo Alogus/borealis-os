@@ -5,6 +5,7 @@
 
 #include <QDateTime>
 #include <QFileInfo>
+#include <QMimeDatabase>
 
 void Preguntador::askUserRename(KJob *job, const QString &, const QUrl &src, const QUrl &dest, KIO::RenameDialog_Options options,
                                 KIO::filesize_t sizeSrc, KIO::filesize_t sizeDest, const QDateTime &, const QDateTime &,
@@ -25,7 +26,12 @@ void Preguntador::askUserRename(KJob *job, const QString &, const QUrl &src, con
     }
     const QFileInfo destino(dest.toLocalFile());
     const auto lado = [](const QUrl &u, KIO::filesize_t tamano, const QDateTime &fecha) {
+        // El icono del tipo de archivo (el mismo de la cuadrícula); la miniatura va encima si la hay
+        static const QMimeDatabase tipos;
+        const QMimeType t = tipos.mimeTypeForUrl(u);
         return QVariantMap{ { QStringLiteral("ruta"), u.isLocalFile() ? u.toLocalFile() : u.toString() },
+                            { QStringLiteral("icono"), t.iconName() },
+                            { QStringLiteral("iconoRespaldo"), t.genericIconName() },
                             { QStringLiteral("tamano"), double(tamano) },
                             { QStringLiteral("fecha"), fecha.isValid() ? double(fecha.toMSecsSinceEpoch()) : 0.0 } };
     };
