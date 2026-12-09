@@ -71,7 +71,16 @@ Rectangle {
         Component.onCompleted: Qt.callLater(campo.enfocar)
         onAccepted: campo.terminar(true)
         Keys.onEscapePressed: campo.terminar(false)
-        onActiveFocusChanged: if (!activeFocus) campo.terminar(true)
+        // Perder el foco guarda. En el primer momento no: al abrirse desde un menú, el menú que se
+        // cierra o la lista que se rehace pueden quitárselo un instante; se le devuelve.
+        onActiveFocusChanged: {
+            if (activeFocus)
+                return
+            if (asentado.running)
+                Qt.callLater(campo.enfocar)
+            else
+                campo.terminar(true)
+        }
     }
     // Contador discreto cuando quedan 5 o menos
     Text {
@@ -108,8 +117,11 @@ Rectangle {
         interval: 1800
     }
     // Toma el foco con el nombre elegido sin la extensión
+    Timer { id: asentado; interval: 400; running: true }
     function enfocar() {
         if (terminado)
+            return
+        if (entrada.activeFocus)
             return
         entrada.forceActiveFocus()
         const punto = entrada.text.lastIndexOf(".")

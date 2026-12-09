@@ -653,3 +653,4 @@ Se terminan las fichas de la alfa probando en la máquina virtual. Esto se prueb
 ## Archivos · Cambiar nombre de discos (entrega 3 § 4) — 2026-12-09
 - Si otra app tiene abierta la memoria, el aviso dice "Algo está usando «USB». Ciérralo y vuelve a intentarlo", sin nombrar la app. Saber qué app es requiere más trabajo y queda para después.
 - El menú del disco trae **Abrir · Cambiar nombre · Expulsar**. Falta **Detalles**: el panel de Detalles todavía solo sabe mostrar archivos. Diseño puede decidir qué muestra para un disco (formato, espacio, nombre real…).
+- **Pedido de Andrés (2026-12-09): que Aura avise al conectar una memoria.** Ya está decidido en las respuestas de diseño de la entrega 3 (punto 9): **"Conectaste «nombre»"** lo dice el sistema, con el botón **Abrir en Archivos**, y va en la ficha de respuestas de Barra, Aura, Centro rápido y Todas las apps. Dev lo construye cuando llegue esa ficha (o antes, si diseño lo prefiere).

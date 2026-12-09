@@ -13,6 +13,7 @@ Flickable {
     property color acento: "#b79cfe"
     signal ir(string ruta)
     // Discos (entrega 3 § 4): clic derecho, cambiar el nombre en el lugar
+    property var discos: lugares.discos
     property string editando: ""           // ruta del disco cuyo nombre se edita
     property string nombrando: ""          // ruta del disco que está cambiando de nombre (tres puntos)
     signal menuDisco(var disco, real x, real y)
@@ -239,7 +240,7 @@ Flickable {
         }
         Titulo { text: "DISCOS"; color: lateral.acento }
         Repeater {
-            model: lugares.discos
+            model: lateral.discos
             delegate: Fila {
                 required property var modelData
                 nombre: modelData.nombre

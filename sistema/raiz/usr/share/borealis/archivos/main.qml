@@ -448,6 +448,11 @@ Window {
         }
         // --- Discos: clic derecho y cambiar el nombre (entrega 3 § 4) ---------------------------
         property string discoEditando: ""
+        // La lista de discos se rehace cuando cambia el espacio libre (cada 30 s): mientras se edita
+        // un nombre se congela, para que el campo no desaparezca a mitad de escribir
+        property var discosVistos: lugares.discos
+        onDiscoEditandoChanged: if (discoEditando === "") discosVistos = Qt.binding(() => lugares.discos)
+                                else discosVistos = lugares.discos
         // ¿Se le puede cambiar el nombre? "" = sí; si no, por qué (para el menú apagado)
         function porQueNoNombrar(d) {
             if (d.soloLectura) return "Este disco es de solo lectura"
@@ -475,7 +480,8 @@ Window {
                 avisar(no + ".")
                 return
             }
-            discoEditando = d.ruta
+            // Después de que el menú termine de cerrarse (si no, el foco vuelve a la vista y el campo se cierra)
+            Qt.callLater(() => discoEditando = d.ruta)
         }
         function nombrarDisco(ruta, nuevo) {
             discoEditando = ""
@@ -923,6 +929,7 @@ Window {
                 onIr: (ruta) => { app.ir(ruta); ventana.vistaActual().forceActiveFocus() }
                 onSoltaron: (urls, ruta, copiar) => app.soltarEn(urls, ruta, copiar)
                 editando: app.discoEditando
+                discos: app.discosVistos
                 nombrando: "nombrando" in acciones ? acciones.nombrando : ""
                 onMenuDisco: (d, x, y) => { const p = lateral.mapToItem(app, x, y); app.menuDisco(d, p.x, p.y) }
                 onNombrado: (ruta, nuevo) => app.nombrarDisco(ruta, nuevo)
@@ -1375,7 +1382,7 @@ Window {
                         anchors.fill: parent
                         vista: app.vista
                         acento: app.acento
-                        discos: lugares.discos
+                        discos: app.discosVistos
                         onVisibleChanged: if (visible) { contentY = 0; animar() }
                         onAbrir: (ruta) => app.ir(ruta === "equipo" ? "/" : ruta)
                         onExpulsar: (ruta, nombre) => app.expulsar(ruta, nombre)
@@ -1741,7 +1748,7 @@ Window {
     Menu {
         id: menu
         acento: app.acento
-        onCerrado: if (!app.renombrando && !franja.abierta) ventana.vistaActual().forceActiveFocus()
+        onCerrado: if (!app.renombrando && !app.discoEditando && !franja.abierta) ventana.vistaActual().forceActiveFocus()
     }
     Connections {
         target: acciones
