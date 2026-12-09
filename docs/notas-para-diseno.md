@@ -649,3 +649,7 @@ Se terminan las fichas de la alfa probando en la máquina virtual. Esto se prueb
 - **"No cabe en «USB»: faltan 3,2 GB"**, "No puedes guardar en «…»" y el aviso de los archivos de más de 4 GB salen en Aura como un aviso normal, todavía no en Nova. En Aura, lo único que hoy sale en rojo es un aviso "urgente", y ese abre una tarjeta que no se va sola, demasiado para esto. Falta decidir cómo se ve un **aviso de problema que no es urgente**: por ejemplo, el título en Nova con la duración normal.
 - Si una carpeta que copias trae dentro un archivo de más de 4 GB, ese archivo no se puede sacar de la copia, así que la memoria lo rechaza a mitad de camino. Los archivos grandes que eliges sueltos sí se dejan fuera antes de empezar, y el resto se copia.
 - **Prueba de Andrés (2026-12-09), paso 3 completo:** copiar, cancelar, conflictos y Deshacer funcionan como se esperaba. Hay detalles de cómo se ven los mensajes en Aura que Andrés deja **para la fase de pruebas de la beta**.
+
+## Archivos · Cambiar nombre de discos (entrega 3 § 4) — 2026-12-09
+- Si otra app tiene abierta la memoria, el aviso dice "Algo está usando «USB». Ciérralo y vuelve a intentarlo", sin nombrar la app. Saber qué app es requiere más trabajo y queda para después.
+- El menú del disco trae **Abrir · Cambiar nombre · Expulsar**. Falta **Detalles**: el panel de Detalles todavía solo sabe mostrar archivos. Diseño puede decidir qué muestra para un disco (formato, espacio, nombre real…).
