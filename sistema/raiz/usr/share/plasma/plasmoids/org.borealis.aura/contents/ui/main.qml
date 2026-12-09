@@ -573,6 +573,17 @@ PlasmoidItem {
         const t = String(texto || "").replace(/\/+$/, "")
         return decodeURIComponent(t.substring(t.lastIndexOf("/") + 1))
     }
+    // Lo que dice la tarea ("Copiando", "Moviendo"…); las que no dicen nada son descargas
+    function verboDe(resumen) {
+        const r = String(resumen || "").trim()
+        if (/^copi/i.test(r)) return "Copiando"
+        if (/^mov/i.test(r)) return "Moviendo"
+        if (/^(elimin|borr)/i.test(r)) return "Borrando"
+        return "Descargando"
+    }
+    function terminadoDe(verbo) {
+        return ({ Copiando: "Copia terminada", Moviendo: "Ya se movió", Borrando: "Borrado terminado" })[verbo] || "Descarga terminada"
+    }
     function duracionTexto(seg) {
         seg = Math.max(1, Math.round(seg))
         return seg < 60 ? seg + " s" : Math.round(seg / 60) + " min"
@@ -610,8 +621,9 @@ PlasmoidItem {
             if (estado === NotificationManager.Notifications.JobStateRunning
                     || estado === NotificationManager.Notifications.JobStateSuspended) {
                 if (!seguimiento[id])
-                    seguimiento[id] = { nombre: nombre, inicio: Date.now(), carpeta: "" }
+                    seguimiento[id] = { nombre: nombre, inicio: Date.now(), carpeta: "", verbo: "" }
                 seguimiento[id].nombre = nombre
+                seguimiento[id].verbo = verboDe(resumen)
                 if (j && j.destUrl && j.destUrl.toString() !== "")
                     seguimiento[id].carpeta = j.destUrl.toString()
                 if (!actual) {
@@ -619,16 +631,17 @@ PlasmoidItem {
                     let queda = ""
                     if (j && j.speed > 0 && j.totalBytes > 0)
                         queda = "quedan " + duracionTexto((j.totalBytes - j.processedBytes) / j.speed)
-                    actual = { nombre: nombre, porcentaje: pct, queda: queda }
+                    actual = { nombre: nombre, porcentaje: pct, queda: queda, verbo: verboDe(resumen) }
                 }
             } else if (seguimiento[id]) {
                 const s = seguimiento[id]
                 delete seguimiento[id]
                 if (!o.fallo && atiende && !noMolestar) {
                     const tardo = duracionTexto((Date.now() - s.inicio) / 1000)
-                    fila = fila.concat([{ app: "", quien: "Descarga terminada",
+                    const listo = terminadoDe(s.verbo)
+                    fila = fila.concat([{ app: "", quien: listo,
                                           mensaje: s.nombre + " · tardó " + tardo,
-                                          titulo: "Descarga terminada",
+                                          titulo: listo,
                                           completo: s.nombre + " se guardó en " + (nombreDe(s.carpeta) || "su carpeta") + ". Tardó " + tardo + ".",
                                           acciones: s.carpeta ? [{ id: "carpeta:" + s.carpeta, etiqueta: "Mostrar en Archivos" }] : [],
                                           cuando: new Date(), terminado: true,

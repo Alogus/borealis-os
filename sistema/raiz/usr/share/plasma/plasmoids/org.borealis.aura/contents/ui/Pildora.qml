@@ -427,10 +427,12 @@ Item {
                 width: pildora.enBarra ? implicitWidth : parent.width
                 spacing: 9
                 readonly property var d: pildora.aura.descarga || ({ nombre: "", porcentaje: 0, queda: "" })
-                CajaIcono { camino: "M12 3.5v10.5M7.5 9.5L12 14l4.5-4.5M5 19.5h14" }
+                // Descarga: flecha hacia abajo · copiar o mover: dos hojas
+                CajaIcono { camino: (filaDescarga.d.verbo || "Descargando") === "Descargando" ? "M12 3.5v10.5M7.5 9.5L12 14l4.5-4.5M5 19.5h14"
+                                    : "M9 9h10v10H9zM5 15V5h10" }
                 Texto {
                     id: tituloDescarga
-                    text: "Descargando"
+                    text: filaDescarga.d.verbo || "Descargando"
                     font.pixelSize: 15
                     font.weight: Grosor.titulo
                 }
