@@ -19,7 +19,10 @@
 
 #include <KConfig>
 #include <KConfigGroup>
+#include <KApplicationTrader>
+#include <KIO/ApplicationLauncherJob>
 #include <KIO/OpenUrlJob>
+#include <KService>
 #include <KWindowEffects>
 
 #include <QDBusConnection>
@@ -30,6 +33,9 @@
 #include <QDir>
 #include <QFileInfo>
 #include <QFileSystemWatcher>
+#include <QMimeDatabase>
+#include <QProcess>
+#include <QSet>
 #include <QSettings>
 #include <QStandardPaths>
 #include <QGuiApplication>
@@ -41,6 +47,7 @@
 #include <QTimer>
 #include <QUrl>
 
+#include <algorithm>
 #include <cstdio>
 #include <time.h>
 
@@ -141,6 +148,95 @@ public:
         auto *trabajo = new KIO::OpenUrlJob(QUrl::fromLocalFile(ruta));
         trabajo->setRunExecutables(false);     // un programa no se corre con doble clic
         trabajo->start();
+    }
+
+    // --- Abrir con (entrega 3 § 2) ----------------------------------------------------------
+    // Una sola fuente con Ajustes › Apps predeterminadas: mimeapps.list (KApplicationTrader).
+    // El tipo común de los archivos elegidos: { mime, ext, nombre } (vacío si son de tipos distintos)
+    Q_INVOKABLE QVariantMap tipoDe(const QStringList &rutas) const
+    {
+        QMimeDatabase db;
+        QMimeType tipo;
+        for (const QString &r : rutas) {
+            const QMimeType t = db.mimeTypeForFile(r);
+            if (!tipo.isValid())
+                tipo = t;
+            else if (t != tipo)
+                return {};
+        }
+        if (!tipo.isValid() || rutas.isEmpty())
+            return {};
+        QString ext = tipo.preferredSuffix();
+        if (ext.isEmpty())
+            ext = QFileInfo(rutas.first()).suffix().toLower();
+        return { { QStringLiteral("mime"), tipo.name() }, { QStringLiteral("ext"), ext },
+                 { QStringLiteral("nombre"), QFileInfo(rutas.first()).fileName() } };
+    }
+    static QVariantMap datosDe(const KService::Ptr &s, bool predeterminada)
+    {
+        return { { QStringLiteral("id"), s->storageId() }, { QStringLiteral("nombre"), s->name() },
+                 { QStringLiteral("icono"), s->icon() }, { QStringLiteral("predeterminada"), predeterminada } };
+    }
+    static bool esNuestra(const KService::Ptr &s)
+    {
+        return s->storageId() == QLatin1String("org.borealis.archivos.desktop");
+    }
+    // Las apps que abren ese tipo; la predeterminada primero
+    Q_INVOKABLE QVariantList appsPara(const QString &mime) const
+    {
+        QVariantList l;
+        const KService::List apps = KApplicationTrader::queryByMimeType(mime);
+        for (const KService::Ptr &s : apps)
+            if (!s->noDisplay() && !esNuestra(s))
+                l << datosDe(s, l.isEmpty());
+        return l;
+    }
+    // "Otras apps" de la ventanita: todas las demás, por nombre
+    Q_INVOKABLE QVariantList otrasApps(const QString &mime) const
+    {
+        QSet<QString> ya;
+        for (const KService::Ptr &s : KApplicationTrader::queryByMimeType(mime))
+            ya.insert(s->storageId());
+        KService::List todas = KApplicationTrader::query([&](const KService::Ptr &s) {
+            return !s->noDisplay() && !ya.contains(s->storageId()) && !esNuestra(s) && !s->exec().isEmpty();
+        });
+        std::sort(todas.begin(), todas.end(), [](const KService::Ptr &a, const KService::Ptr &b) {
+            return a->name().localeAwareCompare(b->name()) < 0;
+        });
+        QVariantList l;
+        for (const KService::Ptr &s : todas)
+            l << datosDe(s, false);
+        return l;
+    }
+    // La predeterminada (para "Se abre con" en Detalles); vacío si no hay
+    Q_INVOKABLE QVariantMap predeterminadaPara(const QString &mime) const
+    {
+        const KService::Ptr s = KApplicationTrader::preferredService(mime);
+        return s && !esNuestra(s) ? datosDe(s, true) : QVariantMap();
+    }
+    Q_INVOKABLE void abrirCon(const QStringList &rutas, const QString &id)
+    {
+        const KService::Ptr s = KService::serviceByStorageId(id);
+        if (!s)
+            return;
+        QList<QUrl> urls;
+        for (const QString &r : rutas)
+            urls << QUrl::fromLocalFile(r);
+        auto *trabajo = new KIO::ApplicationLauncherJob(s);
+        trabajo->setUrls(urls);
+        trabajo->start();
+    }
+    // "Usar siempre": queda en ~/.config/mimeapps.list (lo mismo que Ajustes › Apps predeterminadas)
+    Q_INVOKABLE void usarSiempre(const QString &mime, const QString &id)
+    {
+        const KService::Ptr s = KService::serviceByStorageId(id);
+        if (s)
+            KApplicationTrader::setPreferredService(mime, s);
+    }
+    // Mientras no exista la Tienda de Borealis, se busca en Discover por tipo de archivo
+    Q_INVOKABLE void buscarEnTienda(const QString &mime)
+    {
+        QProcess::startDetached(QStringLiteral("plasma-discover"), { QStringLiteral("--mime"), mime });
     }
 
     Q_INVOKABLE bool esCarpeta(const QString &ruta) const

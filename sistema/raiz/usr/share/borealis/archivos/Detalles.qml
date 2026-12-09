@@ -18,6 +18,9 @@ Item {
     property string carpetaNombre: ""
     property string estaEn: ""
     property color acento: "#b79cfe"
+    // "Se abre con" (entrega 3 § 2): { nombre, icono } de la predeterminada; null si no aplica
+    property var abreCon: null
+    signal cambiarApp()
     signal abrir()
     signal restaurar()
     signal aPapelera()
@@ -130,6 +133,58 @@ Item {
                         font.weight: Grosor.contenido
                         color: "white"
                     }
+                }
+            }
+
+            // Se abre con: <icono> <app> · Cambiar
+            Item {
+                visible: detalles.cuantos === 1 && !!detalles.abreCon
+                width: columna.width
+                height: visible ? Math.max(tituloApp.implicitHeight, filaApp.height) + 22 : 0
+                Text {
+                    id: tituloApp
+                    text: "Se abre con"
+                    font.family: "Montserrat"
+                    font.weight: Grosor.contenido
+                    font.pixelSize: 13
+                    color: Qt.rgba(1, 1, 1, 0.55)
+                }
+                Row {
+                    id: filaApp
+                    anchors.right: parent.right
+                    spacing: 6
+                    width: Math.min(implicitWidth, parent.width - tituloApp.implicitWidth - 10)
+                    Kirigami.Icon {
+                        visible: !!detalles.abreCon && !!detalles.abreCon.icono
+                        width: 16
+                        height: 16
+                        anchors.verticalCenter: parent.verticalCenter
+                        source: detalles.abreCon ? detalles.abreCon.icono : ""
+                        fallback: "application-x-executable"
+                    }
+                    Text {
+                        width: Math.min(implicitWidth, filaApp.parent.width - tituloApp.implicitWidth - 32)
+                        elide: Text.ElideRight
+                        text: detalles.abreCon && detalles.abreCon.nombre ? detalles.abreCon.nombre : "Ninguna app"
+                        font.family: "Montserrat"
+                        font.pixelSize: 13
+                        font.weight: Grosor.contenido
+                        color: "white"
+                    }
+                }
+                Text {
+                    anchors.right: parent.right
+                    anchors.bottom: parent.bottom
+                    text: "Cambiar"
+                    font.family: "Montserrat"
+                    font.pixelSize: 13
+                    font.weight: Grosor.boton
+                    font.underline: sobreCambiar.hovered
+                    color: detalles.acento
+                    HoverHandler { id: sobreCambiar; cursorShape: Qt.PointingHandCursor }
+                    TapHandler { onTapped: detalles.cambiarApp() }
+                    Accessible.role: Accessible.Link
+                    Accessible.name: "Cambiar la app que lo abre"
                 }
             }
 

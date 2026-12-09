@@ -42,7 +42,7 @@ RUN ls -la /texto/obra/Borealis/Texto/ && QML=$(ls /usr/lib64/qt6/bin/qml /usr/b
 
 # Etapa 3b: Archivos (el motor que lee carpetas es C++; la interfaz es QML)
 FROM quay.io/fedora/fedora-kinoite:45 AS archivos
-RUN dnf5 -y install cmake gcc-c++ qt6-qtbase-devel qt6-qtdeclarative-devel kf6-kconfig-devel kf6-kwindowsystem-devel kf6-kio-devel kf6-kjobwidgets-devel && dnf5 clean all
+RUN dnf5 -y install cmake gcc-c++ qt6-qtbase-devel qt6-qtdeclarative-devel kf6-kconfig-devel kf6-kwindowsystem-devel kf6-kio-devel kf6-kjobwidgets-devel kf6-kservice-devel && dnf5 clean all
 COPY --from=fuentes / /fuente/
 ARG MODO_PRUEBA=ON
 RUN cmake -S /fuente/archivos -B /archivos/obra -DCMAKE_BUILD_TYPE=Release -DBOREALIS_MODO_PRUEBA=${MODO_PRUEBA} && cmake --build /archivos/obra -j"$(nproc)"

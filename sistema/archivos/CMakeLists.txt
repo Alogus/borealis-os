@@ -12,6 +12,7 @@ find_package(KF6Config REQUIRED)
 find_package(KF6WindowSystem REQUIRED)
 find_package(KF6KIO REQUIRED)
 find_package(KF6JobWidgets REQUIRED)
+find_package(KF6Service REQUIRED)
 
 add_executable(borealis-archivos main.cpp modelo.cpp lector.cpp miniaturas.cpp lugares.cpp acciones.cpp
     servicio.cpp ../comun/pildora_qml.h ../comun/ventana_qml.h)
@@ -24,4 +25,4 @@ if(BOREALIS_MODO_PRUEBA)
 endif()
 target_link_libraries(borealis-archivos PRIVATE
     Qt6::Core Qt6::Gui Qt6::Qml Qt6::Quick Qt6::DBus
-    KF6::ConfigCore KF6::WindowSystem KF6::KIOCore KF6::KIOGui KF6::JobWidgets)
+    KF6::ConfigCore KF6::WindowSystem KF6::KIOCore KF6::KIOGui KF6::JobWidgets KF6::Service)

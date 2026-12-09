@@ -30,6 +30,8 @@ class PildoraQml : public QQuickItem
     Q_PROPERTY(bool maximizada READ maximizada WRITE ponerMaximizada NOTIFY maximizadaChanged)
     Q_PROPERTY(bool compacto READ compacto CONSTANT)
     Q_PROPERTY(qreal altoBarra READ altoBarra CONSTANT)
+    // Ventanitas (por ejemplo "Elegir otra app…" de Archivos): la píldora lleva solo cerrar
+    Q_PROPERTY(bool soloCerrar READ soloCerrar WRITE ponerSoloCerrar NOTIFY soloCerrarChanged)
 
 public:
     explicit PildoraQml(QQuickItem *padre = nullptr)
@@ -48,7 +50,7 @@ public:
             if (m_encima < 0)
                 return;
             const QRectF g = rectDe(m_encima);
-            Q_EMIT etiqueta(Pildora::etiqueta(Pildora::Boton(m_encima), m_maximizada), g.center().x(), g.bottom());
+            Q_EMIT etiqueta(Pildora::etiqueta(Pildora::Boton(logico(m_encima)), m_maximizada), g.center().x(), g.bottom());
         });
     }
 
@@ -59,6 +61,16 @@ public:
             return;
         m_maximizada = m;
         Q_EMIT maximizadaChanged();
+        update();
+    }
+    bool soloCerrar() const { return m_soloCerrar; }
+    void ponerSoloCerrar(bool s)
+    {
+        if (s == m_soloCerrar)
+            return;
+        m_soloCerrar = s;
+        setImplicitWidth(Pildora::anchoPara(botones(), m_compacto));
+        Q_EMIT soloCerrarChanged();
         update();
     }
     bool compacto() const { return m_compacto; }
@@ -84,8 +96,8 @@ public:
             QPainter p(&img);
             p.scale(dpr, dpr);
             Pildora::pintarFondo(&p, QRectF(0, 0, width(), height()));
-            for (int i = 0; i < 3; ++i)
-                Pildora::pintarBoton(&p, rectDe(i), Pildora::Boton(i), m_encima == i, m_presionado == i, m_maximizada);
+            for (int i = 0; i < botones(); ++i)
+                Pildora::pintarBoton(&p, rectDe(i), Pildora::Boton(logico(i)), m_encima == i, m_presionado == i, m_maximizada);
         }
         if (!nodo) {
             nodo = new QSGSimpleTextureNode;
@@ -112,6 +124,7 @@ protected:
 
 Q_SIGNALS:
     void maximizadaChanged();
+    void soloCerrarChanged();
     void minimizar();
     void alternarMaximizar();
     void cerrar();
@@ -132,11 +145,12 @@ protected:
     }
     void mouseReleaseEvent(QMouseEvent *e) override
     {
-        const int b = m_presionado;
+        const int i = m_presionado;
         m_presionado = -1;
         update();
-        if (b < 0 || botonEn(e->position()) != b)
+        if (i < 0 || botonEn(e->position()) != i)
             return;
+        const int b = logico(i);
         if (b == Pildora::Minimizar)
             Q_EMIT minimizar();
         else if (b == Pildora::Maximizar)
@@ -146,6 +160,9 @@ protected:
     }
 
 private:
+    int botones() const { return m_soloCerrar ? 1 : 3; }
+    // Lugar en la píldora → qué botón es (con solo cerrar, el único es Cerrar)
+    int logico(int i) const { return m_soloCerrar ? int(Pildora::Cerrar) : i; }
     QRectF rectDe(int i) const
     {
         const Pildora::Medidas md = Pildora::medidas(m_compacto);
@@ -153,7 +170,7 @@ private:
     }
     int botonEn(const QPointF &p) const
     {
-        for (int i = 0; i < 3; ++i)
+        for (int i = 0; i < botones(); ++i)
             if (rectDe(i).contains(p))
                 return i;
         return -1;
@@ -173,6 +190,7 @@ private:
     }
 
     bool m_compacto = false;
+    bool m_soloCerrar = false;
     bool m_maximizada = false;
     int m_encima = -1;
     int m_presionado = -1;

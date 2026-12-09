@@ -392,10 +392,19 @@ Window {
                      { linea: true },
                      { t: "Eliminar para siempre", cuidado: true, hacer: () => eliminarParaSiempre() }]
             } else {
+                // Abrir con (entrega 3 § 2): solo archivos (no carpetas); con tipos distintos, solo "Abrir"
+                const rutas = n <= 200 ? elegidas() : []
+                const soloArchivos = rutas.length > 0 && rutas.every(r => !sistema.esCarpeta(r))
+                const con = soloArchivos ? entradasAbrirCon(rutas) : null
                 if (!varios)
-                    l.push({ t: "Abrir", atajo: "Enter", hacer: () => abrirFila(fila) },
-                           { t: "Vista rápida", atajo: "Espacio", hacer: () => vistaRapida(fila) },
-                           { linea: true })
+                    l.push({ t: "Abrir", atajo: "Enter", hacer: () => abrirFila(fila) })
+                else if (soloArchivos)
+                    l.push({ t: "Abrir " + Formato.numero(n), hacer: () => rutas.forEach(r => sistema.abrir(r)) })
+                if (con)
+                    l.push({ t: "Abrir con", sub: con })
+                if (!varios)
+                    l.push({ t: "Vista rápida", atajo: "Espacio", hacer: () => vistaRapida(fila) })
+                l.push({ linea: true })
                 l.push({ t: varios ? "Copiar " + Formato.numero(n) : "Copiar", atajo: "Ctrl C", hacer: () => copiar() },
                        { t: varios ? "Cortar " + Formato.numero(n) : "Cortar", atajo: "Ctrl X", hacer: () => cortar() })
                 if (!varios)
@@ -406,6 +415,36 @@ Window {
                     l.push({ linea: true }, { t: "Detalles", hacer: () => { if (!conDetalles) cambiarDetalles() } })
             }
             menu.abrir(l, x, y)
+        }
+        // Submenú "Abrir con": la predeterminada primero; "Elegir otra app…" tras una línea.
+        // (Sin la versión nueva del motor no existe sistema.tipoDe: no hay submenú)
+        function entradasAbrirCon(rutas) {
+            if (typeof sistema.tipoDe !== "function")
+                return null
+            const tipo = sistema.tipoDe(rutas)
+            if (!tipo.mime)
+                return null
+            const apps = sistema.appsPara(tipo.mime)
+            let sub = apps.map(a => ({ t: a.nombre, app: a.icono || "application-x-executable",
+                                       detalle: a.predeterminada ? "(predeterminada)" : "",
+                                       hacer: () => sistema.abrirCon(rutas, a.id) }))
+            if (!apps.length)
+                sub.push({ nota: tipo.ext ? "No hay ninguna app para abrir archivos ." + tipo.ext
+                                          : "No hay ninguna app para este tipo de archivo" },
+                         { t: "Buscar en la Tienda", hacer: () => sistema.buscarEnTienda(tipo.mime) })
+            sub.push({ linea: true }, { t: "Elegir otra app…", hacer: () => elegirApp.abrir(rutas, tipo) })
+            return sub
+        }
+        // "Se abre con" de Detalles (sube revApps al elegir "Usar siempre")
+        property int revApps: 0
+        function abreConDe(d) {
+            if (!d || d.carpeta || enPapelera || enEquipo || typeof sistema.tipoDe !== "function")
+                return null
+            const t = sistema.tipoDe([d.ruta])
+            if (!t.mime)
+                return null
+            const p = sistema.predeterminadaPara(t.mime)
+            return { nombre: p.nombre || "", icono: p.icono || "", ruta: d.ruta, tipo: t }
         }
         function menuVacio(x, y) {
             let l = []
@@ -892,6 +931,8 @@ Window {
                 estaEn: lugares.nombreDe(carpeta.ruta)
                 cuantos: { app.revision; return carpeta.elegidos }
                 datos: { app.revision; return carpeta.elegidos === 1 ? carpeta.info(carpeta.primeraElegida()) : null }
+                abreCon: { app.revApps; return app.abreConDe(datos) }
+                onCambiarApp: elegirApp.abrir([abreCon.ruta], abreCon.tipo)
                 onAbrir: app.abrirFila(carpeta.primeraElegida())
                 onRestaurar: app.restaurar()
                 onAPapelera: app.aPapelera()
@@ -1584,6 +1625,12 @@ Window {
         sequence: "Esc"
         enabled: app.renombrando !== ""
         onActivated: app.cancelarNombre()
+    }
+    ElegirApp {
+        id: elegirApp
+        transientParent: ventana
+        acento: app.acento
+        onElegida: app.revApps++
     }
     Menu {
         id: menu
