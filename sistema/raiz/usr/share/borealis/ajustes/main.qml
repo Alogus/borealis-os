@@ -60,7 +60,7 @@ Window {
         // Las 12 tarjetas (ficha § 3): título, subtítulo, color de foco y panel
         readonly property var tarjetas: [
             { id: "conexiones", titulo: "Conexiones", sub: "Wi-Fi, Bluetooth y red", tinta: lily, icono: "conexiones", panel: "paneles/Conexiones.qml" },
-            { id: "apariencia", titulo: "Apariencia", sub: "Fondos, sonidos y efectos", tinta: peach, icono: "apariencia", panel: "paneles/Apariencia.qml" },
+            { id: "apariencia", titulo: "Apariencia", sub: "Fondos, sonidos y efectos", tinta: peach, icono: "apariencia", panel: "" },
             { id: "escritorio-y-barra", titulo: "Escritorio y Barra", sub: "Barra, Aura, ventanas y widgets", tinta: melon, icono: "escritorio", panel: "" },
             { id: "pantalla-y-sonido", titulo: "Pantalla y sonido", sub: "Brillo, volumen y pantallas", tinta: lily, icono: "pantalla", panel: "paneles/PantallaSonido.qml" },
             { id: "energia", titulo: "Energía", sub: "Batería y suspensión", tinta: peach, icono: "energia", panel: "" },
