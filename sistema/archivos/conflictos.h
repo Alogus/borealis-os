@@ -15,7 +15,10 @@ class Preguntador : public KIO::AskUserActionInterface
 {
     Q_OBJECT
 public:
-    using KIO::AskUserActionInterface::AskUserActionInterface;
+    explicit Preguntador(QObject *padre = nullptr)
+        : KIO::AskUserActionInterface(padre)
+    {
+    }
 
     void askUserRename(KJob *job, const QString &title, const QUrl &src, const QUrl &dest, KIO::RenameDialog_Options options,
                        KIO::filesize_t sizeSrc, KIO::filesize_t sizeDest, const QDateTime &ctimeSrc, const QDateTime &ctimeDest,

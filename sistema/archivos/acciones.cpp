@@ -13,7 +13,7 @@
 #include <QDBusConnection>
 #include <QDBusMessage>
 #include <QDBusPendingCall>
-#include <KIO/Global>
+#include <KFileUtils>
 
 #include <QDir>
 #include <QDirIterator>
@@ -654,7 +654,7 @@ void Acciones::responder(const QString &que, bool todos)
                 const QUrl dest = p.datos.value(QStringLiteral("destUrl")).toUrl();
                 const QUrl carpeta = dest.adjusted(QUrl::RemoveFilename);
                 nuevo = carpeta;
-                nuevo.setPath(carpeta.path() + KIO::suggestName(carpeta, dest.fileName()));
+                nuevo.setPath(carpeta.path() + KFileUtils::suggestName(carpeta, dest.fileName()));
                 r = KIO::Result_Rename;
             }
         }

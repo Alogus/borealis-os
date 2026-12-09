@@ -1,7 +1,7 @@
 // Borealis OS · Archivos · conflictos al copiar o mover (ver conflictos.h)
 #include "conflictos.h"
 
-#include <KIO/Global>
+#include <KFileUtils>
 
 #include <QDateTime>
 #include <QFileInfo>
@@ -19,7 +19,7 @@ void Preguntador::askUserRename(KJob *job, const QString &, const QUrl &src, con
     if (options & KIO::RenameDialog_OverwriteItself) {
         const QUrl carpeta = dest.adjusted(QUrl::RemoveFilename);
         QUrl nuevo = carpeta;
-        nuevo.setPath(carpeta.path() + KIO::suggestName(carpeta, dest.fileName()));
+        nuevo.setPath(carpeta.path() + KFileUtils::suggestName(carpeta, dest.fileName()));
         Q_EMIT askUserRenameResult(KIO::Result_Rename, nuevo, job);
         return;
     }
