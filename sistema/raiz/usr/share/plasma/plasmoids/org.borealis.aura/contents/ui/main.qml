@@ -192,6 +192,8 @@ PlasmoidItem {
                 puedeAbrir: dato(i, NotificationManager.Notifications.HasDefaultActionRole) === true,
                 etiquetaAbrir: String(dato(i, NotificationManager.Notifications.DefaultActionLabelRole) || ""),
                 cuando: dato(i, NotificationManager.Notifications.CreatedRole),
+                // Avisos de permisos de nuestras apps: el candado sobre su icono (avisos y permisos § 2)
+                emblema: /x-borealis\.permiso/.test(categoria) ? "candado" : "",
                 // Alarma, llamada o batería crítica: directo a la tarjeta, sin tiempo
                 urgente: urgencia === NotificationManager.Notifications.CriticalUrgency
                          || /^(call|alarm)/i.test(categoria) || /\.(call|alarm)/i.test(categoria),
@@ -261,7 +263,8 @@ PlasmoidItem {
                 linea = { tipo: "app", clave: primero.app, quien: primero.app, mensaje: mismos.length + " mensajes nuevos", icono: primero.icono }
                 fila = pendientes.filter(a => a.app !== primero.app)
             } else {
-                linea = { tipo: "aviso", aviso: primero, quien: primero.quien, mensaje: primero.mensaje, icono: primero.icono, camino: primero.camino || "" }
+                linea = { tipo: "aviso", aviso: primero, quien: primero.quien, mensaje: primero.mensaje, icono: primero.icono, camino: primero.camino || "",
+                          emblema: primero.emblema || "" }
                 fila = pendientes.slice(1)
             }
         }

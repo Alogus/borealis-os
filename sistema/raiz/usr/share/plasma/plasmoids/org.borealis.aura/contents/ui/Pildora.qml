@@ -496,6 +496,7 @@ Item {
                     id: cajaIcono
                     icono: filaLinea.linea.icono || ""
                     camino: filaLinea.linea.camino || ""
+                    emblema: filaLinea.linea.emblema || ""
                 }
                 Texto {
                     id: quien

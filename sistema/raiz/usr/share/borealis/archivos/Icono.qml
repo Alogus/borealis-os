@@ -8,6 +8,7 @@ Shape {
     property color tinta: "white"
     property real trazo: 1.7
     property bool relleno: false
+    property bool punteado: false          // trazo en puntos ("ya no está")
     property real lado: 20
     width: lado
     height: lado
@@ -19,6 +20,8 @@ Shape {
         fillColor: icono.relleno ? icono.tinta : "transparent"
         capStyle: ShapePath.RoundCap
         joinStyle: ShapePath.RoundJoin
+        strokeStyle: icono.punteado ? ShapePath.DashLine : ShapePath.SolidLine
+        dashPattern: [1.6, 1.8]
         PathSvg { path: icono.camino }
     }
 }

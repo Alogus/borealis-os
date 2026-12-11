@@ -978,6 +978,20 @@ void Acciones::nombrarDisco(const QString &ruta, const QString &pedido)
     });
 }
 
+void Acciones::avisar(const QString &titulo, const QString &texto, bool permiso)
+{
+    QDBusMessage m = QDBusMessage::createMethodCall(QStringLiteral("org.freedesktop.Notifications"),
+                                                    QStringLiteral("/org/freedesktop/Notifications"),
+                                                    QStringLiteral("org.freedesktop.Notifications"), QStringLiteral("Notify"));
+    QVariantMap pistas;
+    pistas.insert(QStringLiteral("desktop-entry"), QStringLiteral("org.borealis.archivos"));
+    if (permiso)
+        pistas.insert(QStringLiteral("category"), QStringLiteral("x-borealis.permiso"));
+    m << QStringLiteral("Archivos") << uint(0) << QStringLiteral("borealis-archivos") << titulo << texto << QStringList()
+      << pistas << int(-1);
+    QDBusConnection::sessionBus().asyncCall(m);
+}
+
 void Acciones::avisarEnAura(const QString &titulo, const QString &texto, bool problema)
 {
     QDBusMessage m = QDBusMessage::createMethodCall(QStringLiteral("org.freedesktop.Notifications"),

@@ -156,6 +156,12 @@ void Lugares::leerDiscos()
         u.insert(QStringLiteral("extraible"), true);
         u.insert(QStringLiteral("formato"), QString::fromLatin1(v.fileSystemType()));
         u.insert(QStringLiteral("soloLectura"), v.isReadOnly());
+        // ¿Protegida contra escritura (el interruptor de la memoria)? El núcleo lo marca en el dispositivo.
+        // Si es de solo lectura sin estar protegida, es porque tiene errores (avisos y permisos § 3).
+        {
+            QFile ro(QStringLiteral("/sys/class/block/") + QFileInfo(QString::fromUtf8(v.device())).fileName() + QStringLiteral("/ro"));
+            u.insert(QStringLiteral("protegida"), ro.open(QIODevice::ReadOnly) && ro.readAll().trimmed() == "1");
+        }
         u.insert(QStringLiteral("libre"), double(v.bytesAvailable()));
         u.insert(QStringLiteral("total"), double(v.bytesTotal()));
         discos.append(u);

@@ -59,6 +59,8 @@ public:
     Q_INVOKABLE void soltarComo(const QStringList &urls, const QString &destino, const QString &modo);
     // Aura: "Retiraste «USB» sin expulsarla…" (lo avisa Lugares cuando un disco desaparece de golpe)
     void avisarRetirado(const QString &nombre);
+    // Aura: aviso de permisos (el candado sobre el icono de Archivos) o uno normal
+    Q_INVOKABLE void avisar(const QString &titulo, const QString &texto, bool permiso = false);
     // Cuántos elementos visibles hay dentro de una carpeta (para Detalles; hasta 100.000)
     Q_INVOKABLE int contar(const QString &ruta) const;
     // ¿Estas rutas están en el mismo disco que "destino"?

@@ -260,18 +260,25 @@ Window {
             olvidarAviso.restart()
         }
         // ¿Se puede abrir? Si no, lo dice con su salida y devuelve false
+        // ¿Se puede abrir? (avisos y permisos § 4) Las carpetas siempre se abren: si no se puede ver,
+        // lo explica el estado del panel. Los archivos restringidos: con cuenta administradora, la
+        // ventana "Confirma que eres tú"; con cuenta estándar, un aviso en Aura.
         function sePuedeAbrir(r) {
-            if (enEquipo || typeof sistema.acceso !== "function")
+            if (enEquipo || typeof sistema.acceso !== "function" || sistema.esCarpeta(r))
                 return true
             const a = sistema.acceso(r)
             const n = nombreDe(r)
             if (!a.existe) {
-                avisar("«" + n + "» ya no está. Puede que se haya movido o borrado", "Actualizar", () => carpeta.recargar())
+                if (typeof acciones.avisar === "function")
+                    acciones.avisar("«" + n + "» ya no está", "Puede que se haya movido, cambiado de nombre o borrado.", false)
+                carpeta.recargar()
                 return false
             }
             if (!a.legible) {
-                avisar("No tienes permiso para abrir «" + n + "»", "Detalles",
-                       () => avisar("«" + n + "» es de la cuenta «" + a.dueno + "». Solo esa cuenta puede abrirlo."))
+                if (sistema.administradora && typeof app.abrirComoAdmin === "function")
+                    app.abrirComoAdmin(r)
+                else if (typeof acciones.avisar === "function")
+                    acciones.avisar("No puedes abrir «" + n + "»", "Solo quien administra este PC.", true)
                 return false
             }
             return true
@@ -290,13 +297,13 @@ Window {
             acciones.cortar(r)
         }
         function pegar() {
-            if (enEquipo || enPapelera || !acciones.hayParaPegar)
+            if (enEquipo || enPapelera || soloLectura || !acciones.hayParaPegar)
                 return
             acciones.pegar(carpeta.ruta)
         }
         function aPapelera() {
             const r = elegidas()
-            if (!r.length || enEquipo)
+            if (!r.length || enEquipo || soloLectura)
                 return
             if (enPapelera) {
                 eliminarParaSiempre()
@@ -331,7 +338,7 @@ Window {
                 acciones.restaurar(r)
         }
         function carpetaNueva() {
-            if (enEquipo || enPapelera)
+            if (enEquipo || enPapelera || soloLectura)
                 return
             const n = acciones.carpetaNueva(carpeta.ruta)
             if (n) {
@@ -340,7 +347,7 @@ Window {
             }
         }
         function empezarNombre() {
-            if (enEquipo || enPapelera)
+            if (enEquipo || enPapelera || soloLectura)
                 return
             const v = ventana.vistaActual()
             const fila = v.currentIndex >= 0 && carpeta.estaElegida(v.currentIndex) ? v.currentIndex : carpeta.primeraElegida()
@@ -407,7 +414,48 @@ Window {
             if (arrastrando.ruta === destino)
                 arrastrando = { ruta: "", modo: "", x: 0, y: 0, nada: false }
         }
+        // --- El lugar donde estás (avisos y permisos § 3) -----------------------------------------
+        // El disco extraíble en el que estás (o null)
+        readonly property var discoAqui: {
+            const r = carpeta.ruta
+            return lugares.discos.find(d => d.extraible && (r === d.ruta || r.startsWith(d.ruta + "/"))) || null
+        }
+        // Solo lectura: no se ofrece lo que fallaría (Carpeta nueva, Pegar, Cambiar nombre, Mover a la Papelera)
+        readonly property bool soloLectura: discoAqui !== null && discoAqui.soloLectura === true
+        readonly property string porQueSoloLectura: "Esta memoria es de solo lectura"
+        readonly property var franjaAqui: {
+            if (enEquipo || enPapelera)
+                return null
+            if (carpeta.ruta === "/")
+                return { clave: "sistema", tinta: Qt.rgba(1, 1, 1, 0.85), glifo: Iconos.info,
+                         titulo: "Estos son archivos del sistema", texto: "Tus cosas están en Inicio. Mejor no cambies nada aquí.",
+                         boton: "Ir a Inicio", hacer: () => { app.ir(lugares.casa); ventana.vistaActual().forceActiveFocus() } }
+            const d = discoAqui
+            if (d && d.soloLectura && d.protegida)
+                return { clave: "protegida:" + d.ruta, tinta: "#7db8ff", glifo: Iconos.ojo,
+                         titulo: "Esta memoria está protegida contra escritura",
+                         texto: "Puedes ver y copiar lo que tiene, pero no cambiar ni guardar nada aquí.",
+                         boton: "¿Cómo la desbloqueo?",
+                         respuesta: "Muchas memorias tienen un interruptor pequeño al costado. Muévelo y vuelve a conectarla." }
+            if (d && d.soloLectura)
+                return { clave: "errores:" + d.ruta, tinta: "#ff6f6f", glifo: Iconos.aviso,
+                         titulo: "«" + d.nombre + "» tiene errores",
+                         texto: "Solo se puede leer para no dañar más lo que tiene. Copia lo importante a otro lugar.",
+                         boton: "Copiar todo a Documentos", hacer: () => copiarTodoADocumentos(d) }
+            return null
+        }
+        function copiarTodoADocumentos(d) {
+            const docs = lugares.carpetas.find(c => c.icono === "folder-documents") || lugares.carpetas.find(c => c.nombre === "Documentos")
+            if (!docs)
+                return
+            acciones.soltarComo ? acciones.soltarComo([acciones.urlDe(d.ruta)], docs.ruta, "copiar")
+                                : acciones.soltar([acciones.urlDe(d.ruta)], docs.ruta, true)
+        }
+
         function soltarEn(urls, destino, copiar) {
+            // En una memoria de solo lectura no se suelta nada (lo dice su franja)
+            if (lugares.discos.some(d => d.extraible && d.soloLectura && (destino === d.ruta || destino.startsWith(d.ruta + "/"))))
+                return
             const t = teclasAhora()
             const modo = copiar || (t & Qt.ControlModifier) ? "copiar" : (t & Qt.ShiftModifier) ? "mover" : ""
             arrastrando = { ruta: "", modo: "", x: 0, y: 0, nada: false }
@@ -463,9 +511,10 @@ Window {
                 l.push({ t: varios ? "Copiar " + Formato.numero(n) : "Copiar", atajo: "Ctrl C", hacer: () => copiar() },
                        { t: varios ? "Cortar " + Formato.numero(n) : "Cortar", atajo: "Ctrl X", hacer: () => cortar() })
                 if (!varios)
-                    l.push({ t: "Cambiar nombre", atajo: "F2", hacer: () => empezarNombre() })
+                    l.push({ t: "Cambiar nombre", atajo: "F2", apagada: soloLectura, ayuda: porQueSoloLectura, hacer: () => empezarNombre() })
                 l.push({ linea: true },
-                       { t: varios ? "Mover " + Formato.numero(n) + " a la Papelera" : "Mover a la Papelera", atajo: "Supr", cuidado: true, hacer: () => aPapelera() })
+                       { t: varios ? "Mover " + Formato.numero(n) + " a la Papelera" : "Mover a la Papelera", atajo: "Supr", cuidado: !soloLectura,
+                         apagada: soloLectura, ayuda: porQueSoloLectura, hacer: () => aPapelera() })
                 if (!varios)
                     l.push({ linea: true }, { t: "Detalles", hacer: () => { if (!conDetalles) cambiarDetalles() } })
             }
@@ -570,9 +619,9 @@ Window {
                 if (lugares.enPapelera > 0)
                     l.push({ t: "Vaciar la Papelera", cuidado: true, hacer: () => vaciar() }, { linea: true })
             } else if (!enEquipo) {
-                l.push({ t: "Carpeta nueva", atajo: "Ctrl Shift N", hacer: () => carpetaNueva() })
+                l.push({ t: "Carpeta nueva", atajo: "Ctrl Shift N", apagada: soloLectura, ayuda: porQueSoloLectura, hacer: () => carpetaNueva() })
                 if (acciones.hayParaPegar)
-                    l.push({ t: "Pegar", atajo: "Ctrl V", hacer: () => pegar() })
+                    l.push({ t: "Pegar", atajo: "Ctrl V", apagada: soloLectura, ayuda: porQueSoloLectura, hacer: () => pegar() })
                 l.push({ linea: true })
             }
             if (!enEquipo && carpeta.total > 0)
@@ -601,15 +650,9 @@ Window {
             const it = v.currentIndex >= 0 ? v.itemAtIndex(v.currentIndex) : null
             historial[posicion] = { ruta: carpeta.ruta, y: v.contentY, nombre: it ? it.nombre : "" }
         }
-        function ir(ruta, aunAsi) {
+        function ir(ruta) {
             if (!ruta || ruta === carpeta.ruta)
                 return
-            // Disco con errores: el sistema lo dejó solo para leer (entrega 3 § 8)
-            const disco = lugares.discos.find(x => x.ruta === ruta)
-            if (disco && disco.extraible && disco.soloLectura && !aunAsi) {
-                avisar("«" + disco.nombre + "» tiene errores y solo se puede leer", "Abrir de todas formas", () => ir(ruta, true))
-                return
-            }
             recordarPosicion()
             historial = historial.slice(0, posicion + 1).concat([{ ruta: ruta, y: 0, nombre: "" }])
             posicion = historial.length - 1
@@ -962,7 +1005,8 @@ Window {
                         lado: cabecera.compacto ? 32 : 36
                     visible: !app.enEquipo && !app.enPapelera
                     camino: Iconos.carpetaNueva
-                    ayuda: "Carpeta nueva"
+                    apagado: app.soloLectura
+                    ayuda: app.soloLectura ? app.porQueSoloLectura : "Carpeta nueva"
                     onPulsado: app.carpetaNueva()
                 },
                 BotonRedondo {
@@ -1253,37 +1297,26 @@ Window {
                     }
                 }
 
-                // Raíz del disco del sistema (respuestas de diseño § 1): franja fija, no se cierra,
-                // solo en "/" (no en sus subcarpetas)
-                Rectangle {
+                // Franja del panel (avisos y permisos § 3): cómo es el lugar donde estás. No se cierra.
+                Item {
                     id: franjaSistema
-                    readonly property bool hay: carpeta.ruta === "/" && !app.enEquipo
                     anchors.top: franja.bottom
-                    width: parent.width
-                    height: hay ? 52 : 0
-                    visible: hay
-                    color: Qt.rgba(app.acento.r, app.acento.g, app.acento.b, 0.1)
-                    Row {
-                        x: 18
-                        width: parent.width - 36
-                        height: 52
-                        spacing: 10
-                        Text {
-                            width: parent.width - irInicio.width - 10
-                            anchors.verticalCenter: parent.verticalCenter
-                            elide: Text.ElideRight
-                            text: "Estos son archivos del sistema. Tus cosas están en Inicio"
-                            font.family: "Montserrat"
-                            font.pixelSize: 14
-                            font.weight: Grosor.contenido
-                            color: "white"
-                        }
-                        Boton {
-                            id: irInicio
-                            anchors.verticalCenter: parent.verticalCenter
-                            texto: "Ir a Inicio"
-                            onPulsado: { app.ir(lugares.casa); ventana.vistaActual().forceActiveFocus() }
-                        }
+                    x: 14
+                    width: parent.width - 28
+                    height: franjaLugar.hay ? franjaLugar.height + 28 : 0
+                    FranjaLugar {
+                        id: franjaLugar
+                        y: 14
+                        width: parent.width
+                        readonly property var f: app.franjaAqui
+                        clave: f ? f.clave : ""
+                        tinta: f ? f.tinta : "white"
+                        glifo: f ? f.glifo : ""
+                        titulo: f ? f.titulo : ""
+                        texto: f ? f.texto : ""
+                        boton: f ? f.boton : ""
+                        respuesta: f && f.respuesta ? f.respuesta : ""
+                        onPulsado: if (f && f.hacer) f.hacer()
                     }
                 }
 
@@ -1655,57 +1688,43 @@ Window {
                     }
 
                     // Vacío: solo cuando de verdad terminó de leer (velocidad § 4.4)
-                    Column {
+                    EstadoPanel {
                         id: vacio2
                         anchors.centerIn: parent
                         visible: carpeta.listo && carpeta.total === 0 && !carpeta.lenta
-                        spacing: 8
-                        // Por qué no se abrió (entrega 3 § 8)
+                        // Por qué no se abrió (avisos y permisos § 4)
                         readonly property var acceso: { carpeta.ruta; carpeta.existe
                             return !carpeta.existe && typeof sistema.acceso === "function" ? sistema.acceso(carpeta.ruta) : null }
                         readonly property bool yaNoEsta: acceso !== null && !acceso.existe
                         readonly property bool sinPermiso: acceso !== null && acceso.existe && !acceso.legible
-                        property bool verDueno: false
-                        Connections { target: carpeta; function onRutaChanged() { vacio2.verDueno = false } }
-                        Icono {
-                            anchors.horizontalCenter: parent.horizontalCenter
-                            camino: app.enPapelera ? Iconos.papelera : Iconos.carpeta
-                            lado: 44
-                            trazo: 1.4
-                            tinta: Qt.rgba(1, 1, 1, 0.35)
-                        }
-                        Text {
-                            anchors.horizontalCenter: parent.horizontalCenter
-                            font.family: "Montserrat"
-                            font.pixelSize: 15
-                            font.weight: Grosor.titulo
-                            color: "white"
-                            text: vacio2.yaNoEsta ? "«" + app.nombreDe(carpeta.ruta) + "» ya no está"
-                                : vacio2.sinPermiso ? "No tienes permiso para abrir «" + app.nombreDe(carpeta.ruta) + "»"
-                                : !carpeta.existe ? "No se pudo abrir esta carpeta"
-                                : carpeta.filtro ? "No encontramos nada con ese nombre"
-                                : app.enPapelera ? "La Papelera está vacía" : "Esta carpeta está vacía"
-                        }
-                        Text {
-                            anchors.horizontalCenter: parent.horizontalCenter
-                            font.family: "Montserrat"
-                            font.weight: Grosor.contenido
-                            font.pixelSize: 15
-                            color: Qt.rgba(1, 1, 1, 0.65)
-                            text: vacio2.yaNoEsta ? "Puede que se haya movido o borrado."
-                                : vacio2.sinPermiso ? (vacio2.verDueno ? "Es de la cuenta «" + vacio2.acceso.dueno + "». Solo esa cuenta puede abrirla."
-                                                                        : "Esta carpeta es de otra cuenta.")
-                                : !carpeta.existe ? "Puede que ya no exista o que no tengas permiso para verla."
-                                : carpeta.filtro ? "Prueba con otra palabra."
-                                : app.enPapelera ? "Lo que borres llega aquí y se puede recuperar."
-                                : "Arrastra archivos aquí o crea una carpeta con el botón de arriba."
-                        }
-                        Boton {
-                            anchors.horizontalCenter: parent.horizontalCenter
-                            visible: vacio2.yaNoEsta || (vacio2.sinPermiso && !vacio2.verDueno)
-                            texto: vacio2.yaNoEsta ? "Actualizar" : "Detalles"
-                            onPulsado: vacio2.yaNoEsta ? carpeta.recargar() : vacio2.verDueno = true
-                        }
+                        readonly property bool otraPersona: sinPermiso && acceso.otraPersona === true
+                        readonly property bool administra: sistema.administradora === true
+                        readonly property string nombre: app.nombreDe(carpeta.ruta)
+                        readonly property var volver: ({ texto: "Volver", hacer: () => app.atras() })
+                        clave: carpeta.ruta + (yaNoEsta ? ":no" : sinPermiso ? ":permiso" : "")
+                        glifo: yaNoEsta ? Iconos.carpeta : sinPermiso ? (administra ? Iconos.candado : Iconos.prohibido)
+                             : app.enPapelera ? Iconos.papelera : carpeta.filtro ? Iconos.buscar : Iconos.carpeta
+                        punteado: yaNoEsta
+                        degradado: yaNoEsta || (sinPermiso && administra && typeof app.abrirComoAdmin === "function")
+                        titulo: yaNoEsta ? "«" + nombre + "» ya no está"
+                              : sinPermiso ? (otraPersona ? "Esta carpeta es de otra persona" : "Esta carpeta es del sistema")
+                              : !carpeta.existe ? "No se pudo abrir esta carpeta"
+                              : carpeta.filtro ? "No encontramos nada con ese nombre"
+                              : app.enPapelera ? "La Papelera está vacía" : "Esta carpeta está vacía"
+                        texto: yaNoEsta ? "Puede que se haya movido, cambiado de nombre o borrado. Revisa la Papelera."
+                             : sinPermiso && administra ? (otraPersona
+                                   ? "«" + nombre + "» es la carpeta personal de otra cuenta. Puedes abrirla porque administras este PC, pero confirma que eres tú."
+                                   : "Para verla, confirma que eres tú. Ten cuidado: cambiar algo aquí puede afectar a Borealis.")
+                             : sinPermiso ? "Solo quien administra este PC puede abrirla."
+                             : !carpeta.existe ? "Puede que ya no exista o que no tengas permiso para verla."
+                             : carpeta.filtro ? "Prueba con otra palabra."
+                             : app.enPapelera ? "Lo que borres llega aquí y se puede recuperar."
+                             : "Arrastra archivos aquí o crea una carpeta con el botón de arriba."
+                        botones: yaNoEsta ? [volver, { texto: "Abrir la Papelera", principal: true, hacer: () => app.ir(lugares.papelera) }]
+                               : sinPermiso && administra && typeof app.abrirComoAdmin === "function"
+                                 ? [volver, { texto: "Abrir con tu contraseña", principal: true, hacer: () => app.abrirComoAdmin(carpeta.ruta) }]
+                               : !carpeta.existe ? [volver] : []
+                        nota: sinPermiso && !administra ? "Si crees que deberías verla, pídeselo a quien administra este PC." : ""
                     }
 
                     // 10 s sin respuesta: "Esta carpeta tarda en responder" (regla de fondo)

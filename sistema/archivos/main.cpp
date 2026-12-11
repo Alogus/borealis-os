@@ -48,6 +48,8 @@
 #include <QUrl>
 
 #include <algorithm>
+#include <grp.h>
+#include <unistd.h>
 #include <cstdio>
 #include <time.h>
 
@@ -69,6 +71,8 @@ class Sistema : public QObject
     // Color de énfasis de Ajustes › Apariencia (ficha § 4): lily, peach, melon, neptune o aurora
     Q_PROPERTY(QString enfasis READ enfasis NOTIFY enfasisChanged)
     Q_PROPERTY(bool medir READ medir CONSTANT)
+    // ¿La cuenta administra este PC (grupo wheel)? Decide "Pide tu contraseña" o "Sin acceso"
+    Q_PROPERTY(bool administradora READ administradora CONSTANT)
     Q_PROPERTY(bool hayDesenfoque READ hayDesenfoque NOTIFY hayDesenfoqueChanged)
 
 public:
@@ -110,6 +114,21 @@ public:
     }
 
     QString rutaInicial() const { return m_ruta; }
+    static bool administradora()
+    {
+        static const bool es = [] {
+            const struct group *g = getgrnam("wheel");
+            if (!g)
+                return false;
+            gid_t grupos[512];
+            const int n = getgroups(512, grupos);
+            for (int i = 0; i < n; ++i)
+                if (grupos[i] == g->gr_gid)
+                    return true;
+            return getegid() == g->gr_gid;
+        }();
+        return es;
+    }
     bool medir() const { return m_medir; }
     bool hayDesenfoque() const { return m_desenfoque; }
 
@@ -256,8 +275,10 @@ public:
         const QFileInfo f(ruta);
         const bool existe = f.exists();
         const bool legible = existe && f.isReadable() && (!f.isDir() || f.isExecutable());
+        // De otra persona: su dueño es una cuenta de persona (uid 1000 o más) que no es la tuya
+        const bool otraPersona = existe && f.ownerId() >= 1000 && f.ownerId() != uint(getuid()) && f.ownerId() < 60000;
         return { { QStringLiteral("existe"), existe }, { QStringLiteral("legible"), legible },
-                 { QStringLiteral("dueno"), f.owner() } };
+                 { QStringLiteral("dueno"), f.owner() }, { QStringLiteral("otraPersona"), otraPersona } };
     }
 
     // --- Medición (herramientas/medir-archivos.sh) ---------------------------------------------
