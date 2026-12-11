@@ -713,9 +713,9 @@ PlasmoidItem {
             opacity: 0.9
             gradient: Gradient {
                 orientation: Gradient.Horizontal
-                GradientStop { position: 0; color: "#b79cfe" }
-                GradientStop { position: 0.55; color: "#e99794" }
-                GradientStop { position: 1; color: "#fe9565" }
+                GradientStop { position: 0; color: Tema.uno }
+                GradientStop { position: 0.55; color: Tema.medio }
+                GradientStop { position: 1; color: Tema.dos }
             }
         }
     }

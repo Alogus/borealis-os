@@ -247,9 +247,9 @@ Window {
                 radius: parent.radius
                 gradient: Gradient {
                     orientation: Gradient.Horizontal
-                    GradientStop { position: 0; color: "#b79cfe" }
-                    GradientStop { position: 0.55; color: "#e99794" }
-                    GradientStop { position: 1; color: "#fe9565" }
+                    GradientStop { position: 0; color: Tema.uno }
+                    GradientStop { position: 0.55; color: Tema.medio }
+                    GradientStop { position: 1; color: Tema.dos }
                 }
             }
             // El aro: con el ratón encima o con el foco del teclado
@@ -261,9 +261,9 @@ Window {
                 z: -1
                 gradient: Gradient {
                     orientation: Gradient.Horizontal
-                    GradientStop { position: 0; color: "#b79cfe" }
-                    GradientStop { position: 0.55; color: "#e99794" }
-                    GradientStop { position: 1; color: "#fe9565" }
+                    GradientStop { position: 0; color: Tema.uno }
+                    GradientStop { position: 0.55; color: Tema.medio }
+                    GradientStop { position: 1; color: Tema.dos }
                 }
                 Rectangle { anchors.fill: parent; anchors.margins: 3; radius: height / 2; color: "#1c1920" }
             }

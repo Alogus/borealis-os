@@ -419,7 +419,7 @@ Item {
                             anchors.verticalCenter: parent.verticalCenter
                             tamano: 16
                             caminos: Iconos.marca()
-                            color: "#b79cfe"
+                            color: Tema.base
                         }
                         Aro { visible: filaS.resaltada; radio: 14 }
                         MouseArea {

@@ -33,7 +33,7 @@ Item {
     property bool arrastrable: true
     property bool soltable: true
     property string uris: ""
-    property color acento: "#b79cfe"
+    property color acento: Tema.base
     property bool contenido: false          // vista Contenido
     readonly property real radio: contenido ? 26 : 22
     signal presion(int modificadores, int boton, real x, real y)

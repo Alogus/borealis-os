@@ -533,7 +533,7 @@ Item {
             readonly property bool encendida: raiz.cercaDeLaLinea
             width: 4
             radius: 2
-            color: "#b79cfe"
+            color: Tema.base
             opacity: encendida ? 1 : 0
             y: encendida ? parent.height * 0.08 : parent.height * 0.3
             height: parent.height - 2 * y

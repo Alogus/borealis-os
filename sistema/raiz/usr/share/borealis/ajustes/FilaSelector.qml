@@ -58,7 +58,7 @@ Fila {
                             camino: Iconos.check
                             lado: 14
                             trazo: 2.6
-                            tinta: "#b79cfe"
+                            tinta: Tema.base
                             opacity: opcion.elegida ? 1 : 0
                             Behavior on opacity { NumberAnimation { duration: 180 } }
                         }

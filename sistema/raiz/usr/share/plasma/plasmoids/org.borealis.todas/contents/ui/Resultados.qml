@@ -169,7 +169,7 @@ Flickable {
             visible: res.apps.length > 0
             width: parent.width
             spacing: 6
-            Etiqueta { texto: "Apps"; tinta: "#b79cfe" }
+            Etiqueta { texto: "Apps"; tinta: Tema.deSeccion("#b79cfe") }
             Flow {
                 width: parent.width
                 Repeater {
@@ -199,7 +199,7 @@ Flickable {
             visible: res.archivos.length > 0
             width: parent.width
             spacing: 4
-            Etiqueta { texto: "Archivos"; tinta: "#fe9565" }
+            Etiqueta { texto: "Archivos"; tinta: Tema.deSeccion("#fe9565") }
             Repeater {
                 model: res.archivos
                 Fila {

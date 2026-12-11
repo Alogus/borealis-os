@@ -13,7 +13,8 @@ Item {
     property var aura
     property bool mostrar: false
     property bool haciaArriba: false
-    property color tinta: "#fe9565"
+    // Melon; con Mars pasa sola a Lily, para no confundirse con el resto del sistema (parche de énfasis § 5)
+    property color tinta: Tema.mezcla === "Mars" ? "#b79cfe" : "#fe9565"
     readonly property bool encima: zona.hovered
 
     width: 340

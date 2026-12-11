@@ -15,7 +15,7 @@ import "formato.js" as Formato
 Flickable {
     id: hz
     property string vista: "lg"
-    property color acento: "#b79cfe"
+    property color acento: Tema.base
     property var discos: []
     signal abrir(string ruta)
     signal expulsar(string ruta, string nombre)

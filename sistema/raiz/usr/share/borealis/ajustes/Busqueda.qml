@@ -42,7 +42,7 @@ Rectangle {
         anchors.verticalCenter: parent.verticalCenter
         lado: 18
         trazo: 2
-        tinta: "#b79cfe"
+        tinta: Tema.base
         camino: "M10.5 17a6.5 6.5 0 1 0 0-13 6.5 6.5 0 0 0 0 13zM15.3 15.3L20 20"
     }
     Text {

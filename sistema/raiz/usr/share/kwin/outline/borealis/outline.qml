@@ -7,13 +7,14 @@
  * Basado en la vista previa de KWin (outline.qml, GPL-2.0-only OR GPL-3.0-only).
  */
 import QtQuick
+import Borealis.Texto
 import QtQuick.Window as QuickWindow
 
 QuickWindow.Window {
     id: ventana
 
     property bool kwin_blur: true
-    readonly property color enfasis: "#b79cfe"
+    readonly property color enfasis: Tema.base
 
     flags: Qt.BypassWindowManagerHint | Qt.FramelessWindowHint
     color: "transparent"

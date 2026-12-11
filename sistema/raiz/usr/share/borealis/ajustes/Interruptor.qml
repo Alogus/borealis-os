@@ -1,6 +1,7 @@
 // Interruptor 52 × 30 (ficha § 4): apagado blanco 28 %; encendido degradado Lily → Peach
 import QtQuick
 
+import Borealis.Texto
 Rectangle {
     id: interruptor
     property bool encendido: false
@@ -17,8 +18,8 @@ Rectangle {
         Behavior on opacity { NumberAnimation { duration: 200 } }
         gradient: Gradient {
             orientation: Gradient.Horizontal
-            GradientStop { position: 0; color: "#b79cfe" }
-            GradientStop { position: 1; color: "#e99794" }
+            GradientStop { position: 0; color: Tema.uno }
+            GradientStop { position: 1; color: Tema.multicolor ? "#e99794" : Tema.dos }
         }
     }
     Rectangle {

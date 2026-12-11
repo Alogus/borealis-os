@@ -229,9 +229,9 @@ Item {
                     visible: campo.activeFocus
                     gradient: Gradient {
                         orientation: Gradient.Horizontal
-                        GradientStop { position: 0; color: "#b79cfe" }
-                        GradientStop { position: 0.55; color: "#e99794" }
-                        GradientStop { position: 1; color: "#fe9565" }
+                        GradientStop { position: 0; color: Tema.uno }
+                        GradientStop { position: 0.55; color: Tema.medio }
+                        GradientStop { position: 1; color: Tema.dos }
                     }
                     Rectangle { anchors.fill: parent; anchors.margins: 2; radius: 24; color: "#2e2934" }
                 }
@@ -239,7 +239,7 @@ Item {
                     x: 20
                     anchors.verticalCenter: parent.verticalCenter
                     caminos: [{ d: "M10.5 17a6.5 6.5 0 1 0 0-13 6.5 6.5 0 0 0 0 13zM15.3 15.3L20 20" }]
-                    color: "#b79cfe"
+                    color: Tema.base
                 }
                 TextInput {
                     id: campo
@@ -359,9 +359,9 @@ Item {
                     radius: 21
                     gradient: Gradient {
                         orientation: Gradient.Horizontal
-                        GradientStop { position: 0; color: "#b79cfe" }
-                        GradientStop { position: 0.55; color: "#e99794" }
-                        GradientStop { position: 1; color: "#fe9565" }
+                        GradientStop { position: 0; color: Tema.uno }
+                        GradientStop { position: 0.55; color: Tema.medio }
+                        GradientStop { position: 1; color: Tema.dos }
                     }
                 }
                 Text {
@@ -420,7 +420,7 @@ Item {
             font.pixelSize: 13
             font.weight: Grosor.titulo
             font.letterSpacing: 13 * 0.08
-            color: "#e99794"
+            color: Tema.deSeccion("#e99794")
         }
         Text {
             visible: vista.modo === "ocultas" && vista.lista.length === 0

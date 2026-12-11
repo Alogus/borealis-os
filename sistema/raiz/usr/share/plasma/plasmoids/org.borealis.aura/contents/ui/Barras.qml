@@ -1,6 +1,7 @@
 // Tres barras Lily que se mueven mientras suena algo (quietas en pausa o con Reducir movimiento)
 import QtQuick
 
+import Borealis.Texto
 Row {
     id: barras
     property bool moviendo: true
@@ -15,7 +16,7 @@ Row {
             anchors.bottom: parent.bottom
             width: 3
             radius: 1.5
-            color: "#b79cfe"
+            color: Tema.base
             height: barras.moviendo ? 4 : [8, 12, 6][index]
             SequentialAnimation on height {
                 running: barras.moviendo

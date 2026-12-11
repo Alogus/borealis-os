@@ -5,7 +5,7 @@ import Borealis.Texto
 Column {
     id: seccion
     property string titulo: ""
-    property color tinta: "#b79cfe"
+    property color tinta: "#b79cfe"   // el de su ficha; con otra mezcla, el base
     property bool separador: true
     property real tamano: 15
     width: parent ? parent.width : 0
@@ -25,7 +25,7 @@ Column {
             font.family: "Montserrat"
             font.pixelSize: seccion.tamano
             font.weight: Grosor.titulo
-            color: seccion.tinta
+            color: Tema.deSeccion(seccion.tinta)
         }
     }
 }

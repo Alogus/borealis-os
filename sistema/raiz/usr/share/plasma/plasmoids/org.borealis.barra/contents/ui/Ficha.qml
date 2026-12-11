@@ -4,6 +4,7 @@
  * Normal: 46 × 46, radio 14 · Compacto: 38 × 38, radio 12 (zona de toque de 44).
  */
 import QtQuick
+import Borealis.Texto
 import QtQuick.Shapes
 
 Item {
@@ -126,9 +127,9 @@ Item {
             fillGradient: LinearGradient {
                 x1: 0; y1: 0
                 x2: ficha.lado + 12; y2: 0
-                GradientStop { position: 0; color: "#b79cfe" }
-                GradientStop { position: 0.55; color: "#e99794" }
-                GradientStop { position: 1; color: "#fe9565" }
+                GradientStop { position: 0; color: Tema.uno }
+                GradientStop { position: 0.55; color: Tema.medio }
+                GradientStop { position: 1; color: Tema.dos }
             }
             PathSvg {
                 path: ficha.rectRedondo(0, 0, ficha.lado + 12, ficha.lado + 12, ficha.radio + 6)

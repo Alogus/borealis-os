@@ -27,7 +27,7 @@ Item {
     property bool arrastrable: true
     property bool soltable: true
     property string uris: ""                 // lo que se lleva al arrastrar (lo pone la ventana)
-    property color acento: "#b79cfe"
+    property color acento: Tema.base
     property string tamano: "md"             // xl · lg · md · sm
     readonly property bool enFila: tamano === "sm"
     readonly property real ladoIcono: tamano === "xl" ? 128 : tamano === "lg" ? 80 : tamano === "sm" ? 28 : 56

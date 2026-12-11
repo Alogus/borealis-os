@@ -15,7 +15,7 @@ Rectangle {
     signal cancelado()
     property bool terminado: false
 
-    property color acento: "#b79cfe"
+    property color acento: Tema.base
     // Discos (entrega 3 § 4.3): límite del formato, caracteres que no admite y avisos debajo del campo
     property int limite: 0                 // 0 = sin límite
     property string textoNoAdmite: "Este disco no admite"   // archivos: "Los nombres no pueden llevar"

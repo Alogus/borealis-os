@@ -106,7 +106,7 @@ Item {
         width: 24
         height: 24
         radius: 12
-        color: "#b79cfe"
+        color: Tema.base
         border.width: 3
         border.color: "#231f28"
         Icono {

@@ -96,7 +96,7 @@ Item {
         radius: 12
         color: "transparent"
         border.width: 2
-        border.color: "#b79cfe"
+        border.color: Tema.base
     }
 
     Text {

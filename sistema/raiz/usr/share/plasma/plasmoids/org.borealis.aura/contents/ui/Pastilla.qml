@@ -32,9 +32,9 @@ Item {
     Gradient {
         id: degradado
         orientation: Gradient.Horizontal
-        GradientStop { position: 0; color: "#b79cfe" }
-        GradientStop { position: 0.55; color: "#e99794" }
-        GradientStop { position: 1; color: "#fe9565" }
+        GradientStop { position: 0; color: Tema.uno }
+        GradientStop { position: 0.55; color: Tema.medio }
+        GradientStop { position: 1; color: Tema.dos }
     }
     // Aro de foco de teclado: borde Lily
     Rectangle {
@@ -44,7 +44,7 @@ Item {
         radius: height / 2
         color: "transparent"
         border.width: 2
-        border.color: "#b79cfe"
+        border.color: Tema.base
     }
 
     Row {

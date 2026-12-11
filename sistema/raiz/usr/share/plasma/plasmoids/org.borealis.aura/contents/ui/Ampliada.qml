@@ -219,7 +219,7 @@ Item {
                         font.pixelSize: 12
                         font.weight: Grosor.titulo
                         font.letterSpacing: 12 * 0.08
-                        color: "#b79cfe"
+                        color: Tema.deSeccion("#b79cfe")
                     }
                     Text {
                         text: "Hoy no tienes nada más en el calendario."
@@ -252,7 +252,7 @@ Item {
                 font.pixelSize: 13
                 font.weight: Grosor.titulo
                 font.letterSpacing: 13 * 0.08
-                color: "#e99794"
+                color: Tema.deSeccion("#e99794")
             }
             Column {
                 id: columnaEnCurso
@@ -304,7 +304,7 @@ Item {
                 font.pixelSize: 13
                 font.weight: Grosor.titulo
                 font.letterSpacing: 13 * 0.08
-                color: "#fe9565"
+                color: Tema.deSeccion("#fe9565")
             }
             Text {
                 id: limpiar
@@ -380,7 +380,7 @@ Item {
                     anchors.verticalCenter: parent.verticalCenter
                     tamano: 18
                     relleno: false
-                    color: "#b79cfe"
+                    color: Tema.deSeccion("#b79cfe")
                     camino: "M4 6.5h16v11H4zM4 10h16M4 14h16M8 6.5v11M16 6.5v11"
                 }
                 Text {

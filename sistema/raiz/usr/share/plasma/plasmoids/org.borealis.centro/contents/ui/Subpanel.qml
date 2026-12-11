@@ -281,7 +281,7 @@ Item {
                             color: "transparent"
                             border.width: 2
                             border.color: Qt.rgba(1, 1, 1, 0.2)
-                            Rectangle { width: 6; height: 2; color: "#b79cfe"; x: 6; y: 0 }
+                            Rectangle { width: 6; height: 2; color: Tema.base; x: 6; y: 0 }
                             RotationAnimation on rotation { running: giro.visible; from: 0; to: 360; duration: 900; loops: Animation.Infinite }
                         }
                         Text {
@@ -321,7 +321,7 @@ Item {
                             color: "transparent"
                             border.width: 3
                             border.color: Qt.rgba(1, 1, 1, 0.2)
-                            Rectangle { width: 12; height: 3; color: "#b79cfe"; x: 11; y: 0 }
+                            Rectangle { width: 12; height: 3; color: Tema.base; x: 11; y: 0 }
                             RotationAnimation on rotation { running: giroGrande.visible; from: 0; to: 360; duration: 900; loops: Animation.Infinite }
                         }
                         Text {
@@ -434,7 +434,7 @@ Item {
                         anchors.verticalCenter: parent.verticalCenter
                         tamano: 16
                         caminos: Iconos.marca()
-                        color: "#b79cfe"
+                        color: Tema.base
                     }
                     Text {
                         visible: datos.clase === "cancelar"

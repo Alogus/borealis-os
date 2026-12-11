@@ -13,7 +13,7 @@ import "../comun"
 
 Window {
     id: dialogo
-    property color acento: "#b79cfe"
+    property color acento: Tema.base
     property var rutas: []
     property var tipo: ({})
     signal elegida()

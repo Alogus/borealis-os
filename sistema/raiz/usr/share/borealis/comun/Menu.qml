@@ -22,7 +22,7 @@ Item {
     id: menu
     property var entradas: []
     property int actual: -1
-    property color acento: "#b79cfe"
+    property color acento: Tema.base
     signal cerrado()
 
     // Submenú abierto (desde la fila "desde" del menú principal)

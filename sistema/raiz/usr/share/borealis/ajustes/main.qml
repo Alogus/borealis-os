@@ -60,7 +60,7 @@ Window {
         // Las 12 tarjetas (ficha § 3): título, subtítulo, color de foco y panel
         readonly property var tarjetas: [
             { id: "conexiones", titulo: "Conexiones", sub: "Wi-Fi, Bluetooth y red", tinta: lily, icono: "conexiones", panel: "paneles/Conexiones.qml" },
-            { id: "apariencia", titulo: "Apariencia", sub: "Fondos, sonidos y efectos", tinta: peach, icono: "apariencia", panel: "" },
+            { id: "apariencia", titulo: "Apariencia", sub: "Fondos, sonidos y efectos", tinta: peach, icono: "apariencia", panel: "paneles/Apariencia.qml" },
             { id: "escritorio-y-barra", titulo: "Escritorio y Barra", sub: "Barra, Aura, ventanas y widgets", tinta: melon, icono: "escritorio", panel: "" },
             { id: "pantalla-y-sonido", titulo: "Pantalla y sonido", sub: "Brillo, volumen y pantallas", tinta: lily, icono: "pantalla", panel: "paneles/PantallaSonido.qml" },
             { id: "energia", titulo: "Energía", sub: "Batería y suspensión", tinta: peach, icono: "energia", panel: "" },
@@ -242,6 +242,8 @@ Window {
             menu.visible = true
         }
         function cerrarMenu() { menu.visible = false }
+        // Menú de mezclas (color de énfasis): 5 círculos en fila en vez de una lista
+        readonly property bool menuMezclas: menuOpciones.length > 0 && !!menuOpciones[0].mezcla
         function elegirDelMenu(i) {
             const o = menuOpciones[i]
             cerrarMenu()
@@ -259,8 +261,8 @@ Window {
             }
             if (menu.visible) {
                 if (e.key === Qt.Key_Escape) cerrarMenu()
-                else if (e.key === Qt.Key_Down) menuFoco = Math.min(menuOpciones.length - 1, menuFoco + 1)
-                else if (e.key === Qt.Key_Up) menuFoco = Math.max(0, menuFoco - 1)
+                else if (e.key === Qt.Key_Down || (menuMezclas && e.key === Qt.Key_Right)) menuFoco = Math.min(menuOpciones.length - 1, menuFoco + 1)
+                else if (e.key === Qt.Key_Up || (menuMezclas && e.key === Qt.Key_Left)) menuFoco = Math.max(0, menuFoco - 1)
                 else if (e.key === Qt.Key_Return || e.key === Qt.Key_Enter || e.key === Qt.Key_Space) elegirDelMenu(menuFoco)
                 e.accepted = true
                 return
@@ -451,7 +453,7 @@ Window {
                             width: 300
                             height: 36
                             radius: 14
-                            color: elegida ? Qt.rgba(hueco.modelData.tinta.r, hueco.modelData.tinta.g, hueco.modelData.tinta.b, 0.16)
+                            color: elegida ? Qt.rgba(Tema.deSeccion(hueco.modelData.tinta).r, Tema.deSeccion(hueco.modelData.tinta).g, Tema.deSeccion(hueco.modelData.tinta).b, 0.16)
                                            : (zonaTarjeta.containsMouse ? Qt.rgba(1, 1, 1, 0.06) : "transparent")
                             Accessible.role: Accessible.Button
                             Accessible.name: "Ajustes. " + hueco.modelData.titulo + ", " + (hueco.index + 1) + " de 12."
@@ -464,7 +466,7 @@ Window {
                                     anchors.verticalCenter: parent.verticalCenter
                                     camino: Iconos.tarjetas[hueco.modelData.icono]
                                     relleno: hueco.modelData.id === "apoya"
-                                    tinta: tarjeta.elegida ? hueco.modelData.tinta : "white"
+                                    tinta: tarjeta.elegida ? Tema.deSeccion(hueco.modelData.tinta) : "white"
                                 }
                                 Text {
                                     anchors.verticalCenter: parent.verticalCenter
@@ -472,7 +474,7 @@ Window {
                                     font.family: "Montserrat"
                                     font.pixelSize: 15
                                     font.weight: Grosor.contenido
-                                    color: tarjeta.elegida ? hueco.modelData.tinta : "white"
+                                    color: tarjeta.elegida ? Tema.deSeccion(hueco.modelData.tinta) : "white"
                                 }
                             }
                             MouseArea {
@@ -705,8 +707,8 @@ Window {
         Rectangle {
             id: menu
             visible: false
-            width: 280
-            height: Math.min(300, columnaMenu.implicitHeight + 16)
+            width: ajustes.menuMezclas ? filaMezclas.implicitWidth + 32 : 280
+            height: ajustes.menuMezclas ? 36 + 32 : Math.min(300, columnaMenu.implicitHeight + 16)
             radius: 22
             color: "#2a2430"
             border.width: 1
@@ -714,7 +716,92 @@ Window {
             z: 10
             onVisibleChanged: if (visible) aparecer.restart()
             NumberAnimation on opacity { id: aparecer; running: false; from: 0; to: 1; duration: 200 }
+            // Mezclas (parche de color de énfasis § 6): círculos de 36 con su degradado a 135°, check en Night
+            // en la elegida; al pasar el ratón o con el foco, el aro y una etiqueta con el nombre (borde en
+            // el color base de esa mezcla)
+            Row {
+                id: filaMezclas
+                visible: ajustes.menuMezclas
+                anchors.centerIn: parent
+                spacing: 12
+                Repeater {
+                    model: ajustes.menuMezclas ? ajustes.menuOpciones : []
+                    delegate: Item {
+                        id: circulo
+                        required property var modelData
+                        required property int index
+                        readonly property var m: modelData.mezcla
+                        readonly property bool encendido: zonaCirculo.containsMouse || ajustes.menuFoco === index
+                        width: 36
+                        height: 36
+                        Accessible.role: Accessible.RadioButton
+                        Accessible.name: m.nombre
+                        Rectangle {
+                            anchors.centerIn: parent
+                            width: 36
+                            height: 36
+                            radius: 18
+                            rotation: 45                          // degradado a 135°
+                            gradient: Gradient {
+                                orientation: Gradient.Horizontal
+                                GradientStop { position: 0; color: circulo.m.uno }
+                                GradientStop { position: 0.55; color: circulo.m.medio }
+                                GradientStop { position: 1; color: circulo.m.dos }
+                            }
+                        }
+                        Icono {
+                            anchors.centerIn: parent
+                            visible: circulo.modelData.valor === ajustes.menuActual
+                            camino: Iconos.check
+                            lado: 18
+                            trazo: 2.6
+                            tinta: "#171519"
+                        }
+                        // Aro de hover y foco alrededor del círculo
+                        Rectangle {
+                            visible: circulo.encendido
+                            anchors.centerIn: parent
+                            width: 44
+                            height: 44
+                            radius: 22
+                            color: "transparent"
+                            border.width: 2
+                            border.color: "white"
+                        }
+                        // Etiqueta con el nombre
+                        Rectangle {
+                            visible: circulo.encendido
+                            anchors.horizontalCenter: parent.horizontalCenter
+                            y: -height - 14
+                            width: nombreMezcla.implicitWidth + 24
+                            height: 28
+                            radius: 14
+                            color: "#2a2430"
+                            border.width: 1
+                            border.color: Qt.rgba(circulo.m.base.r, circulo.m.base.g, circulo.m.base.b, 0.65)
+                            Text {
+                                id: nombreMezcla
+                                anchors.centerIn: parent
+                                text: circulo.m.nombre
+                                font.family: "Montserrat"
+                                font.pixelSize: 13
+                                font.weight: Grosor.boton
+                                color: "white"
+                            }
+                        }
+                        MouseArea {
+                            id: zonaCirculo
+                            anchors.fill: parent
+                            anchors.margins: -4
+                            hoverEnabled: true
+                            cursorShape: Qt.PointingHandCursor
+                            onClicked: ajustes.elegirDelMenu(circulo.index)
+                        }
+                    }
+                }
+            }
             Flickable {
+                visible: !ajustes.menuMezclas
                 anchors.fill: parent
                 anchors.margins: 8
                 contentHeight: columnaMenu.implicitHeight
@@ -744,7 +831,7 @@ Window {
                                     camino: Iconos.check
                                     lado: 18
                                     trazo: 2.4
-                                    tinta: ajustes.lily
+                                    tinta: Tema.base
                                     opacity: opcionMenu.modelData.valor === ajustes.menuActual ? 1 : 0
                                 }
                                 Text {

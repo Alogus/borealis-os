@@ -13,7 +13,7 @@ import "formato.js" as Formato
 Item {
     id: conflicto
     property var datos: ({})
-    property color acento: "#b79cfe"
+    property color acento: Tema.base
     readonly property bool abierto: !!datos && !!datos.nombre
     property bool todos: false
     signal respuesta(string que, bool todos)

@@ -6,7 +6,7 @@ import Borealis.Texto
 
 C.ToolTip {
     id: et
-    property color acento: "#b79cfe"
+    property color acento: Tema.base
     delay: 350
     padding: 0
     leftPadding: 15

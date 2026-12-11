@@ -10,7 +10,7 @@ import "iconos.js" as Iconos
 Flickable {
     id: lateral
     property string actual: ""             // la carpeta abierta
-    property color acento: "#b79cfe"
+    property color acento: Tema.base
     signal ir(string ruta)
     // Discos (entrega 3 § 4): clic derecho, cambiar el nombre en el lugar
     property var discos: lugares.discos
@@ -129,6 +129,27 @@ Flickable {
                         fillColor: "transparent"
                         capStyle: ShapePath.RoundCap
                         PathAngleArc { centerX: 12; centerY: 12; radiusX: 10.8; radiusY: 10.8; startAngle: -90; sweepAngle: 360 * Math.max(0.001, Math.min(1, fila.usado)) }
+                    }
+                }
+                // Casi llena: además un "!" en Nova (círculo de 10 abajo a la derecha), para que no dependa
+                // solo del color (con Mars el aro se parecería al normal). Parche de énfasis § 5.
+                Rectangle {
+                    visible: fila.usado >= 0 && fila.casiLlena
+                    x: parent.width / 2 + 12 - 7
+                    y: parent.height / 2 + 12 - 7
+                    width: 10
+                    height: 10
+                    radius: 5
+                    color: "#ff6f6f"
+                    border.width: 1
+                    border.color: "#171519"
+                    Text {
+                        anchors.centerIn: parent
+                        text: "!"
+                        font.family: "Montserrat"
+                        font.pixelSize: 8
+                        font.weight: Font.Black
+                        color: "#171519"
                     }
                 }
             }

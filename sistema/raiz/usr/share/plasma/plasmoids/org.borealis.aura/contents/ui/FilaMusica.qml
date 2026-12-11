@@ -83,7 +83,7 @@ Rectangle {
             color: boton.principal ? "white"
                  : zona.containsMouse || boton.activeFocus ? "#26212b" : "transparent"
             border.width: boton.activeFocus ? 2 : 0
-            border.color: "#b79cfe"
+            border.color: Tema.base
         }
         Icono {
             anchors.centerIn: parent

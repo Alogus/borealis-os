@@ -30,9 +30,9 @@ Item {
         opacity: zona.containsMouse ? 0.9 : 1
         gradient: Gradient {
             orientation: Gradient.Horizontal
-            GradientStop { position: 0; color: "#b79cfe" }
-            GradientStop { position: 0.55; color: "#e99794" }
-            GradientStop { position: 1; color: "#fe9565" }
+            GradientStop { position: 0; color: Tema.uno }
+            GradientStop { position: 0.55; color: Tema.medio }
+            GradientStop { position: 1; color: Tema.dos }
         }
     }
     // Anillo de foco: 3 px, degradado, con aire
@@ -43,7 +43,7 @@ Item {
         radius: 23
         color: "transparent"
         border.width: 3
-        border.color: "#b79cfe"
+        border.color: Tema.base
     }
     Text {
         id: etiqueta

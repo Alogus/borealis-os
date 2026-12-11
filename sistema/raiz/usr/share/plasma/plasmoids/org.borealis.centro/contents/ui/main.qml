@@ -7,6 +7,7 @@
  * energía, KWin (Luz cálida), el brillo de Plasma y la sesión de Plasma.
  */
 import QtQuick
+import Borealis.Texto
 import QtQuick.Layouts
 import org.kde.plasma.plasmoid
 import org.kde.plasma.core as PlasmaCore
@@ -717,7 +718,7 @@ PlasmoidItem {
                 radius: height / 2
                 color: "transparent"
                 border.width: 2
-                border.color: "#b79cfe"
+                border.color: Tema.base
             }
             Row {
                 id: iconosBarra

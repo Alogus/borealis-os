@@ -30,7 +30,7 @@ Item {
     // Lo que queda libre para la zona izquierda (la app lo usa para cortar la ruta con "…")
     readonly property real anchoIzquierda: zonaIzquierda.width
     // Color de énfasis de la app (borde de la etiqueta emergente al 65 %)
-    property color acento: "#b79cfe"
+    property color acento: Tema.base
 
     // Menú de la ventana: x, y en la ventana
     signal pedirMenu(var lista, real x, real y)

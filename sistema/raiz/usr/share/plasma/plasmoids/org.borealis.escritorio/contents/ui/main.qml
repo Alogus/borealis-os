@@ -31,7 +31,7 @@ PlasmoidItem {
         implicitHeight: 1
     }
 
-    readonly property color enfasis: "#b79cfe"
+    readonly property color enfasis: Tema.base
     readonly property string casa: StandardPaths.writableLocation(StandardPaths.HomeLocation).toString().replace("file://", "")
 
     // La Papelera: vacía o con cosas

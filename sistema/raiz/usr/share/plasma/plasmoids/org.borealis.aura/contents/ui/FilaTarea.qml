@@ -94,8 +94,8 @@ Item {
                 opacity: fila.enPausa ? 0.5 : 1
                 gradient: Gradient {
                     orientation: Gradient.Horizontal
-                    GradientStop { position: 0; color: "#b79cfe" }
-                    GradientStop { position: 1; color: "#e99794" }
+                    GradientStop { position: 0; color: Tema.uno }
+                    GradientStop { position: 1; color: Tema.multicolor ? "#e99794" : Tema.dos }
                 }
             }
         }

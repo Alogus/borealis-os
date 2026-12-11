@@ -140,10 +140,8 @@ Window {
         id: app
         anchors.fill: parent
 
-        // Énfasis de Ajustes › Apariencia (ficha § 4; Lily por defecto). Cambia en vivo.
-        // (Sin la versión nueva del motor, "sistema.enfasis" no existe: queda Lily)
-        readonly property color acento: ({ lily: "#b79cfe", peach: "#e99794", melon: "#fe9565",
-                                           neptune: "#7db8ff", aurora: "#7fe3b0" })[sistema.enfasis || "lily"] || "#b79cfe"
+        // Color de énfasis: el color base de la mezcla (parche de color de énfasis). Cambia en vivo.
+        readonly property color acento: Tema.base
         // Vistas (v1.2 § 0.1): xl · lg · md · sm (cuadrícula) · det · cont (lista). Se recuerda por carpeta.
         property string vista: "md"
         readonly property bool enLista: vista === "det" || vista === "cont"
@@ -996,9 +994,9 @@ Window {
                 visible: carpeta.cargando
                 gradient: Gradient {
                     orientation: Gradient.Horizontal
-                    GradientStop { position: 0; color: "#b79cfe" }
-                    GradientStop { position: 0.55; color: "#e99794" }
-                    GradientStop { position: 1; color: "#fe9565" }
+                    GradientStop { position: 0; color: Tema.uno }
+                    GradientStop { position: 0.55; color: Tema.medio }
+                    GradientStop { position: 1; color: Tema.dos }
                 }
             }
         }
@@ -1176,9 +1174,9 @@ Window {
                             radius: 3
                             gradient: Gradient {
                                 orientation: Gradient.Horizontal
-                                GradientStop { position: 0; color: "#b79cfe" }
-                                GradientStop { position: 0.55; color: "#e99794" }
-                                GradientStop { position: 1; color: "#fe9565" }
+                                GradientStop { position: 0; color: Tema.uno }
+                                GradientStop { position: 0.55; color: Tema.medio }
+                                GradientStop { position: 1; color: Tema.dos }
                             }
                         }
                     }
@@ -1745,9 +1743,9 @@ Window {
                                         Gradient {
                                             id: degradado
                                             orientation: Gradient.Horizontal
-                                            GradientStop { position: 0; color: "#b79cfe" }
-                                            GradientStop { position: 0.55; color: "#e99794" }
-                                            GradientStop { position: 1; color: "#fe9565" }
+                                            GradientStop { position: 0; color: Tema.uno }
+                                            GradientStop { position: 0.55; color: Tema.medio }
+                                            GradientStop { position: 1; color: Tema.dos }
                                         }
                                         Text {
                                             id: textoB

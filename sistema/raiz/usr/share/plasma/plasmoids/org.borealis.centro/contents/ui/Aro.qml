@@ -1,6 +1,7 @@
 // Aro del sistema: degradado Borealis de 3 px como borde real, con 3 px de aire alrededor
 // de la pieza. Se pone como hijo de la pieza: radio = radio de la pieza.
 import QtQuick
+import Borealis.Texto
 import QtQuick.Shapes
 
 Shape {
@@ -29,9 +30,9 @@ Shape {
         fillGradient: LinearGradient {
             x1: 0; y1: 0
             x2: aro.width; y2: 0
-            GradientStop { position: 0; color: "#b79cfe" }
-            GradientStop { position: 0.55; color: "#e99794" }
-            GradientStop { position: 1; color: "#fe9565" }
+            GradientStop { position: 0; color: Tema.uno }
+            GradientStop { position: 0.55; color: Tema.medio }
+            GradientStop { position: 1; color: Tema.dos }
         }
         PathSvg {
             path: aro.rect(0, 0, aro.width, aro.height, aro.radio + 6)

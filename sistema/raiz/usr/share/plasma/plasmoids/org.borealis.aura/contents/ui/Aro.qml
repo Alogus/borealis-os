@@ -4,6 +4,7 @@
  * Tiempo de un aviso: el borde se vacía desde el inicio (inicio = 1 − restante).
  */
 import QtQuick
+import Borealis.Texto
 import QtQuick.Shapes
 import QtQuick.Effects
 
@@ -77,9 +78,9 @@ Item {
     Gradient {
         id: degradadoMarca
         orientation: Gradient.Horizontal
-        GradientStop { position: 0; color: "#b79cfe" }
-        GradientStop { position: 0.55; color: "#e99794" }
-        GradientStop { position: 1; color: "#fe9565" }
+        GradientStop { position: 0; color: Tema.uno }
+        GradientStop { position: 0.55; color: Tema.medio }
+        GradientStop { position: 1; color: Tema.dos }
     }
     MultiEffect {
         anchors.fill: parent

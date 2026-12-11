@@ -6,6 +6,7 @@
  * Las apps fijadas viven en la Barra (una sola fuente): aquí solo se leen y se le piden cambios.
  */
 import QtQuick
+import Borealis.Texto
 import QtQuick.Layouts
 import QtQuick.Window
 import QtCore
@@ -287,9 +288,9 @@ PlasmoidItem {
                 color: "transparent"
                 gradient: Gradient {
                     orientation: Gradient.Horizontal
-                    GradientStop { position: 0; color: "#b79cfe" }
-                    GradientStop { position: 0.55; color: "#e99794" }
-                    GradientStop { position: 1; color: "#fe9565" }
+                    GradientStop { position: 0; color: Tema.uno }
+                    GradientStop { position: 0.55; color: Tema.medio }
+                    GradientStop { position: 1; color: Tema.dos }
                 }
                 Rectangle { anchors.fill: parent; anchors.margins: 2; radius: width / 2; color: "#1c1920" }
                 z: -1

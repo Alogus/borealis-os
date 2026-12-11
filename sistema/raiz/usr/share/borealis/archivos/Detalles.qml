@@ -17,7 +17,7 @@ Item {
     property bool enPapelera: false
     property string carpetaNombre: ""
     property string estaEn: ""
-    property color acento: "#b79cfe"
+    property color acento: Tema.base
     // "Se abre con" (entrega 3 § 2): { nombre, icono } de la predeterminada; null si no aplica
     property var abreCon: null
     signal cambiarApp()
