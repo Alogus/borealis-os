@@ -23,6 +23,7 @@ struct Entrada {
     bool nuevo = false;         // llegó mientras mirabas (tinte que se apaga)
     bool detalles = false;      // ya se leyeron tamaño y fechas
     qint8 vacia = -1;           // carpetas: -1 sin saber, 0 con cosas, 1 vacía
+    bool restringido = false;   // la cuenta no puede abrirlo (sin lectura; en carpetas, sin entrar)
     qint64 tamano = -1;
     qint64 cambiado = 0;        // milisegundos desde 1970
     qint64 creado = 0;
@@ -38,6 +39,7 @@ struct Detalle {
     qint64 cambiado = 0;
     qint64 creado = 0;
     qint8 vacia = -1;
+    bool restringido = false;
 };
 
 // Qué pide la ventana que se lea primero (las filas que se ven)

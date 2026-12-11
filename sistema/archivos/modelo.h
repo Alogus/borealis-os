@@ -47,6 +47,7 @@ public:
         Nuevo,
         TieneDetalles,
         Elegido,
+        Restringido,
     };
 
     explicit ModeloCarpeta(QObject *padre = nullptr);

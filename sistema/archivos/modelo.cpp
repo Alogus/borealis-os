@@ -77,7 +77,7 @@ ModeloCarpeta::ModeloCarpeta(QObject *padre)
     connect(&m_avisoDatos, &QTimer::timeout, this, [this] {
         if (m_cambiosDatos && !m_vista.empty())
             Q_EMIT dataChanged(index(0), index(int(m_vista.size()) - 1),
-                               {Icono, Tamano, Cambiado, Creado, Vacia, TieneDetalles});
+                               {Icono, Tamano, Cambiado, Creado, Vacia, TieneDetalles, Restringido});
         m_cambiosDatos = false;
     });
     m_esperaCambio.setSingleShot(true);
@@ -138,7 +138,7 @@ QHash<int, QByteArray> ModeloCarpeta::roleNames() const
     return {{Nombre, "nombre"},     {Ruta, "ruta"},         {Carpeta, "carpeta"},   {Icono, "icono"},
             {IconoRespaldo, "iconoRespaldo"}, {Tipo, "tipo"}, {Tamano, "tamano"},   {Cambiado, "cambiado"},
             {Creado, "creado"},     {Vacia, "vacia"},       {Miniatura, "miniatura"}, {Nuevo, "nuevo"},
-            {TieneDetalles, "tieneDetalles"}, {Elegido, "elegido"}};
+            {TieneDetalles, "tieneDetalles"}, {Elegido, "elegido"}, {Restringido, "restringido"}};
 }
 
 const ModeloCarpeta::InfoTipo &ModeloCarpeta::infoDe(const Entrada &e) const
@@ -203,6 +203,8 @@ QVariant ModeloCarpeta::data(const QModelIndex &indice, int rol) const
         return e.detalles;
     case Elegido:
         return m_elegidos.contains(e.id);
+    case Restringido:
+        return e.restringido;
     }
     return {};
 }
@@ -605,6 +607,7 @@ void ModeloCarpeta::recibirDetalles(int gen, std::vector<Detalle> detalles, bool
         e.cambiado = d.cambiado;
         e.creado = d.creado;
         e.vacia = d.vacia;
+        e.restringido = d.restringido;
         e.detalles = true;
     }
     m_cambiosDatos = true;

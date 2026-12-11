@@ -21,6 +21,11 @@ Item {
     required property bool nuevo
     required property bool carpeta
     required property bool elegido
+    required property bool restringido
+    property bool administra: false          // la cuenta administra el PC: candado; si no, prohibido
+    property bool sinEmblemas: false         // en modo administradora no se muestran los candados
+    readonly property string emblema: restringido && !sinEmblemas ? (administra ? "candado" : "prohibido") : ""
+    readonly property bool atenuado: cortado || emblema === "prohibido"
     property bool conFoco: false
     property bool renombrando: false
     property bool cortado: false
@@ -72,7 +77,7 @@ Item {
         y: item.enFila ? 6 : 10
         width: item.anchoDibujo
         height: item.ladoIcono
-        opacity: item.cortado ? 0.45 : 1
+        opacity: item.atenuado ? 0.45 : 1
         Kirigami.Icon {
             anchors.centerIn: parent
             width: item.ladoIcono
@@ -123,7 +128,16 @@ Item {
         font.pixelSize: item.tamano === "xl" ? 14 : 13
         font.weight: Grosor.contenido
         color: "white"
-        opacity: item.cortado ? 0.45 : 1
+        opacity: item.atenuado ? 0.45 : 1
+    }
+    // Emblema de permisos abajo a la derecha del icono (avisos y permisos § 6)
+    Emblema {
+        readonly property real desborde: item.tamano === "sm" ? 5 : 4
+        tipo: item.emblema
+        lado: item.tamano === "xl" ? 30 : item.tamano === "lg" ? 24 : item.tamano === "sm" ? 16 : 20
+        x: dibujo.x + (dibujo.width + item.ladoIcono) / 2 + desborde - lado
+        y: dibujo.y + item.ladoIcono + desborde - lado
+        z: 2
     }
 
     MouseArea {

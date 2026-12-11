@@ -552,6 +552,8 @@ Window {
         }
         // --- Discos: clic derecho y cambiar el nombre (entrega 3 § 4) ---------------------------
         property string discoEditando: ""
+        // Modo administradora (avisos y permisos § 5): se está viendo una carpeta con la contraseña
+        property bool modoAdmin: false
         property bool discoEnLateral: true          // el campo va en un solo lugar: el lateral o la tarjeta
         // La lista de discos se rehace cuando cambia el espacio libre (cada 30 s): mientras se edita
         // un nombre se congela, para que el campo no desaparezca a mitad de escribir
@@ -1584,6 +1586,8 @@ Window {
                             arrastrable: !app.enEquipo && !app.enPapelera
                             soltable: !app.enEquipo && !app.enPapelera
                             uris: app.uris
+                            administra: sistema.administradora === true
+                            sinEmblemas: app.modoAdmin === true
                             onPresion: (mods, boton, x, y) => { const p = mapToItem(app, x, y); app.presionEn(index, mods, boton, p.x, p.y) }
                             onClic: (mods) => app.clicEn(index, mods)
                             onAbrir: app.abrirFila(index)
@@ -1623,6 +1627,8 @@ Window {
                             arrastrable: !app.enEquipo && !app.enPapelera
                             soltable: !app.enEquipo && !app.enPapelera
                             uris: app.uris
+                            administra: sistema.administradora === true
+                            sinEmblemas: app.modoAdmin === true
                             onPresion: (mods, boton, x, y) => { const p = mapToItem(app, x, y); app.presionEn(index, mods, boton, p.x, p.y) }
                             onClic: (mods) => app.clicEn(index, mods)
                             onAbrir: app.abrirFila(index)

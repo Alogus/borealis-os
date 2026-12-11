@@ -384,6 +384,15 @@ Flickable {
                 fallback: t.nube ? "folder-cloud" : "drive-harddisk"
                 opacity: t.dormida ? 0.45 : 1
             }
+            // Solo lectura: el ojo abajo a la derecha del icono del disco (avisos y permisos § 6)
+            Emblema {
+                tipo: t.modelData.soloLectura === true ? "ojo" : ""
+                lado: icono.lado >= 64 ? 24 : icono.lado >= 48 ? 20 : 16
+                fondo: "#211e24"
+                x: icono.x + icono.width + 4 - lado
+                y: icono.y + icono.height + 4 - lado
+                z: 3
+            }
 
             // --- Nombre, tipo y espacio ----------------------------------------------------
             Item {

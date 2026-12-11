@@ -21,6 +21,11 @@ Item {
     required property bool carpeta
     required property bool nuevo
     required property bool elegido
+    required property bool restringido
+    property bool administra: false          // la cuenta administra el PC: candado; si no, prohibido
+    property bool sinEmblemas: false         // en modo administradora no se muestran los candados
+    readonly property string emblema: restringido && !sinEmblemas ? (administra ? "candado" : "prohibido") : ""
+    readonly property bool atenuado: cortado || emblema === "prohibido"
     required property bool tieneDetalles
     required property bool miniatura
     required property double tamano
@@ -79,7 +84,7 @@ Item {
             anchors.leftMargin: 12
             anchors.rightMargin: 12
             spacing: 12
-            opacity: item.cortado ? 0.45 : 1
+            opacity: item.atenuado ? 0.45 : 1
             Item {
                 id: iconoFila
                 width: item.contenido ? 56 : 30
@@ -200,6 +205,16 @@ Item {
                 }
             }
             Item { width: 28; height: 1 }
+        }
+        // Emblema de permisos abajo a la derecha del icono (fuera de la atenuación de la fila)
+        Emblema {
+            readonly property real icono: item.contenido ? 48 : 22
+            readonly property real desborde: item.contenido ? 4 : 5
+            tipo: item.emblema
+            lado: item.contenido ? 20 : 16
+            x: 12 + (iconoFila.width + icono) / 2 + desborde - lado
+            y: (parent.height - iconoFila.height) / 2 + (iconoFila.height + icono) / 2 + desborde - lado
+            z: 2
         }
     }
 

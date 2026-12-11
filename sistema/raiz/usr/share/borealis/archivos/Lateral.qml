@@ -131,6 +131,14 @@ Flickable {
                         PathAngleArc { centerX: 12; centerY: 12; radiusX: 10.8; radiusY: 10.8; startAngle: -90; sweepAngle: 360 * Math.max(0.001, Math.min(1, fila.usado)) }
                     }
                 }
+                // Solo lectura: el ojo (avisos y permisos § 6), solo en el disco
+                Emblema {
+                    tipo: fila.disco && fila.disco.soloLectura && !fila.casiLlena ? "ojo" : ""
+                    lado: 16
+                    fondo: "#171519"
+                    x: parent.width / 2 + 12 + 5 - lado
+                    y: parent.height / 2 + 12 + 5 - lado
+                }
                 // Casi llena: además un "!" en Nova (círculo de 10 abajo a la derecha), para que no dependa
                 // solo del color (con Mars el aro se parecería al normal). Parche de énfasis § 5.
                 Rectangle {

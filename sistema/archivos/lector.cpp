@@ -10,6 +10,7 @@
 #include <QThreadPool>
 
 #include <algorithm>
+#include <cerrno>
 #include <dirent.h>
 #include <fcntl.h>
 #include <sys/stat.h>
@@ -187,6 +188,10 @@ void Lector::detallar(QObject *destino, std::shared_ptr<std::atomic<int>> genera
             }
             if (sonCarpetas[i])
                 det.vacia = carpetaVacia(dirFd, nombre.constData());
+            // Permisos (avisos y permisos § 6): junto con lo demás, después de pintar; tiene en cuenta
+            // el dueño, el grupo y las listas de acceso
+            det.restringido = faccessat(dirFd, nombre.constData(), R_OK | (sonCarpetas[i] ? X_OK : 0), AT_EACCESS) != 0
+                              && errno == EACCES;
             tanda.push_back(det);
             if (int(tanda.size()) >= 512 || reloj.elapsed() >= 50) {
                 QMetaObject::invokeMethod(destino, [modelo, gen, t = std::move(tanda)]() mutable { modelo->recibirDetalles(gen, std::move(t), false); },
