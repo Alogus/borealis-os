@@ -134,7 +134,12 @@ Item {
         acceptedButtons: Qt.LeftButton | Qt.RightButton
         drag.target: item.arrastrable ? fantasma : null
         drag.threshold: 8
-        onPressed: (m) => item.presion(m.modifiers, m.button, m.x, m.y)
+        onPressed: (m) => {
+            item.presion(m.modifiers, m.button, m.x, m.y)
+            // Foto del icono para llevarla pegada al cursor (se toma antes de que empiece el arrastre)
+            if (m.button === Qt.LeftButton && item.arrastrable)
+                dibujo.grabToImage(r => fantasma.Drag.imageSource = r.url)
+        }
         onClicked: (m) => { if (m.button === Qt.LeftButton) item.clic(m.modifiers) }
         onDoubleClicked: (m) => { if (m.button === Qt.LeftButton) item.abrir() }
         onReleased: { fantasma.x = 0; fantasma.y = 0 }
@@ -149,6 +154,8 @@ Item {
         Drag.supportedActions: Qt.CopyAction | Qt.MoveAction
         Drag.proposedAction: Qt.MoveAction
         Drag.mimeData: ({ "text/uri-list": item.uris })
+        Drag.hotSpot.x: dibujo.width / 2
+        Drag.hotSpot.y: dibujo.height / 2
         Drag.onActiveChanged: if (Drag.active) item.empiezaArrastre()
     }
     SoltarAqui {

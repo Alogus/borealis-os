@@ -384,7 +384,7 @@ Window {
         // --- Arrastrar y soltar (entrega 3 § 7) -----------------------------------------------
         // Entre discos distintos se copia; en el mismo, se mueve. "Ctrl" fuerza copiar y "Shift", mover.
         // Junto al cursor, una píldora dice "Copiar" o "Mover".
-        property var arrastre: ({ ruta: "", modo: "", x: 0, y: 0, nada: false })
+        property var arrastrando: ({ ruta: "", modo: "", x: 0, y: 0, nada: false })
         property string arrastreBase: ""
         property bool arrastreMisma: false
         function rutaDeUrl(u) {
@@ -394,7 +394,7 @@ Window {
             return typeof sistema.teclas === "function" ? sistema.teclas() : 0
         }
         function arrastreSobre(urls, destino, x, y) {
-            if (arrastre.ruta !== destino) {
+            if (arrastrando.ruta !== destino) {
                 const r = urls.length ? rutaDeUrl(urls[0]) : ""
                 arrastreBase = r === "" ? "copiar" : (acciones.mismoDisco(r, destino) ? "mover" : "copiar")
                 // Soltar en su misma carpeta no hace nada: sin píldora
@@ -403,16 +403,16 @@ Window {
             const t = teclasAhora()
             const modo = (t & Qt.ControlModifier) ? "copiar" : (t & Qt.ShiftModifier) ? "mover" : arrastreBase
             const p = app.mapFromItem(null, x, y)
-            arrastre = { ruta: destino, modo: modo, x: p.x, y: p.y, nada: arrastreMisma && modo === "mover" }
+            arrastrando = { ruta: destino, modo: modo, x: p.x, y: p.y, nada: arrastreMisma && modo === "mover" }
         }
         function arrastreFuera(destino) {
-            if (arrastre.ruta === destino)
-                arrastre = { ruta: "", modo: "", x: 0, y: 0, nada: false }
+            if (arrastrando.ruta === destino)
+                arrastrando = { ruta: "", modo: "", x: 0, y: 0, nada: false }
         }
         function soltarEn(urls, destino, copiar) {
             const t = teclasAhora()
             const modo = copiar || (t & Qt.ControlModifier) ? "copiar" : (t & Qt.ShiftModifier) ? "mover" : ""
-            arrastre = { ruta: "", modo: "", x: 0, y: 0, nada: false }
+            arrastrando = { ruta: "", modo: "", x: 0, y: 0, nada: false }
             if (typeof acciones.soltarComo === "function")
                 acciones.soltarComo(urls, destino, modo)
             else
@@ -1838,9 +1838,9 @@ Window {
         // Píldora junto al cursor mientras se arrastra: "Copiar" o "Mover" (entrega 3 § 7)
         Rectangle {
             z: 1000
-            visible: app.arrastre.ruta !== "" && !app.arrastre.nada
-            x: app.arrastre.x + 18
-            y: app.arrastre.y + 16
+            visible: app.arrastrando.ruta !== "" && !app.arrastrando.nada
+            x: app.arrastrando.x + 18
+            y: app.arrastrando.y + 16
             width: textoArrastre.implicitWidth + 24
             height: 26
             radius: 13
@@ -1849,7 +1849,7 @@ Window {
             Text {
                 id: textoArrastre
                 anchors.centerIn: parent
-                text: app.arrastre.modo === "mover" ? "Mover" : "Copiar"
+                text: app.arrastrando.modo === "mover" ? "Mover" : "Copiar"
                 font.family: "Montserrat"
                 font.pixelSize: 12
                 font.weight: Grosor.boton

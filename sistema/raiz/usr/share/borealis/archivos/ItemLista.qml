@@ -81,6 +81,7 @@ Item {
             spacing: 12
             opacity: item.cortado ? 0.45 : 1
             Item {
+                id: iconoFila
                 width: item.contenido ? 56 : 30
                 height: item.contenido ? 48 : 30
                 anchors.verticalCenter: parent.verticalCenter
@@ -210,7 +211,12 @@ Item {
         acceptedButtons: Qt.LeftButton | Qt.RightButton
         drag.target: item.arrastrable ? fantasma : null
         drag.threshold: 8
-        onPressed: (m) => item.presion(m.modifiers, m.button, m.x, m.y + fondo.y)
+        onPressed: (m) => {
+            item.presion(m.modifiers, m.button, m.x, m.y + fondo.y)
+            // Foto del icono para llevarla pegada al cursor (se toma antes de que empiece el arrastre)
+            if (m.button === Qt.LeftButton && item.arrastrable)
+                iconoFila.grabToImage(r => fantasma.Drag.imageSource = r.url)
+        }
         onClicked: (m) => { if (m.button === Qt.LeftButton) item.clic(m.modifiers) }
         onDoubleClicked: (m) => { if (m.button === Qt.LeftButton) item.abrir() }
         onReleased: { fantasma.x = 0; fantasma.y = 0 }
@@ -224,6 +230,8 @@ Item {
         Drag.supportedActions: Qt.CopyAction | Qt.MoveAction
         Drag.proposedAction: Qt.MoveAction
         Drag.mimeData: ({ "text/uri-list": item.uris })
+        Drag.hotSpot.x: iconoFila.width / 2
+        Drag.hotSpot.y: iconoFila.height / 2
         Drag.onActiveChanged: if (Drag.active) item.empiezaArrastre()
     }
     SoltarAqui {
