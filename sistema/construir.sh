@@ -150,7 +150,10 @@ test -f /usr/lib64/qt6/qml/Borealis/Texto/libborealistexto.so
 fc-cache -f
 gtk-update-icon-cache -f /usr/share/icons/hicolor || true
 # Orbit: el tema de iconos de Borealis (lugares, dispositivos, tipos de archivo y nuestras apps)
-gtk-update-icon-cache -f -t /usr/share/icons/Orbit || true
+# Y sus carpetas por mezcla (parche de color de énfasis § 7): cada una hereda de Orbit
+for t in Orbit Orbit-Venus Orbit-Mars Orbit-Neptune Orbit-Uranus; do
+    gtk-update-icon-cache -f -t /usr/share/icons/$t || true
+done
 
 # 5. Limpieza y revisión final -------------------------------------------------------
 rm -rf /var/cache/* /var/log/* /tmp/* /var/tmp/* /usr/libexec/borealis-construir
