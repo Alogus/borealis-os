@@ -1835,12 +1835,37 @@ Window {
             }
         }
 
-        // Píldora junto al cursor mientras se arrastra: "Copiar" o "Mover" (entrega 3 § 7)
+        // Píldora "Copiar" o "Mover" (entrega 3 § 7): aparece con un fundido cuando el cursor lleva 600 ms
+        // sobre el mismo destino (lo mismo que tarda la carpeta en resaltarse), centrada encima del icono
+        // que se arrastra, para que no quede tapada por él.
+        Timer {
+            id: esperarPildora
+            interval: 600
+        }
+        Connections {
+            target: app
+            property string antes: ""
+            function onArrastrandoChanged() {
+                if (app.arrastrando.ruta !== antes) {
+                    antes = app.arrastrando.ruta
+                    if (antes !== "")
+                        esperarPildora.restart()
+                    else
+                        esperarPildora.stop()
+                }
+            }
+        }
         Rectangle {
+            id: pildoraArrastre
             z: 1000
-            visible: app.arrastrando.ruta !== "" && !app.arrastrando.nada
-            x: app.arrastrando.x + 18
-            y: app.arrastrando.y + 16
+            readonly property bool mostrar: app.arrastrando.ruta !== "" && !app.arrastrando.nada && !esperarPildora.running
+            // Mitad del icono que va pegado al cursor (según la vista)
+            readonly property real mitadIcono: (({ xl: 128, lg: 80, md: 56, sm: 28, det: 30, cont: 48 })[app.vista] || 56) / 2
+            visible: opacity > 0
+            opacity: mostrar ? 1 : 0
+            Behavior on opacity { NumberAnimation { duration: 180; easing.type: Easing.OutCubic } }
+            x: app.arrastrando.x - width / 2
+            y: app.arrastrando.y - mitadIcono - height - 8
             width: textoArrastre.implicitWidth + 24
             height: 26
             radius: 13
