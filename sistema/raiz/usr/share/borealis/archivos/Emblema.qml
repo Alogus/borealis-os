@@ -30,7 +30,7 @@ Rectangle {
     Icono {
         anchors.centerIn: parent
         lado: em.lado * 0.55 * 24 / 18          // el glifo dibuja en 18 de sus 24
-        trazo: 2.8
+        trazo: Math.max(1.3, em.lado / 12)       // fino y proporcional (en 20: 1,7)
         tinta: em.tipo === "candado" ? "#171519" : "white"
         camino: em.tipo === "candado" ? Iconos.candado : em.tipo === "prohibido" ? Iconos.prohibido : Iconos.ojo
     }

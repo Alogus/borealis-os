@@ -42,7 +42,7 @@ Rectangle {
         Icono {
             anchors.centerIn: parent
             tamano: 10
-            grosor: 2.8
+            grosor: 1.5
             color: "#171519"
             camino: "M7.5 10.5h9a2.5 2.5 0 0 1 2.5 2.5v5a2.5 2.5 0 0 1-2.5 2.5h-9A2.5 2.5 0 0 1 5 18v-5a2.5 2.5 0 0 1 2.5-2.5zM8.5 10.5V8a3.5 3.5 0 0 1 7 0v2.5"
         }

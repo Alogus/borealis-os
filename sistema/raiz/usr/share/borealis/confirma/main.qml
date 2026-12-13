@@ -137,7 +137,7 @@ Window {
                         Icono {
                             anchors.centerIn: parent
                             lado: 13
-                            trazo: 2.6
+                            trazo: 1.9
                             tinta: "#171519"
                             camino: raiz.candado
                         }
