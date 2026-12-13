@@ -417,18 +417,18 @@ Window {
             id: portador
             width: 1
             height: 1
+            Drag.dragType: Drag.Automatic
             Drag.supportedActions: Qt.CopyAction | Qt.MoveAction
             Drag.proposedAction: Qt.MoveAction
             Drag.mimeData: ({ "text/uri-list": app.uris })
+            // Terminó (se soltó o se canceló): sin píldora
+            Drag.onActiveChanged: if (!Drag.active) app.arrastrando = { ruta: "", modo: "", x: 0, y: 0, nada: false }
         }
         function llevar(imagen, x, y) {
             portador.Drag.imageSource = imagen
             portador.Drag.hotSpot.x = x
             portador.Drag.hotSpot.y = y
-            Qt.callLater(() => {
-                portador.Drag.startDrag()
-                arrastrando = { ruta: "", modo: "", x: 0, y: 0, nada: false }
-            })
+            portador.Drag.active = true          // con "Automatic", el sistema empieza el arrastre
         }
         function arrastreFuera(destino) {
             if (arrastrando.ruta === destino)
