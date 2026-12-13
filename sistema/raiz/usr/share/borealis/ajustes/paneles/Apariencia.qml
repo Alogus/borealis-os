@@ -1,6 +1,6 @@
 /*
  * Borealis OS · Ajustes › Apariencia (os-ajustes § Apariencia; os-parche-color-enfasis § 6).
- * Por ahora solo COLOR › "Color de énfasis": una mezcla (Borealis · Venus · Mars · Neptune · Uranus)
+ * Por ahora solo COLOR › "Color de énfasis": una mezcla (Borealis · Venus · Mars · Earth · Neptune · Moon)
  * que se ve en todo el sistema. La fila muestra un punto con el degradado y el nombre; el clic abre un
  * menú flotante con 5 círculos. Se guarda con la pieza común (Tema) y todo cambia al instante.
  * Fondos, sonidos y efectos llegan con su ficha.

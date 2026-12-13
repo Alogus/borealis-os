@@ -1,7 +1,7 @@
 /*
  * Borealis OS · Color de énfasis = mezclas (os-parche-color-enfasis).
  * import Borealis.Texto  →  Tema.base · Tema.uno / Tema.medio / Tema.dos (degradado) · Tema.multicolor
- *                           Tema.deSeccion(color) · Tema.mezcla (Borealis|Venus|Mars|Neptune|Uranus)
+ *                           Tema.deSeccion(color) · Tema.mezcla (Borealis|Venus|Mars|Earth|Neptune|Moon)
  *
  * Una mezcla tiene un degradado (lo que tiene relleno: interruptores, botón principal, aro de foco,
  * checks, carpetas grandes) y un color base (lo fino: títulos, enlaces, tintes, iconos de buscar).

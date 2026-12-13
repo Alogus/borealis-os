@@ -28,7 +28,9 @@ Rectangle {
         width: 24
         height: 24
         radius: 12
-        color: "white"
+        // Moon es clara y gris: encendido, la bolita va en Night para no confundirse con uno apagado
+        color: interruptor.encendido && Tema.mezcla === "Moon" ? "#171519" : "white"
+        Behavior on color { ColorAnimation { duration: 200 } }
         Behavior on x { NumberAnimation { duration: 200; easing.type: Easing.BezierSpline; easing.bezierCurve: [0.22, 1, 0.36, 1, 1, 1] } }
     }
 }

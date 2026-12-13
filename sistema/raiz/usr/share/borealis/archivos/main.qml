@@ -1806,8 +1806,7 @@ Window {
                         clave: carpeta.ruta + (yaNoEsta ? ":no" : sinPermiso ? ":permiso" : "")
                         glifo: yaNoEsta ? Iconos.carpeta : sinPermiso ? (administra ? Iconos.candado : Iconos.prohibido)
                              : app.enPapelera ? Iconos.papelera : carpeta.filtro ? Iconos.buscar : Iconos.carpeta
-                        punteado: yaNoEsta
-                        degradado: yaNoEsta || (sinPermiso && administra && typeof app.abrirComoAdmin === "function")
+                        dibujo: yaNoEsta ? "ya-no-esta" : sinPermiso ? (administra ? "candado" : "prohibido") : ""
                         titulo: yaNoEsta ? "«" + nombre + "» ya no está"
                               : sinPermiso ? (otraPersona ? "Esta carpeta es de otra persona" : "Esta carpeta es del sistema")
                               : !carpeta.existe ? "No se pudo abrir esta carpeta"

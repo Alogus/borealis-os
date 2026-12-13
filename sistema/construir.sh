@@ -159,7 +159,7 @@ fc-cache -f
 gtk-update-icon-cache -f /usr/share/icons/hicolor || true
 # Orbit: el tema de iconos de Borealis (lugares, dispositivos, tipos de archivo y nuestras apps)
 # Y sus carpetas por mezcla (parche de color de énfasis § 7): cada una hereda de Orbit
-for t in Orbit Orbit-Venus Orbit-Mars Orbit-Neptune Orbit-Uranus; do
+for t in Orbit Orbit-Venus Orbit-Mars Orbit-Earth Orbit-Neptune Orbit-Moon; do
     gtk-update-icon-cache -f -t /usr/share/icons/$t || true
 done
 

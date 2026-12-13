@@ -4,8 +4,6 @@
 // título 19/700, texto 13,5 (2 líneas, 440 de ancho), botones a 10 (el principal en degradado, solo si
 // hay algo que hacer) y una nota opcional de 12. Entra con fundido y 6 px de subida en 360 ms.
 import QtQuick
-import QtQuick.Effects
-import QtQuick.Shapes
 import Borealis.Texto
 import "iconos.js" as Iconos
 
@@ -13,8 +11,7 @@ Item {
     id: estado
     property string clave: ""               // al cambiar, vuelve a entrar
     property string glifo: ""
-    property bool degradado: false
-    property bool punteado: false
+    property string dibujo: ""               // candado · ya-no-esta · prohibido (del kit); vacío = glifo gris
     property string titulo: ""
     property string texto: ""
     property var botones: []                // [{ texto, principal, hacer }]
@@ -42,50 +39,30 @@ Item {
             anchors.horizontalCenter: parent.horizontalCenter
             width: 96
             height: 96
+            // Los dibujos del kit de carpetas (candado, carpeta punteada y prohibido): ya traen su círculo y
+            // el degradado de las carpetas de cada mezcla
+            Image {
+                visible: estado.dibujo !== ""
+                anchors.fill: parent
+                sourceSize: Qt.size(192, 192)
+                source: estado.dibujo === "" ? ""
+                      : estado.dibujo === "prohibido" ? "estados/borealis-estado-prohibido.svg"
+                      : "estados/" + Tema.mezcla.toLowerCase() + "/borealis-estado-" + estado.dibujo + ".svg"
+            }
+            // Los demás estados (vacía, sin resultados, Papelera): círculo al 4 % y el glifo en gris
             Rectangle {
+                visible: estado.dibujo === ""
                 anchors.fill: parent
                 radius: 48
                 color: Qt.rgba(1, 1, 1, 0.04)
             }
-            // El glifo: en gris, o pintado con el degradado (el glifo hace de máscara)
             Icono {
-                id: glifoGris
-                visible: !estado.degradado
+                visible: estado.dibujo === ""
                 anchors.centerIn: parent
                 camino: estado.glifo
                 lado: 56
                 trazo: 1.7
-                punteado: estado.punteado
                 tinta: Qt.rgba(1, 1, 1, 0.45)
-            }
-            // Igual que la foto de Detalles (lo que ya funciona en la VM): el degradado lleva el efecto y
-            // la máscara es una capa fija. La máscara se dibuja con el trazador simple (más seguro en capas).
-            Item {
-                id: mascara
-                anchors.fill: parent
-                visible: false
-                layer.enabled: true
-                Icono {
-                    anchors.centerIn: parent
-                    camino: estado.glifo
-                    lado: 56
-                    trazo: 1.7
-                    tinta: "white"
-                    punteado: estado.punteado
-                    preferredRendererType: Shape.GeometryRenderer
-                }
-            }
-            Rectangle {
-                anchors.fill: parent
-                visible: estado.degradado
-                gradient: Gradient {
-                    orientation: Gradient.Horizontal
-                    GradientStop { position: 0; color: Tema.uno }
-                    GradientStop { position: 0.55; color: Tema.medio }
-                    GradientStop { position: 1; color: Tema.dos }
-                }
-                layer.enabled: visible
-                layer.effect: MultiEffect { maskEnabled: true; maskSource: mascara }
             }
         }
         Item { width: 1; height: 16 }

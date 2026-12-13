@@ -672,3 +672,6 @@ Se terminan las fichas de la alfa probando en la máquina virtual. Esto se prueb
   - **La franja del modo administradora** dice "Estás viendo esta carpeta como administradora · Ten cuidado: lo que hay aquí es de todo el PC" con **Salir**, en el color base del énfasis con el escudo. El segundo texto lo puso dev; diseño puede cambiarlo.
   - **Si cancelas la contraseña,** Archivos vuelve a donde estabas, sin decir nada.
   - **Los textos de la ventana** para las acciones que no vienen de nuestras apps (por ejemplo, otra app que pide permisos) usan el texto del sistema, tal cual. Para las conocidas (Ajustes, Tienda, actualizaciones) dev escribió frases como "Ajustes quiere cambiar la hora del sistema". Diseño puede revisarlas.
+- **Color de énfasis con 6 mezclas (2026-12-13):**
+  - **Venus y el amarillo de los sensores:** el ajuste "Color de los sensores en uso" todavía no existe, así que hoy no hay amarillo que choque con Venus (los sensores van en Melon, y con Mars en Lily). La regla de Venus se construye junto con el panel de Privacidad.
+  - **Los dibujos del panel de Archivos** (candado y carpeta punteada) ahora son los del kit de carpetas, uno por mezcla, en vez de pintarlos con el degradado de la interfaz. El prohibido es uno solo, en gris.

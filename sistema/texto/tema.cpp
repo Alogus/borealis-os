@@ -7,10 +7,12 @@
 
 namespace
 {
+// El orden del selector (ficha § 2, 2026-12-13): Borealis primero; de cálido a frío; Moon, la neutra, al final
 const QStringList nombres = { QStringLiteral("Borealis"), QStringLiteral("Venus"), QStringLiteral("Mars"),
-                              QStringLiteral("Neptune"), QStringLiteral("Uranus") };
+                              QStringLiteral("Earth"), QStringLiteral("Neptune"), QStringLiteral("Moon") };
 const QColor lily(0xb7, 0x9c, 0xfe), peach(0xe9, 0x97, 0x94), melon(0xfe, 0x95, 0x65),
-    neptune(0x7d, 0xb8, 0xff), aurora(0x7f, 0xe3, 0xb0);
+    neptune(0x7d, 0xb8, 0xff), aurora(0x7f, 0xe3, 0xb0), mango(0xff, 0xde, 0x8a),
+    lunaBase(0xb2, 0xc4, 0xe8), lunaClara(0xd1, 0xdc, 0xf3), lunaOscura(0xa0, 0xa8, 0xc8);
 
 QColor mezclar(const QColor &a, const QColor &b, double t)
 {
@@ -37,7 +39,7 @@ Tema::Tema(QObject *padre)
             const QString e = QSettings(viejo, QSettings::IniFormat).value(QStringLiteral("Apariencia/enfasis")).toString();
             const QString m = e == QLatin1String("peach") || e == QLatin1String("melon") ? QStringLiteral("Mars")
                             : e == QLatin1String("neptune")                             ? QStringLiteral("Neptune")
-                            : e == QLatin1String("aurora")                              ? QStringLiteral("Uranus")
+                            : e == QLatin1String("aurora")                              ? QStringLiteral("Earth")
                                                                                          : QStringLiteral("Borealis");
             if (m != QLatin1String("Borealis")) {
                 s.setValue(QStringLiteral("Apariencia/Mezcla"), m);
@@ -46,6 +48,13 @@ Tema::Tema(QObject *padre)
                 aplicarAlSistema();
             }
         }
+    }
+    // Uranus pasó a llamarse Earth (2026-12-13): mismos colores, otro nombre y otro tema de carpetas
+    if (s.value(QStringLiteral("Apariencia/Mezcla")).toString() == QLatin1String("Uranus")) {
+        s.setValue(QStringLiteral("Apariencia/Mezcla"), QStringLiteral("Earth"));
+        s.sync();
+        m_mezcla = QStringLiteral("Earth");
+        aplicarAlSistema();
     }
     leer();
 }
@@ -69,6 +78,8 @@ void Tema::leer()
     mirar();
     QSettings s(archivo(), QSettings::IniFormat);
     QString m = s.value(QStringLiteral("Apariencia/Mezcla"), QStringLiteral("Borealis")).toString();
+    if (m == QLatin1String("Uranus"))
+        m = QStringLiteral("Earth");
     if (!nombres.contains(m))
         m = QStringLiteral("Borealis");
     if (m == m_mezcla)
@@ -115,22 +126,28 @@ QColor Tema::baseDe(const QString &m) const
         return melon;
     if (m == QLatin1String("Neptune"))
         return neptune;
-    if (m == QLatin1String("Uranus"))
+    if (m == QLatin1String("Venus"))
+        return mango;
+    if (m == QLatin1String("Earth"))
         return aurora;
-    return lily;                                  // Borealis y Venus
+    if (m == QLatin1String("Moon"))
+        return lunaBase;
+    return lily;                                  // Borealis
 }
 
 QVariantList Tema::degradadoDe(const QString &m) const
 {
     // Borealis: el degradado de la marca, igual que hoy (Lily → Peach → Melon)
     if (m == QLatin1String("Venus"))
-        return { lily, mezclar(lily, peach, 0.55), peach };
+        return { mango, mezclar(mango, peach, 0.5), peach };     // Mango → Peach, 50 / 50
     if (m == QLatin1String("Mars"))
         return { melon, mezclar(melon, peach, 0.55), peach };
     if (m == QLatin1String("Neptune"))
         return { neptune, mezclar(neptune, lily, 0.55), lily };
-    if (m == QLatin1String("Uranus"))
+    if (m == QLatin1String("Earth"))
         return { aurora, mezclar(aurora, neptune, 0.55), neptune };
+    if (m == QLatin1String("Moon"))
+        return { lunaClara, mezclar(lunaClara, lunaOscura, 0.5), lunaOscura };
     return { lily, peach, melon };
 }
 

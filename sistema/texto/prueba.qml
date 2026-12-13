@@ -11,7 +11,7 @@ QtObject {
             let bien = false
             try {
                 bien = Grosor.contenido === 400 && Grosor.boton === 600 && Grosor.titulo === 700
-                       && Tema.mezcla === "Borealis" && Tema.multicolor && Tema.mezclas.length === 5
+                       && Tema.mezcla === "Borealis" && Tema.multicolor && Tema.mezclas.length === 6
                        && String(Tema.base) === "#b79cfe"
                 console.warn("Borealis.Texto:", Grosor.nivel, Grosor.contenido, Grosor.boton, Grosor.titulo,
                              Tema.mezcla, String(Tema.base), bien ? "bien" : "MAL")
