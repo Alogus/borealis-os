@@ -393,7 +393,8 @@ Window {
                     width: 300
                     height: 52
                     radius: 18
-                    color: elegido ? Qt.rgba(183 / 255, 156 / 255, 254 / 255, 0.16) : (zonaPerfil.containsMouse ? Qt.rgba(1, 1, 1, 0.06) : "transparent")
+                    readonly property color tinta: Tema.deSeccion(ajustes.lily, Tema.mezcla)
+                    color: elegido ? Qt.rgba(tinta.r, tinta.g, tinta.b, 0.16) : (zonaPerfil.containsMouse ? Qt.rgba(1, 1, 1, 0.06) : "transparent")
                     Accessible.role: Accessible.Button
                     Accessible.name: "Mi perfil, " + sistema.nombre
                     Aro { visible: perfil.aro; radio: 18 }
@@ -410,7 +411,7 @@ Window {
                                 font.family: "Montserrat"
                                 font.pixelSize: 15
                                 font.weight: Grosor.contenido
-                                color: perfil.elegido ? ajustes.lily : "white"
+                                color: perfil.elegido ? perfil.tinta : "white"
                             }
                             Text {
                                 text: "Mi perfil"
@@ -453,7 +454,7 @@ Window {
                             width: 300
                             height: 36
                             radius: 14
-                            color: elegida ? Qt.rgba(Tema.deSeccion(hueco.modelData.tinta).r, Tema.deSeccion(hueco.modelData.tinta).g, Tema.deSeccion(hueco.modelData.tinta).b, 0.16)
+                            color: elegida ? Qt.rgba(Tema.deSeccion(hueco.modelData.tinta, Tema.mezcla).r, Tema.deSeccion(hueco.modelData.tinta, Tema.mezcla).g, Tema.deSeccion(hueco.modelData.tinta, Tema.mezcla).b, 0.16)
                                            : (zonaTarjeta.containsMouse ? Qt.rgba(1, 1, 1, 0.06) : "transparent")
                             Accessible.role: Accessible.Button
                             Accessible.name: "Ajustes. " + hueco.modelData.titulo + ", " + (hueco.index + 1) + " de 12."
@@ -466,7 +467,7 @@ Window {
                                     anchors.verticalCenter: parent.verticalCenter
                                     camino: Iconos.tarjetas[hueco.modelData.icono]
                                     relleno: hueco.modelData.id === "apoya"
-                                    tinta: tarjeta.elegida ? Tema.deSeccion(hueco.modelData.tinta) : "white"
+                                    tinta: tarjeta.elegida ? Tema.deSeccion(hueco.modelData.tinta, Tema.mezcla) : "white"
                                 }
                                 Text {
                                     anchors.verticalCenter: parent.verticalCenter
@@ -474,7 +475,7 @@ Window {
                                     font.family: "Montserrat"
                                     font.pixelSize: 15
                                     font.weight: Grosor.contenido
-                                    color: tarjeta.elegida ? Tema.deSeccion(hueco.modelData.tinta) : "white"
+                                    color: tarjeta.elegida ? Tema.deSeccion(hueco.modelData.tinta, Tema.mezcla) : "white"
                                 }
                             }
                             MouseArea {
@@ -768,9 +769,9 @@ Window {
                             border.width: 2
                             border.color: "white"
                         }
-                        // Etiqueta con el nombre
+                        // Etiqueta con el nombre: solo con el ratón encima (o al moverse con el teclado)
                         Rectangle {
-                            visible: circulo.encendido
+                            visible: zonaCirculo.containsMouse || (ajustes.porTeclado && ajustes.menuFoco === circulo.index)
                             anchors.horizontalCenter: parent.horizontalCenter
                             y: -height - 14
                             width: nombreMezcla.implicitWidth + 24

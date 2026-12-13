@@ -420,7 +420,7 @@ Item {
             font.pixelSize: 13
             font.weight: Grosor.titulo
             font.letterSpacing: 13 * 0.08
-            color: Tema.deSeccion("#e99794")
+            color: Tema.deSeccion("#e99794", Tema.mezcla)
         }
         Text {
             visible: vista.modo === "ocultas" && vista.lista.length === 0

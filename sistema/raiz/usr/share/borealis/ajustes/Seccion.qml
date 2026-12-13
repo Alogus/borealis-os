@@ -25,7 +25,7 @@ Column {
             font.family: "Montserrat"
             font.pixelSize: seccion.tamano
             font.weight: Grosor.titulo
-            color: Tema.deSeccion(seccion.tinta)
+            color: Tema.deSeccion(seccion.tinta, Tema.mezcla)
         }
     }
 }

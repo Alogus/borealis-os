@@ -1,4 +1,4 @@
-// Tu avatar: la foto que elegiste, o tu inicial en Montserrat 700, con el aro Lily → Peach
+// Tu avatar: la foto que elegiste, o tu inicial en Montserrat 700, con el aro de la mezcla (Lily → Peach con Borealis)
 import QtQuick
 import Borealis.Texto
 import QtQuick.Effects
@@ -13,8 +13,8 @@ Item {
         radius: width / 2
         gradient: Gradient {
             orientation: Gradient.Horizontal
-            GradientStop { position: 0; color: "#b79cfe" }
-            GradientStop { position: 1; color: "#e99794" }
+            GradientStop { position: 0; color: Tema.uno }       // Borealis: Lily → Peach, como siempre
+            GradientStop { position: 1; color: Tema.medio }
         }
     }
     Rectangle {

@@ -46,7 +46,12 @@ public:
     QVariantList mezclas() const;
 
     // El color de una sección (títulos, tarjeta elegida de Ajustes): el suyo con Borealis; si no, el base
-    Q_INVOKABLE QColor deSeccion(const QColor &propio) const { return multicolor() ? propio : base(); }
+    // Desde QML se llama con Tema.mezcla de segundo: así el color se recalcula al cambiar la mezcla
+    Q_INVOKABLE QColor deSeccion(const QColor &propio, const QString &mezcla = QString()) const
+    {
+        Q_UNUSED(mezcla)
+        return multicolor() ? propio : base();
+    }
     Q_INVOKABLE QColor baseDe(const QString &mezcla) const;
     Q_INVOKABLE QVariantList degradadoDe(const QString &mezcla) const;
 

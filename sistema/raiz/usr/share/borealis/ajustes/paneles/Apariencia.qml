@@ -18,7 +18,7 @@ Item {
     Column {
         id: principal
         width: parent.width
-        Seccion { titulo: "Color"; tinta: Tema.deSeccion(ajustes.melon); separador: false }
+        Seccion { titulo: "Color"; tinta: Tema.deSeccion(ajustes.melon, Tema.mezcla); separador: false }
         Fila {
             id: filaMezcla
             titulo: "Color de énfasis"
