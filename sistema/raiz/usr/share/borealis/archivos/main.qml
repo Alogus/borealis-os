@@ -410,6 +410,26 @@ Window {
             const p = app.mapFromItem(null, x, y)
             arrastrando = { ruta: destino, modo: modo, x: p.x, y: p.y, nada: arrastreMisma && modo === "mover" }
         }
+        // El arrastre lo lleva esta pieza de la ventana, que nunca desaparece: si la carpeta cambia mientras
+        // tanto (doble clic, o la carpeta que se abre sola al esperar encima), el icono de donde salió se
+        // borra y, si lo llevaba él, Archivos se caía
+        Item {
+            id: portador
+            width: 1
+            height: 1
+            Drag.supportedActions: Qt.CopyAction | Qt.MoveAction
+            Drag.proposedAction: Qt.MoveAction
+            Drag.mimeData: ({ "text/uri-list": app.uris })
+        }
+        function llevar(imagen, x, y) {
+            portador.Drag.imageSource = imagen
+            portador.Drag.hotSpot.x = x
+            portador.Drag.hotSpot.y = y
+            Qt.callLater(() => {
+                portador.Drag.startDrag()
+                arrastrando = { ruta: "", modo: "", x: 0, y: 0, nada: false }
+            })
+        }
         function arrastreFuera(destino) {
             if (arrastrando.ruta === destino)
                 arrastrando = { ruta: "", modo: "", x: 0, y: 0, nada: false }
@@ -1668,6 +1688,7 @@ Window {
                             onSoltaron: (urls, copiar) => app.soltarEn(urls, ruta, copiar)
                             onArrastreSobre: (urls, x, y) => app.arrastreSobre(urls, ruta, x, y)
                             onArrastreFuera: app.arrastreFuera(ruta)
+                            onLlevar: (imagen, x, y) => app.llevar(imagen, x, y)
                         }
                     }
                     ListView {
@@ -1709,6 +1730,7 @@ Window {
                             onSoltaron: (urls, copiar) => app.soltarEn(urls, ruta, copiar)
                             onArrastreSobre: (urls, x, y) => app.arrastreSobre(urls, ruta, x, y)
                             onArrastreFuera: app.arrastreFuera(ruta)
+                            onLlevar: (imagen, x, y) => app.llevar(imagen, x, y)
                         }
                     }
 

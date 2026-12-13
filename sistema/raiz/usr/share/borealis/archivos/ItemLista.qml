@@ -45,6 +45,8 @@ Item {
     signal clic(int modificadores)
     signal abrir()
     signal empiezaArrastre()
+    signal llevar(url imagen, real x, real y)
+    property url fotoArrastre             // la foto del icono que va pegada al cursor
     signal soltaron(var urls, bool copiar)
     signal arrastreSobre(var urls, real x, real y)       // para la píldora "Copiar"/"Mover"
     signal arrastreFuera()
@@ -230,24 +232,21 @@ Item {
             item.presion(m.modifiers, m.button, m.x, m.y + fondo.y)
             // Foto del icono para llevarla pegada al cursor (se toma antes de que empiece el arrastre)
             if (m.button === Qt.LeftButton && item.arrastrable)
-                iconoFila.grabToImage(r => fantasma.Drag.imageSource = r.url)
+                iconoFila.grabToImage(r => item.fotoArrastre = r.url)
         }
         onClicked: (m) => { if (m.button === Qt.LeftButton) item.clic(m.modifiers) }
-        onDoubleClicked: (m) => { if (m.button === Qt.LeftButton) item.abrir() }
+        // Con un arrastre en marcha no se abre nada: abrir cambia la carpeta y borra este icono mientras
+        // el arrastre lo usa (Archivos se caía al hacer doble clic con un leve movimiento del ratón)
+        onDoubleClicked: (m) => { if (m.button === Qt.LeftButton && !zona.drag.active) item.abrir() }
         onReleased: { fantasma.x = 0; fantasma.y = 0 }
+        // Pasó el umbral: el arrastre lo lleva la ventana (una pieza que no desaparece si la carpeta
+        // cambia mientras tanto; antes lo llevaba este icono y Archivos se caía al borrarse)
+        drag.onActiveChanged: if (drag.active) { item.empiezaArrastre(); item.llevar(item.fotoArrastre, iconoFila.width / 2, iconoFila.height / 2); fantasma.x = 0; fantasma.y = 0 }
     }
     Item {
         id: fantasma
         width: 1
         height: 1
-        Drag.active: zona.drag.active
-        Drag.dragType: Drag.Automatic
-        Drag.supportedActions: Qt.CopyAction | Qt.MoveAction
-        Drag.proposedAction: Qt.MoveAction
-        Drag.mimeData: ({ "text/uri-list": item.uris })
-        Drag.hotSpot.x: iconoFila.width / 2
-        Drag.hotSpot.y: iconoFila.height / 2
-        Drag.onActiveChanged: if (Drag.active) item.empiezaArrastre()
     }
     SoltarAqui {
         id: soltar
