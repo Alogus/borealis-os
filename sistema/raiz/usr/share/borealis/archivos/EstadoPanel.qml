@@ -5,6 +5,7 @@
 // hay algo que hacer) y una nota opcional de 12. Entra con fundido y 6 px de subida en 360 ms.
 import QtQuick
 import QtQuick.Effects
+import QtQuick.Shapes
 import Borealis.Texto
 import "iconos.js" as Iconos
 
@@ -57,37 +58,34 @@ Item {
                 punteado: estado.punteado
                 tinta: Qt.rgba(1, 1, 1, 0.45)
             }
+            // Igual que la foto de Detalles (lo que ya funciona en la VM): el degradado lleva el efecto y
+            // la máscara es una capa fija. La máscara se dibuja con el trazador simple (más seguro en capas).
             Item {
                 id: mascara
                 anchors.fill: parent
                 visible: false
-                layer.enabled: estado.degradado
+                layer.enabled: true
                 Icono {
                     anchors.centerIn: parent
                     camino: estado.glifo
                     lado: 56
                     trazo: 1.7
                     tinta: "white"
+                    punteado: estado.punteado
+                    preferredRendererType: Shape.GeometryRenderer
                 }
             }
             Rectangle {
-                id: pintura
                 anchors.fill: parent
-                visible: false
-                layer.enabled: estado.degradado
+                visible: estado.degradado
                 gradient: Gradient {
                     orientation: Gradient.Horizontal
                     GradientStop { position: 0; color: Tema.uno }
                     GradientStop { position: 0.55; color: Tema.medio }
                     GradientStop { position: 1; color: Tema.dos }
                 }
-            }
-            MultiEffect {
-                visible: estado.degradado
-                anchors.fill: parent
-                source: pintura
-                maskEnabled: true
-                maskSource: mascara
+                layer.enabled: visible
+                layer.effect: MultiEffect { maskEnabled: true; maskSource: mascara }
             }
         }
         Item { width: 1; height: 16 }

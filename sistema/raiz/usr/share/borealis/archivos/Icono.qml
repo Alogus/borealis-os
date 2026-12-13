@@ -12,7 +12,8 @@ Shape {
     property real lado: 20
     width: lado
     height: lado
-    preferredRendererType: Shape.CurveRenderer
+    // El punteado va con el trazador simple (el de curvas no siempre lo admite)
+    preferredRendererType: punteado ? Shape.GeometryRenderer : Shape.CurveRenderer
     ShapePath {
         scale: Qt.size(icono.lado / 24, icono.lado / 24)
         strokeColor: icono.relleno ? "transparent" : icono.tinta
