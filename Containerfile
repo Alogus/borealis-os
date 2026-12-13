@@ -38,7 +38,7 @@ COPY --from=fuentes / /fuente/
 RUN cmake -S /fuente/texto -B /texto/obra -DCMAKE_BUILD_TYPE=Release && cmake --build /texto/obra -j"$(nproc)"
 # Si el módulo no carga, se detiene aquí (la Barra y Aura dependen de él)
 RUN ls -la /texto/obra/Borealis/Texto/ && QML=$(ls /usr/lib64/qt6/bin/qml /usr/bin/qml6 2>/dev/null | head -1) \
-    && if [ -n "$QML" ]; then HOME=/tmp QML_IMPORT_PATH=/texto/obra QT_QPA_PLATFORM=offscreen timeout 60 "$QML" /fuente/texto/prueba.qml; \
+    && if [ -n "$QML" ]; then HOME=/tmp QML_IMPORT_PATH=/texto/obra QT_QPA_PLATFORM=offscreen QT_QPA_PLATFORMTHEME= DBUS_SESSION_BUS_ADDRESS=unix:path=/nada timeout 60 "$QML" /fuente/texto/prueba.qml; \
        else echo "Sin la herramienta qml: no se pudo probar el módulo" && test -f /texto/obra/Borealis/Texto/qmldir; fi
 
 # Etapa 3c: "Confirma que eres tú" (agente de polkit propio; la interfaz es QML)
