@@ -164,7 +164,7 @@ Window {
                     return f.indexOf("%1") !== -1 ? f.replace("%1", "<b>" + esc(confirma.nombre) + "</b>") : f
                 }
                 font.family: "Montserrat"
-                font.pixelSize: 13.5
+                font.pixelSize: 14
                 font.weight: Grosor.contenido
                 lineHeight: 1.35
                 color: Qt.rgba(1, 1, 1, 0.78)
@@ -248,7 +248,7 @@ Window {
                             anchors.verticalCenter: parent.verticalCenter
                             text: modelData.nombre
                             font.family: "Montserrat"
-                            font.pixelSize: 13.5
+                            font.pixelSize: 14
                             font.weight: index === confirma.persona ? Grosor.boton : Grosor.contenido
                             color: "white"
                         }
@@ -323,7 +323,7 @@ Window {
                         anchors.verticalCenter: parent.verticalCenter
                         text: raiz.verClave ? "Ocultar" : "Mostrar"
                         font.family: "Montserrat"
-                        font.pixelSize: 12.5
+                        font.pixelSize: 13
                         font.weight: Grosor.boton
                         color: zonaMostrar.containsMouse ? "white" : Qt.rgba(1, 1, 1, 0.7)
                         MouseArea {
@@ -342,7 +342,7 @@ Window {
                     wrapMode: Text.Wrap
                     text: confirma.espera > 0 ? confirma.error + " (" + confirma.espera + " s)" : confirma.error
                     font.family: "Montserrat"
-                    font.pixelSize: 12.5
+                    font.pixelSize: 13
                     font.weight: Grosor.boton
                     color: "#fe9565"
                 }
@@ -357,7 +357,7 @@ Window {
                     Text {
                         text: "Detalles"
                         font.family: "Montserrat"
-                        font.pixelSize: 12.5
+                        font.pixelSize: 13
                         font.weight: Grosor.boton
                         color: zonaDet.containsMouse ? "white" : Qt.rgba(1, 1, 1, 0.6)
                     }

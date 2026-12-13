@@ -111,7 +111,7 @@ Item {
             lineHeight: 1.4
             text: estado.texto
             font.family: "Montserrat"
-            font.pixelSize: 13.5
+            font.pixelSize: 14
             font.weight: Grosor.contenido
             color: Qt.rgba(1, 1, 1, 0.75)
         }
