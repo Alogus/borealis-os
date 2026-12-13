@@ -181,8 +181,13 @@ private:
             const PolkitQt1::Identity &id = m_identidades.at(i);
             QString nombre = id.toString(), usuario;
             if (id.toString().startsWith(QLatin1String("unix-user:"))) {
-                const uid_t uid = PolkitQt1::UnixUserIdentity(id.identity()).uid();
-                if (const passwd *p = getpwuid(uid)) {
+                // "unix-user:alogus" o "unix-user:1000"
+                const QString quien = id.toString().section(QLatin1Char(':'), 1);
+                bool numero = false;
+                const uint n = quien.toUInt(&numero);
+                const passwd *p = numero ? getpwuid(n) : getpwnam(quien.toLocal8Bit().constData());
+                const uid_t uid = p ? p->pw_uid : uid_t(-1);
+                if (p) {
                     usuario = QString::fromUtf8(p->pw_name);
                     const QString real = QString::fromUtf8(p->pw_gecos).section(QLatin1Char(','), 0, 0).trimmed();
                     nombre = real.isEmpty() ? usuario : real;
