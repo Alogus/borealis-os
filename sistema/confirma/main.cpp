@@ -23,6 +23,8 @@
 #include <QQmlContext>
 #include <QStandardPaths>
 #include <QTimer>
+#include <QUrl>
+#include <QVariantMap>
 #include <QVariantList>
 
 #include <pwd.h>
@@ -177,17 +179,21 @@ private:
         const uid_t yo = getuid();
         for (int i = 0; i < m_identidades.size(); ++i) {
             const PolkitQt1::Identity &id = m_identidades.at(i);
-            QString nombre = id.toString();
+            QString nombre = id.toString(), usuario;
             if (id.toString().startsWith(QLatin1String("unix-user:"))) {
                 const uid_t uid = PolkitQt1::UnixUserIdentity(id.identity()).uid();
                 if (const passwd *p = getpwuid(uid)) {
+                    usuario = QString::fromUtf8(p->pw_name);
                     const QString real = QString::fromUtf8(p->pw_gecos).section(QLatin1Char(','), 0, 0).trimmed();
-                    nombre = real.isEmpty() ? QString::fromUtf8(p->pw_name) : real;
+                    nombre = real.isEmpty() ? usuario : real;
                 }
                 if (uid == yo)
                     m_persona = i;          // tú primero, si administras
             }
-            m_personas.append(nombre);
+            // La foto: la de AccountsService (la que se elige en Ajustes), si hay
+            const QString foto = QStringLiteral("/var/lib/AccountsService/icons/") + usuario;
+            m_personas.append(QVariantMap{{QStringLiteral("nombre"), nombre}, {QStringLiteral("usuario"), usuario},
+                                          {QStringLiteral("foto"), !usuario.isEmpty() && QFile::exists(foto) ? QUrl::fromLocalFile(foto).toString() : QString()}});
         }
     }
 

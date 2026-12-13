@@ -22,6 +22,9 @@
 #include <KApplicationTrader>
 #include <KIO/ApplicationLauncherJob>
 #include <KIO/OpenUrlJob>
+#include <QFile>
+#include <QJsonDocument>
+#include <QJsonObject>
 #include <KService>
 #include <KWindowEffects>
 
@@ -164,9 +167,26 @@ public:
     // Abrir un archivo con su app predeterminada (ficha § 3)
     Q_INVOKABLE void abrir(const QString &ruta)
     {
-        auto *trabajo = new KIO::OpenUrlJob(QUrl::fromLocalFile(ruta));
+        auto *trabajo = new KIO::OpenUrlJob(ruta.startsWith(QLatin1String("admin:")) ? QUrl(ruta) : QUrl::fromLocalFile(ruta));
         trabajo->setRunExecutables(false);     // un programa no se corre con doble clic
         trabajo->start();
+    }
+
+    // "Confirma que eres tú" (avisos y permisos § 5): lo que va a pedir la contraseña, en palabras.
+    // La ventana lo lee (si tiene menos de 20 s) y lo borra.
+    Q_INVOKABLE void pedirConfirmacion(const QString &accion, const QString &nombre, const QString &lugar, bool otraPersona)
+    {
+        QJsonObject o;
+        o.insert(QStringLiteral("cuando"), QDateTime::currentSecsSinceEpoch());
+        o.insert(QStringLiteral("app"), QStringLiteral("Archivos"));
+        o.insert(QStringLiteral("icono"), QStringLiteral("borealis-archivos"));
+        o.insert(QStringLiteral("accion"), accion);
+        o.insert(QStringLiteral("nombre"), nombre);
+        o.insert(QStringLiteral("lugar"), lugar);
+        o.insert(QStringLiteral("deQuien"), otraPersona ? QStringLiteral("que es de otra persona") : QStringLiteral("que es del sistema"));
+        QFile f(QStandardPaths::writableLocation(QStandardPaths::GenericCacheLocation) + QStringLiteral("/borealis-confirma.json"));
+        if (f.open(QIODevice::WriteOnly | QIODevice::Truncate))
+            f.write(QJsonDocument(o).toJson(QJsonDocument::Compact));
     }
 
     // --- Abrir con (entrega 3 § 2) ----------------------------------------------------------

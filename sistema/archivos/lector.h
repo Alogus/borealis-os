@@ -58,4 +58,8 @@ public:
                          const QString &ruta, std::vector<std::pair<int, QString>> pedidos,
                          std::vector<bool> sonCarpetas, std::shared_ptr<Prioridad> prioridad);
     static void ordenarPorNombre(Entradas &e, bool ascendente);
+    // Modo administradora (avisos y permisos § 5): "admin:/…" se lee con KIO (kio-admin pide la
+    // contraseña con "Confirma que eres tú"); llega con los detalles ya puestos
+    static void listarKio(QObject *destino, int gen, const QString &ruta, int modo, int primerId);
+    static bool esKio(const QString &ruta) { return ruta.startsWith(QLatin1String("admin:")); }
 };

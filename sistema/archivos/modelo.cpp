@@ -91,7 +91,10 @@ ModeloCarpeta::ModeloCarpeta(QObject *padre)
             return;
         }
         m_refrescando = true;
-        Lector::listar(this, m_generacion, m_gen, m_ruta, 1, m_sigId);
+        if (Lector::esKio(m_ruta))
+            Lector::listarKio(this, m_gen, m_ruta, 1, m_sigId);
+        else
+            Lector::listar(this, m_generacion, m_gen, m_ruta, 1, m_sigId);
     });
     m_apagarNuevos.setSingleShot(true);
     m_apagarNuevos.setInterval(1200);
@@ -196,7 +199,7 @@ QVariant ModeloCarpeta::data(const QModelIndex &indice, int rol) const
     case Vacia:
         return int(e.vacia);
     case Miniatura:
-        return !e.carpeta && infoDe(e).miniatura;
+        return !e.carpeta && infoDe(e).miniatura && !Lector::esKio(m_ruta);
     case Nuevo:
         return e.nuevo;
     case TieneDetalles:
@@ -453,6 +456,11 @@ void ModeloCarpeta::abrir(const QString &rutaPedida)
     Q_EMIT estadoChanged();
     m_t300.start();
     m_t10s.start();
+    if (Lector::esKio(m_ruta)) {
+        m_existe = true;
+        Lector::listarKio(this, m_gen, m_ruta, 0, m_sigId);
+        return;
+    }
     Lector::listar(this, m_generacion, m_gen, m_ruta, 0, m_sigId);
 }
 
@@ -550,7 +558,8 @@ void ModeloCarpeta::recibirFin(int gen, int modo, Entradas ordenadas, qint64 mar
     Q_EMIT estadoChanged();
     Q_EMIT ordenado(tarde);
     if (ok) {
-        m_vigia.addPath(m_ruta);
+        if (!Lector::esKio(m_ruta))
+            m_vigia.addPath(m_ruta);
         empezarDetalles();
     }
 }

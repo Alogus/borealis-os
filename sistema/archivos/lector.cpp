@@ -8,6 +8,10 @@
 #include <QFile>
 #include <QLocale>
 #include <QThreadPool>
+#include <QDateTime>
+#include <QUrl>
+#include <KIO/ListJob>
+#include <KIO/UDSEntry>
 
 #include <algorithm>
 #include <cerrno>
@@ -205,5 +209,44 @@ void Lector::detallar(QObject *destino, std::shared_ptr<std::atomic<int>> genera
             return;
         QMetaObject::invokeMethod(destino, [modelo, gen, t = std::move(tanda)]() mutable { modelo->recibirDetalles(gen, std::move(t), true); },
                                   Qt::QueuedConnection);
+    });
+}
+
+void Lector::listarKio(QObject *destino, int gen, const QString &ruta, int modo, int primerId)
+{
+    auto *modelo = static_cast<ModeloCarpeta *>(destino);
+    auto *trabajo = KIO::listDir(QUrl(ruta), KIO::HideProgressInfo);
+    auto todas = std::make_shared<Entradas>();
+    auto id = std::make_shared<int>(primerId);
+    QObject::connect(trabajo, &KIO::ListJob::entries, modelo, [todas, id](KIO::Job *, const KIO::UDSEntryList &lista) {
+        const QCollator collator = collatorNuevo();
+        for (const KIO::UDSEntry &u : lista) {
+            const QString nombre = u.stringValue(KIO::UDSEntry::UDS_NAME);
+            if (nombre.isEmpty() || nombre.startsWith(QLatin1Char('.')))
+                continue;
+            Entrada en;
+            en.id = (*id)++;
+            en.nombre = nombre;
+            en.carpeta = u.isDir();
+            if (!en.carpeta) {
+                const int punto = nombre.lastIndexOf(QLatin1Char('.'));
+                if (punto > 0)
+                    en.extension = nombre.mid(punto + 1).toLower();
+            }
+            en.tamano = u.numberValue(KIO::UDSEntry::UDS_SIZE, -1);
+            en.cambiado = u.numberValue(KIO::UDSEntry::UDS_MODIFICATION_TIME, 0) * 1000;
+            en.creado = u.contains(KIO::UDSEntry::UDS_CREATION_TIME) ? u.numberValue(KIO::UDSEntry::UDS_CREATION_TIME) * 1000 : en.cambiado;
+            en.detalles = true;
+            en.clave = collator.sortKey(en.nombre);
+            todas->push_back(std::move(en));
+        }
+    });
+    QObject::connect(trabajo, &KJob::result, modelo, [modelo, gen, modo, todas](KJob *j) {
+        if (j->error()) {
+            modelo->recibirFin(gen, modo, Entradas(), 0, false);
+            return;
+        }
+        Lector::ordenarPorNombre(*todas, true);
+        modelo->recibirFin(gen, modo, std::move(*todas), QDateTime::currentMSecsSinceEpoch(), true);
     });
 }

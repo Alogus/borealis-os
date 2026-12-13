@@ -666,3 +666,9 @@ Se terminan las fichas de la alfa probando en la máquina virtual. Esto se prueb
   - **Teclado en pantalla:** todavía no existe; tomará la mezcla cuando se construya.
   - **No molestar** (la luna de Aura) sigue en Lily con cualquier mezcla: se tomó como color de estado. Diseño puede decidir otra cosa.
   - En vez de una señal D-Bus, cada pieza mira el archivo de la mezcla (igual que con el grosor del texto). El cambio también es en vivo.
+- **Avisos y permisos (2026-12-12), lo que dev hizo distinto o dejó para después:**
+  - **"Confirma que eres tú" va siempre centrada en la pantalla, con todo atenuado.** Cuando una app pide la contraseña, el sistema no dice desde qué ventana la pidió, así que no se puede poner sobre esa ventana. Tampoco se desenfoca lo de atrás, solo se atenúa.
+  - **El modo administradora de Archivos, por ahora, es para ver y abrir.** Carpeta nueva, Pegar, Cambiar nombre y Mover a la Papelera salen apagados, con la etiqueta "En el modo administradora solo puedes ver y abrir". Cambiar cosas del sistema desde aquí es delicado; diseño decide si se permite y con qué cuidado.
+  - **La franja del modo administradora** dice "Estás viendo esta carpeta como administradora · Ten cuidado: lo que hay aquí es de todo el PC" con **Salir**, en el color base del énfasis con el escudo. El segundo texto lo puso dev; diseño puede cambiarlo.
+  - **Si cancelas la contraseña,** Archivos vuelve a donde estabas, sin decir nada.
+  - **Los textos de la ventana** para las acciones que no vienen de nuestras apps (por ejemplo, otra app que pide permisos) usan el texto del sistema, tal cual. Para las conocidas (Ajustes, Tienda, actualizaciones) dev escribió frases como "Ajustes quiere cambiar la hora del sistema". Diseño puede revisarlas.

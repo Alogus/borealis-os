@@ -16,6 +16,7 @@ COPY sistema/ajustes/ /ajustes/
 COPY sistema/archivos/ /archivos/
 COPY sistema/comun/ /comun/
 COPY sistema/texto/ /texto/
+COPY sistema/confirma/ /confirma/
 
 # Etapa 2: el marco de las ventanas, compilado sobre la misma base para que encaje con su KWin
 FROM quay.io/fedora/fedora-kinoite:45 AS marco
@@ -39,6 +40,12 @@ RUN cmake -S /fuente/texto -B /texto/obra -DCMAKE_BUILD_TYPE=Release && cmake --
 RUN ls -la /texto/obra/Borealis/Texto/ && QML=$(ls /usr/lib64/qt6/bin/qml /usr/bin/qml6 2>/dev/null | head -1) \
     && if [ -n "$QML" ]; then HOME=/tmp QML_IMPORT_PATH=/texto/obra QT_QPA_PLATFORM=offscreen "$QML" /fuente/texto/prueba.qml; \
        else echo "Sin la herramienta qml: no se pudo probar el módulo" && test -f /texto/obra/Borealis/Texto/qmldir; fi
+
+# Etapa 3c: "Confirma que eres tú" (agente de polkit propio; la interfaz es QML)
+FROM quay.io/fedora/fedora-kinoite:45 AS confirma
+RUN dnf5 -y install cmake gcc-c++ qt6-qtbase-devel qt6-qtdeclarative-devel polkit-qt6-1-devel && dnf5 clean all
+COPY --from=fuentes / /fuente/
+RUN cmake -S /fuente/confirma -B /confirma/obra -DCMAKE_BUILD_TYPE=Release && cmake --build /confirma/obra -j"$(nproc)"
 
 # Etapa 3b: Archivos (el motor que lee carpetas es C++; la interfaz es QML)
 FROM quay.io/fedora/fedora-kinoite:45 AS archivos
@@ -70,6 +77,7 @@ COPY --from=marco /marco/obra/org.borealis.marco.so /usr/lib64/qt6/plugins/org.k
 COPY --from=ajustes /ajustes/obra/borealis-ajustes /usr/bin/borealis-ajustes
 COPY --from=ajustes /ajustes/obra/borealis-medir-icono /usr/libexec/borealis-medir-icono
 COPY --from=archivos /archivos/obra/borealis-archivos /usr/bin/borealis-archivos
+COPY --from=confirma /confirma/obra/borealis-confirma /usr/bin/borealis-confirma
 COPY --from=texto /texto/obra/Borealis/Texto/ /usr/lib64/qt6/qml/Borealis/Texto/
 COPY --from=ingreso /plasma-login-greeter /usr/libexec/plasma-login-greeter
 COPY sistema/fuentes/Gloock-Regular.ttf /usr/share/fonts/borealis/Gloock-Regular.ttf
@@ -84,7 +92,7 @@ FROM quay.io/fedora/fedora-kinoite:45
 # este paso se reusa mientras la base de Fedora no cambie. Lo nuestro se copia encima.
 RUN dnf5 -y swap fedora-logos generic-logos \
     && dnf5 -y remove plasma-welcome plasma-welcome-fedora \
-    && dnf5 -y install julietaula-montserrat-fonts plymouth-plugin-script greenboot \
+    && dnf5 -y install julietaula-montserrat-fonts plymouth-plugin-script greenboot kio-admin \
     && dnf5 clean all
 ARG VERSION=0.1
 # Modo prueba: ON en las alfa; la beta y la estable se construyen con MODO_PRUEBA=OFF (sin él)

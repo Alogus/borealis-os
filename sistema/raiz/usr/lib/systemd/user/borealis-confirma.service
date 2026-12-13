@@ -1,0 +1,14 @@
+# Borealis OS · "Confirma que eres tú": nuestro agente de polkit (reemplaza a plasma-polkit-agent)
+[Unit]
+Description=Borealis OS: Confirma que eres tú
+PartOf=graphical-session.target
+After=plasma-core.target
+
+[Service]
+ExecStart=/usr/bin/borealis-confirma
+Restart=on-failure
+RestartSec=2
+Slice=background.slice
+
+[Install]
+WantedBy=plasma-workspace.target

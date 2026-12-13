@@ -142,6 +142,14 @@ for u in /usr/lib/systemd/user/drkonqi*; do
     if [ -e "$u" ]; then systemctl --global mask "$(basename "$u")"; fi
 done
 
+# "Confirma que eres tú" (avisos y permisos § 5): nuestro agente de polkit en lugar del de Plasma
+test -x /usr/bin/borealis-confirma
+systemctl --global enable borealis-confirma.service
+for u in /usr/lib/systemd/user/plasma-polkit-agent.service; do
+    if [ -e "$u" ]; then systemctl --global mask "$(basename "$u")"; fi
+done
+rm -f /etc/xdg/autostart/polkit-kde-authentication-agent-1.desktop
+
 # Grosor del texto: la Barra, Aura y las demás piezas importan Borealis.Texto; sin él no cargarían
 grep -q "^module Borealis.Texto" /usr/lib64/qt6/qml/Borealis/Texto/qmldir
 test -f /usr/lib64/qt6/qml/Borealis/Texto/libborealistexto.so

@@ -264,7 +264,7 @@ Window {
         // lo explica el estado del panel. Los archivos restringidos: con cuenta administradora, la
         // ventana "Confirma que eres tú"; con cuenta estándar, un aviso en Aura.
         function sePuedeAbrir(r) {
-            if (enEquipo || typeof sistema.acceso !== "function" || sistema.esCarpeta(r))
+            if (enEquipo || modoAdmin || typeof sistema.acceso !== "function" || sistema.esCarpeta(r))
                 return true
             const a = sistema.acceso(r)
             const n = nombreDe(r)
@@ -421,11 +421,17 @@ Window {
             return lugares.discos.find(d => d.extraible && (r === d.ruta || r.startsWith(d.ruta + "/"))) || null
         }
         // Solo lectura: no se ofrece lo que fallaría (Carpeta nueva, Pegar, Cambiar nombre, Mover a la Papelera)
-        readonly property bool soloLectura: discoAqui !== null && discoAqui.soloLectura === true
-        readonly property string porQueSoloLectura: "Esta memoria es de solo lectura"
+        readonly property bool soloLectura: modoAdmin || (discoAqui !== null && discoAqui.soloLectura === true)
+        readonly property string porQueSoloLectura: modoAdmin ? "En el modo administradora solo puedes ver y abrir"
+                                                              : "Esta memoria es de solo lectura"
         readonly property var franjaAqui: {
             if (enEquipo || enPapelera)
                 return null
+            if (modoAdmin)
+                return { clave: "admin", tinta: Tema.base, glifo: Iconos.escudo,
+                         titulo: "Estás viendo esta carpeta como administradora",
+                         texto: "Ten cuidado: lo que hay aquí es de todo el PC.",
+                         boton: "Salir", hacer: () => { app.salirAdmin(); ventana.vistaActual().forceActiveFocus() } }
             if (carpeta.ruta === "/")
                 return { clave: "sistema", tinta: Qt.rgba(1, 1, 1, 0.85), glifo: Iconos.info,
                          titulo: "Estos son archivos del sistema", texto: "Tus cosas están en Inicio. Mejor no cambies nada aquí.",
@@ -552,8 +558,40 @@ Window {
         }
         // --- Discos: clic derecho y cambiar el nombre (entrega 3 § 4) ---------------------------
         property string discoEditando: ""
-        // Modo administradora (avisos y permisos § 5): se está viendo una carpeta con la contraseña
-        property bool modoAdmin: false
+        // --- Modo administradora (avisos y permisos § 5) ------------------------------------------
+        // Se ve la carpeta con "admin:/…" (kio-admin): la contraseña la pide "Confirma que eres tú".
+        // Por ahora es para ver y abrir (no se cambia nada desde aquí: anotado para diseño)
+        readonly property bool modoAdmin: carpeta.ruta.indexOf("admin:") === 0
+        readonly property string rutaLocal: modoAdmin ? carpeta.ruta.slice(6) : carpeta.ruta
+        function abrirComoAdmin(r) {
+            const a = typeof sistema.acceso === "function" ? sistema.acceso(r) : ({})
+            if (typeof sistema.pedirConfirmacion === "function")
+                sistema.pedirConfirmacion("abrir", nombreDe(r), r, a.otraPersona === true)
+            if (sistema.esCarpeta(r))
+                ir("admin:" + r)
+            else
+                sistema.abrir("admin:" + r)
+        }
+        // "Salir": vuelve a la última carpeta que no era del modo administradora
+        function salirAdmin() {
+            let i = posicion
+            while (i > 0 && historial[i].ruta.indexOf("admin:") === 0)
+                i--
+            const r = historial[i].ruta.indexOf("admin:") === 0 ? lugares.casa : historial[i].ruta
+            ir(r)
+        }
+        onModoAdminChanged: {
+            if (!modoAdmin && typeof acciones.avisar === "function")
+                acciones.avisar("Saliste del modo administradora", "Las carpetas del sistema vuelven a pedir tu contraseña.", false)
+        }
+        // Si no se confirmó (Cancelar), se vuelve a donde estabas sin más
+        Connections {
+            target: carpeta
+            function onEstadoChanged() {
+                if (app.modoAdmin && carpeta.listo && !carpeta.existe)
+                    app.salirAdmin()
+            }
+        }
         property bool discoEnLateral: true          // el campo va en un solo lugar: el lateral o la tarjeta
         // La lista de discos se rehace cuando cambia el espacio libre (cada 30 s): mientras se edita
         // un nombre se congela, para que el campo no desaparezca a mitad de escribir
@@ -908,12 +946,14 @@ Window {
                             anchors.verticalCenter: parent.verticalCenter
                             spacing: 4
                             Repeater {
-                                model: lugares.migas(carpeta.ruta)
+                                model: lugares.migas(app.rutaLocal)
                                 delegate: Row {
                                     id: miga
                                     required property var modelData
                                     required property int index
-                                    readonly property bool ultima: index === lugares.migas(carpeta.ruta).length - 1
+                                    readonly property bool ultima: index === lugares.migas(app.rutaLocal).length - 1
+                                    readonly property string destino: app.modoAdmin && miga.modelData.ruta.indexOf("/") === 0
+                                                                      ? "admin:" + miga.modelData.ruta : miga.modelData.ruta
                                     spacing: 4
                                     Icono {
                                         visible: miga.index > 0
@@ -943,8 +983,42 @@ Window {
                                             radio: 18
                                         }
                                         HoverHandler { id: encimaMiga }
-                                        TapHandler { onTapped: app.ir(miga.modelData.ruta) }
-                                        Keys.onReturnPressed: app.ir(miga.modelData.ruta)
+                                        TapHandler { onTapped: app.ir(miga.destino) }
+                                        Keys.onReturnPressed: app.ir(miga.destino)
+                                    }
+                                }
+                            }
+                            // Modo administradora: etiqueta de 24 en degradado con el escudo
+                            Rectangle {
+                                visible: app.modoAdmin
+                                anchors.verticalCenter: parent.verticalCenter
+                                width: filaAdmin.implicitWidth + 20
+                                height: 24
+                                radius: 12
+                                gradient: Gradient {
+                                    orientation: Gradient.Horizontal
+                                    GradientStop { position: 0; color: Tema.uno }
+                                    GradientStop { position: 0.55; color: Tema.medio }
+                                    GradientStop { position: 1; color: Tema.dos }
+                                }
+                                Row {
+                                    id: filaAdmin
+                                    anchors.centerIn: parent
+                                    spacing: 5
+                                    Icono {
+                                        anchors.verticalCenter: parent.verticalCenter
+                                        camino: Iconos.escudo
+                                        lado: 13
+                                        trazo: 2.2
+                                        tinta: "#171519"
+                                    }
+                                    Text {
+                                        anchors.verticalCenter: parent.verticalCenter
+                                        text: "Administradora"
+                                        font.family: "Montserrat"
+                                        font.pixelSize: 12
+                                        font.weight: Grosor.titulo
+                                        color: "#171519"
                                     }
                                 }
                             }
@@ -1700,7 +1774,7 @@ Window {
                         visible: carpeta.listo && carpeta.total === 0 && !carpeta.lenta
                         // Por qué no se abrió (avisos y permisos § 4)
                         readonly property var acceso: { carpeta.ruta; carpeta.existe
-                            return !carpeta.existe && typeof sistema.acceso === "function" ? sistema.acceso(carpeta.ruta) : null }
+                            return !carpeta.existe && !app.modoAdmin && typeof sistema.acceso === "function" ? sistema.acceso(carpeta.ruta) : null }
                         readonly property bool yaNoEsta: acceso !== null && !acceso.existe
                         readonly property bool sinPermiso: acceso !== null && acceso.existe && !acceso.legible
                         readonly property bool otraPersona: sinPermiso && acceso.otraPersona === true
