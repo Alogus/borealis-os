@@ -70,7 +70,9 @@ jobs:
           # Sin memoria: --jobs=0, las etapas que no dependen entre sí (arte, marco, Ajustes, Archivos,
           # Inicio de sesión) se construyen a la vez. Con memoria: de a una (podman falla al mezclar las
           # dos cosas: "image not known", 2026-12-05); lo que no cambió sale de la memoria al instante.
-          if [ "$MEMORIA" = "--no-cache" ]; then TANDAS="--jobs=0"; else TANDAS="--jobs=1"; fi
+          # Desde 2026-12-13 (10 etapas): de a 3 a la vez. Con todas a la vez podman se caía al guardar
+          # los pasos ("identifier is not an image" y un fallo interno de buildah).
+          if [ "$MEMORIA" = "--no-cache" ]; then TANDAS="--jobs=3"; else TANDAS="--jobs=1"; fi
           sudo podman build --pull=always $TANDAS $MEMORIA \
             --build-arg VERSION=${{ steps.version.outputs.version }} \
             -t borealis-os:nueva .
