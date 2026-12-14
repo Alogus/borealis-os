@@ -53,7 +53,7 @@ Item {
                     width: 64
                     height: 64
                     visible: !foto.visible
-                    source: detalles.cuantos > 1 ? "folder-documents"
+                    source: sistema.recargandoIconos ? "" : detalles.cuantos > 1 ? "folder-documents"
                           : detalles.datos ? detalles.datos.icono : "folder"
                     fallback: detalles.datos ? detalles.datos.iconoRespaldo : "folder"
                 }

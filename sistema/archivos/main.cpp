@@ -77,6 +77,9 @@ class Sistema : public QObject
     // ¿La cuenta administra este PC (grupo wheel)? Decide "Pide tu contraseña" o "Sin acceso"
     Q_PROPERTY(bool administradora READ administradora CONSTANT)
     Q_PROPERTY(bool hayDesenfoque READ hayDesenfoque NOTIFY hayDesenfoqueChanged)
+    // Cambió el tema de iconos (la mezcla del color de énfasis): los iconos se vuelven a pedir. Sin esto,
+    // las carpetas cambiaban recién cuando algo obligaba a redibujar (pasar el ratón por encima)
+    Q_PROPERTY(bool recargandoIconos READ recargandoIconos NOTIFY recargandoIconosChanged)
 
 public:
     Sistema(const QString &ruta, bool medir, QObject *padre = nullptr)
@@ -105,7 +108,10 @@ public:
         QDBusConnection::sessionBus().connect(QString(), QStringLiteral("/org/borealis/Confirma"),
                                               QStringLiteral("org.borealis.Confirma"), QStringLiteral("Confirmado"),
                                               this, SIGNAL(confirmado()));
+        QDBusConnection::sessionBus().connect(QString(), QStringLiteral("/KIconLoader"), QStringLiteral("org.kde.KIconLoader"),
+                                              QStringLiteral("iconChanged"), this, SLOT(temaDeIconosCambio()));
     }
+    bool recargandoIconos() const { return m_recargandoIconos; }
 
     QString elegirInicial() const { return m_elegir; }
     void ponerElegir(const QString &nombre) { m_elegir = nombre; }
@@ -328,12 +334,28 @@ public:
         QTimer::singleShot(200, qApp, &QCoreApplication::quit);
     }
 
+public Q_SLOTS:
+    void temaDeIconosCambio()
+    {
+        // Se espera un momento a que Qt tome el tema nuevo; luego los iconos se vacían un instante y vuelven
+        QTimer::singleShot(150, this, [this] {
+            m_recargandoIconos = true;
+            Q_EMIT recargandoIconosChanged();
+            QTimer::singleShot(0, this, [this] {
+                m_recargandoIconos = false;
+                Q_EMIT recargandoIconosChanged();
+            });
+        });
+    }
+
 Q_SIGNALS:
     void confirmado();
+    void recargandoIconosChanged();
     void hayDesenfoqueChanged();
     void enfasisChanged();
 
 private:
+    bool m_recargandoIconos = false;
     QString m_ruta;
     QString m_elegir;
     QString m_enfasis;

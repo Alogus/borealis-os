@@ -83,7 +83,7 @@ Item {
             anchors.centerIn: parent
             width: item.ladoIcono
             height: item.ladoIcono
-            source: item.icono
+            source: sistema.recargandoIconos ? "" : item.icono      // se vuelve a pedir al cambiar el tema
             fallback: item.iconoRespaldo
             visible: !foto.visible || foto.status !== Image.Ready
         }
