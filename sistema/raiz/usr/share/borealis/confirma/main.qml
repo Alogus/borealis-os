@@ -15,8 +15,8 @@ import "../comun"
 
 Window {
     id: raiz
-    visible: confirma.abierta
-    visibility: confirma.abierta ? Window.FullScreen : Window.Hidden
+    visible: raiz.mostrar
+    visibility: raiz.mostrar ? Window.FullScreen : Window.Hidden
     flags: Qt.FramelessWindowHint | Qt.WindowStaysOnTopHint
     color: "transparent"
     title: "Confirma que eres tú"
@@ -30,18 +30,38 @@ Window {
     property string mensaje: ""
     readonly property var persona: confirma.personas[confirma.persona] || ({ nombre: "", usuario: "", foto: "" })
 
-    // Cada vez que se abre: limpio, enfocado y con la entrada
+    // Cada vez que se abre de verdad: limpio, enfocado y con la entrada. (El aviso de cambio llega con
+    // cualquier dato, también con el error: por eso se compara con el estado anterior.) Si se cierra y
+    // se vuelve a abrir enseguida (polkit termina el pedido tras un fallo y la app pide otra vez), la
+    // ventana no desaparece y el error se mantiene.
+    property bool mostrar: false
+    property bool estabaAbierta: false
+    Timer {
+        id: ocultar
+        interval: 400
+        onTriggered: raiz.mostrar = false
+    }
     Connections {
         target: confirma
-        function onAbiertaChanged() {
-            if (!confirma.abierta)
+        function onCambio() {
+            if (confirma.abierta === raiz.estabaAbierta)
                 return
+            raiz.estabaAbierta = confirma.abierta
+            if (!confirma.abierta) {
+                ocultar.restart()
+                return
+            }
+            const seguia = raiz.mostrar && ocultar.running
+            ocultar.stop()
             campo.text = ""
-            raiz.verClave = false
-            raiz.verDetalles = false
-            raiz.verPersonas = false
-            raiz.mensaje = ""
-            entrada.restart()
+            if (!seguia) {
+                raiz.verClave = false
+                raiz.verDetalles = false
+                raiz.verPersonas = false
+                raiz.mensaje = confirma.error !== "" ? "Esa no es. Inténtalo otra vez." : ""
+                raiz.mostrar = true
+                entrada.restart()
+            }
             campo.forceActiveFocus()
         }
         function onFallado() {

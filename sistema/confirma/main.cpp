@@ -129,7 +129,9 @@ public Q_SLOTS:
         m_resultado = result;
         m_cookie = cookie;
         m_identidades = identities;
-        m_error.clear();
+        // Tras un fallo, polkit termina el pedido y la app pide otra vez al instante: el error se mantiene
+        if (QDateTime::currentMSecsSinceEpoch() - m_ultimoFallo > 5000)
+            m_error.clear();
         leerPersonas();
         describir(actionId, message);
         Q_EMIT cambio();
@@ -163,6 +165,7 @@ private:
         }
         // "Esa no es. Inténtalo otra vez." y la misma espera creciente que el inicio de sesión
         ++m_fallos;
+        m_ultimoFallo = QDateTime::currentMSecsSinceEpoch();
         m_espera = m_fallos >= 5 ? 300 : m_fallos >= 3 ? 30 : 0;
         m_error = m_espera > 0 ? QStringLiteral("Esa no es. Espera un momento antes de intentarlo de nuevo.")
                                : QStringLiteral("Esa no es. Inténtalo otra vez.");
@@ -281,6 +284,7 @@ private:
     int m_persona = 0;
     int m_fallos = 0;
     int m_espera = 0;
+    qint64 m_ultimoFallo = 0;
     QTimer m_reloj;
 };
 
