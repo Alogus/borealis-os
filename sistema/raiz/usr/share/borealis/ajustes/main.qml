@@ -236,18 +236,32 @@ Window {
             menuActual = actual
             menuElegir = alElegir
             menuFoco = Math.max(0, opciones.findIndex(o => o.valor === actual))
-            const p = desde.mapToItem(ajustes, desde.width, desde.height)
-            // El ancho se calcula aquí (los círculos todavía no existen cuando se abre): 36 cada uno, 12 entre
-            // ellos y 16 a cada lado. Siempre dentro del panel: si no cabe hacia la derecha, se corre al centro
-            const ancho = menuMezclas ? opciones.length * 36 + (opciones.length - 1) * 12 + 32 : 280
-            const minX = panel.x + 16
-            const maxX = Math.min(panel.x + panel.width, ajustes.width) - ancho - 16
-            // Mezclas: debajo del botón, con su borde derecho alineado al del botón; listas: a su izquierda
-            menu.x = Math.max(minX, Math.min(maxX, menuMezclas ? p.x - ancho : p.x - ancho - 20))
-            menu.y = Math.max(16, Math.min(ajustes.height - menu.height - 16, p.y - 6 + (menuMezclas ? 12 : 0)))
+            menuDesde = desde
+            // Anclado al botón: si la ventana cambia de tamaño o el panel se desplaza, el menú lo sigue
+            menu.x = Qt.binding(() => posicionMenu().x)
+            menu.y = Qt.binding(() => posicionMenu().y)
             menu.visible = true
         }
         function cerrarMenu() { menu.visible = false }
+        property Item menuDesde: null
+        // Dónde va el menú. Lee el tamaño de la ventana, la posición del panel y el desplazamiento para
+        // recalcularse cuando cambian. El ancho de las mezclas se calcula (los círculos todavía no existen
+        // al abrir): 36 cada uno, 12 entre ellos y 16 a cada lado. Siempre dentro del panel.
+        function posicionMenu() {
+            const d = menuDesde
+            if (!d)
+                return { x: 0, y: 0 }
+            void (ajustes.width + ajustes.height + panel.x + panel.y + panel.width + d.width + d.height + d.x + d.y)
+            void (desplazable.contentY)
+            const p = d.mapToItem(ajustes, d.width, d.height)
+            const n = menuOpciones.length
+            const ancho = menuMezclas ? n * 36 + (n - 1) * 12 + 32 : 280
+            const minX = panel.x + 16
+            const maxX = Math.min(panel.x + panel.width, ajustes.width) - ancho - 16
+            // Mezclas: debajo del botón, con su borde derecho alineado al del botón; listas: a su izquierda
+            return { x: Math.max(minX, Math.min(maxX, menuMezclas ? p.x - ancho : p.x - ancho - 20)),
+                     y: Math.max(16, Math.min(ajustes.height - menu.height - 16, p.y - 6 + (menuMezclas ? 12 : 0))) }
+        }
         // Menú de mezclas (color de énfasis): 6 círculos en fila en vez de una lista
         readonly property bool menuMezclas: menuOpciones.length > 0 && !!menuOpciones[0].mezcla
         function elegirDelMenu(i) {
