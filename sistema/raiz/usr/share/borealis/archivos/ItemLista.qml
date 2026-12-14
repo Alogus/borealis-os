@@ -46,7 +46,6 @@ Item {
     signal abrir()
     signal empiezaArrastre()
     signal llevar(url imagen, real x, real y)
-    property url fotoArrastre             // la foto del icono que va pegada al cursor
     signal soltaron(var urls, bool copiar)
     signal arrastreSobre(var urls, real x, real y)       // para la píldora "Copiar"/"Mover"
     signal arrastreFuera()
@@ -230,9 +229,6 @@ Item {
         drag.threshold: 8
         onPressed: (m) => {
             item.presion(m.modifiers, m.button, m.x, m.y + fondo.y)
-            // Foto del icono para llevarla pegada al cursor (se toma antes de que empiece el arrastre)
-            if (m.button === Qt.LeftButton && item.arrastrable)
-                iconoFila.grabToImage(r => item.fotoArrastre = r.url)
         }
         onClicked: (m) => { if (m.button === Qt.LeftButton) item.clic(m.modifiers) }
         // Con un arrastre en marcha no se abre nada: abrir cambia la carpeta y borra este icono mientras
@@ -241,7 +237,16 @@ Item {
         onReleased: { fantasma.x = 0; fantasma.y = 0 }
         // Pasó el umbral: el arrastre lo lleva la ventana (una pieza que no desaparece si la carpeta
         // cambia mientras tanto; antes lo llevaba este icono y Archivos se caía al borrarse)
-        drag.onActiveChanged: if (drag.active) { item.empiezaArrastre(); item.llevar(item.fotoArrastre, iconoFila.width / 2, iconoFila.height / 2); fantasma.x = 0; fantasma.y = 0 }
+        // La foto del icono (pegada al cursor) se toma recién aquí, al empezar a arrastrar: si se tomaba al
+        // presionar, un doble clic cambiaba la carpeta antes de terminarla y Archivos se caía
+        drag.onActiveChanged: if (drag.active) {
+            item.empiezaArrastre()
+            const ax = iconoFila.width / 2, ay = iconoFila.height / 2
+            if (!iconoFila.grabToImage(r => { if (item) item.llevar(r.url, ax, ay) }))
+                item.llevar("", ax, ay)
+            fantasma.x = 0
+            fantasma.y = 0
+        }
     }
     Item {
         id: fantasma
