@@ -104,20 +104,16 @@ void Tema::ponerMezcla(const QString &mezcla)
 // Plasma maneja un solo color: el base (las apps de KDE y de terceros lo toman). Y las carpetas de la mezcla.
 void Tema::aplicarAlSistema()
 {
-    QProcess::startDetached(QStringLiteral("plasma-apply-colorscheme"),
-                            { QStringLiteral("--accent-color"), baseDe(m_mezcla).name() });
+    // Uno después del otro: los dos reescriben kdeglobals y, si corrían a la vez, el del color podía
+    // borrar el tema de carpetas recién escrito (Venus y Mars volvían a las carpetas de Borealis)
     const QString iconos = m_mezcla == QLatin1String("Borealis") ? QStringLiteral("Orbit") : QStringLiteral("Orbit-") + m_mezcla;
-    const QString cambiar = QStringLiteral("/usr/libexec/plasma-changeicons");
-    if (QFileInfo::exists(cambiar)) {
-        QProcess::startDetached(cambiar, { iconos });
-    } else {
-        // Sin la herramienta de Plasma: se escribe y se avisa a las apps abiertas
-        QProcess::startDetached(QStringLiteral("sh"),
-            { QStringLiteral("-c"),
-              QStringLiteral("kwriteconfig6 --file kdeglobals --group Icons --key Theme \"$1\" && "
-                             "dbus-send --session --type=signal /KIconLoader org.kde.KIconLoader.iconChanged int32:0"),
-              QStringLiteral("sh"), iconos });
-    }
+    QProcess::startDetached(QStringLiteral("sh"),
+        { QStringLiteral("-c"),
+          QStringLiteral("plasma-apply-colorscheme --accent-color \"$1\" >/dev/null 2>&1; "
+                         "if [ -x /usr/libexec/plasma-changeicons ]; then /usr/libexec/plasma-changeicons \"$2\"; "
+                         "else kwriteconfig6 --file kdeglobals --group Icons --key Theme \"$2\" && "
+                         "dbus-send --session --type=signal /KIconLoader org.kde.KIconLoader.iconChanged int32:0; fi"),
+          QStringLiteral("sh"), baseDe(m_mezcla).name(), iconos });
 }
 
 QColor Tema::baseDe(const QString &m) const
