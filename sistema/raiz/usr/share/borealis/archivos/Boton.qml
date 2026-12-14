@@ -38,7 +38,7 @@ Rectangle {
         visible: encima.hovered || boton.activeFocus
         radio: boton.radius
     }
-    HoverHandler { id: encima }
+    HoverHandler { id: encima; cursorShape: Qt.PointingHandCursor }
     TapHandler { onTapped: boton.pulsado() }
     Keys.onReturnPressed: boton.pulsado()
     Keys.onEnterPressed: boton.pulsado()

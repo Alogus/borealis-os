@@ -583,7 +583,38 @@ Window {
         // Por ahora es para ver y abrir (no se cambia nada desde aquí: anotado para diseño)
         readonly property bool modoAdmin: carpeta.ruta.indexOf("admin:") === 0
         readonly property string rutaLocal: modoAdmin ? carpeta.ruta.slice(6) : carpeta.ruta
+        // Lo último que se pidió abrir con la contraseña: si la espera fue larga, el pedido de Archivos
+        // vence antes de que confirmes; al confirmar, se vuelve a abrir solo (sin pulsar otra vez)
+        property string adminPendiente: ""
+        property double adminDesde: 0
+        Connections {
+            target: sistema
+            ignoreUnknownSignals: true
+            function onConfirmado() {
+                const r = app.adminPendiente
+                if (r === "" || Date.now() - app.adminDesde > 180000)
+                    return
+                app.adminPendiente = ""
+                reintentoAdmin.ruta = r
+                reintentoAdmin.restart()
+            }
+        }
+        Timer {
+            id: reintentoAdmin
+            property string ruta: ""
+            interval: 400
+            onTriggered: {
+                if (carpeta.ruta === "admin:" + ruta && carpeta.existe)
+                    return                       // ya se abrió
+                if (sistema.esCarpeta(ruta))
+                    app.ir("admin:" + ruta)
+                else
+                    sistema.abrir("admin:" + ruta)
+            }
+        }
         function abrirComoAdmin(r) {
+            adminPendiente = r
+            adminDesde = Date.now()
             const a = typeof sistema.acceso === "function" ? sistema.acceso(r) : ({})
             if (typeof sistema.pedirConfirmacion === "function")
                 sistema.pedirConfirmacion("abrir", nombreDe(r), r, a.otraPersona === true)
@@ -608,6 +639,8 @@ Window {
         Connections {
             target: carpeta
             function onEstadoChanged() {
+                if (app.modoAdmin && carpeta.listo && carpeta.existe)
+                    app.adminPendiente = ""          // se abrió: no hace falta reintentar
                 if (app.modoAdmin && carpeta.listo && !carpeta.existe)
                     app.salirAdmin()
             }

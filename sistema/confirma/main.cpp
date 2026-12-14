@@ -14,7 +14,11 @@
 #include <PolkitQt1/Identity>
 #include <PolkitQt1/Subject>
 
+#include <QDBusConnection>
+#include <QDBusMessage>
 #include <QDateTime>
+#include <QIcon>
+#include <QSettings>
 #include <QFile>
 #include <QGuiApplication>
 #include <QJsonDocument>
@@ -150,6 +154,11 @@ private:
         if (ok) {
             m_fallos = 0;
             terminar();
+            // Aviso a nuestras apps: Archivos vuelve a intentar lo que pidió (si la espera de la
+            // contraseña fue larga, su pedido pudo vencer mientras tanto)
+            QDBusConnection::sessionBus().send(QDBusMessage::createSignal(QStringLiteral("/org/borealis/Confirma"),
+                                                                         QStringLiteral("org.borealis.Confirma"),
+                                                                         QStringLiteral("Confirmado")));
             return;
         }
         // "Esa no es. Inténtalo otra vez." y la misma espera creciente que el inicio de sesión
@@ -281,6 +290,13 @@ int main(int argc, char *argv[])
     app.setApplicationName(QStringLiteral("borealis-confirma"));
     app.setDesktopFileName(QStringLiteral("org.borealis.confirma"));
     app.setQuitOnLastWindowClosed(false);
+    // El tema de iconos de la persona (como servicio puede arrancar sin el de Plasma): Orbit si no hay otro
+    {
+        const QSettings kde(QStandardPaths::writableLocation(QStandardPaths::GenericConfigLocation) + QStringLiteral("/kdeglobals"),
+                            QSettings::IniFormat);
+        QIcon::setThemeName(kde.value(QStringLiteral("Icons/Theme"), QStringLiteral("Orbit")).toString());
+        QIcon::setFallbackThemeName(QStringLiteral("breeze-dark"));
+    }
 
     Confirma confirma;
     PolkitQt1::UnixSessionSubject sesion(getpid());

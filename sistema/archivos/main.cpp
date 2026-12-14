@@ -101,6 +101,10 @@ public:
         connect(&m_vigia, &QFileSystemWatcher::fileChanged, this, mirar);
         connect(&m_vigia, &QFileSystemWatcher::directoryChanged, this, mirar);
         leerEnfasis();
+        // "Confirma que eres tú" avisa cuando la contraseña fue correcta (avisos y permisos § 5)
+        QDBusConnection::sessionBus().connect(QString(), QStringLiteral("/org/borealis/Confirma"),
+                                              QStringLiteral("org.borealis.Confirma"), QStringLiteral("Confirmado"),
+                                              this, SIGNAL(confirmado()));
     }
 
     QString elegirInicial() const { return m_elegir; }
@@ -325,6 +329,7 @@ public:
     }
 
 Q_SIGNALS:
+    void confirmado();
     void hayDesenfoqueChanged();
     void enfasisChanged();
 

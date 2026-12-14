@@ -27,6 +27,7 @@ Window {
     property bool verClave: false
     property bool verDetalles: false
     property bool verPersonas: false
+    property string mensaje: ""
     readonly property var persona: confirma.personas[confirma.persona] || ({ nombre: "", usuario: "", foto: "" })
 
     // Cada vez que se abre: limpio, enfocado y con la entrada
@@ -39,10 +40,12 @@ Window {
             raiz.verClave = false
             raiz.verDetalles = false
             raiz.verPersonas = false
+            raiz.mensaje = ""
             entrada.restart()
             campo.forceActiveFocus()
         }
         function onFallado() {
+            raiz.mensaje = "Esa no es. Inténtalo otra vez."
             campo.text = ""
             sacudida.restart()
             campo.forceActiveFocus()
@@ -61,7 +64,7 @@ Window {
         MouseArea { anchors.fill: parent }
     }
 
-    // Sombra 0 24 60 rgba(0,0,0,.6) (aproximada con capas)
+    // Sombra suave (capas muy tenues; la de la ficha se veía demasiado marcada en la prueba)
     Repeater {
         model: 6
         Rectangle {
@@ -71,7 +74,7 @@ Window {
             width: tarjeta.width * tarjeta.scale + index * 12
             height: tarjeta.height * tarjeta.scale + index * 12
             radius: 24 + index * 6
-            color: Qt.rgba(0, 0, 0, 0.6 / 6)
+            color: Qt.rgba(0, 0, 0, 0.045)
             opacity: tarjeta.opacity
         }
     }
@@ -123,6 +126,7 @@ Window {
                             width: 36
                             height: 36
                             source: confirma.icono || "borealis-ajustes"
+                            fallback: "dialog-password"
                         }
                     }
                     Rectangle {
@@ -136,8 +140,8 @@ Window {
                         border.color: "#221f26"
                         Icono {
                             anchors.centerIn: parent
-                            lado: 13
-                            trazo: 1.9
+                            lado: 17
+                            trazo: 2
                             tinta: "#171519"
                             camino: raiz.candado
                         }
@@ -170,14 +174,17 @@ Window {
                 color: Qt.rgba(1, 1, 1, 0.78)
             }
 
-            // Persona: avatar de 30 y nombre (lista si hay varias cuentas administradoras)
-            Item {
+            // Persona y campo en una sola línea: tu foto (30) y el campo (alto 44, ya enfocado, borde del
+            // énfasis al 70 % con el foco, Mostrar / Ocultar). Si hay varias cuentas que pueden confirmar,
+            // la foto abre la lista.
+            Row {
                 width: parent.width
-                height: 30
-                Row {
-                    id: filaPersona
-                    spacing: 10
+                spacing: 12
+                Item {
+                    width: 30
+                    height: 44
                     Rectangle {
+                        anchors.verticalCenter: parent.verticalCenter
                         width: 30
                         height: 30
                         radius: 15
@@ -185,7 +192,7 @@ Window {
                         gradient: Gradient {
                             orientation: Gradient.Horizontal
                             GradientStop { position: 0; color: Tema.uno }
-                            GradientStop { position: 1; color: Tema.dos }
+                            GradientStop { position: 1; color: Tema.medio }
                         }
                         Text {
                             anchors.centerIn: parent
@@ -202,31 +209,88 @@ Window {
                             source: raiz.persona.foto || ""
                             fillMode: Image.PreserveAspectCrop
                             visible: status === Image.Ready
-                            layer.enabled: true
                         }
                     }
-                    Text {
-                        anchors.verticalCenter: parent.verticalCenter
-                        text: raiz.persona.nombre
-                        font.family: "Montserrat"
-                        font.pixelSize: 14
-                        font.weight: Grosor.boton
-                        color: "white"
-                    }
-                    Icono {
-                        visible: confirma.personas.length > 1
-                        anchors.verticalCenter: parent.verticalCenter
-                        lado: 16
-                        camino: raiz.flechaAbajo
-                        tinta: Qt.rgba(1, 1, 1, 0.7)
+                    MouseArea {
+                        anchors.fill: parent
+                        enabled: confirma.personas.length > 1
+                        cursorShape: enabled ? Qt.PointingHandCursor : Qt.ArrowCursor
+                        onClicked: raiz.verPersonas = !raiz.verPersonas
                     }
                 }
-                MouseArea {
-                    enabled: confirma.personas.length > 1
-                    width: filaPersona.width
-                    height: parent.height
-                    cursorShape: Qt.PointingHandCursor
-                    onClicked: raiz.verPersonas = !raiz.verPersonas
+                Item {
+                    id: caja
+                    width: parent.width - 42
+                    height: 44
+                    transform: Translate { id: corrimiento }
+                    SequentialAnimation {
+                        id: sacudida
+                        NumberAnimation { target: corrimiento; property: "x"; to: -12; duration: 45 }
+                        NumberAnimation { target: corrimiento; property: "x"; to: 12; duration: 90 }
+                        NumberAnimation { target: corrimiento; property: "x"; to: -8; duration: 75 }
+                        NumberAnimation { target: corrimiento; property: "x"; to: 6; duration: 60 }
+                        NumberAnimation { target: corrimiento; property: "x"; to: -3; duration: 45 }
+                        NumberAnimation { target: corrimiento; property: "x"; to: 0; duration: 45 }
+                    }
+                    Rectangle {
+                        anchors.fill: parent
+                        radius: 14
+                        color: Qt.rgba(23 / 255, 21 / 255, 25 / 255, 0.7)
+                        border.width: campo.activeFocus ? 2 : 1
+                        border.color: raiz.mensaje !== "" ? Qt.rgba(254 / 255, 149 / 255, 101 / 255, 0.7)
+                                    : campo.activeFocus ? Qt.rgba(Tema.base.r, Tema.base.g, Tema.base.b, 0.7) : Qt.rgba(1, 1, 1, 0.14)
+                        opacity: confirma.espera > 0 ? 0.5 : 1
+                    }
+                    TextInput {
+                        id: campo
+                        x: 16
+                        width: parent.width - x - mostrar.width - 24
+                        anchors.verticalCenter: parent.verticalCenter
+                        enabled: confirma.espera <= 0 && !confirma.trabajando
+                        echoMode: raiz.verClave ? TextInput.Normal : TextInput.Password
+                        passwordCharacter: "•"
+                        font.family: "Montserrat"
+                        font.pixelSize: 15
+                        font.weight: Grosor.boton
+                        color: "white"
+                        clip: true
+                        focus: true
+                        Accessible.name: "Contraseña de " + raiz.persona.nombre
+                        onAccepted: raiz.confirmar()
+                        onTextChanged: if (text !== "" && confirma.espera <= 0) raiz.mensaje = ""
+                        Keys.onEscapePressed: confirma.cancelar()
+                    }
+                    Text {
+                        visible: campo.text === ""
+                        x: campo.x
+                        width: campo.width
+                        elide: Text.ElideRight
+                        anchors.verticalCenter: parent.verticalCenter
+                        text: raiz.persona.nombre !== "" ? "Contraseña de " + raiz.persona.nombre : "Contraseña"
+                        font.family: "Montserrat"
+                        font.pixelSize: 15
+                        font.weight: Grosor.contenido
+                        color: Qt.rgba(1, 1, 1, 0.45)
+                    }
+                    Text {
+                        id: mostrar
+                        anchors.right: parent.right
+                        anchors.rightMargin: 14
+                        anchors.verticalCenter: parent.verticalCenter
+                        text: raiz.verClave ? "Ocultar" : "Mostrar"
+                        font.family: "Montserrat"
+                        font.pixelSize: 13
+                        font.weight: Grosor.boton
+                        color: zonaMostrar.containsMouse ? "white" : Qt.rgba(1, 1, 1, 0.7)
+                        MouseArea {
+                            id: zonaMostrar
+                            anchors.fill: parent
+                            anchors.margins: -6
+                            hoverEnabled: true
+                            cursorShape: Qt.PointingHandCursor
+                            onClicked: { raiz.verClave = !raiz.verClave; campo.forceActiveFocus() }
+                        }
+                    }
                 }
             }
             // La lista de cuentas que pueden confirmar
@@ -256,123 +320,54 @@ Window {
                             id: zonaP
                             anchors.fill: parent
                             hoverEnabled: true
+                            cursorShape: Qt.PointingHandCursor
                             onClicked: { confirma.persona = index; raiz.verPersonas = false; campo.forceActiveFocus() }
                         }
                     }
                 }
             }
+            // Error: igual que el inicio de sesión, en Melon (con la espera, si la hay)
+            Text {
+                visible: raiz.mensaje !== ""
+                width: parent.width
+                wrapMode: Text.Wrap
+                text: confirma.espera > 0 ? "Esa no es. Espera " + confirma.espera + " s antes de intentarlo de nuevo." : raiz.mensaje
+                font.family: "Montserrat"
+                font.pixelSize: 13
+                font.weight: Grosor.boton
+                color: "#fe9565"
+            }
 
-            // El campo: alto 44, ya enfocado, borde del énfasis al 70 % con el foco, Mostrar / Ocultar
+            // Detalles ▾ (plegado). La zona del clic cubre el texto y la flecha
             Column {
                 width: parent.width
                 spacing: 8
                 Item {
-                    id: caja
-                    width: parent.width
-                    height: 44
-                    transform: Translate { id: corrimiento }
-                    SequentialAnimation {
-                        id: sacudida
-                        NumberAnimation { target: corrimiento; property: "x"; to: -12; duration: 45 }
-                        NumberAnimation { target: corrimiento; property: "x"; to: 12; duration: 90 }
-                        NumberAnimation { target: corrimiento; property: "x"; to: -8; duration: 75 }
-                        NumberAnimation { target: corrimiento; property: "x"; to: 6; duration: 60 }
-                        NumberAnimation { target: corrimiento; property: "x"; to: -3; duration: 45 }
-                        NumberAnimation { target: corrimiento; property: "x"; to: 0; duration: 45 }
-                    }
-                    Rectangle {
-                        anchors.fill: parent
-                        radius: 14
-                        color: Qt.rgba(23 / 255, 21 / 255, 25 / 255, 0.7)
-                        border.width: campo.activeFocus ? 2 : 1
-                        border.color: campo.activeFocus ? Qt.rgba(Tema.base.r, Tema.base.g, Tema.base.b, 0.7) : Qt.rgba(1, 1, 1, 0.14)
-                        opacity: confirma.espera > 0 ? 0.5 : 1
-                    }
-                    TextInput {
-                        id: campo
-                        x: 16
-                        width: parent.width - x - mostrar.width - 16
-                        anchors.verticalCenter: parent.verticalCenter
-                        enabled: confirma.espera <= 0 && !confirma.trabajando
-                        echoMode: raiz.verClave ? TextInput.Normal : TextInput.Password
-                        passwordCharacter: "•"
-                        font.family: "Montserrat"
-                        font.pixelSize: 15
-                        font.weight: Grosor.boton
-                        color: "white"
-                        clip: true
-                        focus: true
-                        Accessible.name: "Contraseña de " + raiz.persona.nombre
-                        onAccepted: raiz.confirmar()
-                        Keys.onEscapePressed: confirma.cancelar()
-                    }
-                    Text {
-                        visible: campo.text === ""
-                        x: campo.x
-                        anchors.verticalCenter: parent.verticalCenter
-                        text: "Contraseña"
-                        font.family: "Montserrat"
-                        font.pixelSize: 15
-                        font.weight: Grosor.contenido
-                        color: Qt.rgba(1, 1, 1, 0.45)
-                    }
-                    Text {
-                        id: mostrar
-                        anchors.right: parent.right
-                        anchors.rightMargin: 14
-                        anchors.verticalCenter: parent.verticalCenter
-                        text: raiz.verClave ? "Ocultar" : "Mostrar"
-                        font.family: "Montserrat"
-                        font.pixelSize: 13
-                        font.weight: Grosor.boton
-                        color: zonaMostrar.containsMouse ? "white" : Qt.rgba(1, 1, 1, 0.7)
-                        MouseArea {
-                            id: zonaMostrar
-                            anchors.fill: parent
-                            anchors.margins: -6
-                            hoverEnabled: true
-                            cursorShape: Qt.PointingHandCursor
-                            onClicked: { raiz.verClave = !raiz.verClave; campo.forceActiveFocus() }
+                    width: filaDetalles.width
+                    height: filaDetalles.height
+                    Row {
+                        id: filaDetalles
+                        spacing: 4
+                        Text {
+                            text: "Detalles"
+                            font.family: "Montserrat"
+                            font.pixelSize: 13
+                            font.weight: Grosor.boton
+                            color: zonaDet.containsMouse ? "white" : Qt.rgba(1, 1, 1, 0.6)
                         }
-                    }
-                }
-                Text {
-                    visible: confirma.error !== ""
-                    width: parent.width
-                    wrapMode: Text.Wrap
-                    text: confirma.espera > 0 ? confirma.error + " (" + confirma.espera + " s)" : confirma.error
-                    font.family: "Montserrat"
-                    font.pixelSize: 13
-                    font.weight: Grosor.boton
-                    color: "#fe9565"
-                }
-            }
-
-            // Detalles ▾ (plegado)
-            Column {
-                width: parent.width
-                spacing: 8
-                Row {
-                    spacing: 4
-                    Text {
-                        text: "Detalles"
-                        font.family: "Montserrat"
-                        font.pixelSize: 13
-                        font.weight: Grosor.boton
-                        color: zonaDet.containsMouse ? "white" : Qt.rgba(1, 1, 1, 0.6)
-                    }
-                    Icono {
-                        anchors.verticalCenter: parent.verticalCenter
-                        lado: 14
-                        camino: raiz.flechaAbajo
-                        tinta: Qt.rgba(1, 1, 1, 0.6)
-                        rotation: raiz.verDetalles ? 180 : 0
-                        Behavior on rotation { NumberAnimation { duration: 180 } }
+                        Icono {
+                            anchors.verticalCenter: parent.verticalCenter
+                            lado: 14
+                            camino: raiz.flechaAbajo
+                            tinta: Qt.rgba(1, 1, 1, 0.6)
+                            rotation: raiz.verDetalles ? 180 : 0
+                            Behavior on rotation { NumberAnimation { duration: 180 } }
+                        }
                     }
                     MouseArea {
                         id: zonaDet
-                        width: parent.width
-                        height: parent.height
+                        anchors.fill: parent
+                        anchors.margins: -6
                         hoverEnabled: true
                         cursorShape: Qt.PointingHandCursor
                         onClicked: raiz.verDetalles = !raiz.verDetalles

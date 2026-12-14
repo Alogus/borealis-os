@@ -29,7 +29,7 @@ Rectangle {
         visible: boton.enabled && !boton.apagado && (encima.hovered || boton.activeFocus)
         radio: boton.lado / 2
     }
-    HoverHandler { id: encima }
+    HoverHandler { id: encima; cursorShape: Qt.PointingHandCursor }
     TapHandler { enabled: boton.enabled; onTapped: if (!boton.apagado) boton.pulsado() }
     Keys.onReturnPressed: if (!apagado) boton.pulsado()
     Keys.onSpacePressed: if (!apagado) boton.pulsado()
