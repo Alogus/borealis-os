@@ -108,17 +108,20 @@ void Tema::aplicarAlSistema()
     // un poco después de volver (con el tema de carpetas que leyó antes). Por eso: el color, una pausa,
     // las carpetas, y una comprobación al final (si el tema quedó pisado, se aplica otra vez).
     const QString iconos = m_mezcla == QLatin1String("Borealis") ? QStringLiteral("Orbit") : QStringLiteral("Orbit-") + m_mezcla;
+    // Los datos se guardan al empezar ($1 color, $2 carpetas, $3 mezcla): dentro de una función, $1..$3
+    // son los de la función (vacíos), y la comprobación se retiraba siempre sin cambiar las carpetas
     QProcess::startDetached(QStringLiteral("sh"),
         { QStringLiteral("-c"),
           QStringLiteral(
-              "carpetas() { if [ -x /usr/libexec/plasma-changeicons ]; then /usr/libexec/plasma-changeicons \"$2\"; "
-              "else kwriteconfig6 --file kdeglobals --group Icons --key Theme \"$2\" && "
+              "color=\"$1\"; tema=\"$2\"; mezcla=\"$3\"; "
+              "carpetas() { if [ -x /usr/libexec/plasma-changeicons ]; then /usr/libexec/plasma-changeicons \"$tema\"; "
+              "else kwriteconfig6 --file kdeglobals --group Icons --key Theme \"$tema\" && "
               "dbus-send --session --type=signal /KIconLoader org.kde.KIconLoader.iconChanged int32:0; fi; }; "
               // Si mientras tanto se eligió otra mezcla, este intento se retira (no pisa la nueva)
-              "sigue() { [ \"$(kreadconfig6 --file borealisrc --group Apariencia --key Mezcla)\" = \"$3\" ]; }; "
-              "plasma-apply-colorscheme --accent-color \"$1\" >/dev/null 2>&1; sleep 1; sigue || exit 0; carpetas \"$@\"; "
+              "sigue() { [ \"$(kreadconfig6 --file borealisrc --group Apariencia --key Mezcla)\" = \"$mezcla\" ]; }; "
+              "plasma-apply-colorscheme --accent-color \"$color\" >/dev/null 2>&1; sleep 1; sigue || exit 0; carpetas; "
               "for i in 1 2 3; do sleep 2; sigue || exit 0; "
-              "[ \"$(kreadconfig6 --file kdeglobals --group Icons --key Theme)\" = \"$2\" ] && break; carpetas \"$@\"; done"),
+              "[ \"$(kreadconfig6 --file kdeglobals --group Icons --key Theme)\" = \"$tema\" ] && break; carpetas; done"),
           QStringLiteral("sh"), baseDe(m_mezcla).name(), iconos, m_mezcla });
 }
 
