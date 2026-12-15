@@ -80,6 +80,8 @@ class Sistema : public QObject
     // Cambió el tema de iconos (la mezcla del color de énfasis): los iconos se vuelven a pedir. Sin esto,
     // las carpetas cambiaban recién cuando algo obligaba a redibujar (pasar el ratón por encima)
     Q_PROPERTY(bool recargandoIconos READ recargandoIconos NOTIFY recargandoIconosChanged)
+    // Mientras cambian: los iconos se desvanecen, se cambian y vuelven (sin el parpadeo de golpe)
+    Q_PROPERTY(bool iconosOcultos READ iconosOcultos NOTIFY iconosOcultosChanged)
 
 public:
     Sistema(const QString &ruta, bool medir, QObject *padre = nullptr)
@@ -112,6 +114,7 @@ public:
                                               QStringLiteral("iconChanged"), this, SLOT(temaDeIconosCambio()));
     }
     bool recargandoIconos() const { return m_recargandoIconos; }
+    bool iconosOcultos() const { return m_iconosOcultos; }
 
     QString elegirInicial() const { return m_elegir; }
     void ponerElegir(const QString &nombre) { m_elegir = nombre; }
@@ -337,13 +340,18 @@ public:
 public Q_SLOTS:
     void temaDeIconosCambio()
     {
-        // Se espera un momento a que Qt tome el tema nuevo; luego los iconos se vacían un instante y vuelven
-        QTimer::singleShot(150, this, [this] {
+        // Los iconos se desvanecen (160 ms, también da tiempo a que Qt tome el tema nuevo); ocultos se
+        // vacían un instante y se vuelven a pedir; luego aparecen ya con el tema nuevo
+        m_iconosOcultos = true;
+        Q_EMIT iconosOcultosChanged();
+        QTimer::singleShot(170, this, [this] {
             m_recargandoIconos = true;
             Q_EMIT recargandoIconosChanged();
             QTimer::singleShot(0, this, [this] {
                 m_recargandoIconos = false;
                 Q_EMIT recargandoIconosChanged();
+                m_iconosOcultos = false;
+                Q_EMIT iconosOcultosChanged();
             });
         });
     }
@@ -351,11 +359,13 @@ public Q_SLOTS:
 Q_SIGNALS:
     void confirmado();
     void recargandoIconosChanged();
+    void iconosOcultosChanged();
     void hayDesenfoqueChanged();
     void enfasisChanged();
 
 private:
     bool m_recargandoIconos = false;
+    bool m_iconosOcultos = false;
     QString m_ruta;
     QString m_elegir;
     QString m_enfasis;

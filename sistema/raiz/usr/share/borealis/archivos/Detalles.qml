@@ -53,6 +53,8 @@ Item {
                     width: 64
                     height: 64
                     visible: !foto.visible
+                    opacity: sistema.iconosOcultos ? 0.15 : 1                 // al cambiar la mezcla: se desvanece y vuelve
+                    Behavior on opacity { NumberAnimation { duration: sistema.iconosOcultos ? 160 : 220; easing.type: Easing.OutCubic } }
                     source: sistema.recargandoIconos ? "" : detalles.cuantos > 1 ? "folder-documents"
                           : detalles.datos ? detalles.datos.icono : "folder"
                     fallback: detalles.datos ? detalles.datos.iconoRespaldo : "folder"
