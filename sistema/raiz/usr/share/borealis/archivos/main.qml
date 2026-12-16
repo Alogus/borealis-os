@@ -56,6 +56,11 @@ Window {
         return app.enLista ? lista : cuadricula
     }
 
+    // Al cambiar la mezcla, los iconos se atenúan enseguida y vuelven cuando llega el tema de carpetas
+    // nuevo (un momento después): así el cambio no se ve de golpe
+    property string mezclaVista: Tema.mezcla
+    onMezclaVistaChanged: if (sistema.prepararCambioDeIconos) sistema.prepararCambioDeIconos()
+
     ModeloCarpeta {
         id: carpeta
         // Ancla: el elemento elegido (o el de arriba) se queda en su lugar en pantalla al reordenar

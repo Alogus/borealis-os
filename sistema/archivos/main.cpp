@@ -338,10 +338,26 @@ public:
     }
 
 public Q_SLOTS:
+    // Cambió la mezcla: el tema de carpetas llega un momento después (lo aplica Ajustes tras el color).
+    // Los iconos se desvanecen ya, para que el cambio pase con ellos atenuados y no de golpe.
+    // Si el tema nuevo no llega en 5 s, vuelven igual.
+    Q_INVOKABLE void prepararCambioDeIconos()
+    {
+        if (!m_iconosOcultos) {
+            m_iconosOcultos = true;
+            Q_EMIT iconosOcultosChanged();
+        }
+        QTimer::singleShot(5000, this, [this] {
+            if (m_iconosOcultos && !m_recargandoIconos) {
+                m_iconosOcultos = false;
+                Q_EMIT iconosOcultosChanged();
+            }
+        });
+    }
     void temaDeIconosCambio()
     {
-        // Los iconos se desvanecen (160 ms, también da tiempo a que Qt tome el tema nuevo); ocultos se
-        // vacían un instante y se vuelven a pedir; luego aparecen ya con el tema nuevo
+        // Los iconos se desvanecen (si no lo estaban ya; 160 ms, también da tiempo a que Qt tome el tema
+        // nuevo); ocultos se vacían un instante y se vuelven a pedir; luego aparecen con el tema nuevo
         m_iconosOcultos = true;
         Q_EMIT iconosOcultosChanged();
         QTimer::singleShot(170, this, [this] {

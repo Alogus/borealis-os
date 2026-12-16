@@ -47,7 +47,58 @@ Item {
     Column {
         id: principal
         width: parent.width
-        Seccion { titulo: "Fondos"; tinta: Tema.deSeccion(ajustes.lily, Tema.mezcla); separador: false }
+        Seccion { titulo: "Color"; tinta: Tema.deSeccion(ajustes.melon, Tema.mezcla); separador: false }
+        Fila {
+            id: filaMezcla
+            titulo: "Color de énfasis"
+            detalle: "Todo el sistema"
+            Accessible.name: "Color de énfasis, " + Tema.mezcla + ", lista"
+            onActivar: ajustes.abrirMenu(filaMezcla, Tema.mezclas.map(m => ({ valor: m.nombre, texto: m.nombre, mezcla: m })),
+                                         Tema.mezcla, (v) => Tema.mezcla = v)
+            // "● Neptune ⌄" en una pastilla
+            Rectangle {
+                anchors.verticalCenter: parent.verticalCenter
+                width: contenido.implicitWidth + 26
+                height: 36
+                radius: 18
+                color: Qt.rgba(1, 1, 1, 0.08)
+                Row {
+                    id: contenido
+                    x: 14
+                    anchors.verticalCenter: parent.verticalCenter
+                    spacing: 8
+                    Rectangle {
+                        anchors.verticalCenter: parent.verticalCenter
+                        width: 14
+                        height: 14
+                        radius: 7
+                        gradient: Gradient {
+                            orientation: Gradient.Horizontal
+                            GradientStop { position: 0; color: Tema.uno }
+                            GradientStop { position: 0.55; color: Tema.medio }
+                            GradientStop { position: 1; color: Tema.dos }
+                        }
+                    }
+                    Text {
+                        anchors.verticalCenter: parent.verticalCenter
+                        text: Tema.mezcla
+                        font.family: "Montserrat"
+                        font.pixelSize: 15
+                        font.weight: Grosor.contenido
+                        color: "white"
+                    }
+                    Icono {
+                        anchors.verticalCenter: parent.verticalCenter
+                        camino: Iconos.abajo
+                        lado: 16
+                        trazo: 2
+                        tinta: Qt.rgba(1, 1, 1, 0.7)
+                    }
+                }
+            }
+        }
+
+        Seccion { titulo: "Fondos"; tinta: Tema.deSeccion(ajustes.lily, Tema.mezcla) }
         Text {
             x: 20
             width: parent.width - 40
@@ -115,6 +166,9 @@ Item {
                                 strokeColor: "transparent"
                                 fillColor: Qt.rgba(1, 1, 1, 0.06)
                                 fillItem: imagen.status === Image.Ready ? imagen : null
+                                // La imagen llega a su tamaño propio: se escala al del marco (antes se recortaba)
+                                fillTransform: PlanarTransform.fromScale(miniatura.width / Math.max(1, imagen.implicitWidth),
+                                                                         miniatura.height / Math.max(1, imagen.implicitHeight))
                                 PathRectangle {
                                     width: miniatura.width
                                     height: miniatura.height
@@ -173,57 +227,6 @@ Item {
                         font.pixelSize: 13
                         font.weight: Grosor.contenido
                         color: tarjeta.elegido ? Tema.deSeccion(Tema.base, Tema.mezcla) : Qt.rgba(1, 1, 1, 0.78)
-                    }
-                }
-            }
-        }
-
-        Seccion { titulo: "Color"; tinta: Tema.deSeccion(ajustes.melon, Tema.mezcla) }
-        Fila {
-            id: filaMezcla
-            titulo: "Color de énfasis"
-            detalle: "Todo el sistema"
-            Accessible.name: "Color de énfasis, " + Tema.mezcla + ", lista"
-            onActivar: ajustes.abrirMenu(filaMezcla, Tema.mezclas.map(m => ({ valor: m.nombre, texto: m.nombre, mezcla: m })),
-                                         Tema.mezcla, (v) => Tema.mezcla = v)
-            // "● Neptune ⌄" en una pastilla
-            Rectangle {
-                anchors.verticalCenter: parent.verticalCenter
-                width: contenido.implicitWidth + 26
-                height: 36
-                radius: 18
-                color: Qt.rgba(1, 1, 1, 0.08)
-                Row {
-                    id: contenido
-                    x: 14
-                    anchors.verticalCenter: parent.verticalCenter
-                    spacing: 8
-                    Rectangle {
-                        anchors.verticalCenter: parent.verticalCenter
-                        width: 14
-                        height: 14
-                        radius: 7
-                        gradient: Gradient {
-                            orientation: Gradient.Horizontal
-                            GradientStop { position: 0; color: Tema.uno }
-                            GradientStop { position: 0.55; color: Tema.medio }
-                            GradientStop { position: 1; color: Tema.dos }
-                        }
-                    }
-                    Text {
-                        anchors.verticalCenter: parent.verticalCenter
-                        text: Tema.mezcla
-                        font.family: "Montserrat"
-                        font.pixelSize: 15
-                        font.weight: Grosor.contenido
-                        color: "white"
-                    }
-                    Icono {
-                        anchors.verticalCenter: parent.verticalCenter
-                        camino: Iconos.abajo
-                        lado: 16
-                        trazo: 2
-                        tinta: Qt.rgba(1, 1, 1, 0.7)
                     }
                 }
             }
