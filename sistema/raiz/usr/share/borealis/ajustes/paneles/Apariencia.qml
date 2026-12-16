@@ -163,8 +163,10 @@ Item {
             width: parent.width - 40
             spacing: 16
             bottomPadding: 20
-            // Cuántas caben por fila (para "Arriba" y "Abajo")
-            readonly property int porFila: Math.max(1, Math.floor((width + spacing) / (200 + spacing)))
+            // 4 por fila que llenan el ancho (pedido de Andrés: sin espacio sobrante a la derecha); si el
+            // panel es angosto y no caben de al menos 160, 3 (o menos)
+            readonly property int porFila: Math.max(1, Math.min(4, Math.floor((width + spacing) / (160 + spacing))))
+            readonly property real anchoTarjeta: Math.floor((width - (porFila - 1) * spacing) / porFila)
             function tarjeta(i) {
                 return i >= 0 && i < repetidor.count ? repetidor.itemAt(i) : null
             }
@@ -202,8 +204,8 @@ Item {
                     Accessible.name: modelData.nombre + (elegida ? ", elegido" : "")
                     Accessible.onPressAction: activar()
 
-                    width: 200
-                    height: 10 + 101 + 8 + nombre.implicitHeight + 10
+                    width: cuadricula.anchoTarjeta
+                    height: 10 + miniatura.height + 8 + nombre.implicitHeight + 10
 
                     Rectangle {
                         anchors.fill: parent
@@ -216,8 +218,8 @@ Item {
                         id: miniatura
                         x: 10
                         y: 10
-                        width: 180
-                        height: 101
+                        width: tarjeta.width - 20
+                        height: Math.round(width * 9 / 16)
                         Rectangle {
                             anchors.fill: parent
                             radius: 12
@@ -226,7 +228,7 @@ Item {
                         Image {
                             anchors.fill: parent
                             source: "file:///usr/share/wallpapers/" + tarjeta.modelData.carpeta + "/contents/screenshot.png"
-                            sourceSize: Qt.size(360, 202)
+                            sourceSize: Qt.size(480, 270)
                             fillMode: Image.PreserveAspectCrop
                             asynchronous: true
                             layer.enabled: status === Image.Ready
@@ -265,7 +267,7 @@ Item {
                         x: 10
                         anchors.top: miniatura.bottom
                         anchors.topMargin: 8
-                        width: 180
+                        width: tarjeta.width - 20
                         text: tarjeta.modelData.nombre
                         elide: Text.ElideRight
                         font.family: "Montserrat"
