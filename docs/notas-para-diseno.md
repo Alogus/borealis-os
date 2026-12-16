@@ -681,3 +681,9 @@ Se terminan las fichas de la alfa probando en la máquina virtual. Esto se prueb
   - **Las ventanas también se achican en Compacto:** la barra de arriba de las ventanas pasa de 48 a 40, como dice la ficha de la cabecera. La ficha de proporciones dice que Ajustes no cambia con el tamaño; diseño decide si el tamaño de las ventanas va aparte.
   - **Cuándo se sugiere Compacto:** la ficha de proporciones dice "alto de 800 o menos" y la de Bienvenida v2.1 "ancho menor a 1440". Se seguirá la de Bienvenida.
   - **La vista previa** (pasar el ratón por Normal o Compacto) espera un instante antes de cambiar la Barra, para que pasar de largo no la haga saltar. El cambio tarda cerca de un segundo.
+- **Fondos de pantalla v2 (2026-12-16), lo que dev hizo distinto o dejó para después:**
+  - **Predeterminado provisional: Borealis** (pedido de Andrés, porque Cortinas aún no tiene paquete). También se usa en la pantalla de bloqueo y en el inicio de sesión, para que las tres se vean iguales.
+  - **Las 24 de mezclas y las 6 con logo vienen en JPG** en el paquete (la ficha dice PNG). Se instalaron tal cual, sin convertir ni recomprimir. Solo Borealis y Borealis · Aurora son PNG.
+  - **El viejo fondo «Aurora»** (el del launcher) sigue instalado, pero no sale en la lista de Ajustes.
+  - **Cómo se ve la lista en Ajustes:** no hay un dibujo para esto, así que dev armó una cuadrícula de 4 por fila (3 si el panel es angosto). Cada fondo es una miniatura con su nombre debajo. El elegido lleva un borde y un check en el color del énfasis, y al pasar el ratón sale el aro. Diseño puede revisarla.
+  - **Quien ya tenía otro fondo** (como la VM de prueba) no cambia solo: el predeterminado es para cuentas nuevas. Se elige en Ajustes.

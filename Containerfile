@@ -73,6 +73,10 @@ RUN principal=$(find /fuente/BUILD -path '*src/frontend/greeter/qml/Main.qml' | 
 FROM scratch AS piezas
 COPY sistema/raiz/ /
 COPY --from=arte /salida/ /
+# Fondos de pantalla (os-fondos-pantalla § 4): los 32 paquetes tal cual, sin recomprimir
+COPY docs/fondos/principales/ /usr/share/wallpapers/
+COPY docs/fondos/mezclas/ /usr/share/wallpapers/
+COPY docs/fondos/con-logo/ /usr/share/wallpapers/
 COPY --from=marco /marco/obra/org.borealis.marco.so /usr/lib64/qt6/plugins/org.kde.kdecoration3/org.borealis.marco.so
 COPY --from=ajustes /ajustes/obra/borealis-ajustes /usr/bin/borealis-ajustes
 COPY --from=ajustes /ajustes/obra/borealis-medir-icono /usr/libexec/borealis-medir-icono

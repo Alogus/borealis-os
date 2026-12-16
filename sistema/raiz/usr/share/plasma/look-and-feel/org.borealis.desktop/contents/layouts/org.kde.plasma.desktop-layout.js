@@ -1,10 +1,11 @@
-// Borealis OS · disposición del escritorio: fondo Aurora y la Barra (docs/entregas/os-barra.md)
+// Borealis OS · disposición del escritorio: fondo Borealis y la Barra (docs/entregas/os-barra.md)
 
 var escritorios = desktopsForActivity(currentActivity());
 for (var j = 0; j < escritorios.length; j++) {
     escritorios[j].wallpaperPlugin = "org.kde.image";
     escritorios[j].currentConfigGroup = ["Wallpaper", "org.kde.image", "General"];
-    escritorios[j].writeConfig("Image", "file:///usr/share/wallpapers/Aurora/");
+    // Predeterminado provisional: Borealis (os-fondos-pantalla § 6; Cortinas aún no tiene paquete)
+    escritorios[j].writeConfig("Image", "file:///usr/share/wallpapers/Borealis/");
     // Aura arriba a la izquierda, en (64, 28). Tecla del logo + N abre Aura ampliada.
     var aura = escritorios[j].addWidget("org.borealis.aura", 64, 28, 600, 60);
     if (j === 0)

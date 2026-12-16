@@ -3,7 +3,7 @@
  * Reemplaza la pantalla del gestor de inicio de sesión de Plasma (Plasma Login Manager): se compila
  * dentro de su programa (plasma-login-greeter) al construir la imagen. La lógica (personas, sesión,
  * entrar) es la de Plasma (GreeterState); aquí va solo nuestra pantalla.
- * - Fondo: Aurora desenfocado (22), oscurecido al 62 % y a 1.04.
+ * - Fondo: Borealis (el predeterminado) desenfocado (22), oscurecido al 62 % y a 1.04.
  * - Arriba: hora y fecha. Centro: avatar 120 con aro, nombre en Gloock 40 y el campo "Contraseña o PIN"
  *   ya enfocado. Debajo, las otras personas. Esquinas: Accesibilidad y teclado · Suspender, Reiniciar, Apagar.
  * - Errores: el campo se sacude, "Esa no es. Inténtalo otra vez.", "Mayúsculas activadas" y espera
@@ -54,7 +54,8 @@ Item {
     Image {
         id: fondo
         anchors.fill: parent
-        source: "file:///usr/share/wallpapers/Aurora/contents/images/" + (raiz.width > 2600 ? "3840x2160" : raiz.width > 1920 ? "2560x1440" : "1920x1080") + ".jpg"
+        // El fondo predeterminado (Borealis), igual que la pantalla de bloqueo
+        source: "file:///usr/share/wallpapers/Borealis/contents/images/" + (raiz.width > 2600 ? "3840x2160" : raiz.width > 1920 ? "2560x1440" : "1920x1080") + ".png"
         fillMode: Image.PreserveAspectCrop
         asynchronous: true
         visible: false

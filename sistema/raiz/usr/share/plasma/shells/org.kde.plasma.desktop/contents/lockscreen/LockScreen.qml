@@ -139,7 +139,8 @@ Item {
     Image {
         id: fondo
         anchors.fill: parent
-        source: "file:///usr/share/wallpapers/Aurora/contents/images/" + (root.width > 2600 ? "3840x2160" : root.width > 1920 ? "2560x1440" : "1920x1080") + ".jpg"
+        // El fondo predeterminado (Borealis), igual que el inicio de sesión
+        source: "file:///usr/share/wallpapers/Borealis/contents/images/" + (root.width > 2600 ? "3840x2160" : root.width > 1920 ? "2560x1440" : "1920x1080") + ".png"
         fillMode: Image.PreserveAspectCrop
         asynchronous: true
         visible: false

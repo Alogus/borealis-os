@@ -1,0 +1,21 @@
+#!/usr/bin/bash
+# Borealis OS · pone el fondo del escritorio (Ajustes › Apariencia › Fondos, y la Bienvenida).
+#   borealis-fondo <carpeta>          lo pone y lo guarda (~/.config/borealisrc [Apariencia] Fondo)
+#   borealis-fondo <carpeta> vista    solo lo muestra (vista previa al pasar el ratón)
+#   borealis-fondo                    dice cuál está guardado
+# <carpeta> es un paquete de /usr/share/wallpapers (Borealis, Aurora-Venus, …).
+set -euo pipefail
+if [ $# -eq 0 ]; then
+    kreadconfig6 --file borealisrc --group Apariencia --key Fondo --default Borealis
+    exit 0
+fi
+case "$1" in */*|.*|"") echo "Fondo no válido" >&2; exit 1 ;; esac
+paquete="/usr/share/wallpapers/$1"
+[ -f "$paquete/metadata.json" ] || { echo "No existe el fondo $1" >&2; exit 1; }
+# Varios pedidos seguidos (la vista previa) no se pisan
+exec 9>"${XDG_RUNTIME_DIR:-/tmp}/borealis-fondo.lock"
+flock 9
+[ "${2:-}" = vista ] || kwriteconfig6 --file borealisrc --group Apariencia --key Fondo "$1"
+dbus-send --session --print-reply --dest=org.kde.plasmashell /PlasmaShell \
+    org.kde.PlasmaShell.evaluateScript \
+    string:"var d = desktops(); for (var i = 0; i < d.length; i++) { d[i].wallpaperPlugin = 'org.kde.image'; d[i].currentConfigGroup = ['Wallpaper', 'org.kde.image', 'General']; d[i].writeConfig('Image', 'file://$paquete/'); }" > /dev/null

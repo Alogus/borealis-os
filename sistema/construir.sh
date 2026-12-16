@@ -154,6 +154,10 @@ rm -f /etc/xdg/autostart/polkit-kde-authentication-agent-1.desktop
 grep -q "^module Borealis.Texto" /usr/lib64/qt6/qml/Borealis/Texto/qmldir
 test -f /usr/lib64/qt6/qml/Borealis/Texto/libborealistexto.so
 
+# Fondos: el predeterminado (y el del bloqueo y el inicio de sesión) tiene que estar
+test -f /usr/share/wallpapers/Borealis/contents/images/1920x1080.png
+test -f /usr/share/wallpapers/Borealis/metadata.json
+
 # 4. Fuentes e iconos --------------------------------------------------------------
 fc-cache -f
 gtk-update-icon-cache -f /usr/share/icons/hicolor || true
