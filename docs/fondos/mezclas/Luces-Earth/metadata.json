@@ -1,0 +1,12 @@
+{
+  "KPlugin": {
+    "Id": "Borealis-Luces-Earth",
+    "Name": "Luces · Earth",
+    "Authors": [
+      {
+        "Name": "Borealis"
+      }
+    ],
+    "License": "CC-BY-SA-4.0"
+  }
+}

@@ -1,0 +1,12 @@
+{
+  "KPlugin": {
+    "Id": "Borealis-Horizonte-Neptune",
+    "Name": "Horizonte · Neptune",
+    "Authors": [
+      {
+        "Name": "Borealis"
+      }
+    ],
+    "License": "CC-BY-SA-4.0"
+  }
+}

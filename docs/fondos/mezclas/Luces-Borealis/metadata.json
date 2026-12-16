@@ -1,0 +1,12 @@
+{
+  "KPlugin": {
+    "Id": "Borealis-Luces-Borealis",
+    "Name": "Luces · Borealis",
+    "Authors": [
+      {
+        "Name": "Borealis"
+      }
+    ],
+    "License": "CC-BY-SA-4.0"
+  }
+}

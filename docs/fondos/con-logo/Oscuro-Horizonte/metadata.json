@@ -1,0 +1,12 @@
+{
+  "KPlugin": {
+    "Id": "Borealis-Oscuro-Horizonte",
+    "Name": "Horizonte cálido",
+    "Authors": [
+      {
+        "Name": "Borealis"
+      }
+    ],
+    "License": "CC-BY-SA-4.0"
+  }
+}

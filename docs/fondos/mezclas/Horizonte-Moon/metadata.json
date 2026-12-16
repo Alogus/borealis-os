@@ -1,0 +1,12 @@
+{
+  "KPlugin": {
+    "Id": "Borealis-Horizonte-Moon",
+    "Name": "Horizonte · Moon",
+    "Authors": [
+      {
+        "Name": "Borealis"
+      }
+    ],
+    "License": "CC-BY-SA-4.0"
+  }
+}

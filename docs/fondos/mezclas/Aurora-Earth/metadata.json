@@ -1,0 +1,12 @@
+{
+  "KPlugin": {
+    "Id": "Borealis-Aurora-Earth",
+    "Name": "Aurora · Earth",
+    "Authors": [
+      {
+        "Name": "Borealis"
+      }
+    ],
+    "License": "CC-BY-SA-4.0"
+  }
+}

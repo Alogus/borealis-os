@@ -1,0 +1,12 @@
+{
+  "KPlugin": {
+    "Id": "Borealis-Oscuro-Noche",
+    "Name": "Noche",
+    "Authors": [
+      {
+        "Name": "Borealis"
+      }
+    ],
+    "License": "CC-BY-SA-4.0"
+  }
+}

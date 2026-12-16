@@ -1,0 +1,12 @@
+{
+  "KPlugin": {
+    "Id": "Borealis-Estela-Venus",
+    "Name": "Estela · Venus",
+    "Authors": [
+      {
+        "Name": "Borealis"
+      }
+    ],
+    "License": "CC-BY-SA-4.0"
+  }
+}
