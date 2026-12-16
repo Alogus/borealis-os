@@ -8,6 +8,7 @@
  * Tamaño al abrir: 90 % del ancho libre; mínimo 960 × 560 (si no cabe, abre maximizada); recuerda su tamaño.
  */
 import QtQuick
+import QtQuick.Controls.Basic as C
 import Borealis.Texto
 import org.kde.kirigami as Kirigami
 import "iconos.js" as Iconos
@@ -608,6 +609,14 @@ Window {
                 contentHeight: cuerpo.height + 22
                 boundsBehavior: Flickable.StopAtBounds
                 Behavior on contentY { NumberAnimation { duration: 160 } }
+                // Barra de desplazamiento (pedido de Andrés: que se entienda que hay más abajo), en el
+                // margen derecho del panel, fuera del contenido
+                C.ScrollBar.vertical: Desplazador {
+                    parent: desplazable.parent
+                    x: desplazable.x + desplazable.width + 3
+                    y: desplazable.y
+                    height: desplazable.height
+                }
 
                 Item {
                     id: cuerpo

@@ -693,3 +693,4 @@ Se terminan las fichas de la alfa probando en la máquina virtual. Esto se prueb
   - **"Fondo de bloqueo"** (la lista con "Igual al escritorio") todavía no está: la pantalla de bloqueo usa siempre el fondo predeterminado. Llega con su parche.
   - Con el teclado, "Abajo" en la última fila y "Derecha" en la última miniatura no hacen nada.
   - **Pedido de Andrés: 4 columnas que llenan el ancho.** Las tarjetas ya no miden 200 fijos: se reparten el ancho del panel en 4 columnas (3 si el panel es muy angosto), con la imagen en 16:9. La ficha dice 200 de ancho.
+  - **Pedido de Andrés: barra de desplazamiento en el panel de Ajustes**, para que se entienda que hay más abajo. Se usó la misma de Archivos (delgada, blanco 22 %, más clara al pasar el ratón), en el margen derecho del panel. Solo aparece cuando el contenido no cabe. La ficha de Ajustes no pide barra (en la columna usa un degradado); diseño puede definir cómo se ve.
