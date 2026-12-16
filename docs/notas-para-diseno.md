@@ -694,3 +694,9 @@ Se terminan las fichas de la alfa probando en la máquina virtual. Esto se prueb
   - Con el teclado, "Abajo" en la última fila y "Derecha" en la última miniatura no hacen nada.
   - **Pedido de Andrés: 4 columnas que llenan el ancho.** Las tarjetas ya no miden 200 fijos: se reparten el ancho del panel en 4 columnas (3 si el panel es muy angosto), con la imagen en 16:9. La ficha dice 200 de ancho.
   - **Pedido de Andrés: barra de desplazamiento en el panel de Ajustes**, para que se entienda que hay más abajo. Se usó la misma de Archivos (delgada, blanco 22 %, más clara al pasar el ratón), en el margen derecho del panel. Solo aparece cuando el contenido no cabe. La ficha de Ajustes no pide barra (en la columna usa un degradado); diseño puede definir cómo se ve.
+- **Fondo con tu imagen (os-fondo-propio, 2026-12-16), lo que dev hizo distinto o dejó para después:**
+  - **Vista rápida no tiene menú "…"** todavía, así que "Usar como fondo del escritorio" está solo en el clic derecho de Archivos. Se suma cuando Vista rápida tenga ese menú.
+  - **El selector de archivos** es el del sistema (el de Plasma), porque Archivos todavía no sirve como selector para otras apps.
+  - **"Quitar de la lista"** es una etiqueta pequeña que sale debajo de la "×" al pasar el ratón, con el estilo de las etiquetas de Ajustes.
+  - **El nombre de tus imágenes** en la cuadrícula es el nombre del archivo, sin la extensión, con "Tuya" debajo.
+  - **Fondo de bloqueo "Igual al escritorio"** llega con el parche del fondo de bloqueo. Hoy la pantalla de bloqueo usa siempre Borealis.

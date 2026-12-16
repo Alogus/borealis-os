@@ -57,7 +57,25 @@ Item {
         return p ? p.modo : "llenar"
     }
     function cargarPropias() { sistema.preguntar("fondo-propias", "borealis-fondo", ["propias"]) }
-    Component.onCompleted: cargarPropias()
+    Component.onCompleted: {
+        cargarPropias()
+        if (ajustes.pedidoFondo !== "")
+            Qt.callLater(ap.atenderPedido)
+    }
+    // Ajustes abierto con "fondo:<ruta>": la vista previa de esa imagen (con su modo si ya es tuya)
+    function atenderPedido() {
+        const ruta = ajustes.pedidoFondo
+        ajustes.pedidoFondo = ""
+        if (ruta.startsWith("/"))
+            abrirPrevia(ruta, modoDe(ruta))
+    }
+    Connections {
+        target: ajustes
+        function onPedidoFondoChanged() {
+            if (ajustes.pedidoFondo !== "" && ajustes.seccion === "apariencia")
+                Qt.callLater(ap.atenderPedido)
+        }
+    }
 
     function argumentos(id, guardar) {
         const a = id.startsWith("/") ? ["imagen", id, modoDe(id)] : [id]

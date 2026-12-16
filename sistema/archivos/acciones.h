@@ -61,6 +61,9 @@ public:
     void avisarRetirado(const QString &nombre);
     // Aura: aviso de permisos (el candado sobre el icono de Archivos) o uno normal
     Q_INVOKABLE void avisar(const QString &titulo, const QString &texto, bool permiso = false);
+    // Clic derecho › "Usar como fondo del escritorio" (os-fondo-propio § 2): copia la imagen a tus
+    // imágenes, la pone en modo Llenar y avisa en Aura con Deshacer y Ajustar
+    Q_INVOKABLE void usarComoFondo(const QString &ruta);
     // Cuántos elementos visibles hay dentro de una carpeta (para Detalles; hasta 100.000)
     Q_INVOKABLE int contar(const QString &ruta) const;
     // ¿Estas rutas están en el mismo disco que "destino"?
@@ -137,5 +140,7 @@ private:
     bool m_escuchaAura = false;
     QString m_nombrando;
     QHash<uint, QPair<quint64, QString>> m_avisosAura;   // aviso de Aura → (paso, carpeta)
+    QHash<uint, QPair<QString, QString>> m_avisosFondo;  // aviso de Aura → (fondo anterior, copia)
+    void escucharAura();
     KJobTrackerInterface *m_rastreador = nullptr;   // lleva el avance de las copias a Aura
 };

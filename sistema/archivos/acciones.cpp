@@ -24,6 +24,8 @@
 #include <QFile>
 #include <QFileInfo>
 #include <QGuiApplication>
+#include <QImageReader>
+#include <QScreen>
 #include <QMimeData>
 #include <QHash>
 #include <QPointer>
@@ -795,8 +797,7 @@ void Acciones::deshacerPaso(const Paso &p)
     Q_EMIT cambio();
 }
 
-// Aviso en Aura con "Deshacer" (6 s) y, si hay carpeta, "Abrir carpeta"
-void Acciones::avisarConDeshacer(const QString &titulo, quint64 serie, const QString &carpeta)
+void Acciones::escucharAura()
 {
     if (!m_escuchaAura) {
         m_escuchaAura = true;
@@ -805,6 +806,12 @@ void Acciones::avisarConDeshacer(const QString &titulo, quint64 serie, const QSt
                                               QStringLiteral("org.freedesktop.Notifications"), QStringLiteral("ActionInvoked"),
                                               this, SLOT(accionEnAura(uint, QString)));
     }
+}
+
+// Aviso en Aura con "Deshacer" (6 s) y, si hay carpeta, "Abrir carpeta"
+void Acciones::avisarConDeshacer(const QString &titulo, quint64 serie, const QString &carpeta)
+{
+    escucharAura();
     QDBusMessage m = QDBusMessage::createMethodCall(QStringLiteral("org.freedesktop.Notifications"),
                                                     QStringLiteral("/org/freedesktop/Notifications"),
                                                     QStringLiteral("org.freedesktop.Notifications"), QStringLiteral("Notify"));
@@ -824,8 +831,68 @@ void Acciones::avisarConDeshacer(const QString &titulo, quint64 serie, const QSt
     });
 }
 
+// --- Usar como fondo del escritorio (os-fondo-propio § 2) ---------------------------------------
+void Acciones::usarComoFondo(const QString &ruta)
+{
+    auto correr = [](const QStringList &args) {
+        QProcess p;
+        p.start(QStringLiteral("borealis-fondo"), args);
+        p.waitForFinished(15000);
+        return p.exitCode() == 0 ? QString::fromUtf8(p.readAllStandardOutput()).trimmed() : QString();
+    };
+    const QString anterior = correr({});
+    const QString copia = correr({ QStringLiteral("usar"), ruta, QStringLiteral("llenar") });
+    if (copia.isEmpty()) {
+        avisarEnAura(QStringLiteral("No pudimos abrir esa imagen"), QStringLiteral("Prueba con otra."), true);
+        return;
+    }
+    // ¿Es pequeña para la pantalla principal? (en píxeles reales)
+    bool pequena = false;
+    if (QScreen *pantalla = QGuiApplication::primaryScreen()) {
+        const QSize tam = QImageReader(copia).size();
+        const QSize p = pantalla->size() * pantalla->devicePixelRatio();
+        pequena = tam.isValid() && (tam.width() < p.width() || tam.height() < p.height());
+    }
+    escucharAura();
+    QDBusMessage m = QDBusMessage::createMethodCall(QStringLiteral("org.freedesktop.Notifications"),
+                                                    QStringLiteral("/org/freedesktop/Notifications"),
+                                                    QStringLiteral("org.freedesktop.Notifications"), QStringLiteral("Notify"));
+    QVariantMap pistas;
+    pistas.insert(QStringLiteral("desktop-entry"), QStringLiteral("org.borealis.archivos"));
+    const QStringList acciones{ QStringLiteral("fondo-deshacer"), QStringLiteral("Deshacer"),
+                                QStringLiteral("fondo-ajustar"), QStringLiteral("Ajustar") };
+    m << QStringLiteral("Archivos") << uint(0) << QStringLiteral("borealis-archivos")
+      << (pequena ? QStringLiteral("Listo, es tu fondo. Es pequeña para tu pantalla y puede verse borrosa")
+                  : QStringLiteral("Listo, es tu fondo"))
+      << QString() << acciones << pistas << int(8000);
+    auto *espera = new QDBusPendingCallWatcher(QDBusConnection::sessionBus().asyncCall(m), this);
+    connect(espera, &QDBusPendingCallWatcher::finished, this, [this, anterior, copia](QDBusPendingCallWatcher *w) {
+        w->deleteLater();
+        QDBusPendingReply<uint> r = *w;
+        if (!r.isError())
+            m_avisosFondo.insert(r.value(), { anterior, copia });
+    });
+}
+
 void Acciones::accionEnAura(uint id, const QString &accion)
 {
+    if (m_avisosFondo.contains(id)) {
+        const auto [anterior, copia] = m_avisosFondo.take(id);
+        if (accion == QLatin1String("fondo-deshacer")) {
+            // Vuelve el fondo de antes y se quita la copia (el original nunca se toca)
+            QProcess *p = new QProcess(this);
+            connect(p, &QProcess::finished, this, [p, copia, anterior] {
+                p->deleteLater();
+                if (!copia.isEmpty() && copia != anterior)
+                    QProcess::startDetached(QStringLiteral("borealis-fondo"), { QStringLiteral("quitar"), copia });
+            });
+            p->start(QStringLiteral("borealis-fondo"), { QStringLiteral("poner"), anterior.isEmpty() ? QStringLiteral("Borealis") : anterior });
+        } else if (accion == QLatin1String("fondo-ajustar")) {
+            // Ajustes en la vista previa de "Tu imagen", con esa imagen
+            QProcess::startDetached(QStringLiteral("borealis-ajustes"), { QStringLiteral("fondo:") + copia });
+        }
+        return;
+    }
     if (!m_avisosAura.contains(id))
         return;
     const auto [serie, carpeta] = m_avisosAura.take(id);

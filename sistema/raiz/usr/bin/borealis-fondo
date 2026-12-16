@@ -6,6 +6,7 @@
 #                                                     y escribe la ruta de la copia (os-fondo-propio § 1.4)
 #   borealis-fondo quitar <ruta>                      borra la copia (si era el fondo, vuelve el predeterminado)
 #   borealis-fondo propias                            tus imágenes, la más reciente primero: "ruta<TAB>modo"
+#   borealis-fondo poner <carpeta|ruta>               vuelve a poner un fondo guardado antes (Deshacer de Archivos)
 #   borealis-fondo                                    el fondo guardado (carpeta o ruta)
 # Con "vista" solo se muestra (vista previa al pasar el ratón); si no, se guarda en
 # ~/.config/borealisrc [Apariencia] Fondo. Las imágenes propias guardan su modo al lado (.<nombre>.modo).
@@ -87,6 +88,13 @@ case "${1:-}" in
             guardar "$PREDETERMINADO"
             pintar "/usr/share/wallpapers/$PREDETERMINADO/" 2
         fi
+        ;;
+    poner)
+        id="${2:?Falta el fondo}"
+        case "$id" in
+            /*) exec "$0" imagen "$id" "$(modo_de "$id")" ;;
+            *) exec "$0" "$id" ;;
+        esac
         ;;
     propias)
         [ -d "$PROPIAS" ] || exit 0

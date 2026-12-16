@@ -94,16 +94,27 @@ Window {
         readonly property int anchoPanel: Math.max(320, Math.min(880, width - 2 * margen - 300 - 32))
         readonly property int xBloque: Math.max(margen, Math.round((width - (300 + 32 + anchoPanel)) / 2))
 
+        // "fondo:<ruta>" (desde Archivos, botón Ajustar de Aura): Apariencia con la vista previa de esa imagen
+        property string pedidoFondo: ""
+        function pedir(panel) {
+            if (panel.startsWith("fondo:")) {
+                pedidoFondo = ""
+                pedidoFondo = panel.substring(6)
+                seleccionar("apariencia")
+            } else {
+                seleccionar(panel)
+            }
+        }
         Component.onCompleted: {
             if (sistema.panelInicial)
-                seleccionar(sistema.panelInicial)
+                pedir(sistema.panelInicial)
         }
         Connections {
             target: sistema
             // Abrir Ajustes con la ventana ya abierta: la trae al frente (en el panel pedido)
             function onPedido(panel) {
                 if (panel)
-                    ajustes.seleccionar(panel)
+                    ajustes.pedir(panel)
                 if (ventana.visibility === Window.Minimized)
                     ventana.showNormal()
                 ventana.raise()

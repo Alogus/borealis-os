@@ -536,6 +536,10 @@ Window {
                     l.push({ t: "Abrir " + Formato.numero(n), hacer: () => rutas.forEach(r => sistema.abrir(r)) })
                 if (con)
                     l.push({ t: "Abrir con", sub: con })
+                // Una sola imagen: "Usar como fondo del escritorio" (os-fondo-propio § 2)
+                if (!varios && soloArchivos && typeof acciones.usarComoFondo === "function"
+                        && String(sistema.tipoDe(rutas).mime || "").startsWith("image/"))
+                    l.push({ t: "Usar como fondo del escritorio", hacer: () => acciones.usarComoFondo(rutas[0]) })
                 if (!varios)
                     l.push({ t: "Vista rápida", atajo: "Espacio", hacer: () => vistaRapida(fila) })
                 l.push({ linea: true })
