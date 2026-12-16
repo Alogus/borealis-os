@@ -814,8 +814,9 @@ PlasmoidItem {
         interval: 120
         onTriggered: {
             const g = Plasmoid.containment.screenGeometry
-            // Lugar de la Aura de arriba: (64, 28), alto 52
-            const zx = g.x + 64, zy = g.y + 28, zw = 420, zh = 52
+            // Lugar de la Aura de arriba: (64, 28), alto 52 · Compacto (12, 12), alto 40
+            const zx = g.x + (raiz.compacto ? 12 : 64), zy = g.y + (raiz.compacto ? 12 : 28)
+            const zw = raiz.compacto ? 400 : 420, zh = raiz.compacto ? 40 : 52
             let t = false
             let quien = ""
             let completa = false
@@ -1412,5 +1413,11 @@ PlasmoidItem {
         opacity: raiz.enBarra ? (raiz.tapada ? 1 : 0) : (ventanaAmpliada.visible || raiz.tapada ? 0 : 1)
         Behavior on opacity { NumberAnimation { duration: 200 } }
         onClic: raiz.alClic(pildora.capa)
+        // Compacto (proporciones § 2): la pieza queda en (64, 28) y la píldora se corre a (12, 12),
+        // alineada con el borde de la Barra. Las ventanitas que salen de ella la siguen solas.
+        transform: Translate {
+            x: raiz.compacto && !raiz.enBarra ? -52 : 0
+            y: raiz.compacto && !raiz.enBarra ? -16 : 0
+        }
     }
 }

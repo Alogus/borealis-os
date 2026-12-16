@@ -675,3 +675,9 @@ Se terminan las fichas de la alfa probando en la máquina virtual. Esto se prueb
 - **Color de énfasis con 6 mezclas (2026-12-13):**
   - **Venus y el amarillo de los sensores:** el ajuste "Color de los sensores en uso" todavía no existe, así que hoy no hay amarillo que choque con Venus (los sensores van en Melon, y con Mars en Lily). La regla de Venus se construye junto con el panel de Privacidad.
   - **Los dibujos del panel de Archivos** (candado y carpeta punteada) ahora son los del kit de carpetas, uno por mezcla, en vez de pintarlos con el degradado de la interfaz. El prohibido es uno solo, en gris.
+- **Tamaño Normal y Compacto (parche de proporciones, 2026-12-16), lo que dev hizo distinto:**
+  - **Medidas de la Barra:** la ficha de proporciones (del 13 de noviembre) dice fichas de 48 y 40, y reservar 90 y 76 para las ventanas. La ficha de la Barra (más nueva) dice fichas de 46 y 38, y reservar 90 y 72. Se dejó lo de la ficha de la Barra, que es lo que ya se probó.
+  - **La Barra sigue con extremos redondos** en los dos tamaños (la ficha de proporciones habla de radio 22 y 18).
+  - **Las ventanas también se achican en Compacto:** la barra de arriba de las ventanas pasa de 48 a 40, como dice la ficha de la cabecera. La ficha de proporciones dice que Ajustes no cambia con el tamaño; diseño decide si el tamaño de las ventanas va aparte.
+  - **Cuándo se sugiere Compacto:** la ficha de proporciones dice "alto de 800 o menos" y la de Bienvenida v2.1 "ancho menor a 1440". Se seguirá la de Bienvenida.
+  - **La vista previa** (pasar el ratón por Normal o Compacto) espera un instante antes de cambiar la Barra, para que pasar de largo no la haga saltar. El cambio tarda cerca de un segundo.

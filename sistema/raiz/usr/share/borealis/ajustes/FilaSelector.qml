@@ -12,6 +12,8 @@ Fila {
     property var opciones: []        // [{valor, texto}]
     property string actual: ""
     signal elegir(string valor)
+    // El ratón pasa por una opción ("" al salir): para la vista previa "enfocar = ver"
+    signal asomar(string valor)
     function indiceActual() { return opciones.findIndex(o => o.valor === actual) }
     function izquierda() {
         const i = indiceActual()
@@ -70,6 +72,9 @@ Fila {
                             font.weight: Grosor.contenido
                             color: opcion.elegida ? "white" : Qt.rgba(1, 1, 1, 0.78)
                         }
+                    }
+                    HoverHandler {
+                        onHoveredChanged: fs.asomar(hovered ? opcion.modelData.valor : "")
                     }
                     MouseArea {
                         anchors.fill: parent

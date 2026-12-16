@@ -2,6 +2,7 @@
 # Borealis OS · cambia el tamaño de la Barra mientras Ajustes no exista.
 #   borealis-barra normal     Barra de 64, fichas de 46
 #   borealis-barra compacto   Barra de 52, fichas de 38
+#   (con "vista" detrás: solo se muestra, no se guarda; lo usa la vista previa de Ajustes)
 #   borealis-barra sola       Se esconde sola cuando una ventana la toca
 #   borealis-barra visible    Siempre visible (predeterminado)
 #   borealis-barra amplia | equilibrada | compacta   Distribución de Todas las apps (6, 8 o 10 columnas)
@@ -41,6 +42,8 @@ pedir() {
         org.kde.PlasmaShell.evaluateScript \
         string:"var p = panels(); for (var i = 0; i < p.length; i++) { var w = p[i].widgets('org.borealis.barra'); for (var j = 0; j < w.length; j++) { w[j].currentConfigGroup = ['General']; w[j].writeConfig('pedido', '$(date +%s%N) $1 $2'); w[j].reloadConfig(); } }" > /dev/null
 }
+# Normal y Compacto no se pisan si se piden seguidos (la vista previa de Ajustes al pasar el ratón)
+case "${1:-}" in normal|compacto) exec 9>"${XDG_RUNTIME_DIR:-/tmp}/borealis-barra.lock"; flock 9 ;; esac
 case "${1:-}" in
     fijadas)
         # Las apps fijadas, una por línea ("applications:<id>" o la ruta del archivo .desktop)
@@ -77,11 +80,13 @@ case "${1:-}" in
         exit 0
         ;;
     normal)
+        [ "${2:-}" = vista ] || kwriteconfig6 --file borealisrc --group Escritorio --key Tamano Normal
         tamano false
         alto 64
         plasma-apply-desktoptheme borealis > /dev/null
         ;;
     compacto)
+        [ "${2:-}" = vista ] || kwriteconfig6 --file borealisrc --group Escritorio --key Tamano Compacto
         plasma-apply-desktoptheme borealis-compacto > /dev/null
         sleep 1
         tamano true
