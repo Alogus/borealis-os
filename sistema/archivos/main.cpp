@@ -360,7 +360,7 @@ public Q_SLOTS:
         // nuevo); ocultos se vacían un instante y se vuelven a pedir; luego aparecen con el tema nuevo
         m_iconosOcultos = true;
         Q_EMIT iconosOcultosChanged();
-        QTimer::singleShot(170, this, [this] {
+        QTimer::singleShot(330, this, [this] {
             m_recargandoIconos = true;
             Q_EMIT recargandoIconosChanged();
             QTimer::singleShot(0, this, [this] {

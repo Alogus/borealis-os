@@ -83,8 +83,8 @@ Item {
             anchors.centerIn: parent
             width: item.ladoIcono
             height: item.ladoIcono
-            opacity: sistema.iconosOcultos ? 0.15 : 1                 // al cambiar la mezcla: se desvanece y vuelve
-            Behavior on opacity { NumberAnimation { duration: sistema.iconosOcultos ? 160 : 220; easing.type: Easing.OutCubic } }
+            opacity: sistema.iconosOcultos ? 0.35 : 1                 // al cambiar la mezcla: se atenúa y vuelve, suave
+            Behavior on opacity { NumberAnimation { duration: sistema.iconosOcultos ? 320 : 480; easing.type: Easing.InOutQuad } }
             source: sistema.recargandoIconos ? "" : item.icono      // se vuelve a pedir al cambiar el tema
             fallback: item.iconoRespaldo
             visible: !foto.visible || foto.status !== Image.Ready

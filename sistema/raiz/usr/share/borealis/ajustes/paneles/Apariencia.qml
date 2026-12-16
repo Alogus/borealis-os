@@ -152,11 +152,13 @@ Item {
                         // La miniatura con esquinas redondas: la imagen rellena la forma (sin máscaras)
                         Image {
                             id: imagen
-                            width: miniatura.width
-                            height: miniatura.height
+                            // Tamaño fijo, el de la imagen: la forma la escala al marco (fillTransform)
+                            width: 320
+                            height: 180
                             visible: false
                             source: "file:///usr/share/wallpapers/" + tarjeta.modelData.carpeta + "/contents/screenshot.png"
                             sourceSize.width: 320
+                            sourceSize.height: 180
                             asynchronous: true
                         }
                         Shape {
@@ -167,8 +169,7 @@ Item {
                                 fillColor: Qt.rgba(1, 1, 1, 0.06)
                                 fillItem: imagen.status === Image.Ready ? imagen : null
                                 // La imagen llega a su tamaño propio: se escala al del marco (antes se recortaba)
-                                fillTransform: PlanarTransform.fromScale(miniatura.width / Math.max(1, imagen.implicitWidth),
-                                                                         miniatura.height / Math.max(1, imagen.implicitHeight))
+                                fillTransform: PlanarTransform.fromScale(miniatura.width / 320, miniatura.height / 180)
                                 PathRectangle {
                                     width: miniatura.width
                                     height: miniatura.height
