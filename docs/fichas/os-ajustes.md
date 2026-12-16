@@ -93,6 +93,7 @@ Así está en el prototipo; aquí queda escrito para no depender del código.
   - *Borde de la pantalla:* la miniatura ya muestra dónde queda la Barra.
 - **Elegir:** un clic (o "Enter"/"Espacio"). Se guarda al instante; solo se mueve el check, nada se recarga ni se reordena.
 - **Teclado:** flechas en las 4 direcciones dentro de la cuadrícula; "Izquierda" en la primera miniatura no hace nada dentro de un subpanel; "Esc" o "Volver" regresan al panel **con el foco en la fila de origen**.
+- **Imagen propia:** la primera tarjeta del subpanel de fondos es **"Tu imagen"**; todo su flujo está en `os-fondo-propio.md`.
 - **Fondo de bloqueo** no usa miniaturas: es una **lista desplegable** con "Igual al escritorio" (predeterminado) y los nombres de los fondos.
 - ⚠️ **El contenido del subpanel de fondos se rediseña** para los 33 fondos nuevos (escena + color). Hasta que llegue esa ficha, van los 33 en esta cuadrícula, en el orden de `os-fondos-pantalla.md` § 5, con esta misma interacción.
 
