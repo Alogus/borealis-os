@@ -9,7 +9,7 @@
  * Fondos, sonidos y efectos llegan con su ficha.
  */
 import QtQuick
-import QtQuick.Shapes
+import QtQuick.Effects
 import Borealis.Texto
 import "../iconos.js" as Iconos
 import "../fondos.js" as Fondos
@@ -149,34 +149,25 @@ Item {
                         id: miniatura
                         width: parent.width
                         height: Math.round(width * 9 / 16)
-                        // La miniatura con esquinas redondas: la imagen rellena la forma (sin máscaras)
-                        Image {
-                            id: imagen
-                            // Tamaño fijo, el de la imagen: la forma la escala al marco (fillTransform)
-                            width: 320
-                            height: 180
-                            visible: false
-                            source: "file:///usr/share/wallpapers/" + tarjeta.modelData.carpeta + "/contents/screenshot.png"
-                            sourceSize.width: 320
-                            sourceSize.height: 180
-                            asynchronous: true
-                        }
-                        Shape {
+                        // La miniatura: llena el marco manteniendo la proporción, centrada, con esquinas
+                        // redondas (la misma máscara que Detalles de Archivos)
+                        Rectangle {
                             anchors.fill: parent
-                            preferredRendererType: Shape.CurveRenderer
-                            ShapePath {
-                                strokeColor: "transparent"
-                                fillColor: Qt.rgba(1, 1, 1, 0.06)
-                                fillItem: imagen.status === Image.Ready ? imagen : null
-                                // La imagen llega a su tamaño propio: se escala al del marco (antes se recortaba)
-                                fillTransform: PlanarTransform.fromScale(miniatura.width / 320, miniatura.height / 180)
-                                PathRectangle {
-                                    width: miniatura.width
-                                    height: miniatura.height
-                                    radius: 14
-                                }
-                            }
+                            radius: 14
+                            color: Qt.rgba(1, 1, 1, 0.06)
                         }
+                        Image {
+                            anchors.fill: parent
+                            source: "file:///usr/share/wallpapers/" + tarjeta.modelData.carpeta + "/contents/screenshot.png"
+                            sourceSize: Qt.size(640, 360)
+                            fillMode: Image.PreserveAspectCrop
+                            horizontalAlignment: Image.AlignHCenter
+                            verticalAlignment: Image.AlignVCenter
+                            asynchronous: true
+                            layer.enabled: status === Image.Ready
+                            layer.effect: MultiEffect { maskEnabled: true; maskSource: mascara }
+                        }
+                        Rectangle { id: mascara; anchors.fill: parent; radius: 14; visible: false; layer.enabled: true }
                         // Elegido: borde de 2 en el color base del énfasis
                         Rectangle {
                             anchors.fill: parent
