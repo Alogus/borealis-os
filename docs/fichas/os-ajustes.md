@@ -80,12 +80,28 @@ De arriba abajo, **ancho 300 siempre** (con 8 px de aire adentro para que el aro
 - Todo **se guarda al instante**. **Enfocar = ver** (pasar el ratón por un fondo lo muestra en el escritorio real, alrededor de la ventana).
 - **Etiqueta emergente Borealis** donde haga falta (`os-barra.md` v2 § 5).
 
+### 7.1 Subpaneles con miniaturas (Fondo del escritorio, Protector de pantalla, Borde de la pantalla) · 🆕 escrito el 2026-12-16
+Así está en el prototipo; aquí queda escrito para no depender del código.
+- **Entrar:** clic (o "Enter") en la fila → el subpanel crece desde la fila (escala .92 → 1 y fundido, 320 ms, curva de entrada). Título centrado **Montserrat 700, 19**, con "…" si no cabe; **"Volver"** a la izquierda. El foco de teclado va a la miniatura elegida.
+- **Ayuda** arriba, 15/400 blanco 74 %: "Pasa el ratón para verlo detrás de Ajustes · clic para elegirlo" (en el protector: "Pasa el ratón para verlo en movimiento · clic para elegirlo"; en el borde: "Pasa el ratón para verlo · clic para aplicar").
+- **Miniaturas:** tarjeta de 200 de ancho, radio 18, relleno 10, fondo blanco 6 %; imagen de 180 × 101 (16:9), radio 12; nombre debajo en 14/600 (y una línea pequeña en 11/400 si hace falta, como "Video"). Filas con 16 de separación; se acomodan solas al ancho del panel.
+- **Elegida:** fondo de la tarjeta `#3C3448` + **check** en un círculo de 26 arriba a la derecha de la imagen (a 7 del borde), relleno con **el degradado de la mezcla de color elegida** (con Borealis, el de la marca) y check en Night. Aparece con escala .6 → 1 en 220 ms. Sin aro (elegido no es foco).
+- **Ratón encima o foco de teclado:** el aro del sistema alrededor de la tarjeta.
+- **Enfocar = ver:**
+  - *Fondo del escritorio:* pasar el ratón (o enfocar con teclado) pone ese fondo **en el escritorio real**, alrededor de la ventana. **Al salir de la miniatura vuelve el fondo elegido.** Cambio de fondo con fundido de 300 ms.
+  - *Protector de pantalla:* el video corre dentro de la miniatura mientras el ratón está encima; al salir se detiene y vuelve al inicio. Los protectores de imagen hacen un acercamiento lento (5 s).
+  - *Borde de la pantalla:* la miniatura ya muestra dónde queda la Barra.
+- **Elegir:** un clic (o "Enter"/"Espacio"). Se guarda al instante; solo se mueve el check, nada se recarga ni se reordena.
+- **Teclado:** flechas en las 4 direcciones dentro de la cuadrícula; "Izquierda" en la primera miniatura no hace nada dentro de un subpanel; "Esc" o "Volver" regresan al panel **con el foco en la fila de origen**.
+- **Fondo de bloqueo** no usa miniaturas: es una **lista desplegable** con "Igual al escritorio" (predeterminado) y los nombres de los fondos.
+- ⚠️ **El contenido del subpanel de fondos se rediseña** para los 33 fondos nuevos (escena + color). Hasta que llegue esa ficha, van los 33 en esta cuadrícula, en el orden de `os-fondos-pantalla.md` § 5, con esta misma interacción.
+
 ## 8. Paneles (contenido exacto en el prototipo)
 | Tarjeta | Qué lleva |
 |---|---|
 | **Mi perfil** | Avatar grande (clic = galería de avatares + "Usar una foto propia") y nombre · ACCESO: Contraseña (subpanel), Entrar con PIN, Entrar sin contraseña (apagado) |
 | **Conexiones** | Wi-Fi (interruptor; red conectada en tarjeta Lily "✓ Conectada · Señal excelente"; abiertas en Melon) · Bluetooth · Red (Cable, VPN). Subpanel "Conectarse" con contraseña. Sin hardware: § 6.1 |
-| **Apariencia** | FONDOS: Fondo del escritorio (los 5 del launcher + Neptune, Nova, Noche), Fondo de bloqueo, Protector de pantalla · SONIDOS: Sonido de inicio, Clics, Sonidos de avisos · COLOR: Color de énfasis (Lily · Peach · Melon · Neptune · Aurora verde) · EFECTOS: Desenfoque, Animaciones |
+| **Apariencia** | FONDOS: Fondo del escritorio (subpanel § 7.1; hoy los 33 de `os-fondos-pantalla.md`), Fondo de bloqueo, Protector de pantalla · SONIDOS: Sonido de inicio, Clics, Sonidos de avisos · COLOR: Color de énfasis (6 mezclas en menú flotante: `os-parche-color-enfasis.md` § 6) · EFECTOS: Desenfoque, Animaciones |
 | **Escritorio y Barra** | BARRA: Tamaño (Normal · Compacto), Comportamiento, Borde de la pantalla, Posición de las apps · AURA: La hora se muestra en, Mostrar el clima, Saludo al desbloquear, Mostrar segundos · TODAS LAS APPS: Iconos y distribución · VENTANAS: Acomodar al arrastrar a los bordes, Espacios · ICONOS DEL ESCRITORIO: Papelera (encendido), Este PC, Mi carpeta · WIDGETS: Reloj, Clima, Ubicación del clima |
 | **Pantalla y sonido** | PANTALLA: Brillo (primero), Resolución y Escala, Luz cálida, Varias pantallas · SONIDO: Volumen (primero), Salida, Entrada |
 | **Cuentas** | PERSONAS EN ESTE PC: tú, Agregar una persona · INVITADO: Modo invitado |

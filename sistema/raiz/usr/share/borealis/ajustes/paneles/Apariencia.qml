@@ -1,12 +1,14 @@
 /*
- * Borealis OS · Ajustes › Apariencia (os-ajustes § Apariencia; os-parche-color-enfasis § 6; os-fondos-pantalla § 5).
- * FONDOS › "Fondo del escritorio": cuadrícula con los fondos en el orden de la ficha (fondos.js).
- * "Enfocar = ver": con el ratón un instante encima, el escritorio real lo muestra; al salir vuelve el
- * guardado; el clic lo pone y lo guarda (comando borealis-fondo).
- * COLOR › "Color de énfasis": una mezcla (Borealis · Venus · Mars · Earth · Neptune · Moon)
- * que se ve en todo el sistema. La fila muestra un punto con el degradado y el nombre; el clic abre un
- * menú flotante con 5 círculos. Se guarda con la pieza común (Tema) y todo cambia al instante.
- * Fondos, sonidos y efectos llegan con su ficha.
+ * Borealis OS · Ajustes › Apariencia (os-ajustes § 7.1 y § 8; os-parche-color-enfasis § 6; os-fondos-pantalla § 5).
+ * FONDOS › "Fondo del escritorio": fila con el nombre del elegido; abre un subpanel con miniaturas
+ *   (§ 7.1): tarjetas de 200, la elegida con fondo #3C3448 y un check con el degradado de la mezcla.
+ *   "Enfocar = ver": ratón encima o foco de teclado pone ese fondo en el escritorio real (sin guardar);
+ *   al salir vuelve el elegido. Clic, "Enter" o "Espacio" lo elige y lo guarda (comando borealis-fondo).
+ *   Flechas en las 4 direcciones dentro de la cuadrícula. Hoy van los fondos de fondos.js; el contenido
+ *   del subpanel se rediseña, la interacción se queda.
+ * COLOR › "Color de énfasis": una mezcla (Borealis · Venus · Mars · Earth · Neptune · Moon) que se ve en
+ *   todo el sistema; el clic abre un menú flotante con los círculos. Se guarda con la pieza común (Tema).
+ * Fondo de bloqueo, protector, sonidos y efectos llegan con su ficha.
  */
 import QtQuick
 import QtQuick.Effects
@@ -18,12 +20,16 @@ import ".."
 Item {
     id: ap
     width: parent ? parent.width : 0
-    height: principal.height
+    height: ajustes.sub === "fondos" ? subFondos.height : principal.height
 
     // --- Fondos -------------------------------------------------------------------------------
     property string fondo: sistema.leer("borealisrc", "Apariencia", "Fondo", Fondos.predeterminado)
     property string fondoMostrado: fondo
     property string fondoPedido: ""
+    readonly property string nombreFondo: {
+        const f = Fondos.lista.find(x => x.carpeta === fondo)
+        return f ? f.nombre : fondo
+    }
     function mostrarFondo(carpeta, guardar) {
         if (carpeta === fondoMostrado && !guardar)
             return
@@ -34,10 +40,26 @@ Item {
         fondoMostrado = carpeta
         sistema.ejecutar("borealis-fondo", guardar ? [carpeta] : [carpeta, "vista"])
     }
+    function pedirFondo(carpeta) {
+        fondoPedido = carpeta
+        esperaFondo.restart()
+    }
+    // Un respiro antes de mostrarlo: pasar el ratón de largo no cambia el escritorio
     Timer {
         id: esperaFondo
-        interval: 350
+        interval: 250
         onTriggered: ap.mostrarFondo(ap.fondoPedido !== "" ? ap.fondoPedido : ap.fondo, false)
+    }
+    // Al salir del subpanel (o cerrar Ajustes) en plena vista previa, vuelve el elegido
+    Connections {
+        target: ajustes
+        function onSubChanged() {
+            if (ajustes.sub !== "fondos") {
+                ap.fondoPedido = ""
+                esperaFondo.stop()
+                ap.mostrarFondo(ap.fondo, false)
+            }
+        }
     }
     Component.onDestruction: {
         if (fondoMostrado !== fondo)
@@ -46,8 +68,27 @@ Item {
 
     Column {
         id: principal
+        visible: ajustes.sub === ""
         width: parent.width
-        Seccion { titulo: "Color"; tinta: Tema.deSeccion(ajustes.melon, Tema.mezcla); separador: false }
+
+        Seccion { titulo: "Fondos"; tinta: Tema.deSeccion(ajustes.lily, Tema.mezcla); separador: false }
+        Fila {
+            id: filaFondo
+            titulo: "Fondo del escritorio"
+            valor: ap.nombreFondo
+            conFlecha: true
+            Accessible.name: "Fondo del escritorio, " + ap.nombreFondo
+            onActivar: {
+                ajustes.abrirSub("fondos", "Fondo del escritorio", filaFondo)
+                // El foco va a la miniatura elegida
+                Qt.callLater(() => {
+                    const t = cuadricula.tarjeta(Fondos.lista.findIndex(x => x.carpeta === ap.fondo))
+                    if (t) ajustes.enfocarFila(t)
+                })
+            }
+        }
+
+        Seccion { titulo: "Color"; tinta: Tema.deSeccion(ajustes.melon, Tema.mezcla) }
         Fila {
             id: filaMezcla
             titulo: "Color de énfasis"
@@ -97,128 +138,151 @@ Item {
                 }
             }
         }
+    }
 
-        Seccion { titulo: "Fondos"; tinta: Tema.deSeccion(ajustes.lily, Tema.mezcla) }
+    // Subpanel: Fondo del escritorio (§ 7.1)
+    Column {
+        id: subFondos
+        visible: ajustes.sub === "fondos"
+        width: parent.width
         Text {
             x: 20
             width: parent.width - 40
-            text: "Fondo del escritorio"
+            topPadding: 4
+            bottomPadding: 16
+            wrapMode: Text.Wrap
+            text: "Pasa el ratón para verlo detrás de Ajustes · clic para elegirlo"
             font.family: "Montserrat"
             font.pixelSize: 15
             font.weight: Grosor.contenido
-            color: "white"
-            bottomPadding: 12
+            color: Qt.rgba(1, 1, 1, 0.74)
         }
-        // Cuadrícula: 4 por fila (3 si el panel es angosto), miniaturas 16:9 de radio 14
-        Grid {
+        Flow {
             id: cuadricula
             x: 20
             width: parent.width - 40
-            columns: width >= 620 ? 4 : 3
-            columnSpacing: 14
-            rowSpacing: 14
-            bottomPadding: 18
-            readonly property real ancho: Math.floor((width - (columns - 1) * columnSpacing) / columns)
+            spacing: 16
+            bottomPadding: 20
+            // Cuántas caben por fila (para "Arriba" y "Abajo")
+            readonly property int porFila: Math.max(1, Math.floor((width + spacing) / (200 + spacing)))
+            function tarjeta(i) {
+                return i >= 0 && i < repetidor.count ? repetidor.itemAt(i) : null
+            }
             Repeater {
+                id: repetidor
                 model: Fondos.lista
                 delegate: Item {
                     id: tarjeta
                     required property var modelData
                     required property int index
-                    readonly property bool elegido: modelData.carpeta === ap.fondo
-                    readonly property bool encima: zona.containsMouse || activeFocus
-                    width: cuadricula.ancho
-                    height: miniatura.height + 8 + nombre.implicitHeight
-                    activeFocusOnTab: true
-                    Accessible.role: Accessible.RadioButton
-                    Accessible.name: modelData.nombre + (elegido ? ", elegido" : "")
-                    Accessible.onPressAction: elegir()
-                    function elegir() {
+                    // Para el teclado de Ajustes: es una "fila" del panel
+                    readonly property bool esFila: true
+                    readonly property bool fija: false
+                    readonly property bool elegida: modelData.carpeta === ap.fondo
+                    readonly property bool enfocada: ajustes.porTeclado && ajustes.filaActual === tarjeta && ajustes.region === "panel"
+                    readonly property bool encima: zona.containsMouse || enfocada
+                    signal activar()
+                    onActivar: {
                         esperaFondo.stop()
                         ap.fondo = modelData.carpeta
                         ap.mostrarFondo(modelData.carpeta, true)
                     }
-                    Keys.onReturnPressed: elegir()
-                    Keys.onSpacePressed: elegir()
-                    onActiveFocusChanged: {
-                        ap.fondoPedido = activeFocus ? modelData.carpeta : ""
-                        esperaFondo.restart()
+                    function ir(i) {
+                        const t = cuadricula.tarjeta(i)
+                        if (t) ajustes.enfocarFila(t)
+                        return !!t
                     }
+                    function izquierda() { if (index > 0) ir(index - 1); return true }
+                    function derecha() { ir(index + 1); return true }
+                    function arriba() { ir(index - cuadricula.porFila); return true }
+                    function abajo() { ir(index + cuadricula.porFila); return true }
+                    // Enfocar con el teclado también lo muestra en el escritorio
+                    onEnfocadaChanged: if (enfocada) ap.pedirFondo(modelData.carpeta)
+                    Accessible.role: Accessible.RadioButton
+                    Accessible.name: modelData.nombre + (elegida ? ", elegido" : "")
+                    Accessible.onPressAction: activar()
 
+                    width: 200
+                    height: 10 + 101 + 8 + nombre.implicitHeight + 10
+
+                    Rectangle {
+                        anchors.fill: parent
+                        radius: 18
+                        color: tarjeta.elegida ? "#3c3448" : Qt.rgba(1, 1, 1, 0.06)
+                        Behavior on color { ColorAnimation { duration: 180 } }
+                        Aro { visible: tarjeta.encima; radio: 18 }
+                    }
                     Item {
                         id: miniatura
-                        width: parent.width
-                        height: Math.round(width * 9 / 16)
-                        // La miniatura: llena el marco manteniendo la proporción, centrada, con esquinas
-                        // redondas (la misma máscara que Detalles de Archivos)
+                        x: 10
+                        y: 10
+                        width: 180
+                        height: 101
                         Rectangle {
                             anchors.fill: parent
-                            radius: 14
+                            radius: 12
                             color: Qt.rgba(1, 1, 1, 0.06)
                         }
                         Image {
                             anchors.fill: parent
                             source: "file:///usr/share/wallpapers/" + tarjeta.modelData.carpeta + "/contents/screenshot.png"
-                            sourceSize: Qt.size(640, 360)
+                            sourceSize: Qt.size(360, 202)
                             fillMode: Image.PreserveAspectCrop
-                            horizontalAlignment: Image.AlignHCenter
-                            verticalAlignment: Image.AlignVCenter
                             asynchronous: true
                             layer.enabled: status === Image.Ready
                             layer.effect: MultiEffect { maskEnabled: true; maskSource: mascara }
                         }
-                        Rectangle { id: mascara; anchors.fill: parent; radius: 14; visible: false; layer.enabled: true }
-                        // Elegido: borde de 2 en el color base del énfasis
+                        Rectangle { id: mascara; anchors.fill: parent; radius: 12; visible: false; layer.enabled: true }
+                        // Check de la elegida: círculo de 26 con el degradado de la mezcla, check en Night
                         Rectangle {
-                            anchors.fill: parent
-                            radius: 14
-                            color: "transparent"
-                            visible: tarjeta.elegido
-                            border.width: 2
-                            border.color: Tema.base
-                        }
-                        // Check del elegido, arriba a la derecha
-                        Rectangle {
-                            visible: tarjeta.elegido
                             anchors.top: parent.top
                             anchors.right: parent.right
-                            anchors.margins: 8
-                            width: 22
-                            height: 22
-                            radius: 11
-                            color: Tema.base
+                            anchors.margins: 7
+                            width: 26
+                            height: 26
+                            radius: 13
+                            scale: tarjeta.elegida ? 1 : 0.6
+                            opacity: tarjeta.elegida ? 1 : 0
+                            Behavior on scale { NumberAnimation { duration: 220; easing.type: Easing.OutBack } }
+                            Behavior on opacity { NumberAnimation { duration: 160 } }
+                            gradient: Gradient {
+                                orientation: Gradient.Horizontal
+                                GradientStop { position: 0; color: Tema.uno }
+                                GradientStop { position: 0.55; color: Tema.medio }
+                                GradientStop { position: 1; color: Tema.dos }
+                            }
                             Icono {
                                 anchors.centerIn: parent
                                 camino: Iconos.check
-                                lado: 13
+                                lado: 14
                                 trazo: 2.6
                                 tinta: "#171519"
                             }
                         }
-                        Aro { visible: tarjeta.encima; radio: 14 }
-                        MouseArea {
-                            id: zona
-                            anchors.fill: parent
-                            hoverEnabled: true
-                            cursorShape: Qt.PointingHandCursor
-                            onContainsMouseChanged: {
-                                ap.fondoPedido = containsMouse ? tarjeta.modelData.carpeta : ""
-                                esperaFondo.restart()
-                            }
-                            onClicked: tarjeta.elegir()
-                        }
                     }
                     Text {
                         id: nombre
+                        x: 10
                         anchors.top: miniatura.bottom
                         anchors.topMargin: 8
-                        width: parent.width
+                        width: 180
                         text: tarjeta.modelData.nombre
                         elide: Text.ElideRight
                         font.family: "Montserrat"
-                        font.pixelSize: 13
-                        font.weight: Grosor.contenido
-                        color: tarjeta.elegido ? Tema.deSeccion(Tema.base, Tema.mezcla) : Qt.rgba(1, 1, 1, 0.78)
+                        font.pixelSize: 14
+                        font.weight: Grosor.boton
+                        color: "white"
+                    }
+                    MouseArea {
+                        id: zona
+                        anchors.fill: parent
+                        hoverEnabled: true
+                        cursorShape: Qt.PointingHandCursor
+                        onContainsMouseChanged: ap.pedirFondo(containsMouse ? tarjeta.modelData.carpeta : "")
+                        onClicked: {
+                            ajustes.enfocarFila(tarjeta)
+                            tarjeta.activar()
+                        }
                     }
                 }
             }

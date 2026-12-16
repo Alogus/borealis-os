@@ -300,8 +300,9 @@ Window {
             }
             // En el panel
             const f = filaActual
-            if (e.key === Qt.Key_Down) moverEnPanel(1)
-            else if (e.key === Qt.Key_Up) moverEnPanel(-1)
+            // Las cuadrículas (miniaturas de un subpanel) mueven "Arriba"/"Abajo" por columna
+            if (e.key === Qt.Key_Down) { if (!(f && f.abajo && f.abajo())) moverEnPanel(1) }
+            else if (e.key === Qt.Key_Up) { if (!(f && f.arriba && f.arriba())) moverEnPanel(-1) }
             else if (e.key === Qt.Key_Left) {
                 if (!(f && f.izquierda())) {
                     if (sub !== "") volverDeSub()

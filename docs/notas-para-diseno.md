@@ -685,5 +685,10 @@ Se terminan las fichas de la alfa probando en la máquina virtual. Esto se prueb
   - **Predeterminado provisional: Borealis** (pedido de Andrés, porque Cortinas aún no tiene paquete). También se usa en la pantalla de bloqueo y en el inicio de sesión, para que las tres se vean iguales.
   - **Las 24 de mezclas y las 6 con logo vienen en JPG** en el paquete (la ficha dice PNG). Se instalaron tal cual, sin convertir ni recomprimir. Solo Borealis y Borealis · Aurora son PNG.
   - **El viejo fondo «Aurora»** (el del launcher) sigue instalado, pero no sale en la lista de Ajustes.
-  - **Cómo se ve la lista en Ajustes:** no hay un dibujo para esto, así que dev armó una cuadrícula de 4 por fila (3 si el panel es angosto). Cada fondo es una miniatura con su nombre debajo. El elegido lleva un borde y un check en el color del énfasis, y al pasar el ratón sale el aro. Diseño puede revisarla.
+  - **Cómo se ve la lista en Ajustes:** ahora sigue la § 7.1 de la ficha de Ajustes (subpanel con miniaturas, 2026-12-16).
   - **Quien ya tenía otro fondo** (como la VM de prueba) no cambia solo: el predeterminado es para cuentas nuevas. Se elige en Ajustes.
+- **Subpanel de fondos (Ajustes § 7.1, 2026-12-16):**
+  - Son **32 fondos**, no 33: falta Cortinas, que aún no tiene paquete.
+  - **El fundido de 300 ms del fondo** lo hace el escritorio de Plasma con su propia transición. No se ajustó a 300 exactos.
+  - **"Fondo de bloqueo"** (la lista con "Igual al escritorio") todavía no está: la pantalla de bloqueo usa siempre el fondo predeterminado. Llega con su parche.
+  - Con el teclado, "Abajo" en la última fila y "Derecha" en la última miniatura no hacen nada.
