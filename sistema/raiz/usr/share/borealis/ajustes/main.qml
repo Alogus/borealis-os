@@ -123,6 +123,7 @@ Window {
             if (seccion === id && sub === "")
                 return
             cerrarMenu()
+            volverA = null
             sub = ""
             filaActual = null
             cambio.siguiente = id
@@ -152,7 +153,16 @@ Window {
             if (region === "panel")
                 Qt.callLater(() => { const f = filasDelPanel(); if (f.length) enfocarFila(f[0]) })
         }
+        // Un subpanel dentro de otro (la vista previa de "Tu imagen" dentro de los fondos) pone aquí a
+        // dónde vuelve "Volver"/"Esc"
+        property var volverA: null
         function volverDeSub() {
+            if (volverA) {
+                const v = volverA
+                volverA = null
+                v()
+                return
+            }
             const origen = filaOrigen
             sub = ""
             cerrarMenu()
@@ -313,6 +323,8 @@ Window {
                 if (f) f.derecha()
             } else if (e.key === Qt.Key_Return || e.key === Qt.Key_Enter || e.key === Qt.Key_Space) {
                 if (f) f.activar()
+            } else if (e.key === Qt.Key_Delete) {
+                if (f && f.suprimir) f.suprimir()
             } else if (e.key === Qt.Key_Escape) {
                 if (sub !== "") volverDeSub()
                 else { region = "columna"; filaActual = null }
