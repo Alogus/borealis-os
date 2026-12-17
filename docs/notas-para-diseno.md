@@ -700,3 +700,12 @@ Se terminan las fichas de la alfa probando en la máquina virtual. Esto se prueb
   - **"Quitar de la lista"** es una etiqueta pequeña que sale debajo de la "×" al pasar el ratón, con el estilo de las etiquetas de Ajustes.
   - **El nombre de tus imágenes** en la cuadrícula es el nombre del archivo, sin la extensión, con "Tuya" debajo.
   - **Fondo de bloqueo "Igual al escritorio"** llega con el parche del fondo de bloqueo. Hoy la pantalla de bloqueo usa siempre Borealis.
+- **Bienvenida v2.1, parte 3a: ensayo con todas las pantallas (2026-12-16), lo que dev hizo distinto o dejó para después:**
+  - **Es un ensayo:** se recorre entera, pero no cambia nada del PC. No crea la cuenta, no conecta el Wi‑Fi y no cambia el idioma, la hora, el fondo ni el tamaño. Arriba salen pastillas para saltar a cualquier pantalla y "Cerrar ensayo". Eso solo existe en el ensayo.
+  - **Paso 1 · Accesibilidad:** Texto grande, Texto en negrita, Alto contraste y Reducir movimiento cambian la Bienvenida al instante. El lector de pantalla y el teclado en pantalla por ahora solo se ven encendidos o apagados; empiezan a funcionar en la parte siguiente. Texto grande agranda las letras un 15 %.
+  - **Paso 2 · Idioma:** como en el prototipo, solo el español, el portugués y el inglés cambian los textos. Los demás idiomas llegan con las traducciones del sistema. La lista trae 52 ciudades por ahora.
+  - **Paso 4 · Redes:** en el ensayo son tres redes de muestra. Si tocas "Siguiente" sin elegir una, sale en Melon "Elige una red o sigue sin conexión." (la ficha no dice qué pasa en ese caso).
+  - **Paso 5:** la frase del disco cifrado sale solo si el disco de verdad está cifrado (en la VM no sale).
+  - **Paso 7:** son 6 fondos, no 7, porque falta el paquete de Cortinas. El primero es Borealis, el predeterminado provisional.
+  - **Sin nombre en el paso 3,** Aura dice «Buenos días», sin nombre.
+  - **Todo listo › "Empezar"** cierra el ensayo. El escritorio con el saludo de Aura llega cuando la Bienvenida corra de verdad.
