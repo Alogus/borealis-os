@@ -9,4 +9,10 @@ for pieza in archivos ajustes bienvenida comun; do
     rm -rf "${destino:?}/$pieza"
     cp -r "$raiz/$pieza" "$destino/$pieza"
 done
+# La Bienvenida también se puede ver sin su programa (con el de Ajustes): carpeta vista-bienvenida
+vista="$destino/vista-bienvenida"
+rm -rf "${vista:?}"
+mkdir -p "$vista"
+cp -r "$(dirname "$0")/vista-bienvenida/ajustes" "$vista/ajustes"
+cp -r "$raiz/bienvenida" "$vista/bienvenida"
 echo "Listo: $destino ($(date +%H:%M))"
