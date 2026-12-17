@@ -85,6 +85,68 @@ PlasmoidItem {
         connectedSources: []
         onNewData: (fuente, datos) => disconnectSource(fuente)
     }
+    // Cambio de mezcla: el tema de iconos (carpetas del color) llega 1 a 3 s después, y Plasma no
+    // vuelve a pedir un icono cuyo nombre no cambió (quedaba con la mezcla anterior). Igual que en
+    // Archivos: se atenúan, se espera a que kdeglobals tenga el tema nuevo, se vacían un instante y
+    // se vuelven a pedir; luego aparecen con el color nuevo.
+    property bool iconosOcultos: false
+    property bool recargandoIconos: false
+    property string temaAntes: ""
+    readonly property string mezclaVista: Tema.mezcla
+    onMezclaVistaChanged: {
+        raiz.iconosOcultos = true
+        raiz.temaAntes = ""
+        esperaIconos.vueltas = 0
+        raiz.leerTemaIconos()
+        esperaIconos.restart()
+    }
+    function leerTemaIconos() {
+        leerTema.connectSource("kreadconfig6 --file kdeglobals --group Icons --key Theme")
+    }
+    P5Support.DataSource {
+        id: leerTema
+        engine: "executable"
+        connectedSources: []
+        onNewData: (fuente, datos) => {
+            disconnectSource(fuente)
+            const t = String(datos.stdout || "").trim()
+            if (raiz.temaAntes === "")
+                raiz.temaAntes = t || "-"
+            else if (t !== raiz.temaAntes && esperaIconos.running) {
+                esperaIconos.stop()
+                recargaIconos.restart()
+            }
+        }
+    }
+    Timer {
+        id: esperaIconos
+        property int vueltas: 0
+        interval: 400
+        repeat: true
+        onTriggered: {
+            vueltas++
+            // Si el tema no cambia (p. ej. dos mezclas con las mismas carpetas), a los 8 s se recarga igual
+            if (vueltas > 20) {
+                stop()
+                recargaIconos.restart()
+            } else {
+                raiz.leerTemaIconos()
+            }
+        }
+    }
+    Timer {
+        id: recargaIconos
+        // Un respiro para que Plasma tome el tema nuevo antes de volver a pedir los iconos
+        interval: 450
+        onTriggered: {
+            raiz.recargandoIconos = true
+            Qt.callLater(() => {
+                raiz.recargandoIconos = false
+                raiz.iconosOcultos = false
+            })
+        }
+    }
+
     // Abre en Archivos (Este PC abre la vista de discos)
     function abrir(icono) {
         raiz.elegido = ""
@@ -174,6 +236,8 @@ PlasmoidItem {
                         y: 10
                         width: 52
                         height: 52
+                        opacity: raiz.iconosOcultos ? 0.35 : 1
+                        Behavior on opacity { NumberAnimation { duration: raiz.iconosOcultos ? 320 : 480; easing.type: Easing.InOutQuad } }
 
                         // Sombra: el dibujo en negro, desenfocado y 2 px más abajo, recortado donde está
                         // el dibujo. Sombra y recorte se dibujan en el mismo lienzo de 72 (10 de aire
@@ -183,14 +247,14 @@ PlasmoidItem {
                             x: -10; y: -10; width: 72; height: 72
                             visible: false
                             layer.enabled: true
-                            Kirigami.Icon { x: 10; y: 12; width: 52; height: 52; source: cuadro.nombreIcono }
+                            Kirigami.Icon { x: 10; y: 12; width: 52; height: 52; source: raiz.recargandoIconos ? "" : cuadro.nombreIcono }
                         }
                         Item {
                             id: molde
                             x: -10; y: -10; width: 72; height: 72
                             visible: false
                             layer.enabled: true
-                            Kirigami.Icon { x: 10; y: 10; width: 52; height: 52; source: cuadro.nombreIcono }
+                            Kirigami.Icon { x: 10; y: 10; width: 52; height: 52; source: raiz.recargandoIconos ? "" : cuadro.nombreIcono }
                         }
                         MultiEffect {
                             x: -10; y: -10; width: 72; height: 72
@@ -209,7 +273,7 @@ PlasmoidItem {
                         }
                         Kirigami.Icon {
                             anchors.fill: parent
-                            source: cuadro.nombreIcono
+                            source: raiz.recargandoIconos ? "" : cuadro.nombreIcono
                         }
                     }
 
