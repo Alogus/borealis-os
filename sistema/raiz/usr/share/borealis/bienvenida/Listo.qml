@@ -82,7 +82,7 @@ Item {
         Text {
             anchors.horizontalCenter: parent.horizontalCenter
             topPadding: 6
-            text: "Todo listo"
+            text: bv.nombre.trim() ? "¡" + bv.nombre.trim() + ", todo listo!" : "¡Todo listo!"
             font.family: "Gloock"
             font.pixelSize: bv.tam(52)
             color: "white"

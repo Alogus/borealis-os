@@ -213,7 +213,14 @@ Window {
             opacity: bv.enVentana ? 0 : 1
             visible: opacity > 0
             Behavior on opacity { NumberAnimation { duration: bv.ms(320) } }
-            Rectangle { anchors.fill: parent; color: Qt.rgba(23 / 255, 21 / 255, 25 / 255, 0.72) }
+        }
+        // La capa oscura va aparte (dentro del efecto no se dibujaba): Night al 80 % sobre el desenfoque
+        Rectangle {
+            anchors.fill: parent
+            color: Qt.rgba(23 / 255, 21 / 255, 25 / 255, 0.8)
+            opacity: bv.enVentana ? 0 : 1
+            visible: opacity > 0
+            Behavior on opacity { NumberAnimation { duration: bv.ms(320) } }
         }
 
         // ── La ventana: 960 × 608 centrada, radio 28, vidrio al 78 % con desenfoque ──
