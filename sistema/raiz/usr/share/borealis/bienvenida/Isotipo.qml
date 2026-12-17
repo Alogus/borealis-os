@@ -53,13 +53,17 @@ Item {
         return { o: 1 - (u - 0.8) / 0.2, s: 1 }
     }
 
-    NumberAnimation on fase {
+    NumberAnimation {
+        target: iso
+        property: "fase"
         running: iso.modo === "entrada" && iso.visible
         from: 0
         to: 1.3
         duration: 1300
     }
-    NumberAnimation on fase {
+    NumberAnimation {
+        target: iso
+        property: "fase"
         running: iso.modo === "espera" && iso.visible
         from: 0
         to: 2.8 * 50

@@ -268,7 +268,7 @@ Window {
                 y: 30
                 height: 14
                 spacing: 8
-                visible: pagina.item && pagina.item.paso > 0
+                visible: !!pagina.item && pagina.item.paso > 0
                 Repeater {
                     model: 8
                     Rectangle {
@@ -288,7 +288,7 @@ Window {
             Segmentos {
                 anchors.horizontalCenter: parent.horizontalCenter
                 y: 34
-                visible: pagina.item && pagina.item.segmento > 0
+                visible: !!pagina.item && pagina.item.segmento > 0
                 actual: pagina.item ? pagina.item.segmento : 0
             }
 
@@ -314,10 +314,10 @@ Window {
                 width: 960 - 96
                 height: 52
                 opacity: capa.opacity
-                visible: pagina.item && !bv.accesibilidad
+                visible: !!pagina.item && !bv.accesibilidad
                 Boton {
                     id: secundario
-                    visible: pagina.item && pagina.item.secundario !== ""
+                    visible: !!pagina.item && pagina.item.secundario !== ""
                     texto: pagina.item ? pagina.item.secundario : ""
                     onActivar: pagina.item.alSecundario()
                 }
@@ -354,7 +354,7 @@ Window {
                 visible: !bv.accesibilidad
                 Text {
                     anchors.centerIn: parent
-                    visible: pagina.item && pagina.item.debajoTexto !== ""
+                    visible: !!pagina.item && pagina.item.debajoTexto !== ""
                     text: pagina.item ? pagina.item.debajoTexto : ""
                     font.family: "Montserrat"
                     font.pixelSize: bv.tam(13)
