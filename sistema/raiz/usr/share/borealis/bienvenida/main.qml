@@ -1,0 +1,470 @@
+/*
+ * Borealis OS · Bienvenida (ficha os-bienvenida v2.1; el prototipo manda salvo en lo marcado 🆕).
+ * Parte 3a: todas las pantallas, en ensayo. Se recorre entera pero no cambia nada del sistema: no crea
+ * la cuenta, no conecta redes, no cambia idioma, hora, fondo ni tamaño. Accesibilidad sí cambia la
+ * Bienvenida al instante (Texto grande, Texto en negrita, Alto contraste, Reducir movimiento).
+ * Arriba, solo en el ensayo, pastillas para saltar a cada pantalla y "Cerrar ensayo".
+ */
+import QtQuick
+import QtQuick.Window
+import QtQuick.Effects
+import Borealis.Texto
+import "datos.js" as Datos
+
+Window {
+    id: bv
+    visible: true
+    visibility: Window.FullScreen
+    width: Screen.width
+    height: Screen.height
+    color: "#171519"
+    title: "Bienvenida"
+
+    // ── Cómo se ve (Accesibilidad, paso 1) ──
+    property bool teclado: false                 // la persona usa el teclado: se ven los aros y "Enter"
+    property bool grande: false
+    property bool negrita: false
+    property bool contraste: false
+    property bool lector: false
+    property bool reducir: false
+    property bool tecladoPantalla: false         // encendido = Siempre; apagado = Automático
+    readonly property int pesoContenido: negrita ? 700 : Grosor.contenido
+    readonly property int pesoBoton: negrita ? 700 : Grosor.boton
+    readonly property int pesoTitulo: 700
+    function tam(n) { return Math.round(n * (grande ? 1.15 : 1)) }
+    function ms(n) { return reducir ? 0 : n }
+    function blanco(a) { return Qt.rgba(1, 1, 1, contraste ? Math.max(a, 0.95) : a) }
+
+    // ── Lo que la persona elige ──
+    property int ciudad: 0
+    property string idioma: "es"
+    property string distribucion: "Español (Latinoamérica)"
+    property string red: ""
+    property int avatar: 0
+    property string nombre: ""
+    property string modoClave: "clave"           // clave · pin
+    property int fondo: 0
+    property string tamano: "normal"
+    readonly property var textos: Datos.textos[idioma] || Datos.textos.es
+    readonly property string saludo: "Buenos días" + (nombre.trim() ? ", " + nombre.trim() : "")
+    readonly property string carpetaFondo: Datos.fondos[fondo].carpeta
+    Component.onCompleted: {
+        // 🆕 Compacto viene elegido si el ancho lógico de la pantalla es menor a 1440 (§ 3 › 8)
+        tamano = Screen.width < 1440 ? "compacto" : "normal"
+        pagina.source = archivo(mostrado)
+    }
+
+    // ── Las pantallas, en orden ──
+    readonly property var orden: ["p1", "p2", "p3", "p4", "p5", "p6", "p7", "p8", "preparando",
+                                  "c1", "c2", "c3", "c4", "apoya", "listo"]
+    readonly property var nombres: ({ p1: "1 Bienvenida", p2: "2 Tu lugar", p3: "3 Nombre", p4: "4 Conexión",
+                                      p5: "5 Protege", p6: "6 Privacidad", p7: "7 Fondo", p8: "8 Tamaño",
+                                      preparando: "Preparando", c1: "Conoce 1", c2: "Conoce 2", c3: "Conoce 3",
+                                      c4: "Conoce 4", apoya: "Apoya", listo: "Todo listo" })
+    property string actual: "p1"                 // a dónde va
+    property string mostrado: "p1"               // lo que se ve (cambia a mitad del cambio de paso)
+    property bool accesibilidad: false
+    readonly property bool enVentana: mostrado !== "preparando" && mostrado !== "listo"
+
+    function archivo(id) {
+        if (id.charAt(0) === "c")
+            return "Conoce.qml"
+        return ({ p1: "Paso1.qml", p2: "Paso2.qml", p3: "Paso3.qml", p4: "Paso4.qml", p5: "Paso5.qml",
+                  p6: "Paso6.qml", p7: "Paso7.qml", p8: "Paso8.qml", preparando: "Preparando.qml",
+                  apoya: "Apoya.qml", listo: "Listo.qml" })[id]
+    }
+    function ir(id) {
+        if (id === actual && !cambio.running)
+            return
+        accesibilidad = false
+        actual = id
+        cambio.restart()
+    }
+    function siguiente() {
+        const i = orden.indexOf(actual)
+        if (i < orden.length - 1)
+            ir(orden[i + 1])
+    }
+    function atras() {
+        if (actual === "p1" || actual === "preparando" || actual === "listo")
+            return
+        if (actual === "c1")
+            return ir("p8")
+        ir(orden[orden.indexOf(actual) - 1])
+    }
+    function terminar() {
+        // En el ensayo, "Empezar" cierra la Bienvenida
+        Qt.quit()
+    }
+
+    // Cambio de paso: el contenido sale bajando 12 px (200 ms) y el nuevo entra subiendo 12 px (380 ms)
+    SequentialAnimation {
+        id: cambio
+        ParallelAnimation {
+            NumberAnimation { target: capa; property: "opacity"; to: 0; duration: bv.ms(200); easing.type: Easing.BezierSpline; easing.bezierCurve: [0.4, 0, 0.2, 1, 1, 1] }
+            NumberAnimation { target: capa; property: "corrida"; to: 12; duration: bv.ms(200); easing.type: Easing.BezierSpline; easing.bezierCurve: [0.4, 0, 0.2, 1, 1, 1] }
+        }
+        ScriptAction {
+            script: {
+                bv.mostrado = bv.actual
+                pagina.source = ""
+                if (bv.enVentana)
+                    pagina.source = bv.archivo(bv.mostrado)
+                capa.corrida = 12
+                bv.enfocarPagina()
+            }
+        }
+        ParallelAnimation {
+            NumberAnimation { target: capa; property: "opacity"; to: 1; duration: bv.ms(380); easing.type: Easing.BezierSpline; easing.bezierCurve: [0.22, 1, 0.36, 1, 1, 1] }
+            NumberAnimation { target: capa; property: "corrida"; to: 0; duration: bv.ms(380); easing.type: Easing.BezierSpline; easing.bezierCurve: [0.22, 1, 0.36, 1, 1, 1] }
+        }
+    }
+    function enfocarPagina() {
+        const p = pagina.item
+        if (p && p.primerFoco)
+            p.primerFoco.forceActiveFocus()
+        else
+            raizTeclas.forceActiveFocus()
+    }
+
+    FocusScope {
+        id: raizTeclas
+        anchors.fill: parent
+        focus: true
+
+        Keys.onPressed: (e) => {
+            if (e.key === Qt.Key_Tab || e.key === Qt.Key_Backtab) {
+                bv.teclado = true
+                return
+            }
+            if (e.key === Qt.Key_Return || e.key === Qt.Key_Enter) {
+                bv.teclado = true
+                e.accepted = true
+                if (cambio.running)
+                    return
+                if (bv.accesibilidad) {
+                    bv.accesibilidad = false
+                    bv.enfocarPagina()
+                } else {
+                    const p = bv.enVentana ? pagina.item : completa.item
+                    if (p && typeof p.alPrincipal === "function")
+                        p.alPrincipal()
+                }
+            } else if (e.key === Qt.Key_Escape) {
+                bv.teclado = true
+                e.accepted = true
+                if (bv.accesibilidad) {
+                    bv.accesibilidad = false
+                    bv.enfocarPagina()
+                } else {
+                    bv.atras()
+                }
+            }
+        }
+
+        // ── Fondo: el predeterminado; desde el paso 7, el elegido (enfocar = ver) ──
+        Item {
+            id: fondo
+            anchors.fill: parent
+            property string fuente: sistema.imagen(bv.carpetaFondo)
+            onFuenteChanged: {
+                imgAnterior.source = imgActual.source
+                imgAnterior.opacity = 1
+                imgActual.source = fuente
+            }
+            Image {
+                id: imgAnterior
+                anchors.fill: parent
+                fillMode: Image.PreserveAspectCrop
+                sourceSize: Qt.size(bv.width * Screen.devicePixelRatio, bv.height * Screen.devicePixelRatio)
+                asynchronous: true
+                Behavior on opacity { NumberAnimation { duration: bv.ms(320) } }
+            }
+            Image {
+                id: imgActual
+                anchors.fill: parent
+                fillMode: Image.PreserveAspectCrop
+                sourceSize: Qt.size(bv.width * Screen.devicePixelRatio, bv.height * Screen.devicePixelRatio)
+                asynchronous: true
+                source: fondo.fuente
+                onStatusChanged: if (status === Image.Ready) imgAnterior.opacity = 0
+            }
+        }
+
+        // Preparando y Todo listo: sin ventana, sobre el fondo oscurecido
+        MultiEffect {
+            anchors.fill: parent
+            source: fondo
+            blurEnabled: true
+            blur: 1
+            blurMax: 40
+            autoPaddingEnabled: false
+            opacity: bv.enVentana ? 0 : 1
+            visible: opacity > 0
+            Behavior on opacity { NumberAnimation { duration: bv.ms(320) } }
+            Rectangle { anchors.fill: parent; color: Qt.rgba(23 / 255, 21 / 255, 25 / 255, 0.55) }
+        }
+
+        // ── La ventana: 960 × 608 centrada, radio 28, vidrio al 78 % con desenfoque ──
+        Item {
+            id: ventana
+            width: 960
+            height: 608
+            x: Math.round((parent.width - width) / 2)
+            y: Math.round((parent.height - height) / 2)
+            opacity: bv.enVentana ? 1 : 0
+            visible: opacity > 0
+            Behavior on opacity { NumberAnimation { duration: bv.ms(260) } }
+
+            // Sombra 0 18 44 negro 40 %
+            Rectangle {
+                anchors.fill: parent
+                radius: 28
+                color: "black"
+                layer.enabled: true
+                layer.effect: MultiEffect {
+                    shadowEnabled: true
+                    shadowColor: Qt.rgba(0, 0, 0, 0.4)
+                    shadowBlur: 1
+                    blurMax: 44
+                    shadowVerticalOffset: 18
+                }
+            }
+            ShaderEffectSource {
+                id: recorte
+                anchors.fill: parent
+                sourceItem: fondo
+                sourceRect: Qt.rect(ventana.x, ventana.y, ventana.width, ventana.height)
+                visible: false
+            }
+            Rectangle {
+                id: mascara
+                anchors.fill: parent
+                radius: 28
+                visible: false
+                layer.enabled: true
+            }
+            MultiEffect {
+                anchors.fill: parent
+                source: recorte
+                blurEnabled: true
+                blur: 1
+                blurMax: 48
+                autoPaddingEnabled: false
+                maskEnabled: true
+                maskSource: mascara
+            }
+            Rectangle {
+                anchors.fill: parent
+                radius: 28
+                color: Qt.rgba(23 / 255, 21 / 255, 25 / 255, bv.contraste ? 0.96 : 0.78)
+                border.width: 1
+                border.color: Qt.rgba(1, 1, 1, bv.contraste ? 0.4 : 0.14)
+            }
+
+            // Arriba: 8 puntos (pasos 1 a 8) o 4 segmentos (Conoce)
+            Row {
+                anchors.horizontalCenter: parent.horizontalCenter
+                y: 30
+                height: 14
+                spacing: 8
+                visible: pagina.item && pagina.item.paso > 0
+                Repeater {
+                    model: 8
+                    Rectangle {
+                        required property int index
+                        readonly property int paso: pagina.item ? pagina.item.paso : 0
+                        anchors.verticalCenter: parent.verticalCenter
+                        width: index + 1 === paso ? 26 : 8
+                        height: 8
+                        radius: 4
+                        color: index + 1 < paso ? Qt.rgba(1, 1, 1, 0.7) : Qt.rgba(1, 1, 1, 0.25)
+                        gradient: index + 1 === paso ? degradadoPunto : null
+                        Behavior on width { NumberAnimation { duration: bv.ms(200) } }
+                        Degradado { id: degradadoPunto }
+                    }
+                }
+            }
+            Segmentos {
+                anchors.horizontalCenter: parent.horizontalCenter
+                y: 34
+                visible: pagina.item && pagina.item.segmento > 0
+                actual: pagina.item ? pagina.item.segmento : 0
+            }
+
+            // El contenido del paso
+            Item {
+                id: capa
+                property real corrida: 0
+                x: 48
+                y: 44 + corrida
+                width: 960 - 96
+                height: 496 - 44
+                Loader {
+                    id: pagina
+                    anchors.fill: parent
+                }
+            }
+
+            // Pie: "Atrás" (o "Accesibilidad") · "Enter" · acción · botón principal
+            Item {
+                id: pie
+                x: 48
+                y: 496
+                width: 960 - 96
+                height: 52
+                opacity: capa.opacity
+                visible: pagina.item && !bv.accesibilidad
+                Boton {
+                    id: secundario
+                    visible: pagina.item && pagina.item.secundario !== ""
+                    texto: pagina.item ? pagina.item.secundario : ""
+                    onActivar: pagina.item.alSecundario()
+                }
+                Rectangle {
+                    anchors.centerIn: parent
+                    visible: bv.teclado
+                    height: 34
+                    radius: 17
+                    width: filaEnter.implicitWidth + 28
+                    color: Qt.rgba(1, 1, 1, 0.08)
+                    Row {
+                        id: filaEnter
+                        anchors.centerIn: parent
+                        spacing: 6
+                        Text { text: "\"Enter\""; color: "white"; font.family: "Montserrat"; font.pixelSize: bv.tam(13); font.weight: 700 }
+                        Text { text: "· " + (pagina.item ? pagina.item.principal : ""); color: bv.blanco(0.74); font.family: "Montserrat"; font.pixelSize: bv.tam(13); font.weight: bv.pesoContenido }
+                    }
+                }
+                Boton {
+                    id: principal
+                    anchors.right: parent.right
+                    principal: true
+                    texto: pagina.item ? pagina.item.principal : ""
+                    onActivar: pagina.item.alPrincipal()
+                }
+            }
+            // Bajo el pie (13/400, blanco 55 %) o un enlace
+            Item {
+                x: 48
+                y: 554
+                width: 960 - 96
+                height: 26
+                opacity: capa.opacity
+                visible: !bv.accesibilidad
+                Text {
+                    anchors.centerIn: parent
+                    visible: pagina.item && pagina.item.debajoTexto !== ""
+                    text: pagina.item ? pagina.item.debajoTexto : ""
+                    font.family: "Montserrat"
+                    font.pixelSize: bv.tam(13)
+                    font.weight: bv.pesoContenido
+                    color: bv.blanco(0.55)
+                }
+                Loader {
+                    anchors.centerIn: parent
+                    sourceComponent: pagina.item ? pagina.item.debajo : null
+                }
+            }
+
+            // Paso 1 › Accesibilidad: subpanel que crece desde el botón, dentro de la ventana
+            Accesibilidad {
+                anchors.fill: parent
+            }
+        }
+
+        // Preparando tu PC y Todo listo ocupan toda la pantalla
+        Loader {
+            id: completa
+            anchors.fill: parent
+            opacity: capa.opacity
+            active: !bv.enVentana
+            source: bv.enVentana ? "" : bv.archivo(bv.mostrado)
+        }
+
+        // Al tocar con el ratón, se quitan los aros de teclado
+        MouseArea {
+            anchors.fill: parent
+            acceptedButtons: Qt.AllButtons
+            z: 100
+            onPressed: (m) => {
+                bv.teclado = false
+                m.accepted = false
+            }
+        }
+
+        // Solo para revisar en GitHub (BOREALIS_CAPTURAS): una foto de cada pantalla y se cierra
+        Timer {
+            id: capturador
+            readonly property var lista: ["p1", "accesibilidad"].concat(bv.orden.slice(1))
+            property int i: 0
+            interval: 2800
+            running: sistema.capturas !== ""
+            repeat: true
+            onTriggered: {
+                const id = lista[i]
+                const nombre = sistema.capturas + "/" + (i < 10 ? "0" : "") + i + "-" + id + ".png"
+                bv.contentItem.grabToImage(r => r.saveToFile(nombre))
+                i++
+                if (i >= lista.length) {
+                    stop()
+                    salir.start()
+                    return
+                }
+                siguienteCaptura.start()
+            }
+        }
+        Timer {
+            id: siguienteCaptura
+            interval: 300
+            onTriggered: {
+                const id = capturador.lista[capturador.i]
+                if (id === "accesibilidad") {
+                    bv.accesibilidad = true
+                } else {
+                    bv.accesibilidad = false
+                    if (id === "p4") bv.nombre = "Andrea"
+                    bv.ir(id)
+                }
+            }
+        }
+        Timer { id: salir; interval: 800; onTriggered: Qt.quit() }
+
+        // ── Solo en el ensayo: saltar a cualquier pantalla y cerrar ──
+        Row {
+            visible: sistema.ensayo
+            z: 101
+            anchors.horizontalCenter: parent.horizontalCenter
+            y: 10
+            spacing: 6
+            Repeater {
+                model: bv.orden.concat(["cerrar"])
+                Rectangle {
+                    required property string modelData
+                    readonly property bool esActual: modelData === bv.actual
+                    height: 26
+                    width: rotulo.implicitWidth + 20
+                    radius: 13
+                    color: modelData === "cerrar" ? Qt.rgba(254 / 255, 149 / 255, 101 / 255, salto.containsMouse ? 0.4 : 0.25)
+                                                  : (esActual ? "#3c3448" : Qt.rgba(23 / 255, 21 / 255, 25 / 255, salto.containsMouse ? 0.85 : 0.6))
+                    Text {
+                        id: rotulo
+                        anchors.centerIn: parent
+                        text: parent.modelData === "cerrar" ? "Cerrar ensayo" : bv.nombres[parent.modelData]
+                        font.family: "Montserrat"
+                        font.pixelSize: 11
+                        font.weight: 600
+                        color: "white"
+                    }
+                    MouseArea {
+                        id: salto
+                        anchors.fill: parent
+                        hoverEnabled: true
+                        cursorShape: Qt.PointingHandCursor
+                        onClicked: parent.modelData === "cerrar" ? Qt.quit() : bv.ir(parent.modelData)
+                    }
+                }
+            }
+        }
+    }
+}
