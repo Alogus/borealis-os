@@ -35,11 +35,18 @@ Item {
         }
         function abrirEnlace(enlace) { Qt.openUrlExternally(enlace) }
     }
+    // La ventana de la Bienvenida va suelta (sin pieza madre) y se guarda aquí para que no se pierda
+    property var ventana: null
     Component.onCompleted: {
         const c = Qt.createComponent("../bienvenida/main.qml")
-        if (c.status === Component.Error)
-            console.error(c.errorString())
+        if (c.status !== Component.Ready) {
+            console.error("Bienvenida:", c.errorString())
+            return
+        }
+        ventana = c.createObject(null)
+        if (!ventana)
+            console.error("Bienvenida: no se pudo crear la ventana")
         else
-            c.createObject(raiz)
+            ventana.showFullScreen()
     }
 }
