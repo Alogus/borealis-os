@@ -20,6 +20,7 @@ var filas = [
     { nombre: "Tamaño de la Barra", ruta: "Escritorio y Barra › Barra", seccion: "escritorio-y-barra", fila: "Tamaño", claves: "barra aura normal compacto pequeno grande alto" },
     { nombre: "Grosor del texto", ruta: "Accesibilidad › Texto", seccion: "accesibilidad", fila: "Grosor del texto", claves: "letra negrita gruesa delgada ligera fuente" },
     { nombre: "Fondo del escritorio", ruta: "Apariencia › Fondos", seccion: "apariencia", fila: "Fondo del escritorio", claves: "fondo pantalla imagen wallpaper escritorio aurora luces estela horizonte" },
+    { nombre: "Repetir la bienvenida", ruta: "Sistema › Borealis", seccion: "sistema", fila: "Repetir la bienvenida", claves: "bienvenida inicio recorrido tutorial conoce" },
     { nombre: "Color de énfasis", ruta: "Apariencia › Color", seccion: "apariencia", fila: "Color de énfasis", claves: "color acento mezcla borealis venus mars neptune uranus carpetas" }
 ];
 function sinTildes(t) {

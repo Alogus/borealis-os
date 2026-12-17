@@ -384,6 +384,16 @@ PlasmoidItem {
         modoCine = si
     }
     Timer { interval: 1000; running: true; repeat: true; triggeredOnStart: true; onTriggered: raiz.leerCine() }
+    // La Bienvenida pide el saludo al pulsar "Empezar" (ficha os-bienvenida § 7); lo atiende una sola Aura
+    function leerSaludoPedido() {
+        const v = compartido.value("saludar", false)
+        if ((v === true || v === "true") && atiende) {
+            compartido.setValue("saludar", false)
+            compartido.sync()
+            saludar()
+        }
+    }
+    Timer { interval: 1000; running: true; repeat: true; onTriggered: raiz.leerSaludoPedido() }
 
     // Todas las apps abierta: Aura baja a la Barra (ficha de Aura; lo avisa Todas las apps)
     property bool todasAbierta: false

@@ -1,15 +1,26 @@
 /*
  * Borealis OS · Bienvenida (ficha os-bienvenida v2.1). Arranque de la app.
- * Parte 3a: todas las pantallas en modo ensayo. Se ve y se recorre entera, pero no cambia nada del
- * sistema (no crea la cuenta, no conecta redes, no cambia idioma, hora ni fondo).
- * "sistema" para el QML: los fondos instalados, la hora de una ciudad, si el disco está cifrado y abrir
- * un enlace en el navegador.
+ * Tres modos:
+ *   borealis-bienvenida            completa: todos los pasos; lo que se elige se aplica en la sesión
+ *                                  (fondo, tamaño, negrita, reducir movimiento). La cuenta, el idioma, la
+ *                                  hora y la red llegan con el primer arranque (parte 3c).
+ *   borealis-bienvenida --repetir  Ajustes › Sistema › Repetir la bienvenida: 6, 7, 8, Conoce, Apoya y Todo listo
+ *   borealis-bienvenida --ensayo   se recorre entera sin cambiar nada (pastillas para saltar arriba)
+ * "sistema" para el QML: los fondos instalados, la hora de una ciudad, si el disco está cifrado, abrir
+ * un enlace, correr programas (avisa al terminar) y guardar ajustes.
  * La interfaz vive en /usr/share/borealis/bienvenida/main.qml.
- * Uso: borealis-bienvenida
  */
 #include "prueba.h"
 
+#include <KConfig>
+#include <KConfigGroup>
+
 #include <QDateTime>
+#include <QProcess>
+#include <QSettings>
+#include <QStandardPaths>
+#include <pwd.h>
+#include <unistd.h>
 #include <QDesktopServices>
 #include <QDir>
 #include <QFile>
@@ -26,35 +37,88 @@
 class Sistema : public QObject
 {
     Q_OBJECT
-    // Parte 3a: siempre es un ensayo
+    Q_PROPERTY(QString modo READ modo CONSTANT)          // completa · repetir · ensayo
     Q_PROPERTY(bool ensayo READ ensayo CONSTANT)
+    Q_PROPERTY(QString nombreReal READ nombreReal CONSTANT)  // el nombre de la cuenta (para repetir)
     Q_PROPERTY(bool discoCifrado READ discoCifrado CONSTANT)
     // Solo para revisar en GitHub: carpeta donde guardar una foto de cada pantalla (y luego se cierra)
     Q_PROPERTY(QString capturas READ capturas CONSTANT)
 
 public:
-    using QObject::QObject;
+    explicit Sistema(const QString &modo, QObject *padre = nullptr)
+        : QObject(padre)
+        , m_modo(modo)
+    {
+    }
 
+    QString modo() const
+    {
+        return m_modo;
+    }
     bool ensayo() const
     {
-        return true;
+        return m_modo == QLatin1String("ensayo");
     }
 
-    QString capturas() const
+    // El primer nombre de la cuenta (el "nombre completo"; si no hay, el de usuario)
+    QString nombreReal() const
     {
-        return qEnvironmentVariable("BOREALIS_CAPTURAS");
+        const passwd *pw = getpwuid(getuid());
+        if (!pw)
+            return QString();
+        QString completo = QString::fromLocal8Bit(pw->pw_gecos).section(QLatin1Char(','), 0, 0).trimmed();
+        if (completo.isEmpty())
+            completo = QString::fromLocal8Bit(pw->pw_name);
+        return completo.section(QLatin1Char(' '), 0, 0);
     }
 
-    // ¿El disco del sistema está cifrado? (algún volumen de dm-crypt abierto)
-    bool discoCifrado() const
+    // Correr un programa; al terminar avisa con "terminado(id, bien)". Nunca en el ensayo.
+    Q_INVOKABLE void correr(const QString &id, const QString &programa, const QStringList &argumentos)
     {
-        const QDir bloques(QStringLiteral("/sys/block"));
-        for (const QString &b : bloques.entryList({QStringLiteral("dm-*")}, QDir::Dirs | QDir::System)) {
-            QFile f(bloques.filePath(b) + QStringLiteral("/dm/uuid"));
-            if (f.open(QIODevice::ReadOnly) && f.readAll().startsWith("CRYPT-"))
-                return true;
+        if (ensayo()) {
+            Q_EMIT terminado(id, true);
+            return;
         }
-        return false;
+        auto *p = new QProcess(this);
+        connect(p, &QProcess::finished, this, [this, p, id](int codigo, QProcess::ExitStatus estado) {
+            Q_EMIT terminado(id, estado == QProcess::NormalExit && codigo == 0);
+            p->deleteLater();
+        });
+        connect(p, &QProcess::errorOccurred, this, [this, p, id](QProcess::ProcessError e) {
+            if (e == QProcess::FailedToStart) {
+                Q_EMIT terminado(id, false);
+                p->deleteLater();
+            }
+        });
+        p->start(programa, argumentos);
+    }
+
+    // Un ajuste en ~/.config/<archivo> (formato de KDE: borealisrc, kdeglobals…). Nunca en el ensayo.
+    Q_INVOKABLE void guardar(const QString &archivo, const QString &grupo, const QString &clave, const QString &valor, bool avisar = false)
+    {
+        if (ensayo())
+            return;
+        KConfig c(archivo);
+        KConfigGroup g = c.group(grupo);
+        // "avisar": las apps abiertas se enteran al momento (p. ej. la velocidad de las animaciones)
+        g.writeEntry(clave, valor, avisar ? KConfigBase::Notify | KConfigBase::Persistent : KConfigBase::Persistent);
+        c.sync();
+    }
+    Q_INVOKABLE QString leer(const QString &archivo, const QString &grupo, const QString &clave, const QString &porDefecto = QString()) const
+    {
+        KConfig c(archivo);
+        return c.group(grupo).readEntry(clave, porDefecto);
+    }
+
+    // Que Aura salude al cerrar la Bienvenida (Aura revisa su archivo cada segundo)
+    Q_INVOKABLE void pedirSaludo() const
+    {
+        if (ensayo())
+            return;
+        QSettings s(QStandardPaths::writableLocation(QStandardPaths::GenericConfigLocation) + QStringLiteral("/borealis-aura.conf"),
+                    QSettings::IniFormat);
+        s.setValue(QStringLiteral("Aura/saludar"), true);
+        s.sync();
     }
 
     // La miniatura de un paquete de fondos (/usr/share/wallpapers/<carpeta>)
@@ -111,6 +175,12 @@ public:
     {
         QDesktopServices::openUrl(QUrl(enlace));
     }
+
+Q_SIGNALS:
+    void terminado(const QString &id, bool bien);
+
+private:
+    QString m_modo;
 };
 
 int main(int argc, char *argv[])
@@ -120,7 +190,13 @@ int main(int argc, char *argv[])
     app.setApplicationDisplayName(QStringLiteral("Bienvenida"));
     app.setDesktopFileName(QStringLiteral("org.borealis.bienvenida"));
 
-    Sistema sistema;
+    const QStringList args = app.arguments();
+    QString modo = QStringLiteral("completa");
+    if (args.contains(QStringLiteral("--ensayo")) || !qEnvironmentVariableIsEmpty("BOREALIS_CAPTURAS"))
+        modo = QStringLiteral("ensayo");
+    else if (args.contains(QStringLiteral("--repetir")))
+        modo = QStringLiteral("repetir");
+    Sistema sistema(modo);
     QQmlApplicationEngine motor;
     motor.rootContext()->setContextProperty(QStringLiteral("sistema"), &sistema);
     motor.load(QUrl::fromLocalFile(Borealis::carpetaInterfaz(QStringLiteral("bienvenida")) + QStringLiteral("/bienvenida/main.qml")));

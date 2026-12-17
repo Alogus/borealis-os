@@ -50,7 +50,7 @@ RUN cmake -S /fuente/confirma -B /confirma/obra -DCMAKE_BUILD_TYPE=Release && cm
 
 # Etapa 3d: Bienvenida (el arranque de la app; la interfaz es QML)
 FROM quay.io/fedora/fedora-kinoite:45 AS bienvenida
-RUN dnf5 -y install cmake gcc-c++ qt6-qtbase-devel qt6-qtdeclarative-devel && dnf5 clean all
+RUN dnf5 -y install cmake gcc-c++ qt6-qtbase-devel qt6-qtdeclarative-devel kf6-kconfig-devel && dnf5 clean all
 COPY --from=fuentes / /fuente/
 ARG MODO_PRUEBA=ON
 RUN cmake -S /fuente/bienvenida -B /bienvenida/obra -DCMAKE_BUILD_TYPE=Release -DBOREALIS_MODO_PRUEBA=${MODO_PRUEBA} && cmake --build /bienvenida/obra -j"$(nproc)"

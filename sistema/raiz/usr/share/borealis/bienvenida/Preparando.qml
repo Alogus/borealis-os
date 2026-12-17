@@ -1,6 +1,7 @@
 // Preparando tu PC (§ 4): sin ventana, sobre el fondo oscurecido. Isotipo de 130 con la animación de
 // espera, barra de 520 × 8 y una frase que cambia (entra subiendo 10 px). Mínimo 4,2 s; al terminar,
-// "Tu PC está listo." y a los 1,7 s pasa sola a Conoce. En el ensayo la carga es simulada.
+// "Tu PC está listo." y a los 1,7 s pasa sola a Conoce. La carga es real (bv.aplicar): si tarda más que
+// las 4 frases, la barra espera en 90 %. En el ensayo no se cambia nada.
 import QtQuick
 import "datos.js" as Datos
 import "trazos.js" as Trazos
@@ -8,7 +9,24 @@ import "trazos.js" as Trazos
 Item {
     id: prep
     property bool listo: false
+    property bool aplicado: false
+    property bool frasesDichas: false
     property int frase: 0
+    Component.onCompleted: Qt.callLater(bv.aplicar)
+    Connections {
+        target: bv
+        function onAplicado() {
+            prep.aplicado = true
+            prep.terminar()
+        }
+    }
+    function terminar() {
+        if (!aplicado || !frasesDichas || listo)
+            return
+        barra.width = 520
+        listo = true
+        pasar.start()
+    }
     readonly property var frases: ["Acomodando tus apps…",
                                    bv.red !== "" ? "Trayendo el clima de " + Datos.ciudades[bv.ciudad][0] + "…" : "Dejando todo a tu gusto…",
                                    "Poniendo tu nombre en la puerta…",
@@ -26,13 +44,14 @@ Item {
         onTriggered: {
             if (vuelta < 4) {
                 prep.frase = vuelta
-                barra.width = 520 * (vuelta + 1) / 4
+                // La última frase llena la barra solo si ya se aplicó todo; si no, espera en 90 %
+                barra.width = vuelta < 3 ? 520 * (vuelta + 1) / 4 : (prep.aplicado ? 520 : 468)
                 textoFrase.entrar()
                 vuelta++
             } else {
                 stop()
-                prep.listo = true
-                pasar.start()
+                prep.frasesDichas = true
+                prep.terminar()
             }
         }
     }

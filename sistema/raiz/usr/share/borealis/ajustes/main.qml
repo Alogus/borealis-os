@@ -70,7 +70,7 @@ Window {
             { id: "cuentas", titulo: "Cuentas", sub: "Personas en este PC e invitado", tinta: peach, icono: "cuentas", panel: "" },
             { id: "privacidad", titulo: "Privacidad y seguridad", sub: "Permisos, bloqueo y cifrado", tinta: melon, icono: "privacidad", panel: "" },
             { id: "accesibilidad", titulo: "Accesibilidad", sub: "Ver, oír y moverse", tinta: lily, icono: "accesibilidad", panel: "paneles/Accesibilidad.qml" },
-            { id: "sistema", titulo: "Sistema", sub: "Idioma, hora y actualizaciones", tinta: peach, icono: "sistema", panel: "" },
+            { id: "sistema", titulo: "Sistema", sub: "Idioma, hora y actualizaciones", tinta: peach, icono: "sistema", panel: "paneles/Sistema.qml" },
             { id: "apoya", titulo: "Apoya a Borealis", sub: "Patrocinar, aportar o donar", tinta: peach, icono: "apoya", panel: "" }
         ]
 

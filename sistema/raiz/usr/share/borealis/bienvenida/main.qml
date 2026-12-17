@@ -1,9 +1,13 @@
 /*
  * Borealis OS · Bienvenida (ficha os-bienvenida v2.1; el prototipo manda salvo en lo marcado 🆕).
- * Parte 3a: todas las pantallas, en ensayo. Se recorre entera pero no cambia nada del sistema: no crea
- * la cuenta, no conecta redes, no cambia idioma, hora, fondo ni tamaño. Accesibilidad sí cambia la
- * Bienvenida al instante (Texto grande, Texto en negrita, Alto contraste, Reducir movimiento).
- * Arriba, solo en el ensayo, pastillas para saltar a cada pantalla y "Cerrar ensayo".
+ * Modos (sistema.modo):
+ *   completa  todos los pasos; en Preparando se aplica lo elegido en la sesión: fondo, tamaño, negrita y
+ *             reducir movimiento; lo demás (ciudad, texto grande, contraste, lector, teclado en pantalla)
+ *             queda guardado en ~/.config/borealisrc [Bienvenida] hasta que exista su ajuste. La cuenta,
+ *             el idioma, la hora y la red llegan con el primer arranque (parte 3c).
+ *   repetir   Ajustes › Sistema › Repetir la bienvenida (§ 8): 6, 7, 8, Conoce, Apoya y Todo listo.
+ *   ensayo    se recorre entera sin cambiar nada; arriba, pastillas para saltar y "Cerrar ensayo".
+ * Accesibilidad cambia la Bienvenida al instante (Texto grande, negrita, contraste, reducir movimiento).
  */
 import QtQuick
 import QtQuick.Window
@@ -44,19 +48,33 @@ Window {
     property string nombre: ""
     property string modoClave: "clave"           // clave · pin
     property int fondo: 0
+    property bool fondoCambiado: false           // repetir: si no lo toca, se queda su fondo (aunque sea una imagen suya)
+    onFondoChanged: fondoCambiado = true
     property string tamano: "normal"
+    readonly property string modo: sistema.modo  // completa · repetir · ensayo
     readonly property var textos: Datos.textos[idioma] || Datos.textos.es
     readonly property string saludo: "Buenos días" + (nombre.trim() ? ", " + nombre.trim() : "")
     readonly property string carpetaFondo: Datos.fondos[fondo].carpeta
     Component.onCompleted: {
         // 🆕 Compacto viene elegido si el ancho lógico de la pantalla es menor a 1440 (§ 3 › 8)
         tamano = Screen.width < 1440 ? "compacto" : "normal"
+        if (modo === "repetir") {
+            // Sin crear la cuenta ni pedir la ciudad: su nombre, su fondo y su tamaño de ahora
+            nombre = sistema.nombreReal
+            tamano = sistema.leer("borealisrc", "Escritorio", "Tamano", "Normal").toLowerCase() === "compacto" ? "compacto" : "normal"
+            const guardado = sistema.leer("borealisrc", "Apariencia", "Fondo", Datos.predeterminado)
+            for (let i = 0; i < Datos.fondos.length; i++)
+                if (Datos.fondos[i].carpeta === guardado)
+                    fondo = i
+            fondoCambiado = false
+            actual = mostrado = "p6"
+        }
         pagina.source = archivo(mostrado)
     }
 
     // ── Las pantallas, en orden ──
-    readonly property var orden: ["p1", "p2", "p3", "p4", "p5", "p6", "p7", "p8", "preparando",
-                                  "c1", "c2", "c3", "c4", "apoya", "listo"]
+    readonly property var orden: (modo === "repetir" ? [] : ["p1", "p2", "p3", "p4", "p5"])
+                                 .concat(["p6", "p7", "p8", "preparando", "c1", "c2", "c3", "c4", "apoya", "listo"])
     readonly property var nombres: ({ p1: "1 Bienvenida", p2: "2 Tu lugar", p3: "3 Nombre", p4: "4 Conexión",
                                       p5: "5 Protege", p6: "6 Privacidad", p7: "7 Fondo", p8: "8 Tamaño",
                                       preparando: "Preparando", c1: "Conoce 1", c2: "Conoce 2", c3: "Conoce 3",
@@ -86,15 +104,53 @@ Window {
             ir(orden[i + 1])
     }
     function atras() {
-        if (actual === "p1" || actual === "preparando" || actual === "listo")
+        if (actual === orden[0] || actual === "preparando" || actual === "listo")
             return
         if (actual === "c1")
             return ir("p8")
         ir(orden[orden.indexOf(actual) - 1])
     }
     function terminar() {
-        // En el ensayo, "Empezar" cierra la Bienvenida
+        // "Empezar": se cierra y Aura saluda (en el ensayo solo se cierra)
+        sistema.pedirSaludo()
         Qt.quit()
+    }
+
+    // ── Aplicar lo elegido (lo llama Preparando). En el ensayo no cambia nada. ──
+    property int pendientes: 0
+    signal aplicado()
+    function aplicar() {
+        const tareas = [["tamano", "borealis-barra", [tamano]]]
+        if (modo === "completa" || fondoCambiado)
+            tareas.push(["fondo", "borealis-fondo", [carpetaFondo]])
+        if (modo === "completa") {
+            if (negrita && !sistema.ensayo)
+                Grosor.nivel = "negrita"
+            if (reducir)
+                sistema.guardar("kdeglobals", "KDE", "AnimationDurationFactor", "0", true)
+            // Guardado para cuando exista su ajuste (y la ciudad, para el clima de Aura)
+            const c = Datos.ciudades[ciudad]
+            sistema.guardar("borealisrc", "Bienvenida", "Ciudad", c[0] + ", " + c[1])
+            sistema.guardar("borealisrc", "Bienvenida", "ZonaHoraria", c[2])
+            sistema.guardar("borealisrc", "Bienvenida", "TextoGrande", grande ? "true" : "false")
+            sistema.guardar("borealisrc", "Bienvenida", "AltoContraste", contraste ? "true" : "false")
+            sistema.guardar("borealisrc", "Bienvenida", "Lector", lector ? "true" : "false")
+            sistema.guardar("borealisrc", "Bienvenida", "TecladoPantalla", tecladoPantalla ? "Siempre" : "Automatico")
+        }
+        sistema.guardar("borealisrc", "Bienvenida", "Hecha", "true")
+        pendientes = tareas.length
+        for (const t of tareas)
+            sistema.correr(t[0], t[1], t[2])
+    }
+    Connections {
+        target: sistema
+        function onTerminado(id, bien) {
+            if (!bien)
+                console.warn("Bienvenida: no se pudo aplicar", id)
+            bv.pendientes--
+            if (bv.pendientes <= 0)
+                bv.aplicado()
+        }
     }
 
     // Cambio de paso: el contenido sale bajando 12 px (200 ms) y el nuevo entra subiendo 12 px (380 ms)

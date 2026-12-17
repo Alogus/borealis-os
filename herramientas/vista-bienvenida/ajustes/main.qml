@@ -9,7 +9,14 @@ Item {
     id: raiz
     QtObject {
         id: sistema
+        readonly property string modo: "ensayo"
         readonly property bool ensayo: true
+        readonly property string nombreReal: ""
+        signal terminado(string id, bool bien)
+        function correr(id, programa, argumentos) { terminado(id, true) }
+        function guardar(archivo, grupo, clave, valor, avisar) {}
+        function leer(archivo, grupo, clave, porDefecto) { return porDefecto }
+        function pedirSaludo() {}
         readonly property bool discoCifrado: false
         readonly property string capturas: ""
         readonly property var husos: ({

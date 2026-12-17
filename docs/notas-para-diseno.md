@@ -721,3 +721,11 @@ Se terminan las fichas de la alfa probando en la máquina virtual. Esto se prueb
 - Si tu fondo no se encuentra (por ejemplo, borraste la imagen), sale el predeterminado de Borealis.
 - **Para diseño:** la pantalla donde eliges usuario y escribes la contraseña sale antes de entrar a una cuenta, así que no sabe qué fondo elegiste y muestra el predeterminado. Si el equipo tiene varias personas, cada una tiene su fondo. ¿Está bien así?
 - Si tu imagen está en modo "Completa", estas pantallas la muestran llenando toda la pantalla (recortada).
+
+## Bienvenida, parte 3b: lo que eliges se aplica (2026-12-17)
+- Al pasar por Preparando se ponen de verdad el fondo, el tamaño (Barra, Aura y ventanas), el texto en negrita y reducir movimiento. Preparando espera en 90 % si algo tarda.
+- **Texto grande, alto contraste, lector de pantalla y teclado en pantalla:** la Bienvenida guarda lo que elegiste, pero el sistema todavía no tiene esos ajustes. Se usarán cuando lleguen con su ficha.
+- **La ciudad** queda guardada para el clima de Aura (cuando exista).
+- "Empezar" cierra la Bienvenida y Aura saluda.
+- **Ajustes › Sistema** se abre por primera vez solo con "Repetir la bienvenida". Al repetirla salen 6 · Privacidad, 7 · Fondo, 8 · Tamaño, Conoce, Apoya y Todo listo, con tu nombre, tu fondo y tu tamaño de ahora. Si tienes una imagen tuya de fondo y no tocas el paso 7, se queda tu imagen.
+- **Para diseño:** al repetirla, arriba siguen los 8 puntos (empieza en el 6). ¿Mostramos solo 3 puntos?
