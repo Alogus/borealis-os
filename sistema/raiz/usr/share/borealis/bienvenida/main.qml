@@ -214,10 +214,10 @@ Window {
             visible: opacity > 0
             Behavior on opacity { NumberAnimation { duration: bv.ms(320) } }
         }
-        // La capa oscura va aparte (dentro del efecto no se dibujaba): Night al 80 % sobre el desenfoque
+        // La capa oscura va aparte (dentro del efecto no se dibujaba): Night al 60 % sobre el desenfoque (prototipo: 55 %)
         Rectangle {
             anchors.fill: parent
-            color: Qt.rgba(23 / 255, 21 / 255, 25 / 255, 0.8)
+            color: Qt.rgba(23 / 255, 21 / 255, 25 / 255, 0.6)
             opacity: bv.enVentana ? 0 : 1
             visible: opacity > 0
             Behavior on opacity { NumberAnimation { duration: bv.ms(320) } }

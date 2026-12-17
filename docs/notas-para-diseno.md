@@ -713,5 +713,5 @@ Se terminan las fichas de la alfa probando en la máquina virtual. Esto se prueb
     - **Conoce 4 sin números:** dice "Actualizaste a la nueva versión", "Volviendo a tu versión anterior…" y "Volviste a tu versión anterior" (la ficha usaba 0.7 y 0.6).
     - **Apoya:** las tres tarjetas tienen el mismo alto y el texto va en dos líneas ("Tú decides si apoyar / y cuánto.", "Borealis es igual / para todos.", "Tiempo y mejoras / para Borealis.").
     - **Fondos y miniaturas cambian con fundido** (400 ms el fondo, 320 ms las miniaturas).
-    - **Preparando y Todo listo:** el fondo va más oscuro (Night al 72 %, la ficha dice 55 %) y más desenfocado, para que el texto se lea bien.
+    - **Preparando y Todo listo:** el fondo va con la capa oscura del prototipo (Night al 60 %; la ficha dice 55 %) y más desenfocado. Título: "¡<nombre>, todo listo!" (o "¡Todo listo!" sin nombre).
     - **Pendiente para diseño, paso 8 (Normal o Compacto):** elegir muestra el cambio solo en las miniaturas. El tamaño cambia la Barra, Aura y las barras de arriba de las ventanas; los botones y el contenido de las apps quedan igual. Mientras la Bienvenida ocupa toda la pantalla no se ven la Barra ni Aura de verdad, así que no se puede mostrar el cambio "en vivo".
