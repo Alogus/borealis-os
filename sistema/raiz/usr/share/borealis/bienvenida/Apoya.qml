@@ -12,7 +12,7 @@ Pagina {
 
     Column {
         anchors.horizontalCenter: parent.horizontalCenter
-        y: 6
+        y: 0
         Row {
             anchors.horizontalCenter: parent.horizontalCenter
             spacing: 10
@@ -41,7 +41,7 @@ Pagina {
         Text {
             anchors.horizontalCenter: parent.horizontalCenter
             topPadding: 10
-            width: Math.min(640, implicitWidth)
+            width: Math.min(720, implicitWidth)
             horizontalAlignment: Text.AlignHCenter
             wrapMode: Text.WordWrap
             text: "Borealis es gratis y vive de donaciones voluntarias. Escanea el código o abre el enlace."
@@ -51,7 +51,7 @@ Pagina {
             lineHeight: 1.4
             color: bv.blanco(0.78)
         }
-        Item { width: 1; height: 22 }
+        Item { width: 1; height: 16 }
 
         // QR con aro que gira y corazones que suben
         Item {
@@ -175,7 +175,7 @@ Pagina {
                 Rectangle {
                     id: tarjeta
                     required property var modelData
-                    width: 200
+                    width: 232
                     height: col.height + 24
                     radius: 18
                     color: Qt.rgba(1, 1, 1, 0.06)
@@ -183,7 +183,7 @@ Pagina {
                         id: col
                         y: 12
                         x: 14
-                        width: 172
+                        width: 204
                         spacing: 4
                         Text {
                             width: parent.width

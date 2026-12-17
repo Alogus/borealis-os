@@ -163,8 +163,9 @@ Window {
         }
 
         // ── Fondo: el predeterminado; desde el paso 7, el elegido (enfocar = ver) ──
+        Rectangle { anchors.fill: parent; color: "#171519" }
         Item {
-            id: fondo
+            id: capaFondo
             anchors.fill: parent
             property string fuente: sistema.imagen(bv.carpetaFondo)
             onFuenteChanged: {
@@ -186,7 +187,7 @@ Window {
                 fillMode: Image.PreserveAspectCrop
                 sourceSize: Qt.size(bv.width * Screen.devicePixelRatio, bv.height * Screen.devicePixelRatio)
                 asynchronous: true
-                source: fondo.fuente
+                source: capaFondo.fuente
                 onStatusChanged: if (status === Image.Ready) imgAnterior.opacity = 0
             }
         }
@@ -194,7 +195,7 @@ Window {
         // Preparando y Todo listo: sin ventana, sobre el fondo oscurecido
         MultiEffect {
             anchors.fill: parent
-            source: fondo
+            source: capaFondo
             blurEnabled: true
             blur: 1
             blurMax: 40
@@ -233,7 +234,7 @@ Window {
             ShaderEffectSource {
                 id: recorte
                 anchors.fill: parent
-                sourceItem: fondo
+                sourceItem: capaFondo
                 sourceRect: Qt.rect(ventana.x, ventana.y, ventana.width, ventana.height)
                 visible: false
             }
