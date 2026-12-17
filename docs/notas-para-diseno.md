@@ -715,3 +715,9 @@ Se terminan las fichas de la alfa probando en la máquina virtual. Esto se prueb
     - **Fondos y miniaturas cambian con fundido** (400 ms el fondo, 320 ms las miniaturas).
     - **Preparando y Todo listo:** el fondo va con la capa oscura del prototipo (Night al 60 %; la ficha dice 55 %) y más desenfocado. Título: "¡<nombre>, todo listo!" (o "¡Todo listo!" sin nombre).
     - **Pendiente para diseño, paso 8 (Normal o Compacto):** elegir muestra el cambio solo en las miniaturas. El tamaño cambia la Barra, Aura y las barras de arriba de las ventanas; los botones y el contenido de las apps quedan igual. Mientras la Bienvenida ocupa toda la pantalla no se ven la Barra ni Aura de verdad, así que no se puede mostrar el cambio "en vivo".
+
+## Tu fondo en todas partes (2026-12-17)
+- La pantalla de carga al entrar, la de bloqueo y la de cerrar sesión o apagar ahora usan el fondo que elegiste en Ajustes (o tu imagen). Antes salía el fondo viejo "Aurora" o siempre Borealis.
+- Si tu fondo no se encuentra (por ejemplo, borraste la imagen), sale el predeterminado de Borealis.
+- **Para diseño:** la pantalla donde eliges usuario y escribes la contraseña sale antes de entrar a una cuenta, así que no sabe qué fondo elegiste y muestra el predeterminado. Si el equipo tiene varias personas, cada una tiene su fondo. ¿Está bien así?
+- Si tu imagen está en modo "Completa", estas pantallas la muestran llenando toda la pantalla (recortada).

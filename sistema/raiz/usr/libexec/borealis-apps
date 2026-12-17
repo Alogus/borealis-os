@@ -102,7 +102,7 @@ def lista():
 
 
 def fondo():
-    defecto = "/usr/share/wallpapers/Aurora/"
+    defecto = "/usr/share/wallpapers/Borealis/"
     imagen = defecto
     archivo = os.path.join(INICIO, ".config/plasma-org.kde.plasma.desktop-appletsrc")
     try:

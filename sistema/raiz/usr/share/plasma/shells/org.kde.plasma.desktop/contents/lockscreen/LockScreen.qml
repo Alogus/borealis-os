@@ -13,6 +13,7 @@ import QtQuick
 import Borealis.Texto
 import QtQuick.Effects
 import QtCore
+import "file:///usr/share/borealis/comun"
 
 import org.kde.plasma.private.sessions
 import org.kde.plasma.private.keyboardindicator as KeyboardIndicator
@@ -136,13 +137,10 @@ Item {
 
     // --- Fondo: nítido en reposo; desenfocado al despertar ----------------------------------------
     Rectangle { anchors.fill: parent; color: "#171519" }
-    Image {
+    // Tu fondo (el que elegiste en Ajustes)
+    FondoTuyo {
         id: fondo
         anchors.fill: parent
-        // El fondo predeterminado (Borealis), igual que el inicio de sesión
-        source: "file:///usr/share/wallpapers/Borealis/contents/images/" + (root.width > 2600 ? "3840x2160" : root.width > 1920 ? "2560x1440" : "1920x1080") + ".png"
-        fillMode: Image.PreserveAspectCrop
-        asynchronous: true
         visible: false
     }
     MultiEffect {

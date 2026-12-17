@@ -6,6 +6,7 @@
  */
 import QtQuick
 import QtQuick.Effects
+import "file:///usr/share/borealis/comun"
 
 Rectangle {
     id: root
@@ -14,11 +15,11 @@ Rectangle {
     property int stage
     readonly property real avance: Math.min(1, Math.max(0, (stage - 1) / 4))
 
-    Image {
+    // Tu fondo (el que elegiste en Ajustes), no uno fijo
+    FondoTuyo {
         id: fondo
         anchors.fill: parent
-        source: "file:///usr/share/wallpapers/Aurora/contents/images/" + (root.width > 2600 ? "3840x2160" : root.width > 1920 ? "2560x1440" : "1920x1080") + ".jpg"
-        fillMode: Image.PreserveAspectCrop
+        asynchronous: false
         // Siempre visible: sin aceleración gráfica (máquina virtual) el desenfoque no se dibuja
         // y entonces queda el fondo nítido con el oscurecido, nunca negro
     }

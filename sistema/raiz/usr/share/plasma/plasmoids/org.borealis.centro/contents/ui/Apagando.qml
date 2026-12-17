@@ -12,6 +12,7 @@
 import QtQuick
 import Borealis.Texto
 import QtQuick.Effects
+import "file:///usr/share/borealis/comun"
 import QtQuick.Shapes
 import org.kde.layershell as LayerShell
 import org.kde.taskmanager as TaskManager
@@ -56,6 +57,7 @@ Window {
         quitar.stop()
         apartada = false
         preguntando = true
+        fondo.leer()
         activa = true
         visible = true
         Qt.callLater(() => botonCancelar.forceActiveFocus())
@@ -87,6 +89,7 @@ Window {
         texto.text = conNombre && nombre ? "Hasta pronto, " + nombre : ""
         ventanasAntes = tareas.count
         apartada = false
+        fondo.leer()
         activa = true
         visible = true
         tarda.restart()
@@ -133,11 +136,10 @@ Window {
         Behavior on opacity { NumberAnimation { duration: 400; easing.type: Easing.BezierSpline; easing.bezierCurve: ventana.curvaEntrada } }
 
         Rectangle { anchors.fill: parent; color: "#171519" }
-        Image {
+        // Tu fondo; se vuelve a leer cada vez que aparece (pudiste cambiarlo)
+        FondoTuyo {
             id: fondo
             anchors.fill: parent
-            source: "file:///usr/share/wallpapers/Aurora/contents/images/" + (ventana.width > 2600 ? "3840x2160" : ventana.width > 1920 ? "2560x1440" : "1920x1080") + ".jpg"
-            fillMode: Image.PreserveAspectCrop
             visible: false
         }
         MultiEffect {
