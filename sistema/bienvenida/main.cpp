@@ -121,6 +121,23 @@ public:
         s.sync();
     }
 
+    QString capturas() const
+    {
+        return qEnvironmentVariable("BOREALIS_CAPTURAS");
+    }
+
+    // ¿El disco del sistema está cifrado? (algún volumen de dm-crypt abierto)
+    bool discoCifrado() const
+    {
+        const QDir bloques(QStringLiteral("/sys/block"));
+        for (const QString &b : bloques.entryList({QStringLiteral("dm-*")}, QDir::Dirs | QDir::System)) {
+            QFile f(bloques.filePath(b) + QStringLiteral("/dm/uuid"));
+            if (f.open(QIODevice::ReadOnly) && f.readAll().startsWith("CRYPT-"))
+                return true;
+        }
+        return false;
+    }
+
     // La miniatura de un paquete de fondos (/usr/share/wallpapers/<carpeta>)
     Q_INVOKABLE QString miniatura(const QString &carpeta) const
     {
