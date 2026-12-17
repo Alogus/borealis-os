@@ -13,15 +13,35 @@ Item {
         layer.enabled: true
         layer.effect: MultiEffect { maskEnabled: true; maskSource: molde }
         Rectangle { anchors.fill: parent; color: "#2a2430" }
+        // Al cambiar, la nueva aparece con un fundido sobre la anterior
         Image {
+            id: anterior
             anchors.fill: parent
-            source: sistema.miniatura(mini.carpeta)
             fillMode: Image.PreserveAspectCrop
             asynchronous: true
             smooth: true
             mipmap: true
         }
+        Image {
+            id: actual
+            anchors.fill: parent
+            fillMode: Image.PreserveAspectCrop
+            asynchronous: true
+            smooth: true
+            mipmap: true
+            onStatusChanged: if (status === Image.Ready) aparecer.restart()
+            NumberAnimation on opacity { id: aparecer; running: false; to: 1; duration: bv.ms(320); easing.type: Easing.InOutQuad }
+        }
     }
+    onCarpetaChanged: {
+        aparecer.stop()
+        anterior.source = actual.source
+        actual.opacity = 0
+        actual.source = sistema.miniatura(carpeta)
+        if (actual.status === Image.Ready)
+            aparecer.restart()
+    }
+    Component.onCompleted: actual.source = sistema.miniatura(carpeta)
     Rectangle {
         id: molde
         anchors.fill: parent

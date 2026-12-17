@@ -169,21 +169,21 @@ Pagina {
             anchors.horizontalCenter: parent.horizontalCenter
             spacing: 12
             Repeater {
-                model: [["Es voluntario", "Tú decides si apoyar y cuánto.", "#B79CFE"],
-                        ["No desbloquea nada", "Borealis es igual para todos.", "#E99794"],
-                        ["Ayuda a que siga", "Tiempo y mejoras para Borealis.", "#FE9565"]]
+                model: [["Es voluntario", "Tú decides si apoyar\ny cuánto.", "#B79CFE"],
+                        ["No desbloquea nada", "Borealis es igual\npara todos.", "#E99794"],
+                        ["Ayuda a que siga", "Tiempo y mejoras\npara Borealis.", "#FE9565"]]
                 Rectangle {
                     id: tarjeta
                     required property var modelData
-                    width: 232
-                    height: col.height + 24
+                    width: 220
+                    height: 74
                     radius: 18
                     color: Qt.rgba(1, 1, 1, 0.06)
                     Column {
                         id: col
                         y: 12
                         x: 14
-                        width: 204
+                        width: 192
                         spacing: 4
                         Text {
                             width: parent.width

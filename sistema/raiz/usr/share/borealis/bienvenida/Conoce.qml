@@ -284,7 +284,7 @@ Pagina {
                         color: "#FE9565"
                         Linea { anchors.centerIn: parent; trazo: Trazos.aviso; lado: 22; grosor: 2.6; color: "#171519" }
                     }
-                    Texto4 { topPadding: 8; text: "Actualizaste a la 0.7"; tam: 17; peso: 700 }
+                    Texto4 { topPadding: 8; text: "Actualizaste a la nueva versión"; tam: 17; peso: 700 }
                     Texto4 { topPadding: 4; text: "y algo dejó de funcionar"; tam: 13; color: Qt.rgba(1, 1, 1, 0.72) }
                     Item { width: 1; height: 12 }
                     Rectangle {
@@ -319,7 +319,7 @@ Pagina {
                     anchors.horizontalCenter: parent.horizontalCenter
                     y: 18
                     opacity: conoce.v([[0, 0], [0.36, 0], [0.4, 1], [0.56, 1], [0.6, 0], [1, 0]])
-                    Texto4 { topPadding: 42; text: "Reiniciando en la 0.6…"; tam: 17; peso: 700 }
+                    Texto4 { topPadding: 42; text: "Volviendo a tu versión anterior…"; tam: 17; peso: 700 }
                     Item { width: 1; height: 14 }
                     Rectangle {
                         anchors.horizontalCenter: parent.horizontalCenter
@@ -347,7 +347,7 @@ Pagina {
                         gradient: Degradado {}
                         Linea { anchors.centerIn: parent; trazo: Trazos.check; lado: 22; grosor: 3; color: "#171519" }
                     }
-                    Texto4 { topPadding: 8; text: "Volviste a la 0.6"; tam: 17; peso: 700 }
+                    Texto4 { topPadding: 8; text: "Volviste a tu versión anterior"; tam: 17; peso: 700 }
                     Texto4 { topPadding: 4; text: "Todo funciona como antes.\nTus archivos, apps y ajustes siguen igual."; tam: 13; color: Qt.rgba(1, 1, 1, 0.72) }
                 }
             }

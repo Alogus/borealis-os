@@ -168,10 +168,14 @@ Window {
             id: capaFondo
             anchors.fill: parent
             property string fuente: sistema.imagen(bv.carpetaFondo)
+            // Cambio de fondo con fundido: la imagen nueva aparece sobre la anterior (400 ms)
             onFuenteChanged: {
+                aparecer.stop()
                 imgAnterior.source = imgActual.source
-                imgAnterior.opacity = 1
+                imgActual.opacity = 0
                 imgActual.source = fuente
+                if (imgActual.status === Image.Ready)
+                    aparecer.restart()
             }
             Image {
                 id: imgAnterior
@@ -179,7 +183,6 @@ Window {
                 fillMode: Image.PreserveAspectCrop
                 sourceSize: Qt.size(bv.width * Screen.devicePixelRatio, bv.height * Screen.devicePixelRatio)
                 asynchronous: true
-                Behavior on opacity { NumberAnimation { duration: bv.ms(320) } }
             }
             Image {
                 id: imgActual
@@ -187,8 +190,15 @@ Window {
                 fillMode: Image.PreserveAspectCrop
                 sourceSize: Qt.size(bv.width * Screen.devicePixelRatio, bv.height * Screen.devicePixelRatio)
                 asynchronous: true
-                source: capaFondo.fuente
-                onStatusChanged: if (status === Image.Ready) imgAnterior.opacity = 0
+                Component.onCompleted: source = capaFondo.fuente
+                onStatusChanged: if (status === Image.Ready) aparecer.restart()
+                NumberAnimation on opacity {
+                    id: aparecer
+                    running: false
+                    to: 1
+                    duration: bv.ms(400)
+                    easing.type: Easing.InOutQuad
+                }
             }
         }
 
@@ -198,12 +208,12 @@ Window {
             source: capaFondo
             blurEnabled: true
             blur: 1
-            blurMax: 40
+            blurMax: 64
             autoPaddingEnabled: false
             opacity: bv.enVentana ? 0 : 1
             visible: opacity > 0
             Behavior on opacity { NumberAnimation { duration: bv.ms(320) } }
-            Rectangle { anchors.fill: parent; color: Qt.rgba(23 / 255, 21 / 255, 25 / 255, 0.55) }
+            Rectangle { anchors.fill: parent; color: Qt.rgba(23 / 255, 21 / 255, 25 / 255, 0.72) }
         }
 
         // ── La ventana: 960 × 608 centrada, radio 28, vidrio al 78 % con desenfoque ──
@@ -383,15 +393,13 @@ Window {
             source: bv.enVentana ? "" : bv.archivo(bv.mostrado)
         }
 
-        // Al tocar con el ratón, se quitan los aros de teclado
-        MouseArea {
-            anchors.fill: parent
+        // Al usar el ratón se quitan los aros de teclado (sin tapar nada: así se ve la manito)
+        HoverHandler {
+            onPointChanged: if (bv.teclado && point.velocity.x !== 0) bv.teclado = false
+        }
+        PointHandler {
             acceptedButtons: Qt.AllButtons
-            z: 100
-            onPressed: (m) => {
-                bv.teclado = false
-                m.accepted = false
-            }
+            onActiveChanged: if (active) bv.teclado = false
         }
 
         // Solo para revisar en GitHub (BOREALIS_CAPTURAS): una foto de cada pantalla y se cierra
