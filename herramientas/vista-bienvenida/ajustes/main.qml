@@ -28,6 +28,7 @@ Item {
         function elegidoAntes() { return {} }
         function ponerAvatar(ruta) {}
         function rutaAvatar() { return "" }
+        function pantallas() { return [{ nombre: "Virtual-1", escala: 1 }] }
         readonly property bool discoCifrado: false
         readonly property string capturas: ""
         readonly property var husos: ({

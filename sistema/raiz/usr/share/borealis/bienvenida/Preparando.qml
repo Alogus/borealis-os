@@ -1,7 +1,8 @@
-// Preparando tu PC (§ 4): sin ventana, sobre el fondo oscurecido. Isotipo de 130 con la animación de
-// espera, barra de 520 × 8 y una frase que cambia (entra subiendo 10 px). Mínimo 4,2 s; al terminar,
-// "Tu PC está listo." y a los 1,7 s pasa sola a Conoce. La carga es real (bv.aplicar): si tarda más que
-// las 4 frases, la barra espera en 90 %. En el ensayo no se cambia nada.
+// Preparando tu PC (v3 § 4): sin ventana, sobre el fondo oscurecido. Isotipo de 130 con la animación de
+// espera, barra de 520 × 8 y una frase que cambia (entra subiendo 10 px). Mínimo 4,2 s; al terminar pasa
+// directo a "Tu PC está listo" (🆕 sin la pantalla intermedia). La carga es real (bv.aplicar): si tarda
+// más que las 4 frases, la barra espera en 90 %. En el ensayo no se cambia nada.
+// En repetir (recorrido de la v2.1) sigue igual que antes: "Tu PC está listo." y a los 1,7 s, Conoce.
 import QtQuick
 import "datos.js" as Datos
 import "trazos.js" as Trazos
@@ -24,8 +25,12 @@ Item {
         if (!aplicado || !frasesDichas || listo)
             return
         barra.width = 520
-        listo = true
-        pasar.start()
+        if (bv.modo === "repetir") {
+            listo = true
+            pasar.start()
+        } else {
+            alListo.start()
+        }
     }
     readonly property var frases: ["Acomodando tus apps…",
                                    bv.red !== "" ? "Trayendo el clima de " + Datos.ciudades[bv.ciudad][0] + "…" : "Dejando todo a tu gusto…",
@@ -59,6 +64,11 @@ Item {
         id: pasar
         interval: 1700
         onTriggered: bv.ir("c1")
+    }
+    Timer {
+        id: alListo                              // deja ver la barra llena un momento
+        interval: bv.ms(350)
+        onTriggered: bv.ir("listo")
     }
 
     Column {

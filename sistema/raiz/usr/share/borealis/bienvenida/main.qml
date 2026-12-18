@@ -1,15 +1,19 @@
 /*
- * Borealis OS · Bienvenida (ficha os-bienvenida v2.1; el prototipo manda salvo en lo marcado 🆕).
+ * Borealis OS · Bienvenida (ficha os-bienvenida v3; el prototipo manda salvo en lo marcado 🆕).
+ * La v3 parte el primer uso en dos: la Bienvenida (6 pasos, Preparando y Tu PC está listo) y la app
+ * Conoce Borealis (fondo, color, Barra, escritorio, recorrido, privacidad y Apoya; entrega aparte).
  * Modos (sistema.modo):
- *   completa  todos los pasos; en Preparando se aplica lo elegido en la sesión: fondo, tamaño, negrita y
- *             reducir movimiento; lo demás (ciudad, texto grande, contraste, lector, teclado en pantalla)
- *             queda guardado en ~/.config/borealisrc [Bienvenida] hasta que exista su ajuste. La cuenta,
- *             el idioma, la hora y la red llegan con el primer arranque (parte 3c).
- *   repetir   Ajustes › Sistema › Repetir la bienvenida (§ 8): 6, 7, 8, Conoce, Apoya y Todo listo.
+ *   completa  los 6 pasos; en Preparando se aplica lo elegido en la sesión: tamaño de la Barra (según el
+ *             ancho, ya con la escala nueva), negrita y reducir movimiento; lo demás (ciudad, texto grande,
+ *             contraste, lector, teclado en pantalla) queda guardado en ~/.config/borealisrc [Bienvenida]
+ *             hasta que exista su ajuste. La escala se aplica al elegirla en el paso 6.
+ *   repetir   Ajustes › Sistema › Repetir la bienvenida: el recorrido de la v2.1 (privacidad, fondo,
+ *             tamaño, Conoce, Apoya y Todo listo) hasta que exista la app Conoce Borealis.
  *   ensayo    se recorre entera sin cambiar nada; arriba, pastillas para saltar y "Cerrar ensayo".
  *   primera   primer arranque, en la sesión especial: pasos 1 a 5 con el Wi-Fi de verdad; al terminar el 5
  *             pone idioma, teclado y hora, crea la cuenta (pantalla "cuenta") y sale de la sesión.
- *   continuar al entrar por primera vez a la cuenta nueva: 6 a Todo listo, con lo elegido en 1 a 5.
+ *   continuar al entrar por primera vez a la cuenta nueva: paso 6 (escala), Preparando y Tu PC está
+ *             listo, con lo elegido en 1 a 5.
  * Accesibilidad cambia la Bienvenida al instante (Texto grande, negrita, contraste, reducir movimiento).
  */
 import QtQuick
@@ -84,19 +88,20 @@ Window {
             lector = !!e.lector; reducir = !!e.reducir; tecladoPantalla = !!e.tecladoPantalla
             red = e.red || ""
             fondoCambiado = false
-            actual = mostrado = "p6"
+            actual = mostrado = "escala"
         }
         pagina.source = archivo(mostrado)
     }
 
     // ── Las pantallas, en orden ──
     readonly property var orden: modo === "primera" ? ["p1", "p2", "p3", "p4", "p5", "cuenta"]
-                               : (modo === "repetir" || modo === "continuar" ? [] : ["p1", "p2", "p3", "p4", "p5"])
-                                 .concat(["p6", "p7", "p8", "preparando", "c1", "c2", "c3", "c4", "apoya", "listo"])
+                               : modo === "repetir" ? ["p6", "p7", "p8", "preparando", "c1", "c2", "c3", "c4", "apoya", "listo"]
+                               : (modo === "continuar" ? [] : ["p1", "p2", "p3", "p4", "p5"]).concat(["escala", "preparando", "listo"])
+    readonly property int totalPasos: modo === "repetir" ? 8 : 6      // los puntos de arriba y el lector
     readonly property var nombres: ({ p1: "1 Bienvenida", p2: "2 Tu lugar", p3: "3 Nombre", p4: "4 Conexión",
-                                      p5: "5 Protege", p6: "6 Privacidad", p7: "7 Fondo", p8: "8 Tamaño",
+                                      p5: "5 Protege", escala: "6 Escala", p6: "6 Privacidad", p7: "7 Fondo", p8: "8 Tamaño",
                                       preparando: "Preparando", c1: "Conoce 1", c2: "Conoce 2", c3: "Conoce 3",
-                                      c4: "Conoce 4", apoya: "Apoya", listo: "Todo listo" })
+                                      c4: "Conoce 4", apoya: "Apoya", listo: modo === "repetir" ? "Todo listo" : "Tu PC está listo" })
     property string actual: "p1"                 // a dónde va
     property string mostrado: "p1"               // lo que se ve (cambia a mitad del cambio de paso)
     property bool accesibilidad: false
@@ -106,7 +111,7 @@ Window {
         if (/^c[1-4]$/.test(id))       // c1 a c4 (ojo: "cuenta" también empieza con c)
             return "Conoce.qml"
         return ({ p1: "Paso1.qml", p2: "Paso2.qml", p3: "Paso3.qml", p4: "Paso4.qml", p5: "Paso5.qml",
-                  p6: "Paso6.qml", p7: "Paso7.qml", p8: "Paso8.qml", preparando: "Preparando.qml",
+                  escala: "Escala.qml", p6: "Paso6.qml", p7: "Paso7.qml", p8: "Paso8.qml", preparando: "Preparando.qml",
                   apoya: "Apoya.qml", listo: "Listo.qml", cuenta: "Cuenta.qml" })[id]
     }
     function ir(id) {
@@ -122,24 +127,93 @@ Window {
             ir(orden[i + 1])
     }
     function atras() {
-        if (actual === orden[0] || actual === "preparando" || actual === "listo" || actual === "cuenta")
+        if (actual === orden[0] || actual === "preparando" || actual === "listo" || actual === "cuenta" || cambiandoEscala)
             return
         if (actual === "c1")
             return ir("p8")
         ir(orden[orden.indexOf(actual) - 1])
     }
     function terminar() {
-        // "Empezar": se cierra y Aura saluda (en el ensayo solo se cierra)
+        // "Ir al escritorio" (o "Empezar" en repetir): se cierra y Aura saluda (en el ensayo solo se cierra)
         sistema.pedirSaludo()
         Qt.quit()
+    }
+
+    // ── Paso 6 · ¿Cómo lo ves mejor? (escala global de kscreen) ──
+    property int escala: 0                       // -1 Más espacio · 0 Recomendada · 1 Más grande
+    property var escalaBase: null                // [{ nombre, escala }]: la que KDE eligió, al llegar al paso 6
+    property bool cambiandoEscala: false
+    readonly property bool masEspacio: sistema.ensayo
+                                       || (!!escalaBase && escalaBase.length > 0 && escalaBase[0].escala - 0.25 >= 0.999)
+    function leerEscala() {
+        if (escalaBase === null)
+            escalaBase = sistema.pantallas()
+    }
+    function factorEscala(e) {
+        const b = escalaBase && escalaBase.length > 0 ? escalaBase[0].escala : 1
+        return b + 0.25 * e
+    }
+    function elegirEscala(e) {
+        if (e === escala || cambiandoEscala)
+            return
+        // En el ensayo solo se simula (escala 0,92 / 1 / 1,08 de esta ventana, como en el prototipo)
+        if (sistema.ensayo) {
+            escala = e
+            zoomVentana.to = [0.92, 1, 1.08][e + 1]
+            zoomVentana.restart()
+            return
+        }
+        // De verdad: la ventana crece o se encoge desde su centro hasta el tamaño que tendrá (400 ms) y
+        // entonces cambia la escala; al llegar la escala nueva vuelve a su tamaño normal, ya más grande o
+        // más chica en la pantalla.
+        const antes = factorEscala(escala)
+        escala = e
+        cambiandoEscala = true
+        zoomVentana.to = factorEscala(e) / antes
+        zoomVentana.restart()
+    }
+    function aplicarEscala() {
+        const args = []
+        for (const p of escalaBase || [])
+            args.push("output." + p.nombre + ".scale." + Math.max(1, p.escala + 0.25 * escala))
+        if (args.length === 0) {
+            terminarEscala()
+            return
+        }
+        sistema.correr("escala", "kscreen-doctor", args)
+    }
+    function terminarEscala() {
+        ventana.zoom = 1
+        cambiandoEscala = false
+    }
+    readonly property real densidad: Screen.devicePixelRatio
+    onDensidadChanged: if (cambiandoEscala) terminarEscala()
+    Timer {
+        id: esperaEscala                         // si la escala no llega (o no cambió), la ventana vuelve igual
+        interval: 1500
+        onTriggered: if (bv.cambiandoEscala) bv.terminarEscala()
+    }
+    NumberAnimation {
+        id: zoomVentana
+        target: ventana
+        property: "zoom"
+        duration: bv.ms(400)
+        easing.type: Easing.BezierSpline
+        easing.bezierCurve: [0.22, 1, 0.36, 1, 1, 1]
+        onFinished: if (bv.cambiandoEscala) bv.aplicarEscala()
     }
 
     // ── Aplicar lo elegido (lo llama Preparando). En el ensayo no cambia nada. ──
     property int pendientes: 0
     signal aplicado()
     function aplicar() {
+        // Fuera de repetir, el tamaño de la Barra se elige en Conoce Borealis; mientras, Compacto si el
+        // ancho lógico (ya con la escala nueva) es menor a 1440
+        if (modo !== "repetir")
+            tamano = Screen.width < 1440 ? "compacto" : "normal"
         const tareas = [["tamano", "borealis-barra", [tamano]]]
-        if (modo === "completa" || modo === "continuar" || fondoCambiado)
+        // El fondo solo si lo cambió (repetir); si no, queda el predeterminado o el suyo
+        if (fondoCambiado)
             tareas.push(["fondo", "borealis-fondo", [carpetaFondo]])
         if (modo === "completa" || modo === "continuar") {
             if (negrita && !sistema.ensayo)
@@ -179,7 +253,18 @@ Window {
     }
     Connections {
         target: sistema
-        function onTerminado(id, bien) { bv.tareaHecha(id, bien) }
+        function onTerminado(id, bien) {
+            if (id === "escala") {
+                if (!bien)
+                    console.warn("Bienvenida: no se pudo cambiar la escala")
+                if (bien && !sistema.ensayo)
+                    esperaEscala.restart()
+                else
+                    bv.terminarEscala()
+                return
+            }
+            bv.tareaHecha(id, bien)
+        }
     }
 
     // Lo elegido en los pasos 1 a 5 que sigue en la cuenta nueva (la clave no va aquí)
@@ -300,7 +385,7 @@ Window {
             }
         }
 
-        // Preparando y Todo listo: sin ventana, sobre el fondo oscurecido
+        // Preparando y Tu PC está listo: sin ventana, sobre el fondo oscurecido
         MultiEffect {
             anchors.fill: parent
             source: capaFondo
@@ -324,6 +409,8 @@ Window {
         // ── La ventana: 960 × 608 centrada, radio 28, vidrio al 78 % con desenfoque ──
         Item {
             id: ventana
+            property real zoom: 1                // paso 6: crece o se encoge desde su centro
+            scale: zoom
             width: 960
             height: 608
             x: Math.round((parent.width - width) / 2)
@@ -378,7 +465,7 @@ Window {
                 border.color: Qt.rgba(1, 1, 1, bv.contraste ? 0.4 : 0.14)
             }
 
-            // Arriba: 8 puntos (pasos 1 a 8) o 4 segmentos (Conoce)
+            // Arriba: 6 puntos (pasos 1 a 6; en repetir, 8) o 4 segmentos (Conoce, solo en repetir)
             Row {
                 anchors.horizontalCenter: parent.horizontalCenter
                 y: 30
@@ -386,7 +473,7 @@ Window {
                 spacing: 8
                 visible: !!pagina.item && pagina.item.paso > 0
                 Repeater {
-                    model: 8
+                    model: bv.totalPasos
                     Rectangle {
                         required property int index
                         readonly property int paso: pagina.item ? pagina.item.paso : 0
@@ -499,7 +586,7 @@ Window {
             visible: bv.modo === "continuar"
         }
 
-        // Preparando tu PC y Todo listo ocupan toda la pantalla
+        // Preparando tu PC y Tu PC está listo ocupan toda la pantalla
         Loader {
             id: completa
             anchors.fill: parent

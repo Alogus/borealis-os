@@ -27,7 +27,7 @@ Item {
     function alSecundario() { bv.atras() }
 
     Accessible.role: Accessible.Pane
-    Accessible.name: (paso > 0 ? "Paso " + paso + " de 8. " : "") + titulo + ". " + subtitulo
+    Accessible.name: (paso > 0 ? "Paso " + paso + " de " + bv.totalPasos + ". " : "") + titulo + ". " + subtitulo
 
     Column {
         id: cabecera

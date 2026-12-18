@@ -1,16 +1,18 @@
 /*
- * Borealis OS · Bienvenida (ficha os-bienvenida v2.1). Arranque de la app.
- * Tres modos:
- *   borealis-bienvenida            completa: todos los pasos; lo que se elige se aplica en la sesión
- *                                  (fondo, tamaño, negrita, reducir movimiento). La cuenta, el idioma, la
- *                                  hora y la red llegan con el primer arranque (parte 3c).
- *   borealis-bienvenida --repetir  Ajustes › Sistema › Repetir la bienvenida: 6, 7, 8, Conoce, Apoya y Todo listo
+ * Borealis OS · Bienvenida (ficha os-bienvenida v3). Arranque de la app.
+ * Modos:
+ *   borealis-bienvenida            completa: los 6 pasos, Preparando y Tu PC está listo; lo que se elige se
+ *                                  aplica en la sesión (escala, tamaño, negrita, reducir movimiento). La
+ *                                  cuenta, el idioma, la hora y la red llegan con el primer arranque.
+ *   borealis-bienvenida --repetir  Ajustes › Sistema › Repetir la bienvenida: privacidad, fondo, tamaño,
+ *                                  Conoce, Apoya y Todo listo (hasta que exista la app Conoce Borealis)
  *   borealis-bienvenida --ensayo   se recorre entera sin cambiar nada (pastillas para saltar arriba)
  *   borealis-bienvenida --primer-arranque   pasos 1 a 5 en la sesión especial de primer arranque (la del
  *                                  usuario "plasma-setup" de KDE): idioma, teclado, hora, Wi-Fi de verdad y
  *                                  crear la cuenta (con el ayudante de plasma-setup). Al terminar sale de la
  *                                  sesión; lo elegido queda en /var/tmp/borealis-bienvenida-<usuario>.json.
- *   borealis-bienvenida --continuar  al entrar por primera vez a la cuenta nueva: del paso 6 a Todo listo.
+ *   borealis-bienvenida --continuar  al entrar por primera vez a la cuenta nueva: paso 6 (escala),
+ *                                  Preparando y Tu PC está listo.
  *                                  Si no hay nada pendiente para esta persona, se cierra sin mostrarse.
  * "sistema" para el QML: los fondos instalados, la hora de una ciudad, si el disco está cifrado, abrir
  * un enlace, correr programas (avisa al terminar) y guardar ajustes.
@@ -31,6 +33,7 @@
 #include <QDBusPendingReply>
 #include <QDBusReply>
 #include <QDateTime>
+#include <QJsonArray>
 #include <QJsonDocument>
 #include <QJsonObject>
 #include <QRegularExpression>
@@ -317,6 +320,26 @@ public:
         if (completo.isEmpty())
             completo = QString::fromLocal8Bit(pw->pw_name);
         return completo.section(QLatin1Char(' '), 0, 0);
+    }
+
+    // Paso 6 (escala): las pantallas encendidas y su escala de ahora, según kscreen-doctor.
+    // [{ nombre: "eDP-1", escala: 2.0 }]. Solo lee: también en el ensayo.
+    Q_INVOKABLE QVariantList pantallas() const
+    {
+        QProcess p;
+        p.start(QStringLiteral("kscreen-doctor"), {QStringLiteral("-j")});
+        QVariantList lista;
+        if (!p.waitForFinished(4000))
+            return lista;
+        const auto salidas = QJsonDocument::fromJson(p.readAllStandardOutput()).object().value(QStringLiteral("outputs")).toArray();
+        for (const auto &v : salidas) {
+            const auto o = v.toObject();
+            if (!o.value(QStringLiteral("enabled")).toBool())
+                continue;
+            lista.append(QVariantMap{{QStringLiteral("nombre"), o.value(QStringLiteral("name")).toString()},
+                                     {QStringLiteral("escala"), o.value(QStringLiteral("scale")).toDouble(1.0)}});
+        }
+        return lista;
     }
 
     // Correr un programa; al terminar avisa con "terminado(id, bien)". Nunca en el ensayo.

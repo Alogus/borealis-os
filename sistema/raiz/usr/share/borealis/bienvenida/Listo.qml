@@ -1,16 +1,22 @@
-// Todo listo (§ 7): sobre el fondo oscurecido, tres pantallas (la central con el escritorio en
+// Tu PC está listo (v3 § 5): sobre el fondo oscurecido, tres pantallas (la central con el escritorio en
 // miniatura: Aura con "Buenos días, <nombre>" y la Barra; las de los lados inclinadas ±8° con otros
-// fondos), "Todo listo", el texto y "Empezar". Confeti y serpentinas del launcher.
-// En el ensayo, "Empezar" cierra la Bienvenida.
+// fondos), "Tu PC está listo", el texto y "Ir al escritorio". Confeti y serpentinas del launcher.
+// "Ir al escritorio" cierra la Bienvenida y Aura saluda (en el ensayo solo cierra).
+// En repetir (recorrido de la v2.1) sigue siendo "¡<nombre>, todo listo!" con "Empezar".
 import QtQuick
 import QtQuick.Effects
 import "datos.js" as Datos
 
 Item {
     id: listo
+    readonly property bool v21: bv.modo === "repetir"
+    readonly property string titulo: v21 ? (bv.nombre.trim() ? "¡" + bv.nombre.trim() + ", todo listo!" : "¡Todo listo!")
+                                         : "Tu PC está listo"
+    readonly property string texto: v21 ? "Ya puedes empezar a usar tu PC. Disfruta Borealis."
+                                        : "Ya puedes usarlo. En tu escritorio te esperamos para conocer Borealis."
     function alPrincipal() { bv.terminar() }
     Accessible.role: Accessible.Pane
-    Accessible.name: "Todo listo. Ya puedes empezar a usar tu PC. Disfruta Borealis."
+    Accessible.name: titulo + ". " + texto
     Component.onCompleted: empezar.forceActiveFocus()
 
     Column {
@@ -82,7 +88,7 @@ Item {
         Text {
             anchors.horizontalCenter: parent.horizontalCenter
             topPadding: 6
-            text: bv.nombre.trim() ? "¡" + bv.nombre.trim() + ", todo listo!" : "¡Todo listo!"
+            text: listo.titulo
             font.family: "Gloock"
             font.pixelSize: bv.tam(52)
             color: "white"
@@ -90,7 +96,7 @@ Item {
         Text {
             anchors.horizontalCenter: parent.horizontalCenter
             topPadding: 10
-            text: "Ya puedes empezar a usar tu PC. Disfruta Borealis."
+            text: listo.texto
             font.family: "Montserrat"
             font.pixelSize: bv.tam(20)
             font.weight: bv.pesoContenido
@@ -101,7 +107,7 @@ Item {
             id: empezar
             anchors.horizontalCenter: parent.horizontalCenter
             principal: true
-            texto: "Empezar"
+            texto: listo.v21 ? "Empezar" : "Ir al escritorio"
             onActivar: bv.terminar()
         }
     }
