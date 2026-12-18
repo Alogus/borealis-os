@@ -729,3 +729,10 @@ Se terminan las fichas de la alfa probando en la máquina virtual. Esto se prueb
 - "Empezar" cierra la Bienvenida y Aura saluda.
 - **Ajustes › Sistema** se abre por primera vez solo con "Repetir la bienvenida". Al repetirla salen 6 · Privacidad, 7 · Fondo, 8 · Tamaño, Conoce, Apoya y Todo listo, con tu nombre, tu fondo y tu tamaño de ahora. Si tienes una imagen tuya de fondo y no tocas el paso 7, se queda tu imagen.
 - **Para diseño:** al repetirla, arriba siguen los 8 puntos (empieza en el 6). ¿Mostramos solo 3 puntos?
+
+## Bienvenida, parte 3c, primera entrega: el primer arranque (2026-12-17)
+- Se usa la pieza de primer arranque que ya trae KDE (una sesión especial con un usuario temporal), pero se abre la Bienvenida de Borealis en vez del asistente de KDE.
+- **Diferencia con la ficha:** al terminar el paso 5 no se entra sola a la cuenta. KDE dejó apagado ese salto porque daba fallas con el Wi‑Fi y con las claves guardadas. Por ahora sale una pantalla nueva, sin ventana como Preparando: "Creando tu cuenta…" y luego "Tu cuenta está lista. Entra con tu contraseña para seguir." (o "con tu PIN"). Después aparece el inicio de sesión una vez y, al entrar, la Bienvenida sigue en el paso 6. Entrar sola queda para la segunda entrega.
+- Si no se pudo crear la cuenta: "No pudimos crear tu cuenta." · "Inténtalo de nuevo. Si vuelve a pasar, reinicia el equipo." y el botón "Intentar de nuevo". **Textos para revisar en diseño.**
+- Paso 4 de verdad: muestra las 4 redes con mejor señal; si hay cable, la fila "Conectado por cable" ya conectada. Mientras busca: "Buscando redes…"; si no hay ninguna: "No encontramos redes Wi‑Fi. Puedes seguir sin conexión." **Textos para revisar en diseño.**
+- El avatar del paso 3 pasa a ser la foto de la cuenta.
