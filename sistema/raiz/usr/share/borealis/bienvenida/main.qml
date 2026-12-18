@@ -146,8 +146,9 @@ Window {
     readonly property bool masEspacio: sistema.ensayo
                                        || (!!escalaBase && escalaBase.length > 0 && escalaBase[0].escala - 0.25 >= 0.999)
     function leerEscala() {
+        // (el programa de antes no sabe leer las pantallas: con borealis-prueba solo se simula)
         if (escalaBase === null)
-            escalaBase = sistema.pantallas()
+            escalaBase = typeof sistema.pantallas === "function" ? sistema.pantallas() : []
     }
     function factorEscala(e) {
         const b = escalaBase && escalaBase.length > 0 ? escalaBase[0].escala : 1
