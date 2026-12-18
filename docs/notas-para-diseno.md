@@ -736,3 +736,7 @@ Se terminan las fichas de la alfa probando en la máquina virtual. Esto se prueb
 - Si no se pudo crear la cuenta: "No pudimos crear tu cuenta." · "Inténtalo de nuevo. Si vuelve a pasar, reinicia el equipo." y el botón "Intentar de nuevo". **Textos para revisar en diseño.**
 - Paso 4 de verdad: muestra las 4 redes con mejor señal; si hay cable, la fila "Conectado por cable" ya conectada. Mientras busca: "Buscando redes…"; si no hay ninguna: "No encontramos redes Wi‑Fi. Puedes seguir sin conexión." **Textos para revisar en diseño.**
 - El avatar del paso 3 pasa a ser la foto de la cuenta.
+- ✅ **Prueba 2026-12-18 (VM nueva sin cuenta, versión 177):** primer arranque completo. Bienvenida del paso 1 al 5, "Tu cuenta está lista", inicio de sesión con la contraseña nueva, la Bienvenida sigue sola en el paso 6 y "Empezar" hace saludar a Aura con el nombre. Andrés encontró **un cambio de flujo** (no de pantallas): lo lleva a diseño y lo trae.
+- Arreglado antes de esta prueba: la pantalla de crear la cuenta se abría como Conoce y no creaba la cuenta.
+- Pendiente: se alcanza a ver un momento el escritorio vacío de la sesión especial ("agregar widgets") antes de que salga la Bienvenida. Se pidió que la Bienvenida arranque antes; si sigue viéndose, se tapa en la segunda entrega.
+- Pendiente: al prender salen líneas de texto en los discos armados en GitHub (USB y VM nueva). Se revisa con el instalador (Alfa 0.7).
