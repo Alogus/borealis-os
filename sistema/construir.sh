@@ -164,6 +164,8 @@ test -f /usr/share/wallpapers/Borealis/metadata.json
 # detiene aquí.
 grep -q "^Exec=/usr/libexec/plasma-setup$" /usr/share/plasma-setup/plasma-setup.desktop
 sed -i 's|^Exec=/usr/libexec/plasma-setup$|Exec=/usr/bin/borealis-bienvenida --primer-arranque|' /usr/share/plasma-setup/plasma-setup.desktop
+# Que se abra lo antes posible (antes del escritorio vacío de la sesión especial)
+echo "X-KDE-autostart-phase=1" >> /usr/share/plasma-setup/plasma-setup.desktop
 test -x /usr/bin/borealis-bienvenida
 # La sesión especial no carga la Barra ni Aura (plasma-setup deja un panel vacío): la Bienvenida
 # ocupa toda la pantalla. La continuación en la cuenta nueva la abre /etc/xdg/autostart.

@@ -103,7 +103,7 @@ Window {
     readonly property bool enVentana: mostrado !== "preparando" && mostrado !== "listo" && mostrado !== "cuenta"
 
     function archivo(id) {
-        if (id.charAt(0) === "c")
+        if (/^c[1-4]$/.test(id))       // c1 a c4 (ojo: "cuenta" también empieza con c)
             return "Conoce.qml"
         return ({ p1: "Paso1.qml", p2: "Paso2.qml", p3: "Paso3.qml", p4: "Paso4.qml", p5: "Paso5.qml",
                   p6: "Paso6.qml", p7: "Paso7.qml", p8: "Paso8.qml", preparando: "Preparando.qml",
@@ -520,7 +520,7 @@ Window {
         // Solo para revisar en GitHub (BOREALIS_CAPTURAS): una foto de cada pantalla y se cierra
         Timer {
             id: capturador
-            readonly property var lista: ["p1", "accesibilidad"].concat(bv.orden.slice(1))
+            readonly property var lista: ["p1", "accesibilidad"].concat(bv.orden.slice(1)).concat(["cuenta"])
             property int i: 0
             interval: 2800
             running: sistema.capturas !== ""
