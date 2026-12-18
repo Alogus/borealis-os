@@ -565,7 +565,7 @@ Opciones, de menor a mayor esfuerzo:
 ## Pendientes en equipo real (decidido 2026-12-02)
 Se terminan las fichas de la alfa probando en la máquina virtual. Esto se prueba en el ROG cuando Andrés instale el SSD (la USB tiene mucho lag y no es una prueba justa), una cosa a la vez:
 1. Texto al prender, reiniciar y apagar (en la USB sí sale; en la máquina virtual ya no).
-2. Parpadeo a negro al terminar la animación y al pasar del Inicio de sesión al escritorio.
+2. Parpadeo a negro al terminar la animación y al pasar del Inicio de sesión al escritorio. También al cerrar sesión y al entrar (visto el 2026-12-18 con "tu fondo en todas partes": hay un corte a negro en los dos casos).
 3. Desenfoque de Ajustes y del resto (la máquina virtual no tiene tarjeta gráfica).
 4. Miniaturas en vivo de la Barra.
 5. Brillo y modo de gráficos (Estándar / Ultimate); decisión del controlador de NVIDIA.
