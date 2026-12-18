@@ -158,6 +158,16 @@ test -f /usr/lib64/qt6/qml/Borealis/Texto/libborealistexto.so
 test -f /usr/share/wallpapers/Borealis/contents/images/1920x1080.png
 test -f /usr/share/wallpapers/Borealis/metadata.json
 
+# Primer arranque (Bienvenida § 11, parte 3c): se usa la sesión especial de plasma-setup de KDE
+# (su usuario temporal, su entrada automática y su ayudante para crear la cuenta), pero en vez de su
+# asistente se abre la Bienvenida de Borealis. Si plasma-setup cambia ese archivo, la construcción se
+# detiene aquí.
+grep -q "^Exec=/usr/libexec/plasma-setup$" /usr/share/plasma-setup/plasma-setup.desktop
+sed -i 's|^Exec=/usr/libexec/plasma-setup$|Exec=/usr/bin/borealis-bienvenida --primer-arranque|' /usr/share/plasma-setup/plasma-setup.desktop
+test -x /usr/bin/borealis-bienvenida
+# La sesión especial no carga la Barra ni Aura (plasma-setup deja un panel vacío): la Bienvenida
+# ocupa toda la pantalla. La continuación en la cuenta nueva la abre /etc/xdg/autostart.
+
 # 4. Fuentes e iconos --------------------------------------------------------------
 fc-cache -f
 gtk-update-icon-cache -f /usr/share/icons/hicolor || true

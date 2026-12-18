@@ -17,6 +17,17 @@ Item {
         function guardar(archivo, grupo, clave, valor, avisar) {}
         function leer(archivo, grupo, clave, porDefecto) { return porDefecto }
         function pedirSaludo() {}
+        signal redesListas(var redes, bool cable)
+        signal redConectada(string nombre, bool bien)
+        signal cuentaLista(bool bien, string usuario)
+        function buscarRedes() {}
+        function conectarRed(nombre, clave) { redConectada(nombre, true) }
+        function aplicarRegion(idioma, distribucion, variante, zona) {}
+        function crearCuenta(nombre, clave, elegido) { cuentaLista(true, "") }
+        function salirDeSesion() { Qt.quit() }
+        function elegidoAntes() { return {} }
+        function ponerAvatar(ruta) {}
+        function rutaAvatar() { return "" }
         readonly property bool discoCifrado: false
         readonly property string capturas: ""
         readonly property var husos: ({

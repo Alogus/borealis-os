@@ -32,6 +32,8 @@ Pagina {
             pin.enfocar()
             return false
         }
+        // Queda solo en memoria hasta crear la cuenta (pantalla "cuenta", primer arranque)
+        bv.clave = bv.modoClave === "clave" ? uno.texto : pin.texto
         return true
     }
 

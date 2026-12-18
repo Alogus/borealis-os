@@ -7,6 +7,9 @@
  *             el idioma, la hora y la red llegan con el primer arranque (parte 3c).
  *   repetir   Ajustes › Sistema › Repetir la bienvenida (§ 8): 6, 7, 8, Conoce, Apoya y Todo listo.
  *   ensayo    se recorre entera sin cambiar nada; arriba, pastillas para saltar y "Cerrar ensayo".
+ *   primera   primer arranque, en la sesión especial: pasos 1 a 5 con el Wi-Fi de verdad; al terminar el 5
+ *             pone idioma, teclado y hora, crea la cuenta (pantalla "cuenta") y sale de la sesión.
+ *   continuar al entrar por primera vez a la cuenta nueva: 6 a Todo listo, con lo elegido en 1 a 5.
  * Accesibilidad cambia la Bienvenida al instante (Texto grande, negrita, contraste, reducir movimiento).
  */
 import QtQuick
@@ -47,6 +50,7 @@ Window {
     property int avatar: 0
     property string nombre: ""
     property string modoClave: "clave"           // clave · pin
+    property string clave: ""                    // solo en memoria, hasta crear la cuenta
     property int fondo: 0
     property bool fondoCambiado: false           // repetir: si no lo toca, se queda su fondo (aunque sea una imagen suya)
     onFondoChanged: fondoCambiado = true
@@ -69,11 +73,25 @@ Window {
             fondoCambiado = false
             actual = mostrado = "p6"
         }
+        if (modo === "continuar") {
+            // Lo elegido en los pasos 1 a 5, antes de entrar a la cuenta
+            const e = sistema.elegidoAntes()
+            nombre = e.nombre || sistema.nombreReal
+            ciudad = e.ciudad || 0
+            idioma = e.idioma || "es"
+            avatar = e.avatar || 0
+            grande = !!e.grande; negrita = !!e.negrita; contraste = !!e.contraste
+            lector = !!e.lector; reducir = !!e.reducir; tecladoPantalla = !!e.tecladoPantalla
+            red = e.red || ""
+            fondoCambiado = false
+            actual = mostrado = "p6"
+        }
         pagina.source = archivo(mostrado)
     }
 
     // ── Las pantallas, en orden ──
-    readonly property var orden: (modo === "repetir" ? [] : ["p1", "p2", "p3", "p4", "p5"])
+    readonly property var orden: modo === "primera" ? ["p1", "p2", "p3", "p4", "p5", "cuenta"]
+                               : (modo === "repetir" || modo === "continuar" ? [] : ["p1", "p2", "p3", "p4", "p5"])
                                  .concat(["p6", "p7", "p8", "preparando", "c1", "c2", "c3", "c4", "apoya", "listo"])
     readonly property var nombres: ({ p1: "1 Bienvenida", p2: "2 Tu lugar", p3: "3 Nombre", p4: "4 Conexión",
                                       p5: "5 Protege", p6: "6 Privacidad", p7: "7 Fondo", p8: "8 Tamaño",
@@ -82,14 +100,14 @@ Window {
     property string actual: "p1"                 // a dónde va
     property string mostrado: "p1"               // lo que se ve (cambia a mitad del cambio de paso)
     property bool accesibilidad: false
-    readonly property bool enVentana: mostrado !== "preparando" && mostrado !== "listo"
+    readonly property bool enVentana: mostrado !== "preparando" && mostrado !== "listo" && mostrado !== "cuenta"
 
     function archivo(id) {
         if (id.charAt(0) === "c")
             return "Conoce.qml"
         return ({ p1: "Paso1.qml", p2: "Paso2.qml", p3: "Paso3.qml", p4: "Paso4.qml", p5: "Paso5.qml",
                   p6: "Paso6.qml", p7: "Paso7.qml", p8: "Paso8.qml", preparando: "Preparando.qml",
-                  apoya: "Apoya.qml", listo: "Listo.qml" })[id]
+                  apoya: "Apoya.qml", listo: "Listo.qml", cuenta: "Cuenta.qml" })[id]
     }
     function ir(id) {
         if (id === actual && !cambio.running)
@@ -104,7 +122,7 @@ Window {
             ir(orden[i + 1])
     }
     function atras() {
-        if (actual === orden[0] || actual === "preparando" || actual === "listo")
+        if (actual === orden[0] || actual === "preparando" || actual === "listo" || actual === "cuenta")
             return
         if (actual === "c1")
             return ir("p8")
@@ -121,9 +139,9 @@ Window {
     signal aplicado()
     function aplicar() {
         const tareas = [["tamano", "borealis-barra", [tamano]]]
-        if (modo === "completa" || fondoCambiado)
+        if (modo === "completa" || modo === "continuar" || fondoCambiado)
             tareas.push(["fondo", "borealis-fondo", [carpetaFondo]])
-        if (modo === "completa") {
+        if (modo === "completa" || modo === "continuar") {
             if (negrita && !sistema.ensayo)
                 Grosor.nivel = "negrita"
             if (reducir)
@@ -138,19 +156,43 @@ Window {
             sistema.guardar("borealisrc", "Bienvenida", "TecladoPantalla", tecladoPantalla ? "Siempre" : "Automatico")
         }
         sistema.guardar("borealisrc", "Bienvenida", "Hecha", "true")
-        pendientes = tareas.length
+        const conAvatar = modo === "continuar"
+        pendientes = tareas.length + (conAvatar ? 1 : 0)
         for (const t of tareas)
             sistema.correr(t[0], t[1], t[2])
+        // El avatar elegido en el paso 3 pasa a ser la foto de tu cuenta
+        if (conAvatar) {
+            fotoAvatar.grabToImage(r => {
+                const ruta = sistema.rutaAvatar()
+                if (r.saveToFile(ruta))
+                    sistema.ponerAvatar(ruta)
+                bv.tareaHecha("avatar", true)
+            }, Qt.size(256, 256))
+        }
+    }
+    function tareaHecha(id, bien) {
+        if (!bien)
+            console.warn("Bienvenida: no se pudo aplicar", id)
+        pendientes--
+        if (pendientes <= 0)
+            aplicado()
     }
     Connections {
         target: sistema
-        function onTerminado(id, bien) {
-            if (!bien)
-                console.warn("Bienvenida: no se pudo aplicar", id)
-            bv.pendientes--
-            if (bv.pendientes <= 0)
-                bv.aplicado()
-        }
+        function onTerminado(id, bien) { bv.tareaHecha(id, bien) }
+    }
+
+    // Lo elegido en los pasos 1 a 5 que sigue en la cuenta nueva (la clave no va aquí)
+    function elegido() {
+        return { nombre: nombre.trim(), ciudad: ciudad, idioma: idioma, avatar: avatar, red: red,
+                 grande: grande, negrita: negrita, contraste: contraste, lector: lector, reducir: reducir,
+                 tecladoPantalla: tecladoPantalla }
+    }
+    // Al terminar el paso 5 (primer arranque): idioma, teclado y hora de todo el equipo
+    function aplicarRegion() {
+        const c = Datos.ciudades[ciudad]
+        const k = Datos.xkb[distribucion] || ["us", ""]
+        sistema.aplicarRegion(Datos.locale(idioma, c), k[0], k[1], c[2])
     }
 
     // Cambio de paso: el contenido sale bajando 12 px (200 ms) y el nuevo entra subiendo 12 px (380 ms)
@@ -445,6 +487,16 @@ Window {
             Accesibilidad {
                 anchors.fill: parent
             }
+        }
+
+        // Para guardar el avatar como foto de la cuenta (fuera de la vista)
+        AvatarDibujo {
+            id: fotoAvatar
+            x: -400
+            width: 256
+            height: 256
+            indice: bv.avatar
+            visible: bv.modo === "continuar"
         }
 
         // Preparando tu PC y Todo listo ocupan toda la pantalla

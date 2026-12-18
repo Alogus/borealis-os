@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=Bienvenida
+Comment=Sigue la Bienvenida en tu cuenta nueva (del paso 6 a Todo listo)
+# Solo se muestra si esta persona acaba de crear su cuenta en el primer arranque; si no, se cierra sola
+Exec=/usr/bin/borealis-bienvenida --continuar
+NoDisplay=true
+X-KDE-StartupNotify=false
+X-KDE-autostart-phase=2

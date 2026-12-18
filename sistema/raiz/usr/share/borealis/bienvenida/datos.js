@@ -108,3 +108,29 @@ var lily = "#B79CFE";
 var peach = "#E99794";
 var melon = "#FE9565";
 var night = "#171519";
+
+// Primer arranque (3c): cómo se le dice al sistema cada teclado ([distribución, variante]),
+// el código de cada país y el país por defecto de cada idioma (para el idioma del sistema, p. ej. es_CO)
+var xkb = {
+    "Español (Latinoamérica)": ["latam", ""], "Español (España)": ["es", ""], "English (US)": ["us", ""],
+    "English (US, internacional)": ["us", "intl"], "English (UK)": ["gb", ""], "Português (Brasil)": ["br", ""],
+    "Português (Portugal)": ["pt", ""], "Français (AZERTY)": ["fr", ""], "Français (Canadá)": ["ca", ""],
+    "Deutsch (QWERTZ)": ["de", ""], "Italiano": ["it", ""], "Nederlands": ["us", ""], "Polski": ["pl", ""],
+    "Türkçe": ["tr", ""], "Русский": ["us,ru", ","], "العربية": ["us,ara", ","], "हिन्दी": ["us,in", ","],
+    "中文": ["cn", ""], "日本語": ["jp", ""], "한국어": ["kr", ""]
+};
+var paises = {
+    "Alemania": "DE", "Argentina": "AR", "Australia": "AU", "Bolivia": "BO", "Brasil": "BR", "Canadá": "CA",
+    "Chile": "CL", "China": "CN", "Colombia": "CO", "Corea del Sur": "KR", "Costa Rica": "CR", "Cuba": "CU",
+    "Ecuador": "EC", "Egipto": "EG", "España": "ES", "Estados Unidos": "US", "Francia": "FR", "Guatemala": "GT",
+    "India": "IN", "Irlanda": "IE", "Italia": "IT", "Japón": "JP", "México": "MX", "Panamá": "PA",
+    "Paraguay": "PY", "Países Bajos": "NL", "Perú": "PE", "Polonia": "PL", "Portugal": "PT", "Puerto Rico": "PR",
+    "Reino Unido": "GB", "República Dominicana": "DO", "Rusia": "RU", "Turquía": "TR", "Uruguay": "UY", "Venezuela": "VE"
+};
+var paisDelIdioma = { es: "ES", en: "US", pt: "BR", fr: "FR", de: "DE", it: "IT", ca: "ES", nl: "NL", pl: "PL",
+                      tr: "TR", ru: "RU", ar: "EG", hi: "IN", zh: "CN", ja: "JP", ko: "KR" };
+// El idioma del sistema: el del idioma elegido con el país de la ciudad si ahí se habla; si no, el de siempre
+function locale(idioma, ciudad) {
+    var pais = ciudad[3] === idioma ? paises[ciudad[1]] : paisDelIdioma[idioma];
+    return idioma + "_" + (pais || paisDelIdioma[idioma] || "US") + ".UTF-8";
+}

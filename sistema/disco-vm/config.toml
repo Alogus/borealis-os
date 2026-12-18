@@ -1,0 +1,5 @@
+# Borealis OS · disco para una máquina virtual nueva, SIN cuenta: al encender se abre la Bienvenida
+# del primer arranque (parte 3c). Para probar; el instalador de verdad llega con la Alfa 0.7.
+[[customizations.filesystem]]
+mountpoint = "/"
+minsize = "30 GiB"

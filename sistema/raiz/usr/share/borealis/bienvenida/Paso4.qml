@@ -2,7 +2,8 @@
 // clave, "Abierta" en Melon si no; la conectada: "✓ Conectada". Red con clave: la fila crece con
 // "Contraseña de la red" y "Conectar". Bajo el pie: "Seguir sin conexión".
 // En el ensayo las redes son de muestra y "Conectar" no conecta de verdad (con menos de 8 letras
-// muestra el error).
+// muestra el error). Fuera del ensayo: las redes de verdad (las 4 con mejor señal) y, si hay cable,
+// la fila "Conectado por cable" ya conectada.
 import QtQuick
 import "trazos.js" as Trazos
 
@@ -16,7 +17,37 @@ Pagina {
     cabeza: Component { Ilustracion { tipo: "wifi" } }
     property string abierta: ""
     property string aviso: ""
-    readonly property var redes: [["Casa", true], ["Vecinos_5G", true], ["Café Aurora", false]]
+    readonly property var muestra: [["Casa", true], ["Vecinos_5G", true], ["Café Aurora", false]]
+    property var reales: []
+    property bool cable: false
+    property bool buscando: !sistema.ensayo
+    readonly property string nombreCable: "Conectado por cable"
+    readonly property var redes: sistema.ensayo ? muestra
+                                 : (cable ? [[nombreCable, false]] : []).concat(reales.slice(0, cable ? 3 : 4))
+    Component.onCompleted: if (!sistema.ensayo) sistema.buscarRedes()
+    // Mientras no aparezca ninguna, se vuelve a buscar cada 8 s
+    Timer {
+        interval: 8000
+        repeat: true
+        running: !sistema.ensayo && paso.reales.length === 0 && !paso.cable
+        onTriggered: sistema.buscarRedes()
+    }
+    Connections {
+        target: sistema
+        function onRedesListas(lista, hayCable) {
+            paso.buscando = false
+            paso.reales = lista.map(r => [r.nombre, r.clave])
+            paso.cable = hayCable
+            if (bv.red === "") {
+                if (hayCable)
+                    bv.red = paso.nombreCable
+                else
+                    for (const r of lista)
+                        if (r.conectada)
+                            bv.red = r.nombre
+            }
+        }
+    }
     debajo: bv.red === "" ? enlaceSinConexion : null
     Component {
         id: enlaceSinConexion
@@ -63,12 +94,47 @@ Pagina {
                         paso.abierta = abierta ? "" : modelData[0]
                         if (paso.abierta)
                             Qt.callLater(() => campoClave.enfocar())
-                    } else {
+                    } else if (sistema.ensayo) {
                         bv.red = modelData[0]
                         paso.abierta = ""
+                    } else {
+                        // Abierta: se conecta de una
+                        paso.abierta = ""
+                        conectando = true
+                        sistema.conectarRed(modelData[0], "")
+                    }
+                }
+                Connections {
+                    target: sistema
+                    function onRedConectada(nombre, bien) {
+                        if (nombre !== fila.modelData[0] || !fila.conectando)
+                            return
+                        fila.conectando = false
+                        if (bien) {
+                            fila.error = ""
+                            bv.red = nombre
+                            paso.abierta = ""
+                            fila.forceActiveFocus()
+                        } else {
+                            fila.error = "No pudimos conectar. Revisa la contraseña e inténtalo de nuevo."
+                            if (fila.modelData[1])
+                                paso.abierta = nombre
+                            else
+                                paso.aviso = "No pudimos conectar a " + nombre + "."
+                        }
                     }
                 }
                 function conectar() {
+                    if (fila.conectando)
+                        return
+                    if (!sistema.ensayo) {
+                        if (campoClave.texto.length === 0)
+                            return
+                        error = ""
+                        conectando = true
+                        sistema.conectarRed(modelData[0], campoClave.texto)
+                        return
+                    }
                     if (campoClave.texto.length < 8) {
                         error = "No pudimos conectar. Revisa la contraseña e inténtalo de nuevo."
                         return
@@ -104,7 +170,7 @@ Pagina {
                     x: 18
                     height: 52
                     spacing: 12
-                    Linea { anchors.verticalCenter: parent.verticalCenter; trazo: Trazos.wifi; color: "#B79CFE"; lado: 20 }
+                    Linea { anchors.verticalCenter: parent.verticalCenter; trazo: fila.modelData[0] === paso.nombreCable ? Trazos.cable : Trazos.wifi; color: "#B79CFE"; lado: 20 }
                     Text {
                         anchors.verticalCenter: parent.verticalCenter
                         text: fila.modelData[0]
@@ -125,16 +191,16 @@ Pagina {
                         anchors.right: parent.right
                         anchors.verticalCenter: parent.verticalCenter
                         Text {
-                            visible: fila.conectada || !fila.modelData[1]
+                            visible: fila.conectada || !fila.modelData[1] || fila.conectando
                             anchors.verticalCenter: parent.verticalCenter
-                            text: fila.conectada ? "✓ Conectada" : "Abierta"
+                            text: fila.conectada ? "✓ Conectada" : fila.conectando ? "Conectando…" : "Abierta"
                             font.family: "Montserrat"
                             font.pixelSize: bv.tam(13)
                             font.weight: bv.pesoBoton
-                            color: fila.conectada ? "#B79CFE" : "#FE9565"
+                            color: fila.conectada ? "#B79CFE" : fila.conectando ? Qt.rgba(1, 1, 1, 0.7) : "#FE9565"
                         }
                         Linea {
-                            visible: !fila.conectada && fila.modelData[1]
+                            visible: !fila.conectada && fila.modelData[1] && !fila.conectando
                             anchors.verticalCenter: parent.verticalCenter
                             trazo: Trazos.candado
                             color: Qt.rgba(1, 1, 1, 0.6)
@@ -182,6 +248,17 @@ Pagina {
                 }
                 Aro { visible: fila.activeFocus && bv.teclado; radio: 16 }
             }
+        }
+        Text {
+            visible: paso.redes.length === 0
+            anchors.horizontalCenter: parent.horizontalCenter
+            height: 52
+            verticalAlignment: Text.AlignVCenter
+            text: paso.buscando ? "Buscando redes…" : "No encontramos redes Wi‑Fi. Puedes seguir sin conexión."
+            font.family: "Montserrat"
+            font.pixelSize: bv.tam(15)
+            font.weight: bv.pesoContenido
+            color: bv.blanco(0.7)
         }
         Text {
             anchors.horizontalCenter: parent.horizontalCenter
