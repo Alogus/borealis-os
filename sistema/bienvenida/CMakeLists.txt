@@ -6,8 +6,9 @@ set(CMAKE_CXX_STANDARD 20)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 set(CMAKE_AUTOMOC ON)
 
-find_package(Qt6 REQUIRED COMPONENTS Core Gui Qml Quick)
+find_package(Qt6 REQUIRED COMPONENTS Core Gui Qml Quick DBus)
 find_package(KF6Config REQUIRED)
+find_package(KF6Auth REQUIRED)
 
 add_executable(borealis-bienvenida main.cpp)
 target_include_directories(borealis-bienvenida PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/../comun)
@@ -16,4 +17,4 @@ option(BOREALIS_MODO_PRUEBA "Leer la interfaz de la carpeta de prueba con boreal
 if(BOREALIS_MODO_PRUEBA)
     target_compile_definitions(borealis-bienvenida PRIVATE BOREALIS_MODO_PRUEBA)
 endif()
-target_link_libraries(borealis-bienvenida PRIVATE Qt6::Core Qt6::Gui Qt6::Qml Qt6::Quick KF6::ConfigCore)
+target_link_libraries(borealis-bienvenida PRIVATE Qt6::Core Qt6::Gui Qt6::Qml Qt6::Quick KF6::ConfigCore KF6::AuthCore Qt6::DBus)

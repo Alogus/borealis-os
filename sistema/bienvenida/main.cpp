@@ -6,16 +6,39 @@
  *                                  hora y la red llegan con el primer arranque (parte 3c).
  *   borealis-bienvenida --repetir  Ajustes › Sistema › Repetir la bienvenida: 6, 7, 8, Conoce, Apoya y Todo listo
  *   borealis-bienvenida --ensayo   se recorre entera sin cambiar nada (pastillas para saltar arriba)
+ *   borealis-bienvenida --primer-arranque   pasos 1 a 5 en la sesión especial de primer arranque (la del
+ *                                  usuario "plasma-setup" de KDE): idioma, teclado, hora, Wi-Fi de verdad y
+ *                                  crear la cuenta (con el ayudante de plasma-setup). Al terminar sale de la
+ *                                  sesión; lo elegido queda en /var/tmp/borealis-bienvenida-<usuario>.json.
+ *   borealis-bienvenida --continuar  al entrar por primera vez a la cuenta nueva: del paso 6 a Todo listo.
+ *                                  Si no hay nada pendiente para esta persona, se cierra sin mostrarse.
  * "sistema" para el QML: los fondos instalados, la hora de una ciudad, si el disco está cifrado, abrir
  * un enlace, correr programas (avisa al terminar) y guardar ajustes.
  * La interfaz vive en /usr/share/borealis/bienvenida/main.qml.
  */
 #include "prueba.h"
 
+#include <KAuth/Action>
+#include <KAuth/ExecuteJob>
 #include <KConfig>
 #include <KConfigGroup>
 
+#include <QDBusConnection>
+#include <QDBusInterface>
+#include <QDBusMetaType>
+#include <QDBusObjectPath>
+#include <QDBusPendingCallWatcher>
+#include <QDBusPendingReply>
+#include <QDBusReply>
 #include <QDateTime>
+#include <QJsonDocument>
+#include <QJsonObject>
+#include <QRegularExpression>
+#include <QTimer>
+#include <sys/stat.h>
+
+#include <algorithm>
+#include <functional>
 #include <QProcess>
 #include <QSettings>
 #include <QStandardPaths>
@@ -34,6 +57,31 @@
 #include <QUrl>
 #include <QVariantMap>
 
+// Los ajustes de una conexión de NetworkManager (a{sa{sv}})
+using AjustesRed = QMap<QString, QVariantMap>;
+Q_DECLARE_METATYPE(AjustesRed)
+
+static const QString NM = QStringLiteral("org.freedesktop.NetworkManager");
+
+// Parte una línea de "nmcli -t" (los ":" dentro de un campo vienen como "\:")
+static QStringList camposNmcli(const QString &linea)
+{
+    QStringList campos;
+    QString actual;
+    for (int i = 0; i < linea.size(); ++i) {
+        if (linea[i] == QLatin1Char('\\') && i + 1 < linea.size()) {
+            actual += linea[++i];
+        } else if (linea[i] == QLatin1Char(':')) {
+            campos << actual;
+            actual.clear();
+        } else {
+            actual += linea[i];
+        }
+    }
+    campos << actual;
+    return campos;
+}
+
 class Sistema : public QObject
 {
     Q_OBJECT
@@ -49,6 +97,205 @@ public:
         : QObject(padre)
         , m_modo(modo)
     {
+        // En la sesión especial, lo primero es quitar su entrada automática: así, al salir, aparece el
+        // inicio de sesión (si la Bienvenida no termina, plasma-setup la vuelve a poner al arrancar)
+        if (m_modo == QLatin1String("primera"))
+            accionKde(QStringLiteral("removeautologin"), {}, [](bool, const QVariantMap &) { });
+    }
+
+    // ── Primer arranque ────────────────────────────────────────────────────────────────────────────
+
+    // Las redes Wi-Fi a la vista y si hay cable: avisa con "redesListas"
+    Q_INVOKABLE void buscarRedes()
+    {
+        auto *p = new QProcess(this);
+        connect(p, &QProcess::finished, this, [this, p] {
+            QVariantMap porNombre;
+            const QStringList lineas = QString::fromUtf8(p->readAllStandardOutput()).split(QLatin1Char('\n'), Qt::SkipEmptyParts);
+            for (const QString &l : lineas) {
+                const QStringList c = camposNmcli(l);
+                if (c.size() < 4 || c[1].isEmpty())
+                    continue;
+                const int senal = c[3].toInt();
+                QVariantMap red = porNombre.value(c[1]).toMap();
+                if (!red.isEmpty() && red.value(QStringLiteral("senal")).toInt() >= senal && c[0] != QLatin1String("*"))
+                    continue;
+                red[QStringLiteral("nombre")] = c[1];
+                red[QStringLiteral("clave")] = !c[2].isEmpty() && c[2] != QLatin1String("--");
+                red[QStringLiteral("senal")] = senal;
+                red[QStringLiteral("conectada")] = red.value(QStringLiteral("conectada")).toBool() || c[0] == QLatin1String("*");
+                porNombre[c[1]] = red;
+            }
+            QVariantList redes = porNombre.values();
+            std::sort(redes.begin(), redes.end(), [](const QVariant &a, const QVariant &b) {
+                return a.toMap().value(QStringLiteral("senal")).toInt() > b.toMap().value(QStringLiteral("senal")).toInt();
+            });
+            p->deleteLater();
+            // ¿Cable conectado?
+            auto *q = new QProcess(this);
+            connect(q, &QProcess::finished, this, [this, q, redes] {
+                bool cable = false;
+                for (const QString &l : QString::fromUtf8(q->readAllStandardOutput()).split(QLatin1Char('\n'), Qt::SkipEmptyParts)) {
+                    const QStringList c = camposNmcli(l);
+                    if (c.size() >= 2 && c[0] == QLatin1String("ethernet") && c[1] == QLatin1String("connected"))
+                        cable = true;
+                }
+                q->deleteLater();
+                Q_EMIT redesListas(redes, cable);
+            });
+            q->start(QStringLiteral("nmcli"), {QStringLiteral("-t"), QStringLiteral("-f"), QStringLiteral("TYPE,STATE"), QStringLiteral("device")});
+        });
+        p->start(QStringLiteral("nmcli"), {QStringLiteral("-t"), QStringLiteral("-f"), QStringLiteral("IN-USE,SSID,SECURITY,SIGNAL"),
+                                            QStringLiteral("device"), QStringLiteral("wifi"), QStringLiteral("list"),
+                                            QStringLiteral("--rescan"), QStringLiteral("yes")});
+    }
+
+    // Conectarse a una red (la clave va por D-Bus, nunca en la línea de un programa): avisa con "redConectada"
+    Q_INVOKABLE void conectarRed(const QString &nombre, const QString &clave)
+    {
+        QDBusConnection bus = QDBusConnection::systemBus();
+        QString dispositivo;
+        QDBusInterface nm(NM, QStringLiteral("/org/freedesktop/NetworkManager"), NM, bus);
+        const QDBusReply<QList<QDBusObjectPath>> dispositivos = nm.call(QStringLiteral("GetDevices"));
+        for (const QDBusObjectPath &d : dispositivos.value()) {
+            QDBusInterface dev(NM, d.path(), NM + QStringLiteral(".Device"), bus);
+            if (dev.property("DeviceType").toUInt() == 2) {   // Wi-Fi
+                dispositivo = d.path();
+                break;
+            }
+        }
+        if (dispositivo.isEmpty()) {
+            Q_EMIT redConectada(nombre, false);
+            return;
+        }
+        AjustesRed ajustes;
+        ajustes[QStringLiteral("connection")] = {{QStringLiteral("id"), nombre}, {QStringLiteral("type"), QStringLiteral("802-11-wireless")}};
+        ajustes[QStringLiteral("802-11-wireless")] = {{QStringLiteral("ssid"), nombre.toUtf8()}, {QStringLiteral("mode"), QStringLiteral("infrastructure")}};
+        if (!clave.isEmpty())
+            ajustes[QStringLiteral("802-11-wireless-security")] = {{QStringLiteral("key-mgmt"), QStringLiteral("wpa-psk")}, {QStringLiteral("psk"), clave}};
+        QDBusMessage m = QDBusMessage::createMethodCall(NM, QStringLiteral("/org/freedesktop/NetworkManager"), NM, QStringLiteral("AddAndActivateConnection"));
+        m << QVariant::fromValue(ajustes) << QVariant::fromValue(QDBusObjectPath(dispositivo)) << QVariant::fromValue(QDBusObjectPath(QStringLiteral("/")));
+        auto *w = new QDBusPendingCallWatcher(bus.asyncCall(m), this);
+        connect(w, &QDBusPendingCallWatcher::finished, this, [this, w, nombre] {
+            QDBusPendingReply<QDBusObjectPath, QDBusObjectPath> r = *w;
+            w->deleteLater();
+            if (r.isError()) {
+                qWarning() << "Bienvenida: no se pudo conectar" << r.error().message();
+                Q_EMIT redConectada(nombre, false);
+                return;
+            }
+            esperarConexion(nombre, r.argumentAt<0>().path(), r.argumentAt<1>().path(), 0);
+        });
+    }
+
+    // Idioma, teclado y hora de todo el equipo (localectl y timedatectl; los permite plasma-setup)
+    Q_INVOKABLE void aplicarRegion(const QString &idioma, const QString &distribucion, const QString &variante, const QString &zona)
+    {
+        if (ensayo())
+            return;
+        QProcess::startDetached(QStringLiteral("localectl"), {QStringLiteral("set-locale"), QStringLiteral("LANG=") + idioma});
+        QProcess::startDetached(QStringLiteral("localectl"), {QStringLiteral("set-x11-keymap"), distribucion, QStringLiteral("pc105"), variante});
+        QProcess::startDetached(QStringLiteral("timedatectl"), {QStringLiteral("set-timezone"), zona});
+    }
+
+    // Un nombre de usuario técnico a partir del nombre (sin tildes ni espacios; no se muestra)
+    Q_INVOKABLE QString usuarioPara(const QString &nombre) const
+    {
+        QString base = nombre.normalized(QString::NormalizationForm_D).toLower();
+        base.remove(QRegularExpression(QStringLiteral("[^a-z0-9]")));
+        while (!base.isEmpty() && base[0].isDigit())
+            base.remove(0, 1);
+        base = base.left(24);
+        if (base.isEmpty())
+            base = QStringLiteral("persona");
+        QString u = base;
+        for (int n = 2; getpwnam(u.toLocal8Bit().constData()); ++n)
+            u = base + QString::number(n);
+        return u;
+    }
+
+    // Crear la cuenta (ayudante de plasma-setup), dejar lo elegido para la continuación y marcar el
+    // primer arranque como hecho. Avisa con "cuentaLista(bien, usuario)".
+    Q_INVOKABLE void crearCuenta(const QString &nombre, const QString &clave, const QVariantMap &elegido)
+    {
+        if (ensayo()) {
+            Q_EMIT cuentaLista(true, QString());
+            return;
+        }
+        const QString usuario = usuarioPara(nombre);
+        const KConfig ps(QStringLiteral("plasmasetuprc"));
+        QStringList grupos = ps.group(QStringLiteral("Accounts")).readEntry("UserGroups", QStringLiteral("wheel")).split(QLatin1Char(','), Qt::SkipEmptyParts);
+        if (grupos.isEmpty())
+            grupos << QStringLiteral("wheel");
+        accionKde(QStringLiteral("createuser"),
+                  {{QStringLiteral("username"), usuario}, {QStringLiteral("fullName"), nombre.trimmed()},
+                   {QStringLiteral("password"), clave.toUtf8()}, {QStringLiteral("extraGroups"), grupos}},
+                  [this, usuario, elegido](bool bien, const QVariantMap &) {
+                      if (!bien) {
+                          Q_EMIT cuentaLista(false, usuario);
+                          return;
+                      }
+                      // Lo elegido (sin la clave) para seguir en su sesión; solo lo lee esa persona
+                      QFile f(QStringLiteral("/var/tmp/borealis-bienvenida-") + usuario + QStringLiteral(".json"));
+                      if (f.open(QIODevice::WriteOnly | QIODevice::Truncate)) {
+                          f.write(QJsonDocument(QJsonObject::fromVariantMap(elegido)).toJson());
+                          f.close();
+                          chmod(QFile::encodeName(f.fileName()).constData(), 0644);
+                      }
+                      accionKde(QStringLiteral("createflagfile"), {}, [this, usuario](bool, const QVariantMap &) {
+                          Q_EMIT cuentaLista(true, usuario);
+                      });
+                  });
+    }
+
+    // Salir de la sesión especial (aparece el inicio de sesión con la cuenta nueva)
+    Q_INVOKABLE void salirDeSesion() const
+    {
+        if (ensayo()) {
+            QGuiApplication::quit();
+            return;
+        }
+        QDBusConnection::sessionBus().asyncCall(QDBusMessage::createMethodCall(
+            QStringLiteral("org.kde.Shutdown"), QStringLiteral("/Shutdown"), QStringLiteral("org.kde.Shutdown"), QStringLiteral("logout")));
+    }
+
+    // Al seguir en la cuenta nueva: lo elegido en los pasos 1 a 5 (vacío si no hay nada pendiente)
+    QVariantMap continuacion() const
+    {
+        if (leer(QStringLiteral("borealisrc"), QStringLiteral("Bienvenida"), QStringLiteral("Hecha")) == QLatin1String("true"))
+            return {};
+        const passwd *pw = getpwuid(getuid());
+        if (!pw)
+            return {};
+        QFile f(QStringLiteral("/var/tmp/borealis-bienvenida-") + QString::fromLocal8Bit(pw->pw_name) + QStringLiteral(".json"));
+        if (!f.open(QIODevice::ReadOnly))
+            return {};
+        return QJsonDocument::fromJson(f.readAll()).object().toVariantMap();
+    }
+    Q_INVOKABLE QVariantMap elegidoAntes() const
+    {
+        return continuacion();
+    }
+
+    // Tu avatar como la foto de tu cuenta (AccountsService; cada persona puede cambiar la suya)
+    Q_INVOKABLE void ponerAvatar(const QString &ruta) const
+    {
+        if (ensayo())
+            return;
+        QDBusConnection bus = QDBusConnection::systemBus();
+        QDBusInterface cuentas(QStringLiteral("org.freedesktop.Accounts"), QStringLiteral("/org/freedesktop/Accounts"),
+                               QStringLiteral("org.freedesktop.Accounts"), bus);
+        const QDBusReply<QDBusObjectPath> yo = cuentas.call(QStringLiteral("FindUserById"), qint64(getuid()));
+        if (!yo.isValid())
+            return;
+        QDBusInterface usuario(QStringLiteral("org.freedesktop.Accounts"), yo.value().path(), QStringLiteral("org.freedesktop.Accounts.User"), bus);
+        usuario.asyncCall(QStringLiteral("SetIconFile"), ruta);
+    }
+    Q_INVOKABLE QString rutaAvatar() const
+    {
+        const QString dir = QStandardPaths::writableLocation(QStandardPaths::GenericDataLocation) + QStringLiteral("/borealis");
+        QDir().mkpath(dir);
+        return dir + QStringLiteral("/avatar.png");
     }
 
     QString modo() const
@@ -195,8 +442,45 @@ public:
 
 Q_SIGNALS:
     void terminado(const QString &id, bool bien);
+    void redesListas(const QVariantList &redes, bool cable);
+    void redConectada(const QString &nombre, bool bien);
+    void cuentaLista(bool bien, const QString &usuario);
 
 private:
+    // Una acción del ayudante de plasma-setup (org.kde.plasmasetup.<nombre>; polkit la permite sin
+    // clave solo al usuario de la sesión especial)
+    void accionKde(const QString &nombre, const QVariantMap &argumentos, std::function<void(bool, const QVariantMap &)> alTerminar)
+    {
+        KAuth::Action a(QStringLiteral("org.kde.plasmasetup.") + nombre);
+        a.setHelperId(QStringLiteral("org.kde.plasmasetup"));
+        a.setArguments(argumentos);
+        KAuth::ExecuteJob *job = a.execute();
+        connect(job, &KJob::result, this, [job, nombre, alTerminar] {
+            const bool bien = job->error() == 0;
+            if (!bien)
+                qWarning() << "Bienvenida:" << nombre << "falló:" << job->errorString();
+            alTerminar(bien, job->data());
+        });
+        job->start();
+    }
+
+    // Espera a que la red quede conectada (hasta 25 s); si no, borra la conexión a medias
+    void esperarConexion(const QString &nombre, const QString &ajustes, const QString &activa, int vuelta)
+    {
+        QDBusInterface ac(NM, activa, NM + QStringLiteral(".Connection.Active"), QDBusConnection::systemBus());
+        const uint estado = ac.isValid() ? ac.property("State").toUInt() : 4;
+        if (estado == 2) {   // conectada
+            Q_EMIT redConectada(nombre, true);
+            return;
+        }
+        if (estado >= 3 || vuelta >= 50) {   // se cayó o tardó demasiado
+            QDBusConnection::systemBus().asyncCall(QDBusMessage::createMethodCall(NM, ajustes, NM + QStringLiteral(".Settings.Connection"), QStringLiteral("Delete")));
+            Q_EMIT redConectada(nombre, false);
+            return;
+        }
+        QTimer::singleShot(500, this, [this, nombre, ajustes, activa, vuelta] { esperarConexion(nombre, ajustes, activa, vuelta + 1); });
+    }
+
     QString m_modo;
 };
 
@@ -213,7 +497,15 @@ int main(int argc, char *argv[])
         modo = QStringLiteral("ensayo");
     else if (args.contains(QStringLiteral("--repetir")))
         modo = QStringLiteral("repetir");
+    else if (args.contains(QStringLiteral("--primer-arranque")))
+        modo = QStringLiteral("primera");
+    else if (args.contains(QStringLiteral("--continuar")))
+        modo = QStringLiteral("continuar");
+    qDBusRegisterMetaType<AjustesRed>();
     Sistema sistema(modo);
+    // Al entrar a cualquier cuenta corre "--continuar": solo se muestra si esta persona tiene algo pendiente
+    if (modo == QLatin1String("continuar") && sistema.continuacion().isEmpty())
+        return 0;
     QQmlApplicationEngine motor;
     motor.rootContext()->setContextProperty(QStringLiteral("sistema"), &sistema);
     motor.load(QUrl::fromLocalFile(Borealis::carpetaInterfaz(QStringLiteral("bienvenida")) + QStringLiteral("/bienvenida/main.qml")));
