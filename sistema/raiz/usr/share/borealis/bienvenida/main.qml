@@ -187,8 +187,12 @@ Window {
         ventana.zoom = 1
         cambiandoEscala = false
     }
+    // La escala nueva se nota en que la pantalla cambia de medida lógica (en Wayland el aviso de densidad
+    // no siempre llega): en ese momento la ventana vuelve a su tamaño normal, sin quedar agrandada dos veces
     readonly property real densidad: Screen.devicePixelRatio
     onDensidadChanged: if (cambiandoEscala) terminarEscala()
+    onWidthChanged: if (cambiandoEscala) terminarEscala()
+    onHeightChanged: if (cambiandoEscala) terminarEscala()
     Timer {
         id: esperaEscala                         // si la escala no llega (o no cambió), la ventana vuelve igual
         interval: 1500
