@@ -2,7 +2,8 @@
 // cada una con una miniatura de 222 × 125 (el fondo, una ventana y la Barra a ese tamaño). Viene elegida
 // "Recomendada": la escala que KDE ya eligió para la pantalla. Más espacio es un escalón (25 %) abajo y
 // Más grande uno arriba; si la pantalla está al 100 %, "Más espacio" no aparece. Cambia de verdad al
-// instante (bv.elegirEscala): la ventana crece o se encoge desde su centro.
+// instante (bv.elegirEscala): la ventana se desvanece, cambia la escala y vuelve con su tamaño nuevo
+// (en el ensayo se simula creciendo o encogiéndose desde su centro).
 import QtQuick
 import "trazos.js" as Trazos
 
@@ -22,6 +23,11 @@ Pagina {
                                   [0, "Recomendada", "La mejor para tu pantalla", 1],
                                   [1, "Más grande", "Todo se lee más fácil", 1.12]]
     readonly property var lista: bv.masEspacio ? todas : todas.slice(1)
+    function enfocarElegida() {
+        for (let i = 0; i < lista.length; i++)
+            if (lista[i][0] === bv.escala)
+                opciones.itemAt(i).forceActiveFocus()
+    }
     function mover(i) {
         const j = Math.max(0, Math.min(lista.length - 1, i))
         bv.elegirEscala(lista[j][0])

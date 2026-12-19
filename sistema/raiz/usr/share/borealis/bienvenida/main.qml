@@ -127,85 +127,99 @@ Window {
             ir(orden[i + 1])
     }
     function atras() {
-        if (actual === orden[0] || actual === "preparando" || actual === "listo" || actual === "cuenta" || cambiandoEscala)
+        if (actual === orden[0] || actual === "preparando" || actual === "listo" || actual === "cuenta")
             return
         if (actual === "c1")
             return ir("p8")
         ir(orden[orden.indexOf(actual) - 1])
     }
     function terminar() {
-        // "Ir al escritorio" (o "Empezar" en repetir): se cierra y Aura saluda (en el ensayo solo se cierra)
+        // "Ir al escritorio" (o "Empezar" en repetir): aplica la escala, se cierra y Aura saluda (en el
+        // ensayo solo se cierra)
+        if (aplicandoEscala || saliendo)
+            return
+        if (modo === "repetir") {
+            cerrar()
+            return
+        }
+        // Se desvanece hasta dejar solo el fondo y entonces cambia la escala (lo que se estira por un
+        // momento es el fondo, el mismo del escritorio)
+        saliendo = true
+        antesDeSalir.start()
+    }
+    property bool saliendo: false
+    Timer {
+        id: antesDeSalir
+        interval: bv.ms(340)
+        onTriggered: bv.aplicarEscala()
+    }
+    onEscalaLista: cerrar()
+    function cerrar() {
         sistema.pedirSaludo()
         Qt.quit()
     }
 
     // ── Paso 6 · ¿Cómo lo ves mejor? (escala global de kscreen) ──
+    // En el paso 6 solo cambia la Bienvenida: crece o se encoge desde su centro hasta el tamaño exacto que
+    // tendrá (zoomVista). La escala de verdad, que cambia todo el PC, se aplica una sola vez al tocar
+    // "Ir al escritorio". Aplicarla en el paso 6 dejaba ver detrás el escritorio y la Barra cambiando
+    // (KDE estira por medio segundo la imagen vieja de la ventana) antes de que la persona llegue ahí
+    // (prueba en la VM, 2026-12-19; anotado para diseño).
     property int escala: 0                       // -1 Más espacio · 0 Recomendada · 1 Más grande
     property var escalaBase: null                // [{ nombre, escala }]: la que KDE eligió, al llegar al paso 6
-    property bool cambiandoEscala: false
+    property real escalaAplicada: 0              // la escala que tiene la pantalla ahora (0: sin leer)
+    property bool aplicandoEscala: false
     readonly property bool masEspacio: sistema.ensayo
                                        || (!!escalaBase && escalaBase.length > 0 && escalaBase[0].escala - 0.25 >= 0.999)
     function leerEscala() {
         // (el programa de antes no sabe leer las pantallas: con borealis-prueba solo se simula)
-        if (escalaBase === null)
+        if (escalaBase === null) {
             escalaBase = typeof sistema.pantallas === "function" ? sistema.pantallas() : []
+            escalaAplicada = factorEscala(0)
+        }
     }
     function factorEscala(e) {
         const b = escalaBase && escalaBase.length > 0 ? escalaBase[0].escala : 1
-        return b + 0.25 * e
+        return Math.max(1, b + 0.25 * e)
     }
+    // Cuánto se agranda la Bienvenida para verse como se verá con la escala elegida
+    readonly property real zoomVista: sistema.ensayo ? [0.92, 1, 1.08][escala + 1]
+                                    : escalaAplicada > 0 ? factorEscala(escala) / escalaAplicada : 1
     function elegirEscala(e) {
-        if (e === escala || cambiandoEscala)
-            return
-        // En el ensayo solo se simula (escala 0,92 / 1 / 1,08 de esta ventana, como en el prototipo)
-        if (sistema.ensayo) {
+        if (e !== escala && !aplicandoEscala)
             escala = e
-            zoomVentana.to = [0.92, 1, 1.08][e + 1]
-            zoomVentana.restart()
-            return
-        }
-        // De verdad: la ventana crece o se encoge desde su centro hasta el tamaño que tendrá (400 ms) y
-        // entonces cambia la escala; al llegar la escala nueva vuelve a su tamaño normal, ya más grande o
-        // más chica en la pantalla.
-        const antes = factorEscala(escala)
-        escala = e
-        cambiandoEscala = true
-        zoomVentana.to = factorEscala(e) / antes
-        zoomVentana.restart()
     }
+    // "Ir al escritorio": aplica la escala elegida a todo el PC y después cierra
     function aplicarEscala() {
         const args = []
-        for (const p of escalaBase || [])
-            args.push("output." + p.nombre + ".scale." + Math.max(1, p.escala + 0.25 * escala))
+        if (!sistema.ensayo && Math.abs(factorEscala(escala) - escalaAplicada) > 0.01)
+            for (const p of escalaBase || [])
+                args.push("output." + p.nombre + ".scale." + Math.max(1, p.escala + 0.25 * escala))
         if (args.length === 0) {
-            terminarEscala()
+            Qt.callLater(escalaLista)
             return
         }
+        aplicandoEscala = true
+        esperaEscala.restart()
         sistema.correr("escala", "kscreen-doctor", args)
     }
+    signal escalaLista()
     function terminarEscala() {
-        ventana.zoom = 1
-        cambiandoEscala = false
+        if (!aplicandoEscala)
+            return
+        esperaEscala.stop()
+        // La pantalla ya tiene la escala nueva: la Bienvenida vuelve a su tamaño normal (sin animar)
+        escalaAplicada = factorEscala(escala)
+        aplicandoEscala = false
+        escalaLista()
     }
-    // La escala nueva se nota en que la pantalla cambia de medida lógica (en Wayland el aviso de densidad
-    // no siempre llega): en ese momento la ventana vuelve a su tamaño normal, sin quedar agrandada dos veces
-    readonly property real densidad: Screen.devicePixelRatio
-    onDensidadChanged: if (cambiandoEscala) terminarEscala()
-    onWidthChanged: if (cambiandoEscala) terminarEscala()
-    onHeightChanged: if (cambiandoEscala) terminarEscala()
+    // La escala nueva se nota en que la pantalla cambia de medida lógica
+    onWidthChanged: if (aplicandoEscala) terminarEscala()
+    onHeightChanged: if (aplicandoEscala) terminarEscala()
     Timer {
-        id: esperaEscala                         // si la escala no llega (o no cambió), la ventana vuelve igual
-        interval: 1500
-        onTriggered: if (bv.cambiandoEscala) bv.terminarEscala()
-    }
-    NumberAnimation {
-        id: zoomVentana
-        target: ventana
-        property: "zoom"
-        duration: bv.ms(400)
-        easing.type: Easing.BezierSpline
-        easing.bezierCurve: [0.22, 1, 0.36, 1, 1, 1]
-        onFinished: if (bv.cambiandoEscala) bv.aplicarEscala()
+        id: esperaEscala                         // si la escala no llega, la Bienvenida igual se cierra
+        interval: 3000
+        onTriggered: bv.terminarEscala()
     }
 
     // ── Aplicar lo elegido (lo llama Preparando). En el ensayo no cambia nada. ──
@@ -215,7 +229,7 @@ Window {
         // Fuera de repetir, el tamaño de la Barra se elige en Conoce Borealis; mientras, Compacto si el
         // ancho lógico (ya con la escala nueva) es menor a 1440
         if (modo !== "repetir")
-            tamano = Screen.width < 1440 ? "compacto" : "normal"
+            tamano = Screen.width * (escalaAplicada > 0 ? escalaAplicada / factorEscala(escala) : 1) < 1440 ? "compacto" : "normal"
         const tareas = [["tamano", "borealis-barra", [tamano]]]
         // El fondo solo si lo cambió (repetir); si no, queda el predeterminado o el suyo
         if (fondoCambiado)
@@ -260,13 +274,11 @@ Window {
         target: sistema
         function onTerminado(id, bien) {
             if (id === "escala") {
-                if (!bien)
+                if (!bien) {
                     console.warn("Bienvenida: no se pudo cambiar la escala")
-                if (bien && !sistema.ensayo)
-                    esperaEscala.restart()
-                else
                     bv.terminarEscala()
-                return
+                }
+                return                           // si salió bien, se espera a que la pantalla cambie de medida
             }
             bv.tareaHecha(id, bien)
         }
@@ -398,7 +410,7 @@ Window {
             blur: 1
             blurMax: 64
             autoPaddingEnabled: false
-            opacity: bv.enVentana ? 0 : 1
+            opacity: bv.enVentana || bv.saliendo ? 0 : 1
             visible: opacity > 0
             Behavior on opacity { NumberAnimation { duration: bv.ms(320) } }
         }
@@ -406,7 +418,7 @@ Window {
         Rectangle {
             anchors.fill: parent
             color: Qt.rgba(23 / 255, 21 / 255, 25 / 255, 0.6)
-            opacity: bv.enVentana ? 0 : 1
+            opacity: bv.enVentana || bv.saliendo ? 0 : 1
             visible: opacity > 0
             Behavior on opacity { NumberAnimation { duration: bv.ms(320) } }
         }
@@ -414,8 +426,11 @@ Window {
         // ── La ventana: 960 × 608 centrada, radio 28, vidrio al 78 % con desenfoque ──
         Item {
             id: ventana
-            property real zoom: 1                // paso 6: crece o se encoge desde su centro
-            scale: zoom
+            scale: bv.zoomVista                  // paso 6: crece o se encoge desde su centro
+            Behavior on scale {
+                enabled: !bv.aplicandoEscala     // con la escala nueva vuelve a 1 de golpe (ya se ve igual)
+                NumberAnimation { duration: bv.ms(400); easing.type: Easing.BezierSpline; easing.bezierCurve: [0.22, 1, 0.36, 1, 1, 1] }
+            }
             width: 960
             height: 608
             x: Math.round((parent.width - width) / 2)
@@ -595,8 +610,10 @@ Window {
         Loader {
             id: completa
             anchors.fill: parent
-            opacity: capa.opacity
+            opacity: bv.saliendo ? 0 : capa.opacity
+            Behavior on opacity { enabled: bv.saliendo; NumberAnimation { duration: bv.ms(300) } }
             active: !bv.enVentana
+            scale: bv.zoomVista                  // Preparando y Tu PC está listo, al tamaño elegido
             source: bv.enVentana ? "" : bv.archivo(bv.mostrado)
         }
 
