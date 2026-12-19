@@ -142,18 +142,34 @@ Window {
             cerrar()
             return
         }
-        // Se desvanece hasta dejar solo el fondo y entonces cambia la escala (lo que se estira por un
-        // momento es el fondo, el mismo del escritorio)
+        // Sin cortes: 1) se desvanece el contenido y queda el fondo desenfocado y oscuro (si KDE lo estira
+        // un momento al cambiar la escala, no se nota); 2) cambia la escala y se espera a que todo, también
+        // el escritorio de atrás, se redibuje; 3) el fondo se aclara y enfoca (el mismo del escritorio) y
+        // la Bienvenida se cierra
         saliendo = true
         antesDeSalir.start()
     }
     property bool saliendo: false
+    property bool revelando: false
     Timer {
         id: antesDeSalir
         interval: bv.ms(340)
         onTriggered: bv.aplicarEscala()
     }
-    onEscalaLista: cerrar()
+    Timer {
+        id: redibujar                            // deja que la Bienvenida y el escritorio se redibujen
+        interval: 600
+        onTriggered: {
+            bv.revelando = true
+            alCerrar.start()
+        }
+    }
+    Timer {
+        id: alCerrar                             // el fondo termina de enfocarse
+        interval: bv.ms(480)
+        onTriggered: bv.cerrar()
+    }
+    onEscalaLista: if (saliendo) redibujar.start()
     function cerrar() {
         sistema.pedirSaludo()
         Qt.quit()
@@ -410,17 +426,17 @@ Window {
             blur: 1
             blurMax: 64
             autoPaddingEnabled: false
-            opacity: bv.enVentana || bv.saliendo ? 0 : 1
+            opacity: bv.enVentana || bv.revelando ? 0 : 1
             visible: opacity > 0
-            Behavior on opacity { NumberAnimation { duration: bv.ms(320) } }
+            Behavior on opacity { NumberAnimation { duration: bv.ms(bv.revelando ? 440 : 320) } }
         }
         // La capa oscura va aparte (dentro del efecto no se dibujaba): Night al 60 % sobre el desenfoque (prototipo: 55 %)
         Rectangle {
             anchors.fill: parent
             color: Qt.rgba(23 / 255, 21 / 255, 25 / 255, 0.6)
-            opacity: bv.enVentana || bv.saliendo ? 0 : 1
+            opacity: bv.enVentana || bv.revelando ? 0 : 1
             visible: opacity > 0
-            Behavior on opacity { NumberAnimation { duration: bv.ms(320) } }
+            Behavior on opacity { NumberAnimation { duration: bv.ms(bv.revelando ? 440 : 320) } }
         }
 
         // ── La ventana: 960 × 608 centrada, radio 28, vidrio al 78 % con desenfoque ──
