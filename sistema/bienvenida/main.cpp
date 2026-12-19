@@ -41,6 +41,7 @@
 #include <sys/stat.h>
 
 #include <algorithm>
+#include <cmath>
 #include <functional>
 #include <QProcess>
 #include <QSettings>
@@ -322,8 +323,8 @@ public:
         return completo.section(QLatin1Char(' '), 0, 0);
     }
 
-    // Paso 6 (escala): las pantallas encendidas y su escala de ahora, según kscreen-doctor.
-    // [{ nombre: "eDP-1", escala: 2.0 }]. Solo lee: también en el ensayo.
+    // Paso 6 (escala): las pantallas encendidas, su escala de ahora y la recomendada, según kscreen-doctor.
+    // [{ nombre: "eDP-1", escala: 1.5, recomendada: 2.0 }]. Solo lee: también en el ensayo.
     Q_INVOKABLE QVariantList pantallas() const
     {
         QProcess p;
@@ -336,10 +337,67 @@ public:
             const auto o = v.toObject();
             if (!o.value(QStringLiteral("enabled")).toBool())
                 continue;
+            // La resolución del modo actual (o la de la salida, si no se encuentra)
+            QSize modo(o.value(QStringLiteral("size")).toObject().value(QStringLiteral("width")).toInt(),
+                       o.value(QStringLiteral("size")).toObject().value(QStringLiteral("height")).toInt());
+            const auto actual = o.value(QStringLiteral("currentModeId")).toVariant().toString();
+            for (const auto &m : o.value(QStringLiteral("modes")).toArray()) {
+                const auto mo = m.toObject();
+                if (mo.value(QStringLiteral("id")).toVariant().toString() == actual) {
+                    modo = QSize(mo.value(QStringLiteral("size")).toObject().value(QStringLiteral("width")).toInt(),
+                                 mo.value(QStringLiteral("size")).toObject().value(QStringLiteral("height")).toInt());
+                    break;
+                }
+            }
+            const QSize mm(o.value(QStringLiteral("sizeMM")).toObject().value(QStringLiteral("width")).toInt(),
+                           o.value(QStringLiteral("sizeMM")).toObject().value(QStringLiteral("height")).toInt());
+            const bool interna = o.value(QStringLiteral("type")).toInt() == 7;   // KScreen::Output::Panel
             lista.append(QVariantMap{{QStringLiteral("nombre"), o.value(QStringLiteral("name")).toString()},
-                                     {QStringLiteral("escala"), o.value(QStringLiteral("scale")).toDouble(1.0)}});
+                                     {QStringLiteral("escala"), o.value(QStringLiteral("scale")).toDouble(1.0)},
+                                     {QStringLiteral("recomendada"), escalaRecomendada(modo, mm, interna)}});
         }
         return lista;
+    }
+
+    // La escala que KDE elige para una pantalla nueva: el mismo cálculo de KWin
+    // (OutputConfigurationStore::chooseScale), para que "Recomendada" no dependa de cómo quedó la pantalla.
+    static double escalaRecomendada(const QSize &modo, const QSize &mm, bool interna)
+    {
+        if (mm.width() < 3 || mm.height() < 3 || modo.isEmpty())
+            return 1.0;
+        double dpiObjetivo;
+        double minimo;
+        if (interna) {
+            const QString chasis = QDBusInterface(QStringLiteral("org.freedesktop.hostname1"), QStringLiteral("/org/freedesktop/hostname1"),
+                                                  QStringLiteral("org.freedesktop.hostname1"), QDBusConnection::systemBus())
+                                       .property("Chassis").toString();
+            const bool telefono = chasis == QLatin1String("handset") || chasis == QLatin1String("watch");
+            const bool tableta = chasis == QLatin1String("tablet");
+            const bool tapa = !QDir(QStringLiteral("/proc/acpi/button/lid")).entryList(QDir::Dirs | QDir::NoDotAndDotDot).isEmpty()
+                              || chasis == QLatin1String("laptop") || chasis == QLatin1String("convertible");
+            if (!telefono && !tableta && tapa) {
+                dpiObjetivo = 125;
+                minimo = 800;
+            } else if (tableta || (!telefono && std::min(mm.width(), mm.height()) > 90)) {
+                dpiObjetivo = 130;
+                minimo = 720;
+            } else {
+                dpiObjetivo = 135;
+                minimo = 360;
+            }
+        } else {
+            dpiObjetivo = mm.height() > 500 ? 30.5 : 96;   // televisor o monitor
+            minimo = 800;
+        }
+        const double dpiX = modo.width() / (mm.width() / 25.4);
+        const double escalaX = std::clamp(dpiX / dpiObjetivo, 1.0, std::clamp(modo.width() / minimo, 1.0, 3.0));
+        const double dpiY = modo.height() / (mm.height() / 25.4);
+        const double escalaY = std::clamp(dpiY / dpiObjetivo, 1.0, std::clamp(modo.height() / minimo, 1.0, 3.0));
+        double escala = std::round(100.0 * std::min(escalaX, escalaY) / 5) * 5 / 100.0;
+        if (escala < 1.20)
+            return 1.0;
+        const double entera = std::round(escala);
+        return std::abs(entera - escala) < 0.06 ? entera : escala;
     }
 
     // Correr un programa; al terminar avisa con "terminado(id, bien)". Nunca en el ensayo.
