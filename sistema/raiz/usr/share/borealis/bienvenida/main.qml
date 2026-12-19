@@ -186,8 +186,6 @@ Window {
     property var escalaBase: null                // [{ nombre, escala }]: la que KDE eligió, al llegar al paso 6
     property real escalaAplicada: 0              // la escala que tiene la pantalla ahora (0: sin leer)
     property bool aplicandoEscala: false
-    readonly property bool masEspacio: sistema.ensayo
-                                       || (!!escalaBase && escalaBase.length > 0 && escalaBase[0].escala - 0.25 >= 0.999)
     function leerEscala() {
         // (el programa de antes no sabe leer las pantallas: con borealis-prueba solo se simula)
         if (escalaBase === null) {
@@ -203,7 +201,7 @@ Window {
     readonly property real compensaEscala: escalaAplicada > 0 ? factorEscala(0) / escalaAplicada : 1
     function factorEscala(e) {
         const b = escalaBase && escalaBase.length > 0 ? escalaBase[0].escala : 1
-        return Math.max(1, b + 0.25 * e)
+        return Math.max(0.75, b + 0.25 * e)      // siempre las tres opciones (Andrés, 2026-12-19): al 100 %, Más espacio es 75 %
     }
     // Cuánto se agranda la Bienvenida para verse como se verá con la escala elegida
     readonly property real zoomVista: sistema.ensayo ? [0.92, 1, 1.08][escala + 1]
@@ -217,7 +215,7 @@ Window {
         const args = []
         if (!sistema.ensayo && Math.abs(factorEscala(escala) - escalaAplicada) > 0.01)
             for (const p of escalaBase || [])
-                args.push("output." + p.nombre + ".scale." + Math.max(1, p.escala + 0.25 * escala))
+                args.push("output." + p.nombre + ".scale." + Math.max(0.75, p.escala + 0.25 * escala))
         if (args.length === 0) {
             Qt.callLater(escalaLista)
             return
