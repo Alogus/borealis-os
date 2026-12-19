@@ -64,6 +64,7 @@ Window {
     readonly property string saludo: "Buenos días" + (nombre.trim() ? ", " + nombre.trim() : "")
     readonly property string carpetaFondo: Datos.fondos[fondo].carpeta
     Component.onCompleted: {
+        tamFondo = tamFondo                      // fija la medida del fondo (deja de seguir a la pantalla)
         // 🆕 Compacto viene elegido si el ancho lógico de la pantalla es menor a 1440 (§ 3 › 8)
         tamano = Screen.width < 1440 ? "compacto" : "normal"
         if (modo === "repetir") {
@@ -194,6 +195,12 @@ Window {
             escalaAplicada = factorEscala(0)
         }
     }
+    // La imagen del fondo se carga una sola vez, a la medida real de la pantalla: con la escala nueva no
+    // se vuelve a cargar (se notaba el fondo cambiando al ir al escritorio)
+    property size tamFondo: Qt.size(Math.round(Screen.width * Screen.devicePixelRatio),
+                                             Math.round(Screen.height * Screen.devicePixelRatio))
+    // El desenfoque se mide en tamaños de la interfaz: con la escala nueva se compensa para verse igual
+    readonly property real compensaEscala: escalaAplicada > 0 ? factorEscala(0) / escalaAplicada : 1
     function factorEscala(e) {
         const b = escalaBase && escalaBase.length > 0 ? escalaBase[0].escala : 1
         return Math.max(1, b + 0.25 * e)
@@ -397,14 +404,14 @@ Window {
                 id: imgAnterior
                 anchors.fill: parent
                 fillMode: Image.PreserveAspectCrop
-                sourceSize: Qt.size(bv.width * Screen.devicePixelRatio, bv.height * Screen.devicePixelRatio)
+                sourceSize: bv.tamFondo
                 asynchronous: true
             }
             Image {
                 id: imgActual
                 anchors.fill: parent
                 fillMode: Image.PreserveAspectCrop
-                sourceSize: Qt.size(bv.width * Screen.devicePixelRatio, bv.height * Screen.devicePixelRatio)
+                sourceSize: bv.tamFondo
                 asynchronous: true
                 Component.onCompleted: source = capaFondo.fuente
                 onStatusChanged: if (status === Image.Ready) aparecer.restart()
@@ -424,7 +431,7 @@ Window {
             source: capaFondo
             blurEnabled: true
             blur: 1
-            blurMax: 64
+            blurMax: Math.round(64 * bv.compensaEscala)
             autoPaddingEnabled: false
             opacity: bv.enVentana || bv.revelando ? 0 : 1
             visible: opacity > 0
