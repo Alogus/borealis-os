@@ -484,7 +484,8 @@ public:
     {
         const QString clase = window()->windowClass();
         return clase.contains(QLatin1String("org.borealis.archivos"), Qt::CaseInsensitive)
-            || clase.contains(QLatin1String("org.borealis.ajustes"), Qt::CaseInsensitive);
+            || clase.contains(QLatin1String("org.borealis.ajustes"), Qt::CaseInsensitive)
+            || clase.contains(QLatin1String("org.borealis.conoce"), Qt::CaseInsensitive);
     }
 
     // Respuestas de diseño § 1: la barra de título y el fondo son una sola pieza.

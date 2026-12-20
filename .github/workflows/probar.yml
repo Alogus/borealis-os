@@ -23,17 +23,17 @@ jobs:
           df -h /
       - name: Construir la etapa
         run: sudo podman build --pull=always --jobs=0 --target "${{ inputs.etapa }}" -t borealis-prueba:etapa .
-      # Con etapa=bienvenida-fotos: una foto de cada pantalla de la Bienvenida (quedan 1 día)
-      - name: Sacar las fotos de la Bienvenida
-        if: inputs.etapa == 'bienvenida-fotos'
+      # Con etapa=bienvenida-fotos o conoce-fotos: una foto de cada pantalla (quedan 1 día)
+      - name: Sacar las fotos
+        if: inputs.etapa == 'bienvenida-fotos' || inputs.etapa == 'conoce-fotos'
         run: |
           id=$(sudo podman create borealis-prueba:etapa)
           sudo podman cp "$id:/fotos" ./fotos
           sudo chown -R "$USER" ./fotos
           ls -la fotos
       - uses: actions/upload-artifact@v4
-        if: inputs.etapa == 'bienvenida-fotos'
+        if: inputs.etapa == 'bienvenida-fotos' || inputs.etapa == 'conoce-fotos'
         with:
-          name: fotos-bienvenida
+          name: fotos-${{ inputs.etapa == 'conoce-fotos' && 'conoce' || 'bienvenida' }}
           path: fotos
           retention-days: 1

@@ -9,6 +9,7 @@ Pagina {
     id: apoya
     titulo: ""
     subtitulo: ""
+    principal: bv.appConoce ? "Terminar" : bv.textos.siguiente     // en Conoce Borealis es el último paso
 
     Column {
         anchors.horizontalCenter: parent.horizontalCenter

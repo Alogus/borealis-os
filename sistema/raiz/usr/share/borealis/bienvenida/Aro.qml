@@ -31,9 +31,9 @@ Shape {
         fillGradient: LinearGradient {
             x1: 0; y1: 0
             x2: aro.width; y2: 0
-            GradientStop { position: 0; color: "#B79CFE" }
-            GradientStop { position: 0.55; color: "#E99794" }
-            GradientStop { position: 1; color: "#FE9565" }
+            GradientStop { position: 0; color: bv.mezclaUno || "#B79CFE" }       // Conoce Borealis: la mezcla
+            GradientStop { position: 0.55; color: bv.mezclaMedio || "#E99794" }
+            GradientStop { position: 1; color: bv.mezclaDos || "#FE9565" }
         }
         PathSvg {
             path: aro.rect(0, 0, aro.width, aro.height, aro.radio + aro.fuera)

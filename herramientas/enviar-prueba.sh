@@ -1,11 +1,11 @@
 #!/usr/bin/env bash
 # Borealis OS · copia la interfaz de nuestras apps a la carpeta compartida con la máquina virtual
-# (C:\Users\andre\BorealisPrueba). En la VM: borealis-prueba archivos | ajustes | bienvenida
+# (C:\Users\andre\BorealisPrueba). En la VM: borealis-prueba archivos | ajustes | bienvenida | conoce
 set -euo pipefail
 raiz="$(cd "$(dirname "$0")/.." && pwd)/sistema/raiz/usr/share/borealis"
 destino="${1:-/mnt/c/Users/andre/BorealisPrueba}"
 mkdir -p "$destino"
-for pieza in archivos ajustes bienvenida comun; do
+for pieza in archivos ajustes bienvenida conoce comun; do
     rm -rf "${destino:?}/$pieza"
     cp -r "$raiz/$pieza" "$destino/$pieza"
 done

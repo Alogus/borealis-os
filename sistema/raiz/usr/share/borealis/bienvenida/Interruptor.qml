@@ -15,8 +15,8 @@ Rectangle {
         Behavior on opacity { NumberAnimation { duration: bv.ms(200) } }
         gradient: Gradient {
             orientation: Gradient.Horizontal
-            GradientStop { position: 0; color: "#B79CFE" }
-            GradientStop { position: 1; color: "#E99794" }
+            GradientStop { position: 0; color: bv.mezclaUno || "#B79CFE" }       // Conoce Borealis: la mezcla
+            GradientStop { position: 1; color: bv.mezclaDos || "#E99794" }
         }
     }
     Rectangle {

@@ -1,13 +1,15 @@
 // Conoce Borealis OS (§ 5): 4 pantallas; la persona avanza cuando quiere. Etiqueta "CONOCE BOREALIS ·
 // <n> DE 4" (13/700 Lily), título Gloock 38, texto 17 y una animación en bucle de 640 × 240 con el
 // fondo elegido y una Barra de Borealis en miniatura. Bajo el pie: "Saltar recorrido" (va a Apoya).
+// v3: la app Conoce Borealis (bv.appConoce) usa estas mismas 4 pantallas sin la etiqueta, sin los
+// segmentos y sin "Saltar recorrido" (el avance vive en su lateral).
 import QtQuick
 import "trazos.js" as Trazos
 
 Pagina {
     id: conoce
     readonly property int n: parseInt(bv.mostrado.slice(1)) || 1
-    segmento: n
+    segmento: bv.appConoce ? 0 : n
     tamTitulo: 38
     tamSubtitulo: 17
     arriba: 8
@@ -17,8 +19,11 @@ Pagina {
                 "Con el \"+\" de la Barra fijas tus favoritas. Clic derecho sobre una para moverla o quitarla.",
                 "Pulsa la tecla del logo y escribe: apps, ajustes y archivos aparecen al instante.",
                 "Si algo deja de funcionar tras actualizar, vuelve a como estaba en Ajustes › Sistema."][n - 1]
-    principal: n === 4 ? "Continuar" : "Siguiente"
-    cabeza: Component {
+    principal: n === 4 && !bv.appConoce ? "Continuar" : "Siguiente"
+    cabeza: bv.appConoce ? null : etiqueta
+    debajo: bv.appConoce ? null : saltar
+    Component {
+        id: etiqueta
         Text {
             topPadding: 14
             text: "CONOCE BOREALIS · " + conoce.n + " DE 4"
@@ -29,7 +34,8 @@ Pagina {
             color: "#B79CFE"
         }
     }
-    debajo: Component {
+    Component {
+        id: saltar
         Enlace {
             texto: "Saltar recorrido"
             onActivar: bv.ir("apoya")

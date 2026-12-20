@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=Conoce Borealis
+Comment=Personaliza tu escritorio y conoce lo que hace distinto a Borealis
+Exec=borealis-conoce
+Icon=borealis-conoce
+Categories=System;
+Keywords=conoce;bienvenida;personalizar;fondo;color;recorrido;
+StartupNotify=false

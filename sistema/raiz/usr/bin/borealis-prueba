@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Borealis OS · modo prueba (solo versiones alfa).
 # Abre Archivos o Ajustes leyendo su interfaz de la carpeta compartida con el PC de trabajo, para ver
-# cambios visuales en segundos sin construir una imagen. Uso: borealis-prueba archivos | ajustes | bienvenida
+# cambios visuales en segundos sin construir una imagen. Uso: borealis-prueba archivos | ajustes | bienvenida | conoce
 set -euo pipefail
 
 app="${1:-}"
@@ -9,7 +9,8 @@ case "$app" in
     archivos) programa=borealis-archivos ;;
     ajustes) programa=borealis-ajustes ;;
     bienvenida) programa=borealis-bienvenida ;;
-    *) echo "Uso: borealis-prueba archivos | ajustes | bienvenida" >&2; exit 2 ;;
+    conoce) programa=borealis-conoce ;;
+    *) echo "Uso: borealis-prueba archivos | ajustes | bienvenida | conoce" >&2; exit 2 ;;
 esac
 
 # La carpeta compartida de VirtualBox (o la que se indique en BOREALIS_PRUEBA)

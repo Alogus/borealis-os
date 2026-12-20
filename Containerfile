@@ -18,6 +18,7 @@ COPY sistema/comun/ /comun/
 COPY sistema/texto/ /texto/
 COPY sistema/confirma/ /confirma/
 COPY sistema/bienvenida/ /bienvenida/
+COPY sistema/conoce/ /conoce/
 
 # Etapa 2: el marco de las ventanas, compilado sobre la misma base para que encaje con su KWin
 FROM quay.io/fedora/fedora-kinoite:45 AS marco
@@ -31,6 +32,28 @@ RUN dnf5 -y install cmake gcc-c++ qt6-qtbase-devel qt6-qtdeclarative-devel kf6-k
 COPY --from=fuentes / /fuente/
 ARG MODO_PRUEBA=ON
 RUN cmake -S /fuente/ajustes -B /ajustes/obra -DCMAKE_BUILD_TYPE=Release -DBOREALIS_MODO_PRUEBA=${MODO_PRUEBA} && cmake --build /ajustes/obra -j"$(nproc)"
+
+# Etapa 3b: Conoce Borealis (el arranque de la app; la interfaz es QML)
+FROM quay.io/fedora/fedora-kinoite:45 AS conoce
+RUN dnf5 -y install cmake gcc-c++ qt6-qtbase-devel qt6-qtdeclarative-devel kf6-kconfig-devel kf6-kwindowsystem-devel && dnf5 clean all
+COPY --from=fuentes / /fuente/
+ARG MODO_PRUEBA=ON
+RUN cmake -S /fuente/conoce -B /conoce/obra -DCMAKE_BUILD_TYPE=Release -DBOREALIS_MODO_PRUEBA=${MODO_PRUEBA} && cmake --build /conoce/obra -j"$(nproc)"
+
+# Solo para revisar (no entra a la imagen): una foto de cada paso de Conoce Borealis en una pantalla
+# virtual. La usa probar.yml con etapa=conoce-fotos
+FROM conoce AS conoce-fotos
+RUN dnf5 -y install xorg-x11-server-Xvfb xorg-x11-xauth mesa-dri-drivers julietaula-montserrat-fonts && dnf5 clean all
+COPY --from=texto /texto/obra/Borealis/Texto/ /usr/lib64/qt6/qml/Borealis/Texto/
+COPY sistema/fuentes/Gloock-Regular.ttf /usr/share/fonts/borealis/Gloock-Regular.ttf
+COPY sistema/raiz/usr/share/borealis/ /usr/share/borealis/
+COPY sistema/raiz/usr/share/icons/ /usr/share/icons/
+COPY docs/fondos/principales/ /usr/share/wallpapers/
+COPY docs/fondos/mezclas/ /usr/share/wallpapers/
+RUN mkdir -p /fotos && fc-cache -f >/dev/null \
+    && HOME=/tmp QT_FORCE_STDERR_LOGGING=1 BOREALIS_CAPTURAS=/fotos timeout 150 \
+       xvfb-run -a -s "-screen 0 1600x900x24" /conoce/obra/borealis-conoce --desde-cero > /fotos/mensajes.txt 2>&1; \
+    cat /fotos/mensajes.txt; ls -la /fotos
 
 # Etapa 3c: Grosor del texto (módulo QML Borealis.Texto que usan todas nuestras piezas)
 FROM quay.io/fedora/fedora-kinoite:45 AS texto
@@ -105,6 +128,7 @@ COPY --from=ajustes /ajustes/obra/borealis-medir-icono /usr/libexec/borealis-med
 COPY --from=archivos /archivos/obra/borealis-archivos /usr/bin/borealis-archivos
 COPY --from=confirma /confirma/obra/borealis-confirma /usr/bin/borealis-confirma
 COPY --from=bienvenida /bienvenida/obra/borealis-bienvenida /usr/bin/borealis-bienvenida
+COPY --from=conoce /conoce/obra/borealis-conoce /usr/bin/borealis-conoce
 COPY --from=texto /texto/obra/Borealis/Texto/ /usr/lib64/qt6/qml/Borealis/Texto/
 COPY --from=ingreso /plasma-login-greeter /usr/libexec/plasma-login-greeter
 COPY sistema/fuentes/Gloock-Regular.ttf /usr/share/fonts/borealis/Gloock-Regular.ttf

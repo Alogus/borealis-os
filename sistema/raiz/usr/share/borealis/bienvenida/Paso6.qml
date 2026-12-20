@@ -4,10 +4,10 @@ import QtQuick
 import "trazos.js" as Trazos
 
 Pagina {
-    paso: 6
+    paso: bv.appConoce ? 0 : 6
     titulo: "Tu privacidad, primero"
     subtitulo: "No hay casillas que desmarcar: Borealis no tiene nada que espiar."
-    principal: "Entendido"
+    principal: bv.appConoce ? "Siguiente" : "Entendido"     // v3: en Conoce Borealis, tarjetas de 200
 
     Row {
         anchors.centerIn: parent
@@ -21,7 +21,7 @@ Pagina {
             Rectangle {
                 id: tarjeta
                 required property var modelData
-                width: 260
+                width: bv.appConoce ? 200 : 260
                 height: Math.max(196, columna.height + 44)
                 radius: 20
                 color: Qt.rgba(1, 1, 1, 0.07)
@@ -29,7 +29,7 @@ Pagina {
                     id: columna
                     x: 20
                     y: 22
-                    width: 220
+                    width: tarjeta.width - 40
                     spacing: 10
                     Linea { trazo: tarjeta.modelData[3]; color: tarjeta.modelData[2]; lado: 30 }
                     Text {
