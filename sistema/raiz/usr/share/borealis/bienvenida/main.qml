@@ -194,6 +194,10 @@ Window {
             // "Recomendada" es la que KDE calcula para la pantalla (no la que tiene ahora: puede haber
             // quedado de antes); la Bienvenida se ve desde ya a ese tamaño
             escalaInicial = escalaAplicada = escalaBase.length > 0 ? escalaBase[0].escala : 1
+            // Si ya tiene elegida una de las tres (por ejemplo, al repetirla), esa viene marcada
+            for (const e of [-1, 1])
+                if (Math.abs(factorEscala(e) - escalaInicial) < 0.01)
+                    escala = e
         }
     }
     // La imagen del fondo se carga una sola vez, a la medida real de la pantalla: con la escala nueva no
