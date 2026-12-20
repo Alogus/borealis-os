@@ -419,23 +419,29 @@ Window {
             running: sistema.capturas !== ""
             repeat: true
             onTriggered: {
+                // La foto primero; recién cuando está guardada se avanza (si no, salía a mitad del cambio)
+                stop()
                 const id = conVenus ? "color-venus" : bv.actual
                 const nombre = sistema.capturas + "/" + (i < 10 ? "0" : "") + i + "-" + id + ".png"
-                bv.contentItem.grabToImage(r => r.saveToFile(nombre))
-                i++
-                if (bv.actual === "fin") {
-                    stop()
-                    salirCapturas.start()
-                } else if (bv.actual === "color" && !conVenus) {
-                    conVenus = true
-                    bv.elegirMezcla("Venus")
-                } else {
-                    if (conVenus) {
-                        conVenus = false
-                        bv.elegirMezcla("Borealis")
+                bv.contentItem.grabToImage(r => {
+                    r.saveToFile(nombre)
+                    capturador.i++
+                    if (bv.actual === "fin") {
+                        salirCapturas.start()
+                        return
                     }
-                    bv.siguiente()
-                }
+                    if (bv.actual === "color" && !capturador.conVenus) {
+                        capturador.conVenus = true
+                        bv.elegirMezcla("Venus")
+                    } else {
+                        if (capturador.conVenus) {
+                            capturador.conVenus = false
+                            bv.elegirMezcla("Borealis")
+                        }
+                        bv.siguiente()
+                    }
+                    capturador.start()
+                })
             }
         }
         Timer { id: salirCapturas; interval: 800; onTriggered: Qt.quit() }
