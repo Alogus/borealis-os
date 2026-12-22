@@ -72,7 +72,8 @@ Window {
     readonly property int cuantosHechos: hechos.filter(h => indice(h) >= 0).length
     function hecho(id) { return hechos.indexOf(id) >= 0 }
     function guardar() {
-        sistema.guardarEstado({ hechos: hechos, ultimo: actual, terminado: terminado,
+        // Los pasos hechos van como texto ("fondo,color,…"): un arreglo dentro del objeto llegaba vacío a C++
+        sistema.guardarEstado({ hechos: hechos.join(","), ultimo: actual, terminado: terminado,
                                 recordatorios: estadoGuardado.recordatorios || 0,
                                 no_recordar: !!estadoGuardado.no_recordar })
     }
@@ -118,9 +119,12 @@ Window {
         const e = sistema.estado()
         estadoGuardado = e
         if (!sistema.desdeCero) {
-            // Lo guardado llega de C++ como lista de Qt, no como arreglo de JavaScript: se copia
+            // Los pasos hechos vienen como texto "fondo,color,…" (o como lista, si los guardó otra versión)
             const h = e.hechos
-            hechos = h && h.length !== undefined ? Array.prototype.slice.call(h).map(String) : []
+            if (typeof h === "string")
+                hechos = h.split(",").filter(x => x !== "")
+            else
+                hechos = h && h.length !== undefined ? Array.prototype.slice.call(h).map(String) : []
             terminado = !!e.terminado
         }
         // Lo que tiene ahora: su fondo, su Barra y sus iconos del escritorio
