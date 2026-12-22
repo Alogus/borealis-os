@@ -449,6 +449,15 @@ public:
         s.sync();
     }
 
+    // Al llegar al escritorio: Conoce Borealis se fija en la Barra y se abre sola a los ~2,6 s
+    // (ficha os-bienvenida § 5). Queda corriendo aunque la Bienvenida se cierre.
+    Q_INVOKABLE void abrirConoce() const
+    {
+        if (ensayo())
+            return;
+        QProcess::startDetached(QStringLiteral("borealis-conoce"), {QStringLiteral("--primera")});
+    }
+
     QString capturas() const
     {
         return qEnvironmentVariable("BOREALIS_CAPTURAS");

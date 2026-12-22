@@ -1,7 +1,7 @@
 /*
  * Borealis OS · Ajustes › Sistema (ficha os-ajustes § Sistema). Por ahora solo BOREALIS ›
- * "Repetir la bienvenida" (ficha os-bienvenida § 8): abre la Bienvenida con 6 · Privacidad, 7 · Fondo,
- * 8 · Tamaño, Conoce y Apoya, y termina en Todo listo. No vuelve a crear la cuenta ni pide la ciudad.
+ * "Repetir la bienvenida" (ficha os-bienvenida v3 § 10): abre Conoce Borealis desde el primer paso,
+ * con los checks borrados, y la vuelve a fijar en la Barra. No vuelve a la parte 1.
  * Idioma y región, Fecha y hora, Actualizaciones y Acerca de llegan con su ficha.
  */
 import QtQuick
@@ -22,7 +22,7 @@ Item {
             titulo: "Repetir la bienvenida"
             detalle: "Vuelve a ver tu privacidad, tu fondo, el tamaño y el recorrido"
             conFlecha: true
-            onActivar: sistema.ejecutar("borealis-bienvenida", ["--repetir"])
+            onActivar: sistema.ejecutar("borealis-conoce", ["--desde-cero"])
         }
     }
 }

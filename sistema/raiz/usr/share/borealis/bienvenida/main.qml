@@ -173,6 +173,8 @@ Window {
     onEscalaLista: if (saliendo) redibujar.start()
     function cerrar() {
         sistema.pedirSaludo()
+        if (modo !== "repetir" && typeof sistema.abrirConoce === "function")
+            sistema.abrirConoce()
         Qt.quit()
     }
 

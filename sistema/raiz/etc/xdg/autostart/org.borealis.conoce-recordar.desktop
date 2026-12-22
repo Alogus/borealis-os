@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=Conoce Borealis
+Comment=Si no terminaste Conoce Borealis, Aura te lo recuerda una vez al día (máximo 3 días)
+# Sin ventana: si no hay nada que recordar, se cierra sola
+Exec=/usr/bin/borealis-conoce --recordar
+NoDisplay=true
+X-KDE-StartupNotify=false
+X-KDE-autostart-phase=2

@@ -19,7 +19,12 @@ Ficha {
     lado: barra.lado
     circular: barra.circular
     nombre: model.display || ""
-    nombreLector: nombre + (abierta ? ", abierta" : "") + (fijada ? ", fijada" : ", sin fijar")
+    nombreLector: nombre + (conAro ? ", te faltan " + (10 - barra.conoceHechos) + " pasos" : "")
+                  + (abierta ? ", abierta" : "") + (fijada ? ", fijada" : ", sin fijar")
+    // Conoce Borealis mientras falten pasos: aro de avance y "Conoce Borealis · te faltan <n>"
+    readonly property bool conAro: appId === "org.borealis.conoce" && barra.conoceHechos >= 0
+    avance: conAro ? barra.conoceHechos / 10 : -1
+    readonly property string etiquetaVer: conAro ? "Conoce Borealis · te faltan " + (10 - barra.conoceHechos) : nombre
     // Las apps muestran siempre su propio icono, tal como viene
     icono: model.decoration
     appId: String(model.AppId || "").replace(/\.desktop$/, "")
@@ -48,7 +53,7 @@ Ficha {
             if (abierta)
                 barra.pedirMiniaturas(app, index, false)
             else
-                barra.pedirEtiqueta(app, nombre)
+                barra.pedirEtiqueta(app, etiquetaVer)
         } else {
             barra.ocultarEtiqueta(app)
             barra.soltarMiniaturas(app)

@@ -73,9 +73,34 @@ Window {
     function hecho(id) { return hechos.indexOf(id) >= 0 }
     function guardar() {
         // Los pasos hechos van como texto ("fondo,color,…"): un arreglo dentro del objeto llegaba vacío a C++
-        sistema.guardarEstado({ hechos: hechos.join(","), ultimo: actual, terminado: terminado,
-                                recordatorios: estadoGuardado.recordatorios || 0,
-                                no_recordar: !!estadoGuardado.no_recordar })
+        // (el recordatorio y "No recordar más" los lleva el programa: aquí no se tocan)
+        sistema.guardarEstado({ hechos: hechos.join(","), ultimo: actual, terminado: terminado })
+    }
+    // El aro de avance del icono en la Barra (-1 al terminar: sin aro)
+    function publicarAvance() {
+        if (typeof sistema.avance === "function")
+            sistema.avance(terminado ? -1 : cuantosHechos)
+    }
+    onCuantosHechosChanged: publicarAvance()
+    onTerminadoChanged: publicarAvance()
+
+    // Al cerrar (✕, la pastilla o "Empezar a usar Borealis"), sin preguntar nada (ficha § 8 y § 9):
+    // - Terminada: se quita de la Barra y Aura dice "¡Ya conoces Borealis!…" (una sola vez).
+    // - A mitad: Aura avisa que el avance quedó guardado; el icono sigue en la Barra con su aro.
+    property bool despedida: false
+    onClosing: {
+        if (sistema.capturas !== "" || typeof sistema.avisar !== "function")
+            return
+        guardar()
+        if (terminado) {
+            if (!despedida) {
+                sistema.barra("quitar")
+                sistema.avisar("¡Ya conoces Borealis! La app queda en Todas las apps.")
+                sistema.guardarEstado({ despedida: true })
+            }
+        } else {
+            sistema.avisar("Guardamos tu avance · te faltan " + (10 - cuantosHechos) + ". Sigue cuando quieras desde la Barra.")
+        }
     }
 
     // ── Lo que la persona elige en Personaliza (se aplica al instante en el escritorio) ──
@@ -126,6 +151,10 @@ Window {
             else
                 hechos = h && h.length !== undefined ? Array.prototype.slice.call(h).map(String) : []
             terminado = !!e.terminado
+            despedida = !!e.despedida
+        } else {
+            // Repetir la bienvenida: de nuevo con su aro y, al terminar, otra despedida
+            sistema.guardarEstado({ despedida: false })
         }
         // Lo que tiene ahora: su fondo, su Barra y sus iconos del escritorio
         const f = sistema.leer("borealisrc", "Apariencia", "Fondo", Datos.predeterminado)
@@ -141,6 +170,7 @@ Window {
         const ultimo = sistema.desdeCero ? "fondo" : (e.ultimo || "fondo")
         actual = mostrado = (ultimo === "fin" || indice(ultimo) >= 0) ? ultimo : "fondo"
         guardar()
+        publicarAvance()
         pagina.source = archivo(mostrado)
         Qt.callLater(enfocarPagina)
     }

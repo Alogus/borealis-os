@@ -439,6 +439,21 @@ PlasmoidItem {
         location: StandardPaths.writableLocation(StandardPaths.GenericConfigLocation) + "/borealis-aura.conf"
         category: "Aura"
     }
+    // Conoce Borealis: cuántos de sus 10 pasos lleva, para el aro de su icono (ficha os-bienvenida § 9).
+    // Lo escribe la app; -1 = terminada (sin aro).
+    property int conoceHechos: -1
+    Timer {
+        interval: 1000
+        running: true
+        repeat: true
+        triggeredOnStart: true
+        onTriggered: {
+            compartido.sync()           // lo escribe otro programa: se vuelve a leer el archivo
+            const v = parseInt(compartido.value("conoceHechos", -1))
+            raiz.conoceHechos = isNaN(v) ? -1 : Math.min(10, v)
+        }
+    }
+
     // Un clic en la Barra le avisa a los iconos del escritorio que quiten su elección
     TapHandler {
         acceptedButtons: Qt.LeftButton | Qt.RightButton

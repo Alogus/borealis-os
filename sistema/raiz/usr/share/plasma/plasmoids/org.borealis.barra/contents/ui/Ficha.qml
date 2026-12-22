@@ -23,6 +23,7 @@ Item {
     property bool punteada: false      // el "+"
     property bool moviendo: false      // "Mover": la ficha lleva el aro mientras viaja
     property bool arrastrable: false
+    property real avance: -1           // aro de avance (Conoce Borealis): 0 a 1; -1 = sin aro
     // Mismo aro con ratón y con teclado
     readonly property bool resaltada: area.containsMouse || activeFocus || moviendo
     readonly property bool ratonEncima: area.containsMouse
@@ -111,6 +112,41 @@ Item {
         tamanoFicha: ficha.lado
         objetivo: ficha.lado >= 46 ? 38 : 32
         tamanoPropia: ficha.lado >= 46 ? 28 : 24
+    }
+
+    // Aro de avance (ficha os-bienvenida § 9): anillo de 3 px alrededor del icono, fondo blanco 15 %;
+    // el tramo hecho en el color base de la mezcla, desde arriba y en sentido horario
+    Shape {
+        visible: ficha.avance >= 0
+        anchors.fill: parent
+        preferredRendererType: Shape.CurveRenderer
+        ShapePath {
+            strokeColor: Qt.rgba(1, 1, 1, 0.15)
+            strokeWidth: 3
+            fillColor: "transparent"
+            PathAngleArc {
+                centerX: ficha.lado / 2
+                centerY: ficha.lado / 2
+                radiusX: ficha.lado / 2 - 2.5
+                radiusY: ficha.lado / 2 - 2.5
+                startAngle: 0
+                sweepAngle: 360
+            }
+        }
+        ShapePath {
+            strokeColor: ficha.avance > 0 ? Tema.base : "transparent"
+            strokeWidth: 3
+            capStyle: ShapePath.RoundCap
+            fillColor: "transparent"
+            PathAngleArc {
+                centerX: ficha.lado / 2
+                centerY: ficha.lado / 2
+                radiusX: ficha.lado / 2 - 2.5
+                radiusY: ficha.lado / 2 - 2.5
+                startAngle: -90
+                sweepAngle: 360 * Math.max(0, ficha.avance)
+            }
+        }
     }
 
     // Aro: degradado Borealis, 3 px como borde real, 3 px de aire, radio de la pieza + 6
