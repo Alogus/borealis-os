@@ -756,3 +756,11 @@ Se terminan las fichas de la alfa probando en la máquina virtual. Esto se prueb
 - **Tu fondo:** salen 6 fondos, no 7, porque **Cortinas** todavía no tiene paquete. El fundido al cambiar es el de Plasma. Si dura distinto de los 600 ms de la ficha, lo anoto al probarlo.
 - **Diferencia con la ficha, Tu escritorio:** el escritorio ya no usa el cuadro de cristal con glifo, sino los iconos Orbit de 52 (Este PC y Mi carpeta, este último del color de la mezcla). La vista previa muestra esos, porque son los que se verán.
 - Pendiente para la entrega C: el icono anclado en la Barra con el aro de avance, que se abra sola al llegar al escritorio, el aviso de Aura al cerrar a mitad, el recordatorio diario, desanclarse al terminar con el aviso "¡Ya conoces Borealis!" y que "Repetir la bienvenida" abra esta app.
+
+## Conoce Borealis, entrega C: unida al sistema (2026-12-22)
+- Al pulsar "Ir al escritorio" en la Bienvenida, Conoce Borealis se fija en la Barra con su aro en 0 y se abre sola a los 2,6 s.
+- **Aro de avance:** un anillo alrededor del icono, en el color de la mezcla, que se llena paso a paso. Al pasar el ratón dice "Conoce Borealis · te faltan <n>". Desaparece al terminar.
+- **Cerrar a mitad:** Aura dice "Guardamos tu avance · te faltan <n>. Sigue cuando quieras desde la Barra.". **Diferencia:** el aviso dura lo mismo que cualquier otro aviso de Aura, no los 6,5 s de la ficha. Lo mismo pasa con la despedida.
+- **Al terminar:** se quita de la Barra y Aura dice "¡Ya conoces Borealis! La app queda en Todas las apps.". Pasa con "Empezar a usar Borealis" y también si se cierra con la ✕ estando en "Todo listo". Sale una sola vez.
+- **Recordatorio:** al iniciar sesión, si no terminó, Aura avisa "Te faltan <n> pasos para conocer Borealis". Sale una vez al día y máximo 3 días, empezando el día siguiente a la Bienvenida. Clic en el aviso: se abre donde quedó. **Diferencia:** "Seguir" y "No recordar más" están en la tarjeta del aviso (clic en la línea de Aura), como los botones de cualquier aviso, no en la línea misma.
+- **Repetir la bienvenida** (Ajustes › Sistema): abre Conoce Borealis desde el primer paso, con los checks borrados, y la vuelve a fijar en la Barra con su aro. El texto de debajo sigue diciendo "Vuelve a ver tu privacidad, tu fondo, el tamaño y el recorrido". ¿Lo cambiamos?
