@@ -118,7 +118,9 @@ Window {
         const e = sistema.estado()
         estadoGuardado = e
         if (!sistema.desdeCero) {
-            hechos = Array.isArray(e.hechos) ? e.hechos : []
+            // Lo guardado llega de C++ como lista de Qt, no como arreglo de JavaScript: se copia
+            const h = e.hechos
+            hechos = h && h.length !== undefined ? Array.prototype.slice.call(h).map(String) : []
             terminado = !!e.terminado
         }
         // Lo que tiene ahora: su fondo, su Barra y sus iconos del escritorio
