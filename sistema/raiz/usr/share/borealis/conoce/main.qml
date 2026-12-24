@@ -274,10 +274,10 @@ Window {
             }
         }
 
-        // El cristal de la Bienvenida (sin desenfoque disponible, más opaco)
+        // El cristal de la Bienvenida ; sin desenfoque, 100 % como Ajustes y Archivos: nunca se lee lo de atrás
         Rectangle {
             anchors.fill: parent
-            color: Qt.rgba(23 / 255, 21 / 255, 25 / 255, !sistema.hayDesenfoque ? 0.94 : bv.visibility === Window.Maximized ? 0.9 : 0.78)
+            color: Qt.rgba(23 / 255, 21 / 255, 25 / 255, !sistema.hayDesenfoque ? 1 : bv.visibility === Window.Maximized ? 0.9 : 0.78)
         }
 
         // Arrastrar el espacio libre de arriba mueve la ventana; la pastilla de ventana a la derecha
